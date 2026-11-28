@@ -18,12 +18,12 @@ android {
         // Android versionCode is the monotonic package-upgrade integer.
         // versionName is the real development iteration shown verbatim in About.
         // Keep this D-identifier synchronized with each future APK build.
-        versionCode = 55
-        versionName = "D-161"
+        versionCode = 56
+        versionName = "D-162"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // D-161 DEV QA installs beside the signed Play app without wiping its data.
+    // D-162 DEV QA updates the separate .dev package without touching Play data.
     // Stable18 / D158 / Code52 remains frozen; never publish this unaccepted candidate.
     buildTypes {
         getByName("debug") {
