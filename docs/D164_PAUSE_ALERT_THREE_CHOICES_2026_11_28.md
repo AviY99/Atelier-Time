@@ -1,7 +1,19 @@
 # D164 — Compact red Pause warning with three explicit choices
 
 **Request:** User confirmed D163 works on Samsung, but the red Pause warning modal has too much text. Replace it with a compact red dialog offering exactly three actions.  
-**Status:** implemented in separate **DEV** source branch `dev/d164-pause-alert-actions-2026-11-28`; **NOT BUILT OR USER-TESTED ON SAMSUNG** at the time of writing; not a stable or Play production release.
+**Status (2026-11-28): SAMSUNG D164/Code58 LOCAL BUILD PASS, 360/360 JVM PASS, splash hash PASS, AndroidTest COMPILED ONLY (NOT executed). DEV APK created; in-place installation, real dialog/audio QA and user acceptance still pending. Not stable or Google Play production.**
+
+## 2026-11-28 20:04 — Samsung build verified by user screenshot
+
+The user's Code on the Go terminal screenshot confirms:
+- `D164 JVM ACTUAL: tests=360 failures=0 errors=0 skipped=0`.
+- `D164PauseWarningActionsTest`: 8 PASS with zero errors/failures/skips.
+- Prior `D158BackgroundNotificationsTest` (8), D161 timing/pause/recovery suites, D162 repeat and D163 WhatsApp link tests all PASS in displayed report.
+- `D164 FULL JVM PASS`, `D164 SPLASH HASH PASS`, `D164 LOCAL BUILD PASS`.
+- APK: `/storage/emulated/0/Download/Atelier-Time-D164-Code58-DEV-QA.apk`; log: `/storage/emulated/0/Download/Atelier-Time-D164-Code58-QA-20261128-195235.log`.
+- `AndroidTest COMPILED, NOT EXECUTED`; the script did not install, uninstall, sign an AAB, upload to Google Play or release anything.
+- A prior `cd android-native` error was harmless: the shell was already at `android-native` and the build script then ran successfully.
+- **NEXT:** install Code58 DEV over D163 DEV without uninstalling/wiping. Verify red dialog 3 actions, six minute choices, repeat reminder while staying Paused, indefinite warning sound until selection, and no-alert until a new Pause episode. Also spot-check hard Class finish, independent Free Timer and WhatsApp invite. **No user acceptance yet.**
 
 ## User-approved behavior
 
