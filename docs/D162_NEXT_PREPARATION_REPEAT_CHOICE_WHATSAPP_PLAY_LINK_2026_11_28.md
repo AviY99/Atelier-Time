@@ -18,6 +18,16 @@
 - `app/build.gradle.kts`: isolated DEV version **D-162 / versionCode 56**, application ID `com.ateliertime.android.dev` (update to separate DEV app, never Play-signed production package).
 - `D162PreparationRepeatChoiceTest.kt`: five JVM regression cases for two target choices, full work/preparation replay, hard Class deadline, rejection on wrong target and legacy single-option behavior. Existing 343 D161/D158 tests must all continue to pass.
 
+## 2026-11-28 evening — First Samsung build failure, targeted fix committed
+
+User's Samsung terminal screenshot at 18:19 showed D162 builder reached `:app:compileDebugAndroidTestKotlin` and **FAILED** on the actual incompatible test callback `android-native/app/src/androidTest/java/com/ateliertime/android/D146CompactUserFeedbackUiTest.kt:57:40`: `onRepeatLast = {}` was still a no-argument lambda, but D162 `SessionTimerScreen` now requires `(String?, Boolean) -> Unit`. The other three printed `SessionEditorScreen` warnings were nonblocking, not the cause of the failure. **No D162 APK was exported from this failed run.**
+
+**Correction on `dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28`:**
+- Updated the existing AndroidTest's one callback to `onRepeatLast = { _, _ -> }` without altering the test's actual behavioral assertions.
+- Repinned `android-native/tools/build_d162_next_repeat_whatsapp_on_phone.sh` to the new exact app Git tree `5f4d3ce24d3e71e873d7d3b2260497136fd39069`.
+- Previous failed log remains at `/storage/emulated/0/Download/Atelier-Time-D162-Code56-QA-20261128-181802.log`; this is diagnostic only.
+- **The fixed build has NOT yet been re-run on Samsung.** User must `git pull --ff-only` on the existing D162 branch, rerun `bash tools/build_d162_next_repeat_whatsapp_on_phone.sh` from `android-native`, and provide final `D162 JVM ACTUAL` / `D162 FULL JVM PASS` / `D162 SPLASH HASH PASS` / `D162 LOCAL BUILD PASS` screenshot before installation. Preserve Stable19/Play installation and D161 DEV data.
+
 ## Samsung-local QA gate
 
 Guarded script `android-native/tools/build_d162_next_repeat_whatsapp_on_phone.sh`, run from `android-native` on the D162 branch after a clean checkout. The script checks the pinned app Git tree, branch and Code56/DEV package, original splash SHA-256 (source + resulting APK), **348 or more JVM tests without failures, errors or skipped**, all D158/D161/D162 regression cases, debug APK and AndroidTest compilation (but no AndroidTest runtime). Produces `/storage/emulated/0/Download/Atelier-Time-D162-Code56-DEV-QA.apk` if all pass, without installing/signing/AAB uploading/Play publishing.
