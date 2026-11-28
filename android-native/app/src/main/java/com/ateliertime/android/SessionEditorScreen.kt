@@ -455,6 +455,7 @@ fun SessionEditorScreen(
     // red dialog/beeper is shared, so simultaneous pauses cannot overlap audio.
     val pauseWarningTracker = remember { PauseWarningTracker() }
     var pauseWarning by remember { mutableStateOf(PauseWarningState()) }
+    var pauseReminderMinutes by remember { mutableIntStateOf(5) }
     val classPaused = timerView?.status == TimerStatus.PAUSED
     val freePaused = freeTimerView.status == FreeTimerStatus.PAUSED
     LaunchedEffect(classPaused, freePaused, wallClockMillis / 1_000L) {
@@ -2319,31 +2320,102 @@ fun SessionEditorScreen(
     if (pauseWarning.showing) {
         val affected = when {
             pauseWarning.classWarning && pauseWarning.freeWarning ->
-                "Class Timer and Free Timer"
+                "Class + Free Timer"
             pauseWarning.classWarning -> "Class Timer"
             else -> "Free Timer"
         }
-        fun closePauseWarning() {
-            pauseWarningTracker.dismissVisible(pauseWarning)
+
+        // Keep the alarm ringing until the user CHOOSES an action.
+        // Only timers whose warnings are shown are affected; the other timer
+        // keeps its own pause episode and planned reminder time.
+        fun choosePauseWarning(action: String) {
+            val currentWarning = pauseWarning
+            when (action) {
+                "remind" -> pauseWarningTracker.snoozeVisible(
+                    currentWarning, pauseReminderMinutes, SystemClock.elapsedRealtime())
+                else -> pauseWarningTracker.dismissVisible(currentWarning)
+            }
+            // Silence the audible loop immediately, before any Resume work.
+            pauseWarning = PauseWarningState()
+            if (action == "resume") {
+                if (currentWarning.classWarning &&
+                    liveTimer?.view()?.status == TimerStatus.PAUSED) {
+                    timerAction { liveTimer!!.resume() }
+                }
+                if (currentWarning.freeWarning &&
+                    freeTimer.view().status == FreeTimerStatus.PAUSED) {
+                    freeTimerView = freeTimer.resume()
+                    freeStatusNotification.update(
+                        freeTimerView, System.currentTimeMillis())
+                }
+            }
             pauseWarning = pauseWarningTracker.observe(
-                classPaused, freePaused, SystemClock.elapsedRealtime(),
+                liveTimer?.view()?.status == TimerStatus.PAUSED,
+                freeTimer.view().status == FreeTimerStatus.PAUSED,
+                SystemClock.elapsedRealtime(),
             )
-            // The beep's LaunchedEffect is cancelled immediately. Closing this
-            // dialog does NOT resume either timer.
         }
+
         AlertDialog(
             modifier = Modifier.testTag("pause_over_one_minute_red_warning"),
-            onDismissRequest = { closePauseWarning() },
+            // Do not dismiss without making one of the three explicit choices.
+            onDismissRequest = {},
             containerColor = Color(0xFFB3261E),
             titleContentColor = Color.White,
             textContentColor = Color.White,
-            title = { Text("Paused for over one minute") },
-            text = { Text("$affected is still paused. The repeating beep continues until you close this warning. Closing does not resume the timer.") },
-            confirmButton = {
-                TextButton(onClick = { closePauseWarning() }) {
-                    Text("Close warning", color = Color.White)
+            title = { Text("Pause alert") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(affected, style = MaterialTheme.typography.bodyMedium)
+                    Button(
+                        onClick = { choosePauseWarning("resume") },
+                        modifier = Modifier.fillMaxWidth()
+                            .testTag("pause_alert_resume"),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF8C201C),
+                        ),
+                    ) { Text("Resume timer") }
+
+                    Text("Alert again in:", color = Color.White,
+                        style = MaterialTheme.typography.bodySmall)
+                    PauseWarningTracker.REMINDER_MINUTES.chunked(3).forEach { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            row.forEach { minutes ->
+                                FilterChip(
+                                    selected = pauseReminderMinutes == minutes,
+                                    onClick = { pauseReminderMinutes = minutes },
+                                    modifier = Modifier.weight(1f)
+                                        .testTag("pause_alert_minutes_$minutes"),
+                                    label = { Text("${minutes}m") },
+                                )
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { choosePauseWarning("remind") },
+                        modifier = Modifier.fillMaxWidth()
+                            .testTag("pause_alert_remind"),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, Color.White),
+                    ) { Text("Stay paused · remind in ${pauseReminderMinutes}m") }
+                    OutlinedButton(
+                        onClick = { choosePauseWarning("silence") },
+                        modifier = Modifier.fillMaxWidth()
+                            .testTag("pause_alert_no_reminder"),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.White),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, Color.White),
+                    ) { Text("Stay paused · no alerts") }
                 }
             },
+            confirmButton = {},
         )
     }
 
