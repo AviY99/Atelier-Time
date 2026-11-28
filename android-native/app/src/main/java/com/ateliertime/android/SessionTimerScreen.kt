@@ -439,11 +439,17 @@ fun SessionTimerScreen(
                         "next" -> "Next immediately skips the remainder of the current " +
                             "phase and enters the next one. It is rejected if the " +
                             "approved fixed finish cannot be preserved."
-                        "repeat" -> "Repeat the immediately previous Session/Break for its " +
-                            "FULL original length, not just unused Next time. " +
-                            "The current phase will be entered again after the replay. " +
-                            "Time is compensated from the remaining final regular Sessions " +
-                            "if possible. Saved Classes and past real activity are unchanged."
+                        "repeat" -> if (chosenRepeat?.kind == PhaseKind.PREPARATION) {
+                            "Repeat the full 5-second preparation, then return to " +
+                                "the current Session. The Class finish stays fixed. " +
+                                "The repeat is rejected if compensation cannot fit."
+                        } else {
+                            "Repeat the previous Session/Break for its FULL original " +
+                                "length. When this is an opening-group Session, " +
+                                "its 5-second preparation follows again. " +
+                                "Past real activity stays recorded and the fixed " +
+                                "Class finish is preserved where feasible."
+                        }
                         else -> "Restart the CURRENT Session/Break for its FULL length. " +
                             "Actual time already worked remains part of the 25/5 safety " +
                             "calculation. Future Sessions compensate where feasible."
