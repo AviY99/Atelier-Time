@@ -623,8 +623,10 @@ fun AtelierAboutPanel() {
 
 private const val ATELIER_PRIVACY_POLICY_URL = "https://aviy99.github.io/Atelier-Time/privacy-policy.html"
 private const val ATELIER_INSTAGRAM_URL = "https://www.instagram.com/aviyosfan/"
-// Future switch: when the actual Google Play listing is public, replace the
-// Instagram link in shareAtelierTimeOnWhatsApp with the verified store URL.
+// The Google Play package name is fixed; the details link points to the app's
+// listing, currently accessible only to eligible testers until public rollout.
+private const val ATELIER_GOOGLE_PLAY_URL =
+    "https://play.google.com/store/apps/details?id=com.ateliertime.android"
 
 /**
  * Both links now lead to real external HTTPS destinations. The policy is
@@ -777,12 +779,14 @@ private fun rememberTransparentVitruvianArtwork(): androidx.compose.ui.graphics.
 }
 
 private fun shareAtelierTimeOnWhatsApp(context: Context) {
-    // D-133: the Play listing does not exist yet; share the user's Instagram.
-    // WhatsApp documents wa.me/?text= for contact-selection with a draft.
+    // D162: share Atelier Time's Google Play listing, never the developer's
+    // unrelated Instagram profile. Before Production public availability,
+    // only eligible testers may access the Play listing.
+    // WhatsApp wa.me/?text= opens a draft for a recipient chosen by the user.
     // No network call is made by Atelier Time itself and nothing is sent
     // until the user chooses a recipient and confirms in WhatsApp.
     val text = "Atelier Time — an art studio timer for artists\n" +
-        "Follow the developer on Instagram:\n$ATELIER_INSTAGRAM_URL"
+        "Google Play:\n$ATELIER_GOOGLE_PLAY_URL"
     val link = android.net.Uri.parse(
         "https://wa.me/?text=" + android.net.Uri.encode(text),
     )
@@ -843,7 +847,7 @@ private fun AtelierAboutWhatsAppShareCard() {
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "For now, share the developer's Instagram link.",
+                        "Share the Google Play link (tester access may be required).",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
