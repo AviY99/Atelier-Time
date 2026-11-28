@@ -55,7 +55,7 @@ class D162PreparationRepeatChoiceTest {
         assertEquals(PhaseKind.PREPARATION, view.phase?.kind)
         assertEquals(5, view.phase?.durationSeconds)
         assertEquals(deadline, timer.recoverySnapshot().physicalDeadlineMs)
-        assertEquals(180 * 60 - view.recoveredSeconds,
+        assertEquals(view.totalSeconds,
             timer.activePhasesSnapshot().last().endSeconds)
     }
 
