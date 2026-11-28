@@ -48,6 +48,7 @@ import com.ateliertime.domain.DesignClock
 import com.ateliertime.domain.DesignMode
 import com.ateliertime.domain.DesignPalette
 import com.ateliertime.domain.DesignPreferences
+import com.ateliertime.domain.AtelierShareContent
 import kotlin.math.roundToInt
 import kotlin.math.cos
 import kotlin.math.sin
@@ -623,10 +624,6 @@ fun AtelierAboutPanel() {
 
 private const val ATELIER_PRIVACY_POLICY_URL = "https://aviy99.github.io/Atelier-Time/privacy-policy.html"
 private const val ATELIER_INSTAGRAM_URL = "https://www.instagram.com/aviyosfan/"
-// The Google Play package name is fixed; the details link points to the app's
-// listing, currently accessible only to eligible testers until public rollout.
-private const val ATELIER_GOOGLE_PLAY_URL =
-    "https://play.google.com/store/apps/details?id=com.ateliertime.android"
 
 /**
  * Both links now lead to real external HTTPS destinations. The policy is
@@ -779,14 +776,10 @@ private fun rememberTransparentVitruvianArtwork(): androidx.compose.ui.graphics.
 }
 
 private fun shareAtelierTimeOnWhatsApp(context: Context) {
-    // D162: share Atelier Time's Google Play listing, never the developer's
-    // unrelated Instagram profile. Before Production public availability,
-    // only eligible testers may access the Play listing.
-    // WhatsApp wa.me/?text= opens a draft for a recipient chosen by the user.
-    // No network call is made by Atelier Time itself and nothing is sent
-    // until the user chooses a recipient and confirms in WhatsApp.
-    val text = "Atelier Time — an art studio timer for artists\n" +
-        "Google Play:\n$ATELIER_GOOGLE_PLAY_URL"
+    // D163: owner-supplied Google Play internal-test opt-in link, not the
+    // public Store-details URL (which is not yet publicly available).
+    // WhatsApp opens an unsent draft; a recipient must be eligible for testing.
+    val text = AtelierShareContent.whatsappMessage()
     val link = android.net.Uri.parse(
         "https://wa.me/?text=" + android.net.Uri.encode(text),
     )
@@ -847,7 +840,7 @@ private fun AtelierAboutWhatsAppShareCard() {
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "Share the Google Play link (tester access may be required).",
+                        "Invite eligible testers via the Google Play internal test link.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
