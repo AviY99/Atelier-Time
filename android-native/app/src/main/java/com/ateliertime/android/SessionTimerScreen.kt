@@ -46,11 +46,12 @@ fun SessionTimerScreen(
     eventHistory: List<String>,
     onPauseResume: () -> Unit,
     onRestartSession: (Boolean) -> Unit,
-    onRepeatLast: (Boolean) -> Unit,
+    onRepeatLast: (String?, Boolean) -> Unit,
     onNextPhase: () -> Unit,
     onExit: () -> Unit,
 ) {
     var confirmation by remember { mutableStateOf<String?>(null) }
+    var selectedRepeatPhaseId by remember { mutableStateOf<String?>(null) }
     var accept25RestWarning by remember { mutableStateOf(false) }
     // Contextual help keeps the Timer compact on a phone. Nothing is hidden
     // from screen-reader users because each action has its own Help control.
@@ -87,7 +88,18 @@ fun SessionTimerScreen(
         label = "solidTahiniPhaseProgress",
     )
     val restartTitle = if (isBreak) "Restart break" else "Restart session"
-    val lastTarget = timer.repeatLastTarget()
+    val repeatTargets = timer.repeatLastTargets()
+    val lastTarget = repeatTargets.firstOrNull()
+    // A preparation interval is one next phase, but it should be shown
+    // together with the Session that follows, not as a separate destination.
+    val nextPreparation = view.nextPhase?.takeIf {
+        it.kind == PhaseKind.PREPARATION
+    }
+    val afterPreparation = nextPreparation?.let { prep ->
+        val scheduled = timer.activePhasesSnapshot()
+        val position = scheduled.indexOfFirst { it.id == prep.id }
+        scheduled.getOrNull(position + 1)?.takeIf { it.kind == PhaseKind.POSE }
+    }
     fun phaseLabel(phase: SchedulePhase?): String =
         PhaseDisplayNames.title(phase, session.rules)
     val trueClassLengthSeconds = run {
@@ -247,8 +259,19 @@ fun SessionTimerScreen(
                         modifier = Modifier.fillMaxWidth().height(8.dp),
                     )
                 }
-                Text("Next: " + phaseLabel(view.nextPhase) +
-                    (view.nextPhase?.let { " (" + formatTime(it.durationSeconds) + ")" } ?: ""))
+                if (nextPreparation != null && afterPreparation != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text("Next: " + phaseLabel(nextPreparation) +
+                            " (" + formatTime(nextPreparation.durationSeconds) + ")")
+                        Text("Then: " + phaseLabel(afterPreparation) +
+                            " (" + formatTime(afterPreparation.durationSeconds) + ")")
+                    }
+                } else {
+                    Text("Next: " + phaseLabel(view.nextPhase) +
+                        (view.nextPhase?.let {
+                            " (" + formatTime(it.durationSeconds) + ")"
+                        } ?: ""))
+                }
             }
             }
         }
@@ -302,6 +325,9 @@ fun SessionTimerScreen(
                             label = "Repeat\nLast",
                             onClick = {
                                 accept25RestWarning = false
+                                selectedRepeatPhaseId =
+                                    if (repeatTargets.size == 1) repeatTargets.first().id
+                                    else null
                                 confirmation = "repeat"
                             },
                             enabled = underway && lastTarget != null,
@@ -374,9 +400,15 @@ fun SessionTimerScreen(
 
     val choice = confirmation
     if (choice != null) {
+        val chosenRepeat = repeatTargets.firstOrNull {
+            it.id == selectedRepeatPhaseId
+        }
+        val requiresRepeatChoice = choice == "repeat" && repeatTargets.size > 1
         val restWarning = when (choice) {
             "restart" -> timer.restartCurrentRequiresRestWarning()
-            "repeat" -> timer.repeatLastRequiresRestWarning()
+            "repeat" -> chosenRepeat?.let {
+                timer.repeatLastRequiresRestWarning(it.id)
+            } ?: false
             else -> false
         }
         AlertDialog(
@@ -384,10 +416,18 @@ fun SessionTimerScreen(
             title = {
                 Text(when (choice) {
                     "exit" -> "End class and return?"
-                    "next" -> "Skip to " +
+                    "next" -> if (nextPreparation != null &&
+                        afterPreparation != null) {
+                        "Skip to preparation (" +
+                            formatTime(nextPreparation.durationSeconds) + ")?\n" +
+                            "Then " + phaseLabel(afterPreparation) +
+                            " (" + formatTime(afterPreparation.durationSeconds) + ")"
+                    } else "Skip to " +
                         (view.nextPhase?.let(::phaseLabel) ?: "Class end") + "?"
-                    "repeat" -> "Repeat previous " +
-                        (lastTarget?.let(::phaseLabel) ?: "phase") + " in full?"
+                    "repeat" -> if (requiresRepeatChoice)
+                        "Repeat Last — choose what to repeat"
+                    else "Repeat previous " +
+                        (chosenRepeat?.let(::phaseLabel) ?: "phase") + " in full?"
                     else -> "Restart current " + (if (isBreak) "break?" else "session?")
                 })
             },
@@ -408,6 +448,36 @@ fun SessionTimerScreen(
                             "Actual time already worked remains part of the 25/5 safety " +
                             "calculation. Future Sessions compensate where feasible."
                     })
+                    if (requiresRepeatChoice) {
+                        Text("Would you like to repeat the 5-second preparation " +
+                            "or the previous Session?")
+                        repeatTargets.forEach { target ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(
+                                    selected = selectedRepeatPhaseId == target.id,
+                                    onClick = {
+                                        selectedRepeatPhaseId = target.id
+                                        accept25RestWarning = false
+                                    },
+                                    modifier = Modifier.testTag(
+                                        if (target.kind == PhaseKind.PREPARATION)
+                                            "repeat_last_choose_preparation"
+                                        else "repeat_last_choose_previous_session"
+                                    ),
+                                )
+                                Text(
+                                    if (target.kind == PhaseKind.PREPARATION)
+                                        "Preparation — 00:05"
+                                    else phaseLabel(target) + " — " +
+                                        formatTime(target.durationSeconds),
+                                )
+                            }
+                        }
+                        Text("Repeating the previous Session also includes its " +
+                            "5-second preparation afterward. The approved Class " +
+                            "finish remains fixed; an impossible repeat is rejected.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     if (restWarning) {
                         Text(
                             "25/5 REST WARNING: this full repeat would exceed 25 " +
@@ -431,13 +501,14 @@ fun SessionTimerScreen(
             confirmButton = {
                 AtelierTextButton(
                     colors = atelierTextColors(),
-                    enabled = !restWarning || accept25RestWarning,
+                    enabled = (!requiresRepeatChoice || chosenRepeat != null) &&
+                        (!restWarning || accept25RestWarning),
                     onClick = {
                         confirmation = null
                         when (choice) {
                             "exit" -> onExit()
                             "next" -> onNextPhase()
-                            "repeat" -> onRepeatLast(accept25RestWarning)
+                            "repeat" -> onRepeatLast(chosenRepeat?.id, accept25RestWarning)
                             else -> onRestartSession(accept25RestWarning)
                         }
                         accept25RestWarning = false
