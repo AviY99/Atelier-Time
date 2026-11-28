@@ -1,6 +1,19 @@
 # D162 — Next preparation summary, Repeat Last choice, WhatsApp share target (2026-11-28)
 
-**Status:** User reports D161 works on Samsung; these new D162 enhancements are committed in **a separate DEV branch**, **NOT yet compiled or Samsung-tested**. **Do not mark Stable20/Stable21 or a Play release without explicit acceptance.**
+**Status (2026-11-28): D162/Code56 Samsung local BUILD PASSED and 348/348 JVM tests PASSED (0 failures/errors/skips); AndroidTest COMPILED BUT NOT EXECUTED. DEV APK available in Downloads. Installation, functional on-device QA and user acceptance still pending. Do not mark Stable20/Stable21 or a Play release.**
+
+## 2026-11-28 18:43 (Asia/Jerusalem) — corrected D162 Samsung BUILD PASS
+
+The user supplied a Samsung terminal screenshot proving the corrected D162/Code56 guarded script succeeded after the old D146 AndroidTest lambda signature was fixed. Exact reported outcomes:
+- `D162 JVM ACTUAL: tests=348 failures=0 errors=0 skipped=0`.
+- D158 background notification tests 8/8 PASS; all five D161 suites PASS (5 + 2 + 4 + 4 + 2); D162 preparation repeat-choice tests 5/5 PASS.
+- `D162 FULL JVM PASS`, `D162 SPLASH HASH PASS`, `D162 LOCAL BUILD PASS`.
+- Output APK: `/storage/emulated/0/Download/Atelier-Time-D162-Code56-DEV-QA.apk`.
+- Build log: `/storage/emulated/0/Download/Atelier-Time-D162-Code56-QA-20261128-183626.log`.
+- **AndroidTest COMPILED, NOT EXECUTED; no APK auto-install, no AAB or Google Play upload.**
+- Debug application ID `com.ateliertime.android.dev` is separate from the installed Play package `com.ateliertime.android`.
+
+**NEXT:** install the DEV APK **over existing D161 DEV** (do not uninstall/clear data), then check exact Next two-line Preparation+Session, both Repeat Last choices and physical finish, and WhatsApp draft containing the Play URL instead of Instagram. Report user results before accepting a new stable checkpoint.
 
 ## User feedback after D161 phone testing
 
