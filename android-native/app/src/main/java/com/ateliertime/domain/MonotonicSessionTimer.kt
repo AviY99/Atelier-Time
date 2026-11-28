@@ -396,26 +396,45 @@ class MonotonicSessionTimer(
         return work + target.durationSeconds.toLong() > 25L * SECONDS_PER_MINUTE
     }
 
-    /** The actual previous phase in the runtime schedule, never an Undo-Next remainder. */
-    fun repeatLastTarget(): SchedulePhase? {
-        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED) return null
-        val current = view().phase ?: return null
-        // No replay of a Special Break, and no rewind across one currently running.
+    /**
+     * Repeat Last may select either the 5-second preparation immediately
+     * before the active opening Session OR that group's preceding work Session.
+     * Choosing the work Session naturally enters preparation again afterward.
+     * Other phases retain the old one-choice Repeat Last behavior.
+     */
+    fun repeatLastTargets(): List<SchedulePhase> {
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED) return emptyList()
+        val current = view().phase ?: return emptyList()
         if (current.kind == PhaseKind.SPECIAL_BREAK ||
             current.kind == PhaseKind.SUMMARY ||
-            repeatLockedPhaseId == current.id) return null
+            repeatLockedPhaseId == current.id) return emptyList()
         val index = activePhases.indexOfFirst { it.id == current.id }
-        val target = activePhases.getOrNull(index - 1) ?: return null
-        return target.takeIf {
-            it.kind == PhaseKind.POSE || it.kind == PhaseKind.SHORT_BREAK
+        val previous = activePhases.getOrNull(index - 1) ?: return emptyList()
+        if (current.kind == PhaseKind.POSE && current.poseSource == PoseSource.OPENING &&
+            previous.kind == PhaseKind.PREPARATION &&
+            previous.openingGroupId == current.openingGroupId) {
+            val priorSession = activePhases.getOrNull(index - 2)
+            return if (priorSession?.kind == PhaseKind.POSE &&
+                priorSession.poseSource == PoseSource.OPENING &&
+                priorSession.openingGroupId == current.openingGroupId) {
+                listOf(previous, priorSession)
+            } else listOf(previous)
         }
+        return listOfNotNull(previous.takeIf {
+            it.kind == PhaseKind.POSE || it.kind == PhaseKind.SHORT_BREAK
+        })
     }
+
+    /** Backwards-compatible single-target accessor; first is the nearest phase. */
+    fun repeatLastTarget(): SchedulePhase? = repeatLastTargets().firstOrNull()
 
     fun restartCurrentRequiresRestWarning(): Boolean =
         view().phase?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
 
-    fun repeatLastRequiresRestWarning(): Boolean =
-        repeatLastTarget()?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
+    fun repeatLastRequiresRestWarning(targetPhaseId: String? = null): Boolean =
+        repeatLastTargets().firstOrNull {
+            targetPhaseId == null || it.id == targetPhaseId
+        }?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
 
     /**
      * Replay the previous Session/Break IN FULL. This deliberately repeats the
@@ -430,10 +449,12 @@ class MonotonicSessionTimer(
      */
     fun repeatLastFullKeepingEndTime(
         acknowledgeRestWarning: Boolean = false,
+        targetPhaseId: String? = null,
     ): TimerView {
         val current = view().phase ?: error("No current Session or Break.")
-        val target = repeatLastTarget()
-            ?: error("There is no previous Session or Break to repeat.")
+        val target = repeatLastTargets().firstOrNull {
+            targetPhaseId == null || it.id == targetPhaseId
+        } ?: error("There is no eligible previous Session/Preparation/Break to repeat.")
         check(!needsRestWarningBeforeFullAttempt(target) || acknowledgeRestWarning) {
             "25/5 rest warning: repeat would exceed 25 accumulated work minutes " +
                 "without a real 5-minute break. Explicit confirmation required."
