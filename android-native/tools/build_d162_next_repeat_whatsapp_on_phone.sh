@@ -4,9 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { echo "STOP: $*" >&2; exit 2; }
 [[ "$(git branch --show-current)" == "dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28" ]] ||
-  fail "Wrong branch: switch to the dedicated D161 development branch."
+  fail "Wrong branch: switch to the dedicated D162 development branch."
 [[ "$(git rev-parse HEAD:android-native/app 2>/dev/null || true)" == "c1be0b51a597084c2677aba1363cd6a5c05e6621" ]] ||
-  fail "App source changed since D161 QA script was prepared; review before build."
+  fail "App source changed since D162 QA script was prepared; review before build."
 for line in 'versionCode = 56' 'versionName = "D-162"' 'applicationIdSuffix = ".dev"'             'targetSdk = 36' 'compileSdk = 36'; do
   grep -Fq "$line" app/build.gradle.kts || fail "Missing version/package guard: $line"
 done
@@ -18,8 +18,12 @@ for test in D161PreparationInEditorTimelineTest D161PauseWarningTrackerTest     
   [[ -s "app/src/test/java/com/ateliertime/domain/$test.kt" ]] ||
     fail "Missing regression test: $test"
 done
-for check in 'repeat_last_choose_preparation' 'repeat_last_choose_previous_session' 'PhaseKind.PREPARATION' 'classCheckpointStore?.write'              'pause_over_one_minute_red_warning'              'run_interrupted_class_recovery_dialog'              'saveActiveClassCheckpoint()'; do
-  grep -Fq "$check" "$root/android/SessionEditorScreen.kt"     "$root/domain/ScheduleEngine.kt" || fail "Missing D161 integration: $check"
+for check in 'PhaseKind.PREPARATION' 'classCheckpointStore?.write'              'pause_over_one_minute_red_warning'              'run_interrupted_class_recovery_dialog'              'saveActiveClassCheckpoint()'; do
+  grep -Fq "$check" "$root/android/SessionEditorScreen.kt"     "$root/domain/ScheduleEngine.kt" || fail "Missing D161/D162 integration: $check"
+done
+for check in 'repeat_last_choose_preparation'              'repeat_last_choose_previous_session'              'Then: ' 'Repeat Last — choose what to repeat'; do
+  grep -Fq "$check" "$root/android/SessionTimerScreen.kt" ||
+    fail "Missing D162 Next/Repeat UI: $check"
 done
 grep -Fq 'ATELIER_GOOGLE_PLAY_URL' "$root/android/AtelierDesign.kt" ||
   fail "WhatsApp sharing has not been updated to Play listing."
