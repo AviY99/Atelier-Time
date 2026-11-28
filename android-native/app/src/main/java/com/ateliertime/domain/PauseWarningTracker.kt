@@ -1,9 +1,13 @@
 package com.ateliertime.domain
 
 /**
- * D161: independent, monotonic Pause warnings. Each Pause episode may alarm
- * once, from strictly after its first full minute until the user closes it.
- * This policy deliberately owns neither a clock nor Android audio.
+ * Each Class / Free Pause episode has an independent audible warning.
+ * First warning: STRICTLY more than 60 seconds after Pause.
+ * Snooze: exactly N minutes from the user's acknowledgement.
+ * "No reminder" silences this Pause episode, not future episodes.
+ *
+ * The caller owns Android beeping and the warning dialog; the alarm must
+ * continue while the red dialog is shown and stop on a user action.
  */
 data class PauseWarningState(
     val classWarning: Boolean = false,
@@ -13,50 +17,75 @@ data class PauseWarningState(
 }
 
 class PauseWarningTracker {
-    private var classPausedAtMs: Long? = null
-    private var freePausedAtMs: Long? = null
-    private var classAcknowledged = false
-    private var freeAcknowledged = false
-    private val thresholdMs = 60_000L
+    companion object {
+        val REMINDER_MINUTES = listOf(1, 2, 5, 10, 15, 20)
+        private const val FIRST_ALARM_MS = 60_001L
+    }
+
+    private data class PauseEpisode(
+        var pausedAtMs: Long? = null,
+        var nextAlarmAtMs: Long? = null,
+        var silenced: Boolean = false,
+    ) {
+        fun update(paused: Boolean, nowMs: Long): Boolean {
+            if (!paused) {
+                pausedAtMs = null
+                nextAlarmAtMs = null
+                silenced = false
+                return false
+            }
+            if (pausedAtMs == null) {
+                pausedAtMs = nowMs
+                nextAlarmAtMs = nowMs + FIRST_ALARM_MS
+                silenced = false
+            }
+            return !silenced && nextAlarmAtMs?.let { nowMs >= it } == true
+        }
+
+        fun dismiss() {
+            silenced = true
+            nextAlarmAtMs = null
+        }
+
+        fun snooze(nowMs: Long, minutes: Int) {
+            silenced = false
+            nextAlarmAtMs = nowMs + minutes.toLong() * 60_000L
+        }
+    }
+
+    private val classEpisode = PauseEpisode()
+    private val freeEpisode = PauseEpisode()
 
     fun observe(
         classPaused: Boolean,
         freePaused: Boolean,
         nowMonotonicMs: Long,
-    ): PauseWarningState {
-        if (!classPaused) {
-            classPausedAtMs = null
-            classAcknowledged = false
-        } else if (classPausedAtMs == null) {
-            classPausedAtMs = nowMonotonicMs
-        }
-        if (!freePaused) {
-            freePausedAtMs = null
-            freeAcknowledged = false
-        } else if (freePausedAtMs == null) {
-            freePausedAtMs = nowMonotonicMs
-        }
-        val classDue = classPausedAtMs?.let { nowMonotonicMs - it > thresholdMs }
-            ?: false
-        val freeDue = freePausedAtMs?.let { nowMonotonicMs - it > thresholdMs }
-            ?: false
-        return PauseWarningState(
-            classWarning = classDue && !classAcknowledged,
-            freeWarning = freeDue && !freeAcknowledged,
-        )
-    }
+    ): PauseWarningState = PauseWarningState(
+        classWarning = classEpisode.update(classPaused, nowMonotonicMs),
+        freeWarning = freeEpisode.update(freePaused, nowMonotonicMs),
+    )
 
-    /** Dismiss EVERY currently sounding warning, without resuming its clock. */
+    /** Choose "Pause without reminders" for currently alerted timers only. */
     fun dismissVisible(state: PauseWarningState) {
-        if (state.classWarning) classAcknowledged = true
-        if (state.freeWarning) freeAcknowledged = true
+        if (state.classWarning) classEpisode.dismiss()
+        if (state.freeWarning) freeEpisode.dismiss()
     }
 
-    /** App teardown must silence UI/audio without falsely resuming timers. */
+    /** Choose "Pause + reminder" (timer remains paused); reset delay from now. */
+    fun snoozeVisible(
+        state: PauseWarningState,
+        minutes: Int,
+        nowMonotonicMs: Long,
+    ) {
+        require(minutes in REMINDER_MINUTES) {
+            "Choose a reminder interval of 1, 2, 5, 10, 15 or 20 minutes."
+        }
+        if (state.classWarning) classEpisode.snooze(nowMonotonicMs, minutes)
+        if (state.freeWarning) freeEpisode.snooze(nowMonotonicMs, minutes)
+    }
+
     fun reset() {
-        classPausedAtMs = null
-        freePausedAtMs = null
-        classAcknowledged = false
-        freeAcknowledged = false
+        classEpisode.update(false, 0L)
+        freeEpisode.update(false, 0L)
     }
 }
