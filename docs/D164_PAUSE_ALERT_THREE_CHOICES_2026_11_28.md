@@ -1,7 +1,11 @@
 # D164 — Compact red Pause warning with three explicit choices
 
 **Request:** User confirmed D163 works on Samsung, but the red Pause warning modal has too much text. Replace it with a compact red dialog offering exactly three actions.  
-**Status (2026-11-28): SAMSUNG D164/Code58 LOCAL BUILD PASS, 360/360 JVM PASS, splash hash PASS, AndroidTest COMPILED ONLY (NOT executed). DEV APK created; in-place installation, real dialog/audio QA and user acceptance still pending. Not stable or Google Play production.**
+**CURRENT STATUS (2026-11-28): USER-ACCEPTED AS STABLE20 D-164 / Code58 after Samsung functional QA. Source snapshot frozen by project convention at commit `6791358a237af48cdedf82506e2153c3798377c7` on `stable/android-d164-qa20-user-accepted`. 360/360 JVM PASS, splash hash PASS; AndroidTest COMPILED, NOT executed. Google Play Internal Testing remains earlier Stable19/Code54; no Stable20 AAB/upload or public release.**
+
+## Final user acceptance and stable checkpoint — 2026-11-28
+
+After running and installing D164 DEV and checking the requested changes, user declared: **"הכל עובד ! זוהי גרסה יציבה חדשה"**. Stable20 source was frozen on [`stable/android-d164-qa20-user-accepted`](https://github.com/AviY99/Atelier-Time/tree/stable/android-d164-qa20-user-accepted), exact commit `6791358a237af48cdedf82506e2153c3798377c7`, Android app tree `a44b34f8b9833473d12476f6c2cf11ba255067b8`. Treat earlier “device acceptance pending” statements below as historic stage statuses only. Formal [Stable20 user acceptance certificate](STABLE20_D164_USER_ACCEPTANCE_2026_11_28.md) and [current Stable20 handoff](HANDOFF_CURRENT_STABLE20_TO_GOOGLE_PLAY_2026_11_28.md). No changes to stable branches, signed artifacts or Google Play.
 
 ## 2026-11-28 20:04 — Samsung build verified by user screenshot
 
