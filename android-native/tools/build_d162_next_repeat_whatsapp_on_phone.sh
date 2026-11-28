@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 fail() { echo "STOP: $*" >&2; exit 2; }
 [[ "$(git branch --show-current)" == "dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28" ]] ||
   fail "Wrong branch: switch to the dedicated D162 development branch."
-[[ "$(git rev-parse HEAD:android-native/app 2>/dev/null || true)" == "b92f196c2d1a2d33892f4d55cf0a39110208f050" ]] ||
+[[ "$(git rev-parse HEAD:android-native/app 2>/dev/null || true)" == "5f4d3ce24d3e71e873d7d3b2260497136fd39069" ]] ||
   fail "App source changed since D162 QA script was prepared; review before build."
 for line in 'versionCode = 56' 'versionName = "D-162"' 'applicationIdSuffix = ".dev"'             'targetSdk = 36' 'compileSdk = 36'; do
   grep -Fq "$line" app/build.gradle.kts || fail "Missing version/package guard: $line"
