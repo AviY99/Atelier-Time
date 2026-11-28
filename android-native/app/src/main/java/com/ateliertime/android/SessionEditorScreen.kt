@@ -1754,11 +1754,12 @@ fun SessionEditorScreen(
                                 TimerTick(updated, cue)
                             }
                         },
-                        onRepeatLast = { restAcknowledged ->
-                            // No premature end-of-phase melody: repeat's cue will play
-                            // when the replay actually finishes in the normal ticker.
+                        onRepeatLast = { selectedPhaseId, restAcknowledged ->
+                            // Choice is validated in the domain; fixed finish and
+                            // 25/5 checks apply to the selected Session or prep.
                             runTimedCue(repeatedPrevious = true) {
-                                TimerTick(timer.repeatLastFullKeepingEndTime(restAcknowledged))
+                                TimerTick(timer.repeatLastFullKeepingEndTime(
+                                    restAcknowledged, selectedPhaseId))
                             }
                         },
                         onNextPhase = {
