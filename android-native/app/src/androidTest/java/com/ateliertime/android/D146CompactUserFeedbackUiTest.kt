@@ -54,7 +54,7 @@ class D146CompactUserFeedbackUiTest {
                         eventHistory = emptyList(),
                         onPauseResume = {},
                         onRestartSession = {},
-                        onRepeatLast = {},
+                        onRepeatLast = { _, _ -> },
                         onNextPhase = {},
                         onExit = {},
                     )
