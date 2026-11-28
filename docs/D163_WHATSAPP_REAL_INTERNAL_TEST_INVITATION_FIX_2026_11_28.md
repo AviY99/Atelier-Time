@@ -1,7 +1,18 @@
 # D163 — WhatsApp share: owner-provided Google Play internal testing invitation
 
 **Date:** 2026-11-28 (Asia/Jerusalem)
-**Status:** DEV source committed; **NOT YET BUILT OR TESTED ON SAMSUNG**, not user-accepted Stable20 and not Play-released. The user reports D162 otherwise works on the Samsung device.
+**Status (2026-11-28 19:31 Asia/Jerusalem): local Samsung DEV build PASSED; 352/352 JVM tests PASS, 0 failures/errors/skips; splash SHA PASS; AndroidTest COMPILED ONLY, NOT EXECUTED. D163 APK created but device installation and WhatsApp recipient test remain PENDING. No new Stable or Play release.**
+
+## 2026-11-28 19:31 — Samsung build evidence
+
+Owner's Samsung Code on the Go terminal screenshot confirms:
+- `D163 JVM ACTUAL: tests=352 failures=0 errors=0 skipped=0`;
+- all displayed D158 background, five D161 suites, D162 preparation/repeat, and D163 WhatsApp URL suites pass (D163 4/4 PASS);
+- `D163 FULL JVM PASS`; `D163 SPLASH HASH PASS`; `D163 LOCAL BUILD PASS`;
+- produced `/storage/emulated/0/Download/Atelier-Time-D163-Code57-DEV-QA.apk`;
+- build log `/storage/emulated/0/Download/Atelier-Time-D163-Code57-QA-20261128-193028.log`;
+- `AndroidTest COMPILED, NOT EXECUTED`, no automatic install/signing/AAB/Play upload.
+- **NEXT:** owner installs Code57 DEV in-place over D162 DEV, then verifies About → WhatsApp draft contains `https://play.google.com/apps/internaltest/4701316454174169620` and asks an authorized tester to check the opt-in destination. This image confirms build output, not real WhatsApp routing or public Play eligibility.
 
 ## Verified user report
 
