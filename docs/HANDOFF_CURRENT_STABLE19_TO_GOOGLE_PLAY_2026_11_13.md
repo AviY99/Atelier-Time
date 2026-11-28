@@ -1,3 +1,5 @@
+> **SUPERSEDED FOR NEW DEVELOPMENT — 2026-11-28.** Newest user-accepted source is **Stable20 / D-164 / Code58**, frozen at `6791358a237af48cdedf82506e2153c3798377c7` on `stable/android-d164-qa20-user-accepted`. **[Read current Stable20 handoff](HANDOFF_CURRENT_STABLE20_TO_GOOGLE_PLAY_2026_11_28.md)** and [Stable20 user acceptance](STABLE20_D164_USER_ACCEPTANCE_2026_11_28.md). This Stable19 document remains authoritative only for the prior **signed Google Play Internal Testing Code54** and its historical Production readiness batches. **Stable20 was device-accepted, NOT Play-uploaded or publicly released.**
+
 # CURRENT AUTHORITATIVE HANDOFF — Atelier Time Stable 19 / D-160 / Code 54 — Internal Testing published and device-updated
 
 **Updated:** 2026-11-15 (Asia/Jerusalem), after user-authorized Production preparation Batch A documentation. Original rollout and device QA occurred on 2026-11-13. **This is the latest authoritative handoff and supersedes earlier Stable18 and earlier Stable19 preparation status.** Read this before any code/Play task. Earlier "signed AAB not built", "not uploaded" and "Stable17 is on Play" descriptions are historical.
