@@ -1,9 +1,21 @@
 # D161 — Implementation status and Samsung QA gate (2026-11-26)
 
-**STATUS: SOURCE IMPLEMENTED ON A SEPARATE DEVELOPMENT BRANCH; LOCAL SAMSUNG BUILD / REAL JVM EXECUTION / INSTRUMENTATION RUNTIME / USER QA NOT YET VERIFIED. NEVER CLAIM STABLE20 OR PLAY RELEASE.**
+**STATUS: SAMSUNG DEV BUILD AND 343/343 JVM TESTS PASSED (USER TERMINAL SCREENSHOT 2026-11-28); ANDROIDTEST COMPILED BUT NOT EXECUTED; ON-DEVICE FUNCTIONAL QA / USER ACCEPTANCE STILL PENDING. NOT STABLE20 OR PLAY RELEASE.**
 
 Development branch: `dev/d161-preparation-pause-recovery-2026-11-24`.
 Original and accepted frozen recovery point: Stable19 / D160 / Code54, `stable/android-d160-qa19-finish-dialog-ui-user-accepted`, commit `55e82d51788062368970cde7e747edc5b7e72bb1`. Original user-installed Play Internal Testing Code54 is untouched. New DEV build metadata on development branch only: **D-161 / versionCode55**, debug application ID `com.ateliertime.android.dev`.
+
+## Nov 28 — Samsung local build SUCCESS; device functional QA still pending
+
+The user provided a **Samsung terminal screenshot** on **2026-11-28** showing successful completion of the exact D161 guarded local DEV builder. Evidence displayed:
+- `D161 JVM ACTUAL: tests=343 failures=0 errors=0 skipped=0`.
+- `D158BackgroundNotificationsTest`: 8 PASS; `D161PreparationInEditorTimelineTest`: 5 PASS; `D161PauseWarningTrackerTest`: 2 PASS; `D161ClassCrashRecoverySnapshotTest`: 4 PASS; `D161ClassCrashRecoveryTest`: 4 PASS; `D161PreparationPresetCompatibilityTest`: 2 PASS.
+- `D161 FULL JVM PASS`; `D161 SPLASH HASH PASS`; `D161 LOCAL BUILD PASS`.
+- APK output `/storage/emulated/0/Download/Atelier-Time-D161-Code55-DEV-QA.apk`.
+- Local build log displayed as `/storage/emulated/0/Download/Atelier-Time-D161-Code55-QA-20261128-145213.log`.
+- `AndroidTest COMPILED, NOT EXECUTED`. No install, AAB signing or Play upload performed by the runner. The debug package `com.ateliertime.android.dev` does **not replace** the installed Play-signed app.
+- The screenshot proves terminal-reported JVM/build/splash checks; does **not** yet prove on-device UI/audio/recovery behavior, APK installation, or instrumentation runtime.
+- **NEXT GATE:** install this DEV APK using Samsung My Files > Downloads (without uninstalling the Play app), then test five-second Editor preview and fixed end, >60s Pause warning with repeating beep until Close (must remain Paused), and Class Run recovery after deliberate unexpected app termination before the original deadline. Further background and dual timer regressions required before declaring Stable20.
 
 ## User-approved requested behavior coded
 
