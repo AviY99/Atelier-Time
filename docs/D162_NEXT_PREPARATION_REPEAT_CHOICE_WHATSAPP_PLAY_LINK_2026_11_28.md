@@ -15,6 +15,18 @@ The user supplied a Samsung terminal screenshot proving the corrected D162/Code5
 
 **NEXT:** install the DEV APK **over existing D161 DEV** (do not uninstall/clear data), then check exact Next two-line Preparation+Session, both Repeat Last choices and physical finish, and WhatsApp draft containing the Play URL instead of Instagram. Report user results before accepting a new stable checkpoint.
 
+## Nov 28 — user QA: all D162 features work EXCEPT WhatsApp recipient cannot open Play URL
+
+User reports **all D162 features work** on phone except the outgoing WhatsApp link. Confirmed outgoing payload:
+```text
+Atelier Time — an art studio timer for artists
+Google Play:
+https://play.google.com/store/apps/details?id=com.ateliertime.android
+```
+The URL structure and package ID are correct, but Google Play Console last confirmed **Internal Testing only**, not publicly available Production. For uninvited recipients, the store listing link will not open an installable app. This is a **distribution/link availability issue**, not failure of the WhatsApp sharing intent or wrong package ID. The developer must obtain the **actual track opt-in link** in Play Console → Test and release → Testing → Internal testing → Testers → How testers join your test. Do not invent a `play.google.com/apps/testing/` or `apps/internaltest/` URL. Internal opt-in still needs authorized testers; **no public access until Production launch**. Once the real opt-in link is furnished, make an explicitly marked **testers-only** WhatsApp share or configurable/appropriate prelaunch share text on a separate DEV revision and QA it. After approved public rollout, use the official production listing URL. No code, AAB or stable branches changed in response to this user report.
+
+**Acceptance status:** D162 timer/Next/Repeat Last behavior reported working by user; **D162 overall NOT fully accepted** because the WhatsApp link does not reach the app for recipients. Freeze working timer behavior; preserve Stable19 and the last accepted DEV build.
+
 ## User feedback after D161 phone testing
 
 1. In the live Class timer, **Next** must NOT show a 5-second preparation phase as a stand-alone destination. Whenever Next enters an opening-group Preparation, show **two lines together**: the 5-second Preparation, then the following group Session (including exact duration and group-aware label). The Next action still enters the actual 5-second Preparation before that Session; time and the strict approved Class end do not change.
