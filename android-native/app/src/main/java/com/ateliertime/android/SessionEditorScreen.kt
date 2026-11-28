@@ -2391,6 +2391,14 @@ fun SessionEditorScreen(
                                     modifier = Modifier.weight(1f)
                                         .testTag("pause_alert_minutes_$minutes"),
                                     label = { Text("${minutes}m") },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = Color.Transparent,
+                                        labelColor = Color.White,
+                                        selectedContainerColor = Color.White,
+                                        selectedLabelColor = Color(0xFF8C201C),
+                                    ),
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp, Color.White),
                                 )
                             }
                         }
