@@ -49,16 +49,11 @@ class ActiveFreeStatusNotification(context: Context) {
             clear()
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED) {
-            clear()
-            return
-        }
-        if (!notifications.areNotificationsEnabled()) {
-            clear()
-            return
-        }
+        // POST_NOTIFICATIONS gates only notification drawer visibility, not
+        // a user-started foreground service (required for background audio focus).
+        val canPost = (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED) && notifications.areNotificationsEnabled()
 
         val snapshot = FreeTimerNotificationFormatter.forActiveFree(view)
         val nowSecond = nowEpochMs / 1000L
@@ -67,6 +62,7 @@ class ActiveFreeStatusNotification(context: Context) {
             // while both Class and Free keep separate notification IDs.
             serviceStarted = ClassNotificationTaskService.startFree(appContext, snapshot)
         }
+        if (!canPost) return
         if (posted && nowSecond == lastPostedSecond &&
             snapshot.title == lastSnapshot?.title &&
             snapshot.summary == lastSnapshot?.summary) return
