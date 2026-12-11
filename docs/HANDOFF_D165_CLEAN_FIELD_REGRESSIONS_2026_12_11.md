@@ -26,3 +26,7 @@ git switch -c dev/d165-clean-field-regressions-2026-12-11 --track origin/dev/d16
 bash tools/build_d165_clean_field_regressions_on_phone.sh
 ```
 If local checkout has tracked changes or branch already exists, do not reset or force; inspect first. Stop on any gate failure.
+
+## First actual Samsung QA — 2026-12-11 13:44
+
+Owner screenshot confirms 373 JVM tests completed, one failed: SpecialBreakRebalancerTest.manyNextActionsKeepReplanningFutureAndNeverRepaintPast, IllegalStateException at line 99 (direct nextPhase() without the new consent input). The log excerpt does not expose the exception message; source review indicates the new planned 25/5 gate is the likely cause. The 13 new D165 tests did not appear among failures. No successful build claimed. Updated only that test's call path: read the warning preview, verify rejection with the specific 25/5 message and an unchanged recovery snapshot when consent is withheld, then explicitly consent when required. All existing special-break, elapsed-work and fixed-end assertions preserved. Production source unchanged. Test-fix commit c4e7fa13897608a377262182dc33665b504461d1. Full Samsung retest required; if a different exception occurs, investigate rather than relaxing assertions. No install or Play release.
