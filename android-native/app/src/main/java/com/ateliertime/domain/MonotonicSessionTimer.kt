@@ -564,21 +564,37 @@ class MonotonicSessionTimer(
             }
             val late = insertedAlreadyStarted || (firstFinal != null &&
                 elapsedBeforeRunMs >= firstFinal.startSeconds.toLong() * 1_000L)
-            if (late) check(lastFinal != null && elapsedBeforeRunMs <
-                lastFinal.startSeconds.toLong() * 1_000L) {
-                "The final Session has already begun. Its time cannot be " +
-                    "changed after an interruption."
-            }
             val activeIndex = activePhases.indexOfFirst {
                 elapsedBeforeRunMs < it.endSeconds.toLong() * 1_000L
             }
-            val revised = FinalPairCompensation.reflow(
+            val revised = if (late && lastFinal != null &&
+                activePhases.getOrNull(activeIndex)?.id == lastFinal.id) {
+                // D165: only shorten the UNPERFORMED remainder. The observed
+                // prefix, current phase identity/start and full Summary stay fixed.
+                val total = session.rules.totalSeconds.toLong() - nextLost
+                val delta = total - activePhases.last().endSeconds
+                val newEnd = lastFinal.endSeconds.toLong() + delta
+                require(delta <= 0 && newEnd * 1_000L > elapsedBeforeRunMs &&
+                    newEnd - lastFinal.startSeconds >= SECONDS_PER_MINUTE) {
+                    "Not enough time for the final Session and full Summary. " +
+                        "Resume with a new finish time, or end the Class."
+                }
+                val phases = activePhases.mapIndexed { index, phase ->
+                    when {
+                        index < activeIndex -> phase
+                        index == activeIndex -> phase.copy(endSeconds = newEnd.toInt())
+                        else -> phase.shifted((phase.startSeconds + delta).toInt(),
+                            (phase.endSeconds + delta).toInt())
+                    }
+                }
+                CompensatedTimeline(phases, total.toInt(), nextLost, 0,
+                    phases[activeIndex].durationSeconds)
+            } else FinalPairCompensation.reflow(
                 session, activePhases, nextLost, allowExtraRegular = nextHasOccurred,
                 boundary = budgetBoundary(now, elapsedBeforeRunMs,
                     locked = activeIndex, lastOnly = late,
                     preserveExistingTail = nextHasOccurred,
                     noActiveTailRebuild = true),
-
             )
             // An interruption cannot silently rewrite a completed phase.
             check(activePhases.indices.all { index ->
@@ -595,6 +611,27 @@ class MonotonicSessionTimer(
         runningFromMs = now
         status = TimerStatus.RUNNING
         lastPhaseIndex = phaseIndex((elapsedBeforeRunMs / 1000L).toInt())
+        return view()
+    }
+
+    /** Explicit user-approved fallback: keep the remaining plan, extend the physical
+     * finish by the uncompensated interruption. Never called automatically. */
+    fun resumeWithNewFinish(): TimerView {
+        check(status == TimerStatus.PAUSED || status == TimerStatus.STOPPED)
+        val now = nowMillis()
+        check(now < (physicalDeadlineMs ?: now)) { "Class finish has already passed." }
+        val remaining = activeTotalMs - elapsedBeforeRunMs
+        require(remaining > 0)
+        val previousStart = originalStartMs ?: error("No Class start.")
+        val adjustment = correctionSeconds(now - previousStart - elapsedBeforeRunMs)
+        initialEndCorrectionSeconds = Math.subtractExact(lostSeconds, adjustment)
+        lostMillis = correctionAtCursor(now, elapsedBeforeRunMs)
+        physicalDeadlineMs = Math.addExact(now, remaining)
+        appendPause((now - (suspendedFromMs ?: now)).coerceAtLeast(0L))
+        suspendedFromMs = null
+        runningFromMs = now
+        status = TimerStatus.RUNNING
+        lastPhaseIndex = phaseIndex((elapsedBeforeRunMs / 1_000L).toInt())
         return view()
     }
 
@@ -845,6 +882,7 @@ class MonotonicSessionTimer(
         // Recompute only future automatic Specials by observed + future POSE work.
         val updatedFuture = recenterFutureSpecials(
             revision?.phases ?: activePhases, nextIndex)
+        RuntimeRestSafety.requireNoNewViolation(activePhases, updatedFuture)
         val target = updatedFuture[nextIndex]
         check(updatedFuture.last().endSeconds.toLong() * 1_000L -
                 target.startSeconds.toLong() * 1_000L >= 0L) {
