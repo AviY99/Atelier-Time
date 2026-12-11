@@ -179,4 +179,35 @@ class D165FieldRegressionTest {
         assertTrue("Too few executed operations: $attempts", attempts >= 2000)
         assertTrue("No useful accepted operations", accepted >= 500)
     }
+
+    @Test fun skippingRealBreakNeedsFreshApprovalWhenObservedWorkWouldExceedLimit() {
+        val session = sculpt()
+        var now = 0L
+        val timer = MonotonicSessionTimer(session) { now }
+        timer.start()
+        now = 1500_000L
+        assertEquals(TimerCue.POSE_FINISHED, timer.update().cue)
+        val before = timer.activePhasesSnapshot()
+        val frozen = timer.view()
+        now += 1_000L
+        assertTrue(runCatching { timer.nextPhase() }.exceptionOrNull() is RuntimeRestViolation)
+        assertEquals(before, timer.activePhasesSnapshot())
+        assertEquals(frozen.phase?.id, timer.view().phase?.id)
+        assertEquals(PhaseKind.POSE, timer.nextPhase(acknowledgeRestWarning = true).view.phase?.kind)
+    }
+
+    @Test fun cuesAreOnceOnlyAndDelayedCueSuppressionIsObservable() {
+        var now = 0L
+        val timer = MonotonicSessionTimer(sculpt()) { now }
+        timer.start()
+        now = 1500_000L
+        assertEquals(TimerCue.POSE_FINISHED, timer.update().cue)
+        assertNull(timer.update().cue)
+        now = 1806_000L
+        val late = timer.update()
+        assertNull(late.cue)
+        assertTrue(late.cueSuppressionReason.orEmpty().contains("late"))
+        assertNull(timer.update().cue)
+        assertNull(timer.update().cueSuppressionReason)
+    }
 }
