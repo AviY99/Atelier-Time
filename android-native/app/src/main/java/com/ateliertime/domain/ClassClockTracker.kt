@@ -100,9 +100,10 @@ class ClassClockTracker(
     }
 
     /** Only after explicit user approval of an otherwise impossible Resume. */
-    fun reviseFinishAfterResume(view: TimerView, nowEpochMs: Long): ClassClockTimes {
+    fun reviseFinishAfterResume(view: TimerView, nowEpochMs: Long,
+                                remainingMillis: Long): ClassClockTimes {
         require(view.status == TimerStatus.RUNNING)
-        val remaining = view.totalRemainingSeconds.toLong() * 1_000L
+        val remaining = remainingMillis.coerceAtLeast(0L)
         classDeadline = nowEpochMs + remaining
         classDeadlineMonotonic = monotonicNowMs?.invoke()?.plus(remaining)
         return observe(view, nowEpochMs)
