@@ -52,12 +52,12 @@ internal object RuntimeRestSafety {
                     work += fragment.durationSeconds
                     if (!fragment.observed && work > LIMIT) {
                         val excess = work - LIMIT
-                        violations[fragment.phaseId] = maxOf(violations[fragment.phaseId] ?: 0L, excess)
+                        violations[fragment.id] = maxOf(violations[fragment.id] ?: 0L, excess)
                     }
                 }
                 PhaseKind.SHORT_BREAK, PhaseKind.SPECIAL_BREAK -> {
-                    if (restId != fragment.phaseId) {
-                        restId = fragment.phaseId
+                    if (restId != fragment.id) {
+                        restId = fragment.id
                         restSeconds = 0
                     }
                     restSeconds += fragment.durationSeconds
