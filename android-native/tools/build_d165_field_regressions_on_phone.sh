@@ -95,14 +95,14 @@ for klass, expected in [
   ("D162PreparationRepeatChoiceTest",5),
   ("D163WhatsAppInternalTestLinkTest",4),
   ("D164PauseWarningActionsTest",8),
-  ("D165FieldRegressionTest",6),
+  ("D165FieldRegressionTest",8),
 ]:
     record=classes.get("com.ateliertime.domain."+klass)
     print(klass, record)
     if not record or record["tests"] < expected or any(
         record[k] for k in ("failures","errors","skipped")):
         raise SystemExit("STOP: required regression suite missing/failed: "+klass)
-if counts["tests"] < 366 or any(counts[k] for k in ("failures","errors","skipped")):
+if counts["tests"] < 368 or any(counts[k] for k in ("failures","errors","skipped")):
     raise SystemExit("STOP: full JVM regression tests failed or incomplete.")
 print("D165 FULL JVM PASS")
 PY
