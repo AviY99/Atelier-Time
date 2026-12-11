@@ -225,6 +225,7 @@ fun SessionEditorScreen(
     val soundEnabled = soundSettings.timerSoundsEnabled
     var keepScreenAwake by remember { mutableStateOf(true) }
     var resumeFinishChoice by remember { mutableStateOf(false) }
+    var nextRestApproval by remember { mutableStateOf<String?>(null) }
     val classVolumeControl = remember(context) { ClassVolumeControl(context) }
     // D156: timer volume choices remain in Android until the user changes them.
     // No restore-on-exit/dispose, and Max no longer needs a confirmation.
@@ -958,6 +959,11 @@ fun SessionEditorScreen(
                 playingSession = null
                 activeTab = MainTab.TIMER
             }
+        } catch (error: RuntimeRestViolation) {
+            timerError = error.message
+            if (advancedByNext) nextRestApproval = error.message
+            recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
+                rejectedReason = timerError)
         } catch (error: IllegalArgumentException) {
             timerError = error.message ?: "The final Sessions cannot absorb this change."
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
@@ -2144,7 +2150,7 @@ fun SessionEditorScreen(
                     if (classAlertVolumeMuted) {
                         Text((if (soundSettings.classAlertsUseAlarmVolume)
                             "Alarm" else "Media") + " volume is at zero. Class cues " +
-                            "may be silent until you raise it.",
+                            "will be raised to MAX when this Class starts.",
                             color = atelierErrorTextColor(),
                             style = MaterialTheme.typography.bodySmall)
                     }
@@ -2380,6 +2386,28 @@ fun SessionEditorScreen(
             },
             dismissButton = {
                 AtelierTextButton(colors = atelierTextColors(), onClick = { overwriteTarget = null }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
+    if (nextRestApproval != null && liveTimer != null &&
+        (timerView?.status == TimerStatus.RUNNING || timerView?.status == TimerStatus.PAUSED)) {
+        AlertDialog(
+            onDismissRequest = { nextRestApproval = null },
+            title = { Text("25/5 rest warning") },
+            text = { Text((nextRestApproval ?: "") +
+                "\n\nContinue with a new explicit 25/5 exception? Cancel to retain the current plan.") },
+            confirmButton = {
+                AtelierTextButton(colors = atelierTextColors(), onClick = {
+                    nextRestApproval = null
+                    runCatching { currentReport?.note("25_5_explicit_acknowledgement", "Next only") }
+                    runTimedCue(advancedByNext = true) { liveTimer.nextPhase(true) }
+                }) { Text("Approve exception") }
+            },
+            dismissButton = {
+                AtelierTextButton(colors = atelierTextColors(), onClick = { nextRestApproval = null }) {
                     Text("Cancel")
                 }
             },
