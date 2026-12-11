@@ -226,6 +226,7 @@ fun SessionEditorScreen(
     var keepScreenAwake by remember { mutableStateOf(true) }
     var resumeFinishChoice by remember { mutableStateOf(false) }
     var nextRestApproval by remember { mutableStateOf<String?>(null) }
+    var nextRestApprovalPhase by remember { mutableStateOf<String?>(null) }
     val classVolumeControl = remember(context) { ClassVolumeControl(context) }
     // D156: timer volume choices remain in Android until the user changes them.
     // No restore-on-exit/dispose, and Max no longer needs a confirmation.
@@ -970,7 +971,10 @@ fun SessionEditorScreen(
             }
         } catch (error: RuntimeRestViolation) {
             timerError = error.message
-            if (advancedByNext) nextRestApproval = error.message
+            if (advancedByNext) {
+                nextRestApproval = error.message
+                nextRestApprovalPhase = before?.phase?.id
+            }
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
                 rejectedReason = timerError)
         } catch (error: IllegalArgumentException) {
@@ -2411,8 +2415,13 @@ fun SessionEditorScreen(
             confirmButton = {
                 AtelierTextButton(colors = atelierTextColors(), onClick = {
                     nextRestApproval = null
-                    runCatching { currentReport?.note("25_5_explicit_acknowledgement", "Next only") }
-                    runTimedCue(advancedByNext = true) { liveTimer.nextPhase(true) }
+                    if (liveTimer.view().phase?.id == nextRestApprovalPhase) {
+                        runCatching { currentReport?.note("25_5_explicit_acknowledgement", "Next only") }
+                        runTimedCue(advancedByNext = true) { liveTimer.nextPhase(true) }
+                    } else {
+                        timerError = "The phase changed. Press Next again for a fresh plan."
+                    }
+                    nextRestApprovalPhase = null
                 }) { Text("Approve exception") }
             },
             dismissButton = {
