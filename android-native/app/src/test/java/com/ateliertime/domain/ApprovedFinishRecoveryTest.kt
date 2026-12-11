@@ -183,7 +183,7 @@ class ApprovedFinishRecoveryTest {
         assertEquals(lengths, timer.finalTwoPoseDurations())
     }
 
-    @Test fun pauseAfterFinalSessionStartedCannotRewriteIt() {
+    @Test fun pauseAfterFinalSessionStartedPreservesObservedWorkAndShortensRemainder() {
         val session = approved()
         val final = pair(session).last()
         var monotonic = 0L
@@ -193,13 +193,14 @@ class ApprovedFinishRecoveryTest {
         timer.pause()
         val before = timer.view()
         monotonic += 1_000L
-        try {
-            timer.resume()
-            fail("Do not rewrite already-started final Session.")
-        } catch (_: IllegalStateException) { }
-        assertEquals(TimerStatus.PAUSED, timer.view().status)
-        assertEquals(before.totalSeconds, timer.view().totalSeconds)
-        assertEquals(before.elapsedSeconds, timer.view().elapsedSeconds)
+        val resumed = timer.resume()
+        assertEquals(TimerStatus.RUNNING, resumed.status)
+        assertEquals(before.totalSeconds - 1, resumed.totalSeconds)
+        assertEquals(before.elapsedSeconds, resumed.elapsedSeconds)
+        assertEquals(before.phaseRemainingSeconds - 1, resumed.phaseRemainingSeconds)
+        assertEquals(final.id, resumed.phase?.id)
+        assertEquals(final.startSeconds, resumed.phase?.startSeconds)
+        assertEquals(session.rules.summarySeconds, timer.activePhasesSnapshot().last().durationSeconds)
     }
 
     @Test fun unfinishedClassStillEndsOnApprovedPhysicalClockWhenPauseUnrecoverable() {
