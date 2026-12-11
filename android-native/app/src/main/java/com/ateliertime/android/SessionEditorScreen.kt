@@ -816,6 +816,9 @@ fun SessionEditorScreen(
                     recordClassEvent(if (deadlineReached) "Deadline" else "Automatic",
                         before, tick.view, tick.cue, beforePhases = phasesBefore)
                 }
+                tick.cueSuppressionReason?.let { reason ->
+                    runCatching { currentReport?.note("cue_suppressed", reason + "; " + audioEnvironment()) }
+                }
                 timerView = tick.view
                 classClockTimes = classClockTracker.observe(tick.view, nowEpochMs)
                 if (tick.view.status == TimerStatus.FINISHED && soundEnabled && tick.cue != null)
@@ -2422,7 +2425,6 @@ fun SessionEditorScreen(
 
     if (resumeFinishChoice && liveTimer != null &&
         (timerView?.status == TimerStatus.PAUSED || timerView?.status == TimerStatus.STOPPED)) {
-        val oldFinish = classClockTimes.classEndEpochMs
         val remaining = timerView?.totalRemainingSeconds ?: 0
         val proposed = wallClockMillis + remaining * 1_000L
         AlertDialog(
@@ -2444,14 +2446,14 @@ fun SessionEditorScreen(
                     try {
                         val updated = liveTimer.resumeWithNewFinish()
                         val epoch = System.currentTimeMillis()
-                        classClockTimes = classClockTracker.reviseFinishAfterResume(updated, epoch)
+                        classClockTimes = classClockTracker.reviseFinishAfterResume(updated, epoch,
+                            liveTimer.physicalRemainingMillis())
                         timerView = updated
+                        runCatching {
+                            classClockTimes.classEndEpochMs?.let { currentReport?.reviseApprovedFinish(it) }
+                        }
                         recordClassEvent("Resume with approved new finish", before, updated,
                             beforePhases = original)
-                        runCatching {
-                            currentReport?.note("approved_finish_revision",
-                                "old=$oldFinish; new=" + classClockTimes.classEndEpochMs)
-                        }
                         timerError = null
                         saveActiveClassCheckpoint()
                     } catch (failure: Exception) {
