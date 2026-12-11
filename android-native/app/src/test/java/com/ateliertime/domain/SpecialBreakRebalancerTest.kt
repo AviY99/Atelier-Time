@@ -96,7 +96,18 @@ class SpecialBreakRebalancerTest {
             if (timer.view().status == TimerStatus.RUNNING &&
                 timer.view().nextPhase != null) {
                 now += 60_000L
-                timer.nextPhase()
+                // D165: a planned new 25/5 exception requires explicit consent.
+                // Check that declining consent cannot change the accepted timeline,
+                // then simulate an instructor who explicitly approves this warning.
+                val warning = timer.nextRequiresRestWarning()
+                if (warning) {
+                    val before = timer.recoverySnapshot()
+                    val rejected = runCatching { timer.nextPhase() }.exceptionOrNull()
+                    assertTrue(rejected is IllegalStateException)
+                    assertTrue(rejected?.message?.contains("25/5 rest warning") == true)
+                    assertEquals(before, timer.recoverySnapshot())
+                }
+                timer.nextPhase(acknowledgeRestWarning = warning)
                 val projection = timer.runtimeTimeline()
                 assertEquals("Physical end is unchanged after each Next", m(180),
                     projection.totalSeconds)
