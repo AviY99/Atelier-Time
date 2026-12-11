@@ -44,4 +44,45 @@ class D166WakePolicyTest {
         assertTrue(TimerWakePolicy.LEASE_MS > TimerWakePolicy.RENEW_MS)
         assertEquals(15000L, TimerWakePolicy.LEASE_MS)
     }
+
+    private fun timerSession(): ApprovedSession {
+        val engine = ScheduleEngine()
+        val rules = SessionRules("wake", "Wake fixture", 10800, 900,
+            poseSeconds = 1500, shortBreakSeconds = 300,
+            specialBreakSeconds = 900, specialBreakCount = 1)
+        return engine.approve(engine.generate(rules, FinalPoseChoice.even()))
+    }
+    @Test fun observedBoundaryStillEmitsExactlyOneCue() {
+        var now = 0L
+        val timer = MonotonicSessionTimer(timerSession()) { now }
+        timer.start()
+        val first = timer.activePhasesSnapshot().first()
+        assertEquals(PhaseKind.POSE, first.kind)
+        now = first.endSeconds * 1000L
+        assertEquals(TimerCue.POSE_FINISHED, timer.update().cue)
+        assertNull(timer.lastSuppressedCueReason)
+        assertNull(timer.update().cue)
+    }
+    @Test fun lateBoundaryIsStillSuppressedButNowExplained() {
+        var now = 0L
+        val timer = MonotonicSessionTimer(timerSession()) { now }
+        timer.start()
+        val first = timer.activePhasesSnapshot().first()
+        now = (first.endSeconds + 6L) * 1000L
+        assertNull(timer.update().cue)
+        assertTrue(timer.lastSuppressedCueReason?.contains("lateSeconds=6") == true)
+        assertNull(timer.update().cue)
+        assertNull(timer.lastSuppressedCueReason)
+    }
+    @Test fun multiPhaseGapIsStillSuppressedAndNeverReplayed() {
+        var now = 0L
+        val timer = MonotonicSessionTimer(timerSession()) { now }
+        timer.start()
+        val phases = timer.activePhasesSnapshot()
+        now = (phases[1].endSeconds + 1L) * 1000L
+        assertNull(timer.update().cue)
+        assertTrue(timer.lastSuppressedCueReason?.contains("multiple_phase_gap") == true)
+        assertNull(timer.update().cue)
+        assertNull(timer.lastSuppressedCueReason)
+    }
 }
