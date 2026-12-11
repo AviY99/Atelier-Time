@@ -110,7 +110,7 @@ internal class RunDiagnosticsRecorder(
     private val file: File,
     val runId: String,
     val startedEpochMs: Long,
-    private var approvedEndEpochMs: Long,
+    var approvedEndEpochMs: Long,
     private val rules: SessionRules,
 ) {
     private var sequence = 0
