@@ -366,6 +366,8 @@ keytool -printcert -jarfile "$partial" >"$certlog" 2>&1 ||
   fail "Could not extract upload certificate from signed bundle."
 grep -Eq 'SHA256:|SHA-256:' "$certlog" ||
   fail "Upload-certificate SHA256 fingerprint absent; inspect certificate log."
+expected_cert="89:72:FA:E8:4D:47:4C:32:C5:50:5E:AA:85:6C:F9:E9:09:37:CC:31:45:F8:18:EB:57:2F:07:F5:A7:6B:07:39"
+grep -Fiq "$expected_cert" "$certlog" || fail "Upload certificate differs from the previously verified Play upload key."
 [[ ! -e "$out" && ! -L "$out" ]] || fail "Output appeared during signing; refusing overwrite."
 mv -n -- "$partial" "$out"
 [[ -s "$out" && ! -e "$partial" ]] || fail "Could not finalize new AAB safely."
