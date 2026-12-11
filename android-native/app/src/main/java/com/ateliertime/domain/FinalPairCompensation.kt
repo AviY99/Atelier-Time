@@ -50,6 +50,8 @@ data class ReflowBoundary(
     val physicalRemainingMillis: Long? = null,
     /** Virtual cursor immediately after the proposed transition. */
     val virtualCursorMillis: Long? = null,
+    /** Only a NEW explicit acknowledgement of this specific runtime warning. */
+    val acknowledgeNewRestViolation: Boolean = false,
 )
 
 object FinalPairCompensation {
