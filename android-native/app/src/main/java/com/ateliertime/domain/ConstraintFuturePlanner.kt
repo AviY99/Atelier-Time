@@ -92,6 +92,7 @@ internal object ConstraintFuturePlanner {
         }
         if (delta == 0L) allocations += { active }
         var cause: Throwable? = null
+        var restViolation: RuntimeRestViolation? = null
         for (allocate in allocations) {
             val attempt = runCatching {
                 allocate().also { candidate ->
@@ -101,6 +102,7 @@ internal object ConstraintFuturePlanner {
             }
             if (attempt.isFailure) {
                 cause = attempt.exceptionOrNull()
+                if (cause is RuntimeRestViolation) restViolation = cause
                 continue
             }
             val proposed = attempt.getOrThrow()
@@ -127,6 +129,7 @@ internal object ConstraintFuturePlanner {
                     finalRegular.getOrNull(1)?.durationSeconds ?: 0,
             )
         }
+        restViolation?.let { throw it }
         throw IllegalArgumentException(
             "No legal future layout preserves the approved Class boundary " +
                 "and protected Sessions/Breaks.", cause)
@@ -415,7 +418,8 @@ internal object ConstraintFuturePlanner {
                 "The approved physical Class finish must stay fixed."
             }
         }
-        RuntimeRestSafety.requireNoNewViolation(active, phases)
+        if (!boundary.acknowledgeNewRestViolation)
+            RuntimeRestSafety.requireNoNewViolation(active, phases)
         require(total == session.rules.totalSeconds.toLong() - correction) {
             "Invalid signed time correction."
         }
