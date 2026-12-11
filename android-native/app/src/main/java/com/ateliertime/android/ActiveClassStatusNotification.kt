@@ -60,17 +60,11 @@ class ActiveClassStatusNotification(context: Context) {
             clear()
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED) {
-            // A denied notification permission never prevents a Class from running.
-            clear()
-            return
-        }
-        if (!notifications.areNotificationsEnabled()) {
-            clear()
-            return
-        }
+        // POST_NOTIFICATIONS gates only notification drawer visibility, not
+        // a user-started foreground service (required for background audio focus).
+        val canPost = (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED) && notifications.areNotificationsEnabled()
 
         val snapshot = TimerNotificationFormatter.forActiveClass(
             className, view, classRemainingSeconds, rules,
@@ -83,6 +77,7 @@ class ActiveClassStatusNotification(context: Context) {
         }
         // The underlying clock updates every 200ms, but avoid posting five
         // identical notification updates per second; its chronometer handles ticks.
+        if (!canPost) return
         if (posted && nowSecond == lastPostedSecond &&
             snapshot.title == lastSnapshot?.title &&
             snapshot.summary == lastSnapshot?.summary) return
