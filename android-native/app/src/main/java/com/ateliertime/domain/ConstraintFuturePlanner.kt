@@ -172,7 +172,7 @@ internal object ConstraintFuturePlanner {
         var tailWork = work
         if (mayRebuild) {
             // D165: split when the work itself no longer fits two safe poses.
-            while (tailWork > 2L * minOf(p, 1500L) &&
+            while (tailWork > minOf(2L * p + b, 3000L) &&
                 tailWork - (p + b) >= 2L * min) {
                 blocks++
                 require(blocks <= 1_000) { "Too many additional Sessions." }
@@ -253,7 +253,9 @@ internal object ConstraintFuturePlanner {
         var generatedPoseCount = 0
         // Leave the final two work phases to the saved ending mode, rather than
         // greedily taking a full 25 minutes and leaving a tiny remainder.
-        while (mayRebuild && remaining > 2L * p + b && p >= min && b > 0) {
+        while (mayRebuild && remaining >= p + b + min &&
+            (remaining > 1500L && remaining > 2L * p + b || remaining <= 1500L) &&
+            p >= min && b > 0) {
             require(serial <= 1_000) { "Too many additional Sessions." }
             while ("runtime-tail-pose-$serial" in used ||
                 "runtime-tail-break-$serial" in used) serial++
@@ -275,7 +277,7 @@ internal object ConstraintFuturePlanner {
             firstPiece = false
             serial++
         }
-        if (mayRebuild && remaining > p && remaining >= b + 2L * min && b > 0) {
+        if (mayRebuild && remaining > 1500L && remaining >= b + 2L * min && b > 0) {
             val work = (remaining - b).toInt()
             val originalPair = session.phases.filter {
                 it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
