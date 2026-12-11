@@ -25,7 +25,8 @@ data class TimerView(
     val phaseRemainingMillis: Long? = null,
 )
 
-data class TimerTick(val view: TimerView, val cue: TimerCue? = null)
+data class TimerTick(val view: TimerView, val cue: TimerCue? = null,
+    val cueSuppressionReason: String? = null)
 
 /** Versioned by the Android checkpoint store; immutable runtime copy, not preset rules. */
 data class ClassTimerSnapshot(
@@ -639,6 +640,9 @@ class MonotonicSessionTimer(
         return view()
     }
 
+    fun physicalRemainingMillis(): Long =
+        ((physicalDeadlineMs ?: nowMillis()) - nowMillis()).coerceAtLeast(0L)
+
     fun view(): TimerView {
         val preciseElapsedMs = elapsedMs()
         val elapsed = (preciseElapsedMs / 1000L).toInt()
@@ -999,8 +1003,16 @@ class MonotonicSessionTimer(
                 activePhases[it].startSeconds.toLong() * 1_000L
             } ?: activeTotalMs
         }
+        val suppressed = if (oldIndex != null && newIndex != null && newIndex > oldIndex && cue == null) {
+            when {
+                newIndex > oldIndex + 1 -> "multiple phase boundaries crossed; stale cues not replayed"
+                current.elapsedSeconds - activePhases[oldIndex].endSeconds > 5 ->
+                    "transition detected over 5 seconds late; stale cue not replayed"
+                else -> null // Preparation and Summary intentionally have no outgoing cue.
+            }
+        } else null
         lastPhaseIndex = newIndex
-        return TimerTick(current, cue)
+        return TimerTick(current, cue, suppressed)
     }
 
     private fun elapsedMs(): Long {
