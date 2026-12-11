@@ -230,6 +230,7 @@ class MelodyAudioPlayer(context: Context) {
         durationSeconds: Int,
         useAlarmVolume: Boolean = false,
         playbackVolumePercent: Int = 100,
+        onPlaybackState: (String) -> Unit = {},
         onError: (String) -> Unit = {},
     ) {
         require(durationSeconds in 5..60)
@@ -319,7 +320,9 @@ class MelodyAudioPlayer(context: Context) {
                         player.start()
                     }
                 }
+                withContext(Dispatchers.Main) { onPlaybackState("started") }
                 delay(durationSeconds * 1_000L)
+                withContext(Dispatchers.Main) { onPlaybackState("completed") }
             } catch (failure: Exception) {
                 if (failure !is CancellationException) {
                     withContext(Dispatchers.Main) {
@@ -344,6 +347,7 @@ class MelodyAudioPlayer(context: Context) {
      */
     fun playClassStartCheck(
         useAlarmVolume: Boolean = false,
+        onPlaybackState: (String) -> Unit = {},
         onError: (String) -> Unit = {},
     ) {
         active?.cancel()
@@ -405,7 +409,9 @@ class MelodyAudioPlayer(context: Context) {
                     "Opening audio samples cannot load."
                 }
                 output.play()
+                withContext(Dispatchers.Main) { onPlaybackState("started") }
                 delay(900L)
+                withContext(Dispatchers.Main) { onPlaybackState("completed") }
             } catch (failure: Exception) {
                 if (failure !is CancellationException) withContext(Dispatchers.Main) {
                     onError(failure.message ?: "Opening sound check failed.")
