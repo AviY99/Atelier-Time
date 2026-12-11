@@ -99,6 +99,15 @@ class ClassClockTracker(
         return observe(view, nowEpochMs)
     }
 
+    /** Only after explicit user approval of an otherwise impossible Resume. */
+    fun reviseFinishAfterResume(view: TimerView, nowEpochMs: Long): ClassClockTimes {
+        require(view.status == TimerStatus.RUNNING)
+        val remaining = view.totalRemainingSeconds.toLong() * 1_000L
+        classDeadline = nowEpochMs + remaining
+        classDeadlineMonotonic = monotonicNowMs?.invoke()?.plus(remaining)
+        return observe(view, nowEpochMs)
+    }
+
     /** Next skips phase time, NEVER changes the Class's real finish clock. */
     fun afterNext(view: TimerView, nowEpochMs: Long): ClassClockTimes =
         observe(view, nowEpochMs)
