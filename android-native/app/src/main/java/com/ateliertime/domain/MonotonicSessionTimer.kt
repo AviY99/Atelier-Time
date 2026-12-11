@@ -933,8 +933,13 @@ class MonotonicSessionTimer(
         return TimerTick(view(), cue)
     }
 
+    /** Diagnostics only: the existing <=5s / adjacent-phase cue rule is unchanged. */
+    var lastSuppressedCueReason: String? = null
+        private set
+
     /** One alert per observed phase transition; no stale multi-phase replay. */
     fun update(): TimerTick {
+        lastSuppressedCueReason = null
         if (status != TimerStatus.RUNNING) return TimerTick(view())
         val current = view()
         val newIndex = phaseIndex(current.elapsedSeconds)
@@ -953,8 +958,10 @@ class MonotonicSessionTimer(
         }
         val cue = if (oldIndex != null && newIndex == oldIndex + 1) {
             val justEnded = activePhases[oldIndex]
-            if (current.elapsedSeconds - justEnded.endSeconds > 5) null
-            else when (justEnded.kind) {
+            if (current.elapsedSeconds - justEnded.endSeconds > 5) {
+                lastSuppressedCueReason = "late_transition; phase=${justEnded.id}; lateSeconds=${current.elapsedSeconds - justEnded.endSeconds}"
+                null
+            } else when (justEnded.kind) {
                 PhaseKind.POSE -> if (current.phase?.kind == PhaseKind.SUMMARY &&
                     justEnded.poseSource == PoseSource.REGULAR) {
                     classFinishCueIssued = true
@@ -964,6 +971,9 @@ class MonotonicSessionTimer(
                 PhaseKind.PREPARATION, PhaseKind.SUMMARY -> null
             }
         } else null
+        if (oldIndex != null && newIndex != null && newIndex > oldIndex + 1) {
+            lastSuppressedCueReason = "multiple_phase_gap; oldIndex=$oldIndex; newIndex=$newIndex"
+        }
         if (oldIndex != null && oldIndex != newIndex) {
             // A naturally completed replay releases its one-shot lock.
             if (activePhases.getOrNull(oldIndex)?.id == repeatLockedPhaseId)

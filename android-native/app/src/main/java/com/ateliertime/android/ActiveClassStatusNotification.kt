@@ -23,7 +23,7 @@ import com.ateliertime.domain.ActiveTimerNotificationSlots
  * only mirrors snapshots. D-108's small notification-only foreground service
  * handles Recents task removal; it never controls the timer or audio.
  *
- * If the user declined POST_NOTIFICATIONS, the timer works as before.
+ * D166: optional shade visibility is independent of the active foreground service.
  */
 class ActiveClassStatusNotification(context: Context) {
     private val appContext = context.applicationContext
@@ -33,6 +33,7 @@ class ActiveClassStatusNotification(context: Context) {
     private var lastPostedSecond: Long? = null
     private var posted = false
     private var serviceStarted = false
+    private var lastServiceAttemptMs: Long? = null
 
     init {
         val channel = NotificationChannel(
@@ -49,7 +50,7 @@ class ActiveClassStatusNotification(context: Context) {
         notifications.createNotificationChannel(channel)
     }
 
-    fun update(className: String, view: TimerView, classRemainingSeconds: Int, nowEpochMs: Long, rules: SessionRules? = null) {
+    fun update(className: String, view: TimerView, classRemainingSeconds: Int, nowEpochMs: Long, rules: SessionRules? = null, cueTailMs: Long = 0L) {
         if (ClassNotificationTaskService.isTaskClosed()) {
             clear()
             return
@@ -57,29 +58,29 @@ class ActiveClassStatusNotification(context: Context) {
         if (view.status != TimerStatus.RUNNING &&
             view.status != TimerStatus.PAUSED &&
             view.status != TimerStatus.STOPPED) {
-            clear()
+            clear(cueTailMs)
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED) {
-            // A denied notification permission never prevents a Class from running.
-            clear()
-            return
-        }
-        if (!notifications.areNotificationsEnabled()) {
-            clear()
-            return
-        }
-
         val snapshot = TimerNotificationFormatter.forActiveClass(
             className, view, classRemainingSeconds, rules,
         )
         val nowSecond = nowEpochMs / 1000L
         // Start task-lifecycle monitoring only after the user begins a Class.
         // Android's onTaskRemoved removes this notification after Recents swipe.
-        if (!serviceStarted) {
+        val nowMono = android.os.SystemClock.elapsedRealtime()
+        if (!serviceStarted && (lastServiceAttemptMs?.let { nowMono - it >= 5_000L } != false)) {
+            lastServiceAttemptMs = nowMono
             serviceStarted = ClassNotificationTaskService.start(appContext, snapshot)
+        }
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED) ||
+            !notifications.areNotificationsEnabled()) {
+            // D166: permission affects only the shade, never CPU/timer protection.
+            posted = false
+            lastSnapshot = null
+            lastPostedSecond = null
+            return
         }
         // The underlying clock updates every 200ms, but avoid posting five
         // identical notification updates per second; its chronometer handles ticks.
@@ -130,16 +131,17 @@ class ActiveClassStatusNotification(context: Context) {
         }
     }
 
-    fun clear() {
+    fun clear(cueTailMs: Long = 0L) {
         if (posted || serviceStarted) {
             // End the Class slot only. The Free foreground notification, if active,
             // must remain visible. Cancel
             // unconditionally: a stale item can survive while this instance
             // has lost its in-memory posted flag.
-            ClassNotificationTaskService.dismissClass(appContext)
+            ClassNotificationTaskService.dismissClass(appContext, cueTailMs)
         }
         posted = false
         serviceStarted = false
+        lastServiceAttemptMs = null
         lastSnapshot = null
         lastPostedSecond = null
     }

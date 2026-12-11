@@ -28,6 +28,7 @@ class ActiveFreeStatusNotification(context: Context) {
     private var lastPostedSecond: Long? = null
     private var posted = false
     private var serviceStarted = false
+    private var lastServiceAttemptMs: Long? = null
 
     init {
         val channel = NotificationChannel(
@@ -42,30 +43,31 @@ class ActiveFreeStatusNotification(context: Context) {
         notifications.createNotificationChannel(channel)
     }
 
-    fun update(view: FreeTimerView, nowEpochMs: Long) {
+    fun update(view: FreeTimerView, nowEpochMs: Long, cueTailMs: Long = 0L) {
         if (ClassNotificationTaskService.isTaskClosed() ||
             (view.status != FreeTimerStatus.RUNNING &&
                 view.status != FreeTimerStatus.PAUSED)) {
-            clear()
+            clear(if (ClassNotificationTaskService.isTaskClosed()) 0L else cueTailMs)
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED) {
-            clear()
-            return
-        }
-        if (!notifications.areNotificationsEnabled()) {
-            clear()
-            return
-        }
-
         val snapshot = FreeTimerNotificationFormatter.forActiveFree(view)
         val nowSecond = nowEpochMs / 1000L
-        if (!serviceStarted) {
+        val nowMono = android.os.SystemClock.elapsedRealtime()
+        if (!serviceStarted && (lastServiceAttemptMs?.let { nowMono - it >= 5_000L } != false)) {
+            lastServiceAttemptMs = nowMono
             // Reuse the existing service: one FGS owns the foreground slot
             // while both Class and Free keep separate notification IDs.
             serviceStarted = ClassNotificationTaskService.startFree(appContext, snapshot)
+        }
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED) ||
+            !notifications.areNotificationsEnabled()) {
+            // D166: permission affects only the shade, never CPU/timer protection.
+            posted = false
+            lastSnapshot = null
+            lastPostedSecond = null
+            return
         }
         if (posted && nowSecond == lastPostedSecond &&
             snapshot.title == lastSnapshot?.title &&
@@ -108,12 +110,13 @@ class ActiveFreeStatusNotification(context: Context) {
         }
     }
 
-    fun clear() {
+    fun clear(cueTailMs: Long = 0L) {
         if (posted || serviceStarted) {
-            ClassNotificationTaskService.dismissFree(appContext)
+            ClassNotificationTaskService.dismissFree(appContext, cueTailMs)
         }
         posted = false
         serviceStarted = false
+        lastServiceAttemptMs = null
         lastSnapshot = null
         lastPostedSecond = null
     }

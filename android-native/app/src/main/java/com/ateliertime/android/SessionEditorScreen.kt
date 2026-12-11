@@ -765,7 +765,29 @@ fun SessionEditorScreen(
     }
 
     LaunchedEffect(liveTimer, freeTimer, soundSettings, soundEnabled) {
+        var previousTick = SystemClock.elapsedRealtime()
+        var previousUptime = SystemClock.uptimeMillis()
+        val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+        var previousInteractive = power.isInteractive
+        var previousLocked = keyguard.isKeyguardLocked
         while (true) {
+            ClassNotificationTaskService.heartbeat()
+            val tickMono = SystemClock.elapsedRealtime()
+            val tickUptime = SystemClock.uptimeMillis()
+            val gap = tickMono - previousTick
+            val sleep = (gap - (tickUptime - previousUptime)).coerceAtLeast(0L)
+            val interactive = power.isInteractive
+            val locked = keyguard.isKeyguardLocked
+            if (gap > 2_000L || interactive != previousInteractive || locked != previousLocked) {
+                runCatching { currentReport?.note("timer_environment", "gapMs=$gap; cpuSleepEstimateMs=$sleep; " +
+                    "interactive=$interactive; keyguardLocked=$locked; idle=${power.isDeviceIdleMode}; " +
+                    ClassNotificationTaskService.diagnostics()) }
+            }
+            previousTick = tickMono
+            previousUptime = tickUptime
+            previousInteractive = interactive
+            previousLocked = locked
             val nowEpochMs = System.currentTimeMillis()
             wallClockMillis = nowEpochMs
             val clock = liveTimer
@@ -780,7 +802,14 @@ fun SessionEditorScreen(
                         before.status == TimerStatus.PAUSED)
                 val tick = if (deadlineReached) clock.finishAtDeadline()
                     else clock.update()
-                if (before.phase?.id != tick.view.phase?.id ||
+                // view() already reflects elapsed time; compare the last published
+                // phase as well to make a late/suppressed transition visible.
+                if (!deadlineReached) clock.lastSuppressedCueReason?.let { reason ->
+                    runCatching { currentReport?.note("cue_suppressed", reason + "; " +
+                        ClassNotificationTaskService.diagnostics()) }
+                }
+                if (timerView?.phase?.id != tick.view.phase?.id ||
+                    before.phase?.id != tick.view.phase?.id ||
                     before.status != tick.view.status || tick.cue != null) {
                     recordClassEvent(if (deadlineReached) "Deadline" else "Automatic",
                         before, tick.view, tick.cue, beforePhases = phasesBefore)
@@ -793,6 +822,8 @@ fun SessionEditorScreen(
                     classClockTimes.classRemainingSeconds ?: tick.view.totalRemainingSeconds,
                     nowEpochMs,
                     playingSession?.rules,
+                    cueTailMs = if (tick.view.status == TimerStatus.FINISHED && soundEnabled && tick.cue != null)
+                        TimerWakePolicy.cueTailMs(soundSettings.secondsFor(tick.cue)) else 0L,
                 )
                 if ((tick.view.status == TimerStatus.RUNNING ||
                     tick.view.status == TimerStatus.PAUSED) &&
@@ -833,7 +864,9 @@ fun SessionEditorScreen(
             }
             val freeTick = freeTimer.update()
             freeTimerView = freeTick.view
-            freeStatusNotification.update(freeTick.view, nowEpochMs)
+            freeStatusNotification.update(freeTick.view, nowEpochMs,
+                cueTailMs = if (freeTick.completedNow && soundEnabled)
+                    TimerWakePolicy.cueTailMs(soundSettings.secondsFor(TimerCue.FREE_TIMER_FINISHED)) else 0L)
             if (freeTick.completedNow && soundEnabled) {
                 freeMelodyPlayer.play(
                     soundSettings.soundFor(TimerCue.FREE_TIMER_FINISHED),
@@ -919,7 +952,8 @@ fun SessionEditorScreen(
             if (event.view.status == TimerStatus.FINISHED) {
                 volumeRevision++
                 closeRunReport("natural_finish")
-                classStatusNotification.clear()
+                classStatusNotification.clear(if (soundEnabled && event.cue != null)
+                    TimerWakePolicy.cueTailMs(soundSettings.secondsFor(event.cue)) else 0L)
                 playingSession = null
                 activeTab = MainTab.TIMER
             }
@@ -1139,6 +1173,8 @@ fun SessionEditorScreen(
                         volumeRevision++
                         freeTimerView = freeTimer.exit()
                         freeStatusNotification.clear()
+                        // Also cancel an already-finishing cue tail on explicit Exit.
+                        ClassNotificationTaskService.dismissFree(context)
                         freeTimerError = null
                     },
                 )
@@ -1811,6 +1847,7 @@ fun SessionEditorScreen(
                             recordClassEvent("Exit", timer.view(), timer.view())
                             closeRunReport("user_exit")
                             classStatusNotification.clear()
+                            ClassNotificationTaskService.dismissClass(context)
                             playingSession = null
                             launchRunRequested = false
                             activeTab = MainTab.TIMER

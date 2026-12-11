@@ -8,6 +8,7 @@
     <!-- Foreground status service only while a Class runs. Android 14+
          requires an explicit type; the specialUse subtype also needs
          a policy review before publication in Google Play. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <application
@@ -24,7 +25,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-started Class and Free Timer countdown statuses; dismiss on task close"/>
+                android:value="User-started Class and Free Timer countdowns, timely screen-off cues, bounded CPU wake protection and active status; stop on task close"/>
         </service>
         <!-- Multi-window resizing changes display configuration; preserve active in-memory Class state. -->
         <activity android:name=".MainActivity" android:exported="true"
