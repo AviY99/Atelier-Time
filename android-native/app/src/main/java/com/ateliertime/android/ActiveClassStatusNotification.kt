@@ -9,6 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import com.ateliertime.domain.TimerNotificationFormatter
 import com.ateliertime.domain.TimerNotificationStatus
 import com.ateliertime.domain.TimerStatus
@@ -33,6 +36,23 @@ class ActiveClassStatusNotification(context: Context) {
     private var lastPostedSecond: Long? = null
     private var posted = false
     private var serviceStarted = false
+    private val handler = Handler(Looper.getMainLooper())
+    private var retainedUntilMs = 0L
+    private val releaseAudioHold = Runnable { clear(force = true) }
+
+    /** Android 15+ audio focus may require the existing foreground slot until
+     * the final cue finishes. A bounded hold never restarts a stopped timer. */
+    fun retainForCompletionCue(seconds: Int) {
+        if (!serviceStarted) return
+        handler.removeCallbacks(releaseAudioHold)
+        val hold = seconds.coerceIn(5, 60) * 1000L + 3000L
+        retainedUntilMs = SystemClock.elapsedRealtime() + hold
+        handler.postDelayed(releaseAudioHold, hold)
+    }
+    private fun cancelAudioHold() {
+        handler.removeCallbacks(releaseAudioHold)
+        retainedUntilMs = 0L
+    }
 
     init {
         val channel = NotificationChannel(
@@ -62,6 +82,7 @@ class ActiveClassStatusNotification(context: Context) {
         }
         // POST_NOTIFICATIONS gates only notification drawer visibility, not
         // a user-started foreground service (required for background audio focus).
+        cancelAudioHold()
         val canPost = (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             appContext.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED) && notifications.areNotificationsEnabled()
@@ -125,7 +146,10 @@ class ActiveClassStatusNotification(context: Context) {
         }
     }
 
-    fun clear() {
+    fun clear(force: Boolean = false) {
+        if (!force && !ClassNotificationTaskService.isTaskClosed() &&
+            SystemClock.elapsedRealtime() < retainedUntilMs) return
+        cancelAudioHold()
         if (posted || serviceStarted) {
             // End the Class slot only. The Free foreground notification, if active,
             // must remain visible. Cancel
