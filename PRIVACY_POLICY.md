@@ -1,6 +1,6 @@
 # Atelier Time — Privacy Policy
 
-**Effective date:** November 15, 2026  
+**Effective date:** December 11, 2026  
 **App developer:** Avi Yosfan
 
 Atelier Time is an offline class-management timer for live-model drawing and sculpting workshops. It does not require an account, and it does not automatically upload saved classes, sound choices or diagnostic Run reports to the developer.
@@ -25,7 +25,7 @@ If you choose **Export** for a Run report, Android asks you to select a file des
 
 On supported Android versions, Atelier Time may request notification permission to display ongoing Class Timer and Free Timer status notifications, including separate notifications when both timers are active. Declining permission does not prevent ordinary timer operation and audible cues, but live notifications may not appear.
 
-During a user-started Class or Free Timer, an Android foreground service can maintain ongoing timer status notifications, support the application's process while in the background and remove notifications when timers end or the app task is dismissed. The service itself does not calculate countdowns or play audio, and it cannot guarantee uninterrupted operation if Android terminates the application process. Timer notification status is not uploaded to the developer or a server.
+During a user-started Class or Free Timer, an Android foreground service can maintain ongoing timer status notifications, support the application's process while in the background and remove notifications when timers end or the app task is dismissed. The service itself does not calculate countdowns or play audio, and it cannot guarantee uninterrupted operation if Android terminates the application process. Timer notification status is not uploaded to the developer or a server. In version D166 and later, the service also uses a timed partial CPU wake lock, renewed during active countdowns, to support timely alerts when the screen is off. It does not turn on the display, is released when timer activity and bounded completion cues end or the task closes, and may increase battery use. Declining notification permission affects notification visibility, not the request to start this foreground service. Diagnostic reports in these versions may also include local screen-interactive and lock-state observations, CPU-sleep estimates, timer-loop delays, audio volume/focus and playback state, and foreground-service/wake-lock status for troubleshooting. These are stored locally and are not automatically uploaded.
 
 If you select your own sound file, the app uses Android's system document picker for the specific file you choose. It does not request general browsing access to your media library. The optional keep-screen-awake setting operates while the app is visible.
 
@@ -53,4 +53,4 @@ For privacy questions or requests about Atelier Time, email **[Avi_yosfan@walla.
 
 ---
 
-*Atelier Time · Privacy Policy · November 15, 2026*
+*Atelier Time · Privacy Policy · December 11, 2026*
