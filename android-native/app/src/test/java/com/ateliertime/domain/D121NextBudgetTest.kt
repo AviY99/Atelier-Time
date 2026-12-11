@@ -13,7 +13,7 @@ class D121NextBudgetTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = 30000L
-        val moved = timer.nextPhase().view
+        val moved = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view
         val virtualRemaining = (moved.totalSeconds - moved.elapsedSeconds) * 1000L
         assertTrue(kotlin.math.abs(virtualRemaining - (10800000L - now)) < 3000L)
     }
@@ -30,7 +30,7 @@ class D121NextBudgetTest {
         repeat(11) {
             now += 30000L
             val before = timer.view()
-            val outcome = runCatching { timer.nextPhase() }
+            val outcome = runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }
             if (outcome.isSuccess) successes++
             else assertEquals("Rejected Next must not skip", before, timer.view())
             val after = timer.view()
@@ -54,7 +54,7 @@ class D121NextBudgetTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = 60123L
-        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         timer.pause()
         now += 222L
         timer.resume()

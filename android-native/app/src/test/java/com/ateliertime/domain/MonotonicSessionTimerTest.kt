@@ -145,7 +145,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 10L * minute * 1000L
-        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         now = 18L * minute * 1000L // Five-minute break + 3 minutes into Session 2.
         val restart = timer.restartCurrentSessionKeepingEndTime(acknowledgeRestWarning = true)
         assertEquals(2, restart.phase?.poseNumber)
@@ -253,7 +253,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 10L * minute * 1000L
-        val jumped = timer.nextPhase().view
+        val jumped = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view
         assertEquals(PhaseKind.SHORT_BREAK, jumped.phase?.kind)
         assertEquals(-15 * minute, jumped.recoveredSeconds)
         now = 11L * minute * 1000L
@@ -316,7 +316,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(original) { now }
         timer.start()
         now = 10L * minute * 1000L
-        val result = timer.nextPhase()
+        val result = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerCue.POSE_FINISHED, result.cue)
         assertEquals(PhaseKind.SHORT_BREAK, result.view.phase?.kind)
         assertEquals(25 * minute, result.view.elapsedSeconds)
@@ -337,7 +337,7 @@ class MonotonicSessionTimerTest {
         now = 25L * minute * 1000L
         assertEquals(TimerCue.POSE_FINISHED, timer.update().cue)
         now += 1L * minute * 1000L
-        val result = timer.nextPhase()
+        val result = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerCue.BREAK_FINISHED, result.cue)
         assertEquals(PhaseKind.POSE, result.view.phase?.kind)
         assertEquals(-4 * minute, result.view.recoveredSeconds)
@@ -351,7 +351,7 @@ class MonotonicSessionTimerTest {
         now = 1L * minute * 1000L
         timer.pause()
         now = 3L * minute * 1000L
-        val skipped = timer.nextPhase()
+        val skipped = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerStatus.RUNNING, skipped.view.status)
         assertEquals(-22 * minute, skipped.view.recoveredSeconds)
         assertEquals(PhaseKind.SHORT_BREAK, skipped.view.phase?.kind)
@@ -371,7 +371,7 @@ class MonotonicSessionTimerTest {
         now = minute.toLong() * 1000L
         timer.pause()
         now = 30L * minute * 1000L
-        val skipped = timer.nextPhase()
+        val skipped = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerStatus.RUNNING, skipped.view.status)
         assertEquals(TimerCue.POSE_FINISHED, skipped.cue)
         assertEquals(5 * minute, skipped.view.recoveredSeconds)
@@ -397,11 +397,11 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now += 15_000L
-        val first = timer.nextPhase()
+        val first = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(PhaseKind.POSE, first.view.phase?.kind)
         assertEquals(TimerCue.POSE_FINISHED, first.cue)
         now += 20_000L
-        val second = timer.nextPhase()
+        val second = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(PhaseKind.SHORT_BREAK, second.view.phase?.kind)
         assertEquals(TimerCue.POSE_FINISHED, second.cue)
     }
@@ -413,7 +413,7 @@ class MonotonicSessionTimerTest {
         timer.start()
         now = (session.rules.totalSeconds - session.rules.summarySeconds).toLong() * 1000L
         timer.update()
-        assertTrue(runCatching { timer.nextPhase() }.isFailure)
+        assertTrue(runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }.isFailure)
         assertEquals(PhaseKind.SUMMARY, timer.view().phase?.kind)
         now = session.rules.totalSeconds.toLong() * 1_000L
         val finished = timer.update()
@@ -433,7 +433,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = (first.startSeconds + 5).toLong() * 1000L
-        val next = timer.nextPhase()
+        val next = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerStatus.RUNNING, next.view.status)
         assertEquals(rest.id, next.view.phase?.id)
         assertEquals(TimerCue.POSE_FINISHED, next.cue)
@@ -456,7 +456,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = (rest.startSeconds + 10).toLong() * 1000L
-        val next = timer.nextPhase()
+        val next = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(pair.last().id, next.view.phase?.id)
         assertEquals(TimerCue.BREAK_FINISHED, next.cue)
         assertEquals(pair.first().durationSeconds, timer.finalTwoPoseDurations()?.first)
@@ -476,7 +476,7 @@ class MonotonicSessionTimerTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = (finalWork.startSeconds + 5).toLong() * 1000L
-        assertTrue(runCatching { timer.nextPhase() }.isFailure)
+        assertTrue(runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }.isFailure)
         assertEquals(finalWork.id, timer.view().phase?.id)
         assertEquals(TimerStatus.RUNNING, timer.view().status)
         assertNull(timer.update().cue)
@@ -492,7 +492,7 @@ class MonotonicSessionTimerTest {
         timer.pause()
         now = 61L * minute * 1000L
         val before = timer.view()
-        assertTrue(runCatching { timer.nextPhase() }.isFailure)
+        assertTrue(runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }.isFailure)
         assertEquals(before, timer.view())
         assertEquals(session.rules.totalSeconds, session.phases.last().endSeconds)
         assertNull(timer.update().cue)

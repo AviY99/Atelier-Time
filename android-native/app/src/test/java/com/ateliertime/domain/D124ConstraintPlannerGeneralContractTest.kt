@@ -149,7 +149,7 @@ class D124ConstraintPlannerGeneralContractTest {
                                 val index = prefix.indexOfFirst {
                                     it.id == before.phase?.id
                                 }
-                                val advanced = runCatching { timer.nextPhase() }
+                                val advanced = runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }
                                 if (advanced.isSuccess) {
                                     successfulNexts++
                                     assertTrue(index >= 0)
@@ -190,7 +190,7 @@ class D124ConstraintPlannerGeneralContractTest {
                     val operation = random.nextInt(3)
                     val action = runCatching {
                         when (operation) {
-                            0 -> timer.nextPhase()
+                            0 -> timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
                             1 -> timer.restartCurrentSegmentKeepingEndTime(acknowledgeRestWarning = true)
                             else -> {
                                 timer.pause()
@@ -226,7 +226,7 @@ class D124ConstraintPlannerGeneralContractTest {
         timer.start()
         repeat(5) {
             millis += 2_000L
-            runCatching { timer.nextPhase() }
+            runCatching { timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()) }
             verify(session, timer, millis)
         }
         assertEquals(180, session.phases.single {

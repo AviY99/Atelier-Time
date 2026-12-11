@@ -124,7 +124,7 @@ class D120TimerContractTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now = 60_000L
-        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         now = m(180).toLong() * 1_000L - 1L
         assertEquals(TimerStatus.RUNNING, timer.update().view.status)
         now++
@@ -140,7 +140,7 @@ class D120TimerContractTest {
         now = (finalWork.startSeconds.toLong() + 5L) * 1_000L
         val before = timer.view()
         try {
-            timer.nextPhase()
+            timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
             fail("Next must not create an early automatic end")
         } catch (_: IllegalStateException) { }
         assertEquals(before.phase?.id, timer.view().phase?.id)
@@ -156,7 +156,7 @@ class D120TimerContractTest {
         now = 61L * SECONDS_PER_MINUTE * 1_000L
         val before = timer.view()
         try {
-            timer.nextPhase()
+            timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
             fail("Uncompensated Next must preserve the hard finish")
         } catch (_: IllegalStateException) { }
         assertEquals(before, timer.view())

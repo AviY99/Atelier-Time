@@ -41,7 +41,7 @@ class D144RuntimeRepeatSafetyTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 2 * 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         val previous = timer.repeatLastTarget()
         assertEquals(PhaseKind.POSE, previous?.kind)
         assertEquals(25 * 60, previous?.durationSeconds)

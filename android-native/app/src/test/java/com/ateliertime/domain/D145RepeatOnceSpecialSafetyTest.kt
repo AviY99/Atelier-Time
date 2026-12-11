@@ -26,7 +26,7 @@ class D145RepeatOnceSpecialSafetyTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(PhaseKind.POSE, timer.repeatLastTarget()?.kind)
 
         val repeating = timer.repeatLastFullKeepingEndTime(
@@ -42,7 +42,7 @@ class D145RepeatOnceSpecialSafetyTest {
         assertEquals(before, timer.view())
 
         now += 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertNotNull("Next abandons replay and unlocks Repeat Last",
             timer.repeatLastTarget())
         assertEquals(PhaseKind.POSE, timer.repeatLastTarget()?.kind)
@@ -53,7 +53,7 @@ class D145RepeatOnceSpecialSafetyTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         timer.repeatLastFullKeepingEndTime(acknowledgeRestWarning = true)
         assertNull(timer.repeatLastTarget())
         now += 25L * 60_000L
@@ -83,7 +83,7 @@ class D145RepeatOnceSpecialSafetyTest {
         assertEquals(before, timer.view())
 
         now += 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(PhaseKind.POSE, timer.view().phase?.kind)
         assertNull("The previous special break must not be replayed",
             timer.repeatLastTarget())
@@ -97,7 +97,7 @@ class D145RepeatOnceSpecialSafetyTest {
         val timer = MonotonicSessionTimer(approved()) { now }
         timer.start()
         now = 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         timer.repeatLastFullKeepingEndTime(acknowledgeRestWarning = true)
         val before = timer.runtimeTimeline()
         try {

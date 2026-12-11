@@ -76,7 +76,7 @@ class RuntimeTimelineAndExtraRegularTest {
         val timer = MonotonicSessionTimer(session) { nowMs }
         timer.start()
         nowMs = 60_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         val projection = timer.runtimeTimeline()
         val history = projection.segments.filter { it.observed }
         assertEquals(1, history.size)
@@ -108,10 +108,10 @@ class RuntimeTimelineAndExtraRegularTest {
         timer.start()
         // 25m Session skipped, exactly at strict boundary; then 5m Break
         // skipped, crossing the threshold and inserting one regular block.
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(0, timer.activePhasesSnapshot().count {
             it.id.startsWith("runtime-added-pose-") })
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(1, timer.activePhasesSnapshot().count {
             it.id.startsWith("runtime-added-pose-") })
         assertEquals(m(180), timer.runtimeTimeline().totalSeconds)
@@ -122,8 +122,8 @@ class RuntimeTimelineAndExtraRegularTest {
         var nowMs = 0L
         val timer = MonotonicSessionTimer(session()) { nowMs }
         timer.start()
-        timer.nextPhase()
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         var guard = 0
         while (timer.view().phase?.id != "runtime-added-pose-1") {
             val seconds = timer.view().phaseRemainingSeconds
@@ -132,7 +132,7 @@ class RuntimeTimelineAndExtraRegularTest {
             timer.update()
         }
         nowMs += 60_000L
-        val afterNext = timer.nextPhase()
+        val afterNext = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals("runtime-added-break-1", afterNext.view.phase?.id)
         val completedAdded = timer.runtimeTimeline().segments.last {
             it.id == "runtime-added-pose-1" && it.observed
@@ -155,7 +155,7 @@ class RuntimeTimelineAndExtraRegularTest {
         nowMs = 60_000L
         timer.pause()
         nowMs = 180_000L
-        timer.nextPhase()
+        timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         val projection = timer.runtimeTimeline()
         assertEquals(listOf(PhaseKind.POSE, null), projection.segments
             .filter { it.observed }.map { it.kind })

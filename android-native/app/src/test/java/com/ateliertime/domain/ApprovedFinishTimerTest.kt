@@ -130,7 +130,7 @@ class ApprovedFinishTimerTest {
         val session = session()
         val timer = MonotonicSessionTimer(session) { 0L }
         timer.start(m(3))
-        val next = timer.nextPhase()
+        val next = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         assertEquals(TimerStatus.RUNNING, next.view.status)
         assertEquals(m(3) - session.phases.first().durationSeconds,
             next.view.recoveredSeconds)

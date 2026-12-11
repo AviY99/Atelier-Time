@@ -39,7 +39,7 @@ class D123TinyClassLateNextSplitTest {
         expected.forEach { phase ->
             advance(2_000L)
             assertEquals("Each rapid Next should reach its following phase",
-                phase, timer.nextPhase().view.phase?.kind)
+                phase, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         }
         return timer
     }
@@ -90,7 +90,7 @@ class D123TinyClassLateNextSplitTest {
         val timer = afterLastPlannedBreakNext({ now }) { now += it }
         val before = timer.activePhasesSnapshot()
         now += 1_000L
-        val breakNext = timer.nextPhase().view
+        val breakNext = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view
         assertEquals(PhaseKind.SHORT_BREAK, breakNext.phase?.kind)
         val after = timer.activePhasesSnapshot()
         assertEquals(before.take(5), after.take(5))
@@ -101,7 +101,7 @@ class D123TinyClassLateNextSplitTest {
 
         val observedPrefix = after.take(6)
         now += 1_000L
-        val poseNext = timer.nextPhase().view
+        val poseNext = timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view
         assertEquals(PhaseKind.POSE, poseNext.phase?.kind)
         assertEquals(observedPrefix, timer.activePhasesSnapshot().take(6))
         assertTimelineSafe(timer, now)
@@ -148,11 +148,11 @@ class D123TinyClassLateNextSplitTest {
         val timer = MonotonicSessionTimer(session) { now }
         timer.start()
         now += 2_000L
-        assertEquals(PhaseKind.SPECIAL_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SPECIAL_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         now += 2_000L
-        assertEquals(PhaseKind.POSE, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.POSE, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         now += 2_000L
-        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         // This is BEFORE the final programmed Break was skipped. Skipping the
         // 3-minute Special Break already banked enough for a new work/rest
         // cycle; keeping all time in the last work Session is incorrect.
@@ -172,10 +172,10 @@ class D123TinyClassLateNextSplitTest {
         assertEquals(SECONDS_PER_MINUTE, phases.last().durationSeconds)
 
         now += 2_000L
-        assertEquals(PhaseKind.POSE, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.POSE, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         assertTrue(timer.activePhasesSnapshot().take(4) == phases.take(4))
         now += 2_000L
-        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase().view.phase?.kind)
+        assertEquals(PhaseKind.SHORT_BREAK, timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning()).view.phase?.kind)
         assertTrue("A long tail must keep splitting during later Next actions",
             timer.activePhasesSnapshot().count {
                 it.id.startsWith("runtime-tail-break-")
@@ -222,7 +222,7 @@ class D123TinyClassLateNextSplitTest {
         timer.start()
         repeat(3) {
             now += 2_000L
-            timer.nextPhase()
+            timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         }
         assertEquals(PhaseKind.SHORT_BREAK, timer.view().phase?.kind)
         val before = timer.activePhasesSnapshot()
@@ -251,7 +251,7 @@ class D123TinyClassLateNextSplitTest {
         timer.start()
         repeat(3) {
             now += 2_000L
-            timer.nextPhase()
+            timer.nextPhase(acknowledgeRestWarning = timer.nextRequiresRestWarning())
         }
         val before = timer.activePhasesSnapshot()
         assertTrue(before.any { it.id.startsWith("runtime-tail-break-") })
