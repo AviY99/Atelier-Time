@@ -122,6 +122,7 @@ object FinalPairCompensation {
             genuineSpecial = session.rules.specialBreakSeconds >
                 session.rules.shortBreakSeconds,
         )
+        RuntimeRestSafety.requireNoNewViolation(session.phases, relocated)
         return adjusted.copy(phases = relocated)
     }
 
