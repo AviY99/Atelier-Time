@@ -50,6 +50,8 @@ data class ReflowBoundary(
     val physicalRemainingMillis: Long? = null,
     /** Virtual cursor immediately after the proposed transition. */
     val virtualCursorMillis: Long? = null,
+    /** D165: Resume may shorten only the unperformed suffix of the active final regular Session. */
+    val resumeActiveFinal: Boolean = false,
 )
 
 object FinalPairCompensation {

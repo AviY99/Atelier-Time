@@ -117,6 +117,7 @@ class MonotonicSessionTimer(
         lastOnly: Boolean = false,
         preserveExistingTail: Boolean = false,
         noActiveTailRebuild: Boolean = false,
+        resumeActiveFinal: Boolean = false,
     ) = ReflowBoundary(
         protectedThroughIndex = locked,
         nextIndex = next,
@@ -124,6 +125,7 @@ class MonotonicSessionTimer(
         lastOnly = lastOnly,
         preserveExistingTail = preserveExistingTail,
         noActiveTailRebuild = noActiveTailRebuild,
+        resumeActiveFinal = resumeActiveFinal,
         physicalRemainingMillis = physicalDeadlineMs?.minus(nowMs),
         virtualCursorMillis = cursorMs,
     )
@@ -564,22 +566,31 @@ class MonotonicSessionTimer(
             }
             val late = insertedAlreadyStarted || (firstFinal != null &&
                 elapsedBeforeRunMs >= firstFinal.startSeconds.toLong() * 1_000L)
-            if (late) check(lastFinal != null && elapsedBeforeRunMs <
-                lastFinal.startSeconds.toLong() * 1_000L) {
-                "The final Session has already begun. Its time cannot be " +
-                    "changed after an interruption."
-            }
             val activeIndex = activePhases.indexOfFirst {
                 elapsedBeforeRunMs < it.endSeconds.toLong() * 1_000L
             }
-            val revised = FinalPairCompensation.reflow(
-                session, activePhases, nextLost, allowExtraRegular = nextHasOccurred,
-                boundary = budgetBoundary(now, elapsedBeforeRunMs,
-                    locked = activeIndex, lastOnly = late,
-                    preserveExistingTail = nextHasOccurred,
-                    noActiveTailRebuild = true),
-
-            )
+            val activeFinal = lastFinal != null &&
+                activePhases.getOrNull(activeIndex)?.id == lastFinal.id
+            if (late && !activeFinal) check(lastFinal != null && elapsedBeforeRunMs <
+                lastFinal.startSeconds.toLong() * 1_000L) {
+                "No legal Resume can preserve the fixed Summary and Class finish. " +
+                    "Stay paused until the approved end, or use Exit to end early."
+            }
+            val revised = try {
+                FinalPairCompensation.reflow(
+                    session, activePhases, nextLost, allowExtraRegular = nextHasOccurred,
+                    boundary = budgetBoundary(now, elapsedBeforeRunMs,
+                        locked = activeIndex, lastOnly = late || activeFinal,
+                        preserveExistingTail = nextHasOccurred || activeFinal,
+                        noActiveTailRebuild = true, resumeActiveFinal = activeFinal),
+                )
+            } catch (error: IllegalArgumentException) {
+                if (!activeFinal) throw error
+                throw IllegalArgumentException(
+                    "Not enough time remains to resume the final Session with its minimum " +
+                    "duration, fixed Summary and Class finish. Stay paused until the " +
+                    "approved end, or use Exit to end early.", error)
+            }
             // An interruption cannot silently rewrite a completed phase.
             check(activePhases.indices.all { index ->
                 activePhases[index].endSeconds.toLong() * 1_000L > elapsedBeforeRunMs ||
@@ -773,7 +784,30 @@ class MonotonicSessionTimer(
      * no approved or observed phase changes and no cue is issued.
      * One cue per successful action.
      */
-    fun nextPhase(): TimerTick {
+    private fun proposeNext(now: Long, nextIndex: Int, corrected: Int): Pair<CompensatedTimeline, List<SchedulePhase>> {
+        val targetCursor = activePhases[nextIndex].startSeconds.toLong() * 1_000L
+        val revision = FinalPairCompensation.reflow(
+            session, activePhases, corrected, allowExtraRegular = true,
+            boundary = budgetBoundary(now, targetCursor,
+                locked = nextIndex - 1, next = nextIndex),
+        )
+        return revision to recenterFutureSpecials(revision.phases, nextIndex)
+    }
+
+    /** Read-only preview. The actual action recomputes and enforces consent. */
+    fun nextRequiresRestWarning(): Boolean = runCatching {
+        val current = view().phase ?: return@runCatching false
+        val nextIndex = activePhases.indexOfFirst { it.id == current.id } + 1
+        val target = activePhases.getOrNull(nextIndex) ?: return@runCatching false
+        if (target.kind == PhaseKind.SUMMARY) return@runCatching false
+        val now = nowMillis()
+        val correction = correctionSeconds(correctionAtCursor(now,
+            target.startSeconds.toLong() * 1_000L))
+        val (_, proposed) = proposeNext(now, nextIndex, correction)
+        PlanRestRisk.increased(activePhases, proposed)
+    }.getOrDefault(false)
+
+    fun nextPhase(acknowledgeRestWarning: Boolean = false): TimerTick {
         check(status == TimerStatus.RUNNING || status == TimerStatus.PAUSED) {
             "Start or resume the session before using Next."
         }
@@ -826,14 +860,10 @@ class MonotonicSessionTimer(
         // A Next request is atomic: reject compensation beyond the remaining
         // capacity instead of silently moving the approved Class deadline.
         // Never modify a final Session the user has already entered.
-        val revision = if (!enteringSummary) runCatching {
-            FinalPairCompensation.reflow(
-                session, activePhases, corrected, allowExtraRegular = true,
-                boundary = budgetBoundary(now, targetCursor,
-                    locked = nextIndex - 1, next = nextIndex),
-
-            )
+        val proposal = if (!enteringSummary) runCatching {
+            proposeNext(now, nextIndex, corrected)
         }.getOrNull() else null
+        val revision = proposal?.first
         check(revision != null || enteringSummary) {
             "Next cannot preserve the approved Class finish with the remaining " +
                 "future Sessions. No phase was skipped."
@@ -843,8 +873,11 @@ class MonotonicSessionTimer(
         // of genuine unstarted Special Breaks after that atomic plan.
         // The Next target has ALREADY been entered; do not move or retype it.
         // Recompute only future automatic Specials by observed + future POSE work.
-        val updatedFuture = recenterFutureSpecials(
-            revision?.phases ?: activePhases, nextIndex)
+        val updatedFuture = proposal?.second ?: activePhases
+        check(!PlanRestRisk.increased(activePhases, updatedFuture) || acknowledgeRestWarning) {
+            "25/5 rest warning: Next would create or increase a planned work/rest " +
+                "exception. No phase was skipped. Confirm the new warning to continue."
+        }
         val target = updatedFuture[nextIndex]
         check(updatedFuture.last().endSeconds.toLong() * 1_000L -
                 target.startSeconds.toLong() * 1_000L >= 0L) {

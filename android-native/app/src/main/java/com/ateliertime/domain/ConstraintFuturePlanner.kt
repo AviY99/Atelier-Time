@@ -49,7 +49,7 @@ internal object ConstraintFuturePlanner {
         // Initial end-clock approval may also create complete unstarted work/break
         // cycles; previously this was restricted to Next, stretching two poses.
         val mayRebuild = (entering != null || boundary.allowInitialTailRebuild) &&
-            correctionSeconds < 0 &&
+            delta > 0 && (entering != null || correctionSeconds < 0) &&
             !boundary.noActiveTailRebuild &&
             !boundary.preserveExistingTail && allowExtraRegular
         // A Resume/Restart after Next must not redistribute an existing
@@ -87,8 +87,10 @@ internal object ConstraintFuturePlanner {
             allocatePair(session, active, first!!, last, rest!!,
                 delta, correctionSeconds, mayRebuild)
         }
-        if (last > lock || entering == last) allocations += {
-            allocateLast(session, active, last, delta, mayRebuild)
+        val shortenActiveFinal = boundary.resumeActiveFinal && last == lock &&
+            delta < 0 && entering == null
+        if (last > lock || entering == last || shortenActiveFinal) allocations += {
+            allocateLast(session, active, last, delta, mayRebuild && !shortenActiveFinal)
         }
         if (delta == 0L) allocations += { active }
         var cause: Throwable? = null
@@ -170,7 +172,7 @@ internal object ConstraintFuturePlanner {
         // already existing intervening Break: work excludes that Break.
         var blocks = 0
         var tailWork = work
-        if (mayRebuild && correction < 0) {
+        if (mayRebuild && delta > 0) {
             while (tailWork > 2L * p + b &&
                 tailWork - (p + b) >= 2L * min) {
                 blocks++
@@ -247,18 +249,34 @@ internal object ConstraintFuturePlanner {
         // repair pass. Preserve the entered phase's ID and original start.
         var firstPiece = true
         var generatedPoseCount = 0
-        while (mayRebuild && remaining >= p + b + min && p >= min && b > 0) {
+        // Preserve the existing P+B+1m split threshold. Once a split is
+        // warranted, restore the selected Even/Custom ending distribution
+        // using the original approved pair, not a fictitious preceding Session.
+        val originalPair = session.phases.filter {
+            it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+        }.takeLast(2)
+        val balancedEnding = session.selectedChoice?.mode in setOf(
+            FinalPoseMode.EVEN_SPLIT, FinalPoseMode.CUSTOM_SPLIT) &&
+            originalPair.size == 2 && length >= p + b + min
+        while (mayRebuild && p >= min && b > 0 &&
+            (remaining >= p + b + min ||
+                (balancedEnding && remaining >= b + 2L * min))) {
+            val finalTwo = balancedEnding &&
+                (remaining <= 2L * p + b || remaining - p - b < b + 2L * min)
+            val piece = if (finalTwo) distributeFirst(session,
+                originalPair[0], originalPair[1], (remaining - b).toInt()).toLong()
+                else p
             require(serial <= 1_000) { "Too many additional Sessions." }
             while ("runtime-tail-pose-$serial" in used ||
                 "runtime-tail-break-$serial" in used) serial++
             val id = if (firstPiece) last.id else "runtime-tail-pose-$serial"
             result += last.copy(
                 id = id, startSeconds = cursor.toInt(),
-                endSeconds = (cursor + p).toInt(),
+                endSeconds = (cursor + piece).toInt(),
                 poseNumber = last.poseNumber?.plus(generatedPoseCount))
             generatedPoseCount++
-            cursor += p
-            remaining -= p
+            cursor += piece
+            remaining -= piece
             result += SchedulePhase(
                 id = "runtime-tail-break-$serial", kind = PhaseKind.SHORT_BREAK,
                 startSeconds = cursor.toInt(), endSeconds = (cursor + b).toInt())
@@ -268,6 +286,7 @@ internal object ConstraintFuturePlanner {
             used += "runtime-tail-break-$serial"
             firstPiece = false
             serial++
+            if (finalTwo) break
         }
         val endId = if (firstPiece) last.id else {
             while ("runtime-tail-pose-$serial" in used ||
@@ -337,8 +356,26 @@ internal object ConstraintFuturePlanner {
             "The approved Summary duration must be preserved."
         }
         val locked = boundary.protectedThroughIndex
+        val activeFinalShortened = if (boundary.resumeActiveFinal && locked in active.indices) {
+            val old = active[locked]
+            val revised = phases.getOrNull(locked)
+            val cursor = boundary.virtualCursorMillis
+            revised != null && cursor != null &&
+                old.kind == PhaseKind.POSE && old.poseSource == PoseSource.REGULAR &&
+                locked == active.indexOfLast {
+                    it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+                } &&
+                phases.take(locked) == active.take(locked) &&
+                revised == old.copy(endSeconds = revised.endSeconds) &&
+                revised.endSeconds < old.endSeconds &&
+                revised.endSeconds.toLong() * 1_000L > cursor &&
+                phases.size == active.size &&
+                phases.drop(locked + 1).zip(active.drop(locked + 1)).all { (a, b) ->
+                    a.id == b.id && a.kind == b.kind && a.durationSeconds == b.durationSeconds
+                }
+        } else false
         require(locked < 0 || (locked in active.indices &&
-            phases.take(locked + 1) == active.take(locked + 1))) {
+            (phases.take(locked + 1) == active.take(locked + 1) || activeFinalShortened))) {
             "Previously entered Class phases cannot be rewritten."
         }
         boundary.nextIndex?.let { target ->
