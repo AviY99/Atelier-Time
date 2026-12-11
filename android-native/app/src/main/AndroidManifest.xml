@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- D-144: optional user-confirmed Max Both system volume control. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- D165: bounded partial CPU wake only during an active timer. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Foreground status service only while a Class runs. Android 14+
          requires an explicit type; the specialUse subtype also needs
          a policy review before publication in Google Play. -->
