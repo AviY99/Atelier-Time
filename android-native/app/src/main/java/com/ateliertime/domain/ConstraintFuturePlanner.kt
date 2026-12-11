@@ -49,7 +49,7 @@ internal object ConstraintFuturePlanner {
         // Initial end-clock approval may also create complete unstarted work/break
         // cycles; previously this was restricted to Next, stretching two poses.
         val mayRebuild = (entering != null || boundary.allowInitialTailRebuild) &&
-            correctionSeconds < 0 &&
+            delta > 0 &&
             !boundary.noActiveTailRebuild &&
             !boundary.preserveExistingTail && allowExtraRegular
         // A Resume/Restart after Next must not redistribute an existing
@@ -170,8 +170,9 @@ internal object ConstraintFuturePlanner {
         // already existing intervening Break: work excludes that Break.
         var blocks = 0
         var tailWork = work
-        if (mayRebuild && correction < 0) {
-            while (tailWork > 2L * p + b &&
+        if (mayRebuild) {
+            // D165: split when the work itself no longer fits two safe poses.
+            while (tailWork > 2L * minOf(p, 1500L) &&
                 tailWork - (p + b) >= 2L * min) {
                 blocks++
                 require(blocks <= 1_000) { "Too many additional Sessions." }
@@ -179,8 +180,11 @@ internal object ConstraintFuturePlanner {
             }
         }
 
-        val firstLength = distributeFirst(session, first, last,
-            tailWork.toInt())
+        val preferredFirst = distributeFirst(session, first, last, tailWork.toInt())
+        val cap = 25 * SECONDS_PER_MINUTE
+        val firstLength = if (tailWork <= 2L * cap) preferredFirst.coerceIn(
+            maxOf(SECONDS_PER_MINUTE, tailWork.toInt() - cap),
+            minOf(cap, tailWork.toInt() - SECONDS_PER_MINUTE)) else preferredFirst
         val lastLength = tailWork.toInt() - firstLength
         require(firstLength >= min && lastLength >= min)
         val result = active.take(firstIndex).toMutableList()
@@ -236,7 +240,7 @@ internal object ConstraintFuturePlanner {
         require(length in min..Int.MAX_VALUE.toLong()) {
             "The last unstarted Session cannot absorb the change."
         }
-        val p = session.rules.poseSeconds.toLong()
+        val p = minOf(session.rules.poseSeconds.toLong(), 25L * SECONDS_PER_MINUTE)
         val b = session.rules.shortBreakSeconds.toLong()
         val result = active.take(index).toMutableList()
         var cursor = last.startSeconds.toLong()
@@ -247,7 +251,9 @@ internal object ConstraintFuturePlanner {
         // repair pass. Preserve the entered phase's ID and original start.
         var firstPiece = true
         var generatedPoseCount = 0
-        while (mayRebuild && remaining >= p + b + min && p >= min && b > 0) {
+        // Leave the final two work phases to the saved ending mode, rather than
+        // greedily taking a full 25 minutes and leaving a tiny remainder.
+        while (mayRebuild && remaining > 2L * p + b && p >= min && b > 0) {
             require(serial <= 1_000) { "Too many additional Sessions." }
             while ("runtime-tail-pose-$serial" in used ||
                 "runtime-tail-break-$serial" in used) serial++
@@ -266,6 +272,33 @@ internal object ConstraintFuturePlanner {
             remaining -= b
             used += "runtime-tail-pose-$serial"
             used += "runtime-tail-break-$serial"
+            firstPiece = false
+            serial++
+        }
+        if (mayRebuild && remaining > p && remaining >= b + 2L * min && b > 0) {
+            val work = (remaining - b).toInt()
+            val originalPair = session.phases.filter {
+                it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+            }.takeLast(2)
+            val preferred = if (originalPair.size == 2)
+                distributeFirst(session, originalPair[0], originalPair[1], work)
+            else work / 2
+            val cap = 25 * SECONDS_PER_MINUTE
+            val firstLength = preferred.coerceIn(maxOf(60, work - cap), minOf(cap, work - 60))
+            while ("runtime-tail-pose-$serial" in used ||
+                "runtime-tail-break-$serial" in used) serial++
+            val id = if (firstPiece) last.id else "runtime-tail-pose-$serial"
+            result += last.copy(id = id, startSeconds = cursor.toInt(),
+                endSeconds = (cursor + firstLength).toInt(),
+                poseNumber = last.poseNumber?.plus(generatedPoseCount))
+            cursor += firstLength
+            result += SchedulePhase("runtime-tail-break-$serial", PhaseKind.SHORT_BREAK,
+                cursor.toInt(), (cursor + b).toInt())
+            cursor += b
+            remaining -= firstLength + b
+            used += id
+            used += "runtime-tail-break-$serial"
+            generatedPoseCount++
             firstPiece = false
             serial++
         }
@@ -380,6 +413,7 @@ internal object ConstraintFuturePlanner {
                 "The approved physical Class finish must stay fixed."
             }
         }
+        RuntimeRestSafety.requireNoNewViolation(active, phases)
         require(total == session.rules.totalSeconds.toLong() - correction) {
             "Invalid signed time correction."
         }
