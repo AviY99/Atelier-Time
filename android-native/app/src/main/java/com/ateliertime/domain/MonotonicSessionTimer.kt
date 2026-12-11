@@ -117,6 +117,7 @@ class MonotonicSessionTimer(
         lastOnly: Boolean = false,
         preserveExistingTail: Boolean = false,
         noActiveTailRebuild: Boolean = false,
+        acknowledgeNewRestViolation: Boolean = false,
     ) = ReflowBoundary(
         protectedThroughIndex = locked,
         nextIndex = next,
@@ -126,6 +127,7 @@ class MonotonicSessionTimer(
         noActiveTailRebuild = noActiveTailRebuild,
         physicalRemainingMillis = physicalDeadlineMs?.minus(nowMs),
         virtualCursorMillis = cursorMs,
+        acknowledgeNewRestViolation = acknowledgeNewRestViolation,
     )
 
     private fun appendFragment(phase: SchedulePhase, untilMs: Long) {
@@ -356,6 +358,7 @@ class MonotonicSessionTimer(
                 noActiveTailRebuild = true),
         )
         val relocated = recenterFutureSpecials(revised.phases, index)
+        RuntimeRestSafety.requireNoNewViolation(activePhases, relocated)
         val target = relocated[index]
         check(target.id == current.id && target.startSeconds == current.startSeconds &&
             target.kind == current.kind && target.durationSeconds == current.durationSeconds) {
@@ -385,7 +388,7 @@ class MonotonicSessionTimer(
     private fun needsRestWarningBeforeFullAttempt(target: SchedulePhase): Boolean {
         if (target.kind != PhaseKind.POSE) return false
         var work = 0L
-        runtimeTimeline().segments.takeWhile { it.observed }.forEach { fragment ->
+        runtimeTimeline().segments.filter { it.observed }.forEach { fragment ->
             when (fragment.kind) {
                 PhaseKind.POSE -> work += fragment.durationSeconds.toLong()
                 PhaseKind.SHORT_BREAK, PhaseKind.SPECIAL_BREAK ->
@@ -484,6 +487,7 @@ class MonotonicSessionTimer(
                 noActiveTailRebuild = true),
         )
         val relocated = recenterFutureSpecials(revised.phases, targetIndex)
+        RuntimeRestSafety.requireNoNewViolation(activePhases, relocated)
         val checked = relocated.getOrNull(targetIndex)
         check(checked != null && checked.id == target.id &&
             checked.kind == target.kind &&
@@ -810,7 +814,7 @@ class MonotonicSessionTimer(
      * no approved or observed phase changes and no cue is issued.
      * One cue per successful action.
      */
-    fun nextPhase(): TimerTick {
+    fun nextPhase(acknowledgeRestWarning: Boolean = false): TimerTick {
         check(status == TimerStatus.RUNNING || status == TimerStatus.PAUSED) {
             "Start or resume the session before using Next."
         }
@@ -867,10 +871,11 @@ class MonotonicSessionTimer(
             FinalPairCompensation.reflow(
                 session, activePhases, corrected, allowExtraRegular = true,
                 boundary = budgetBoundary(now, targetCursor,
-                    locked = nextIndex - 1, next = nextIndex),
+                    locked = nextIndex - 1, next = nextIndex,
+                    acknowledgeNewRestViolation = acknowledgeRestWarning),
 
             )
-        }.getOrNull() else null
+        }.getOrElse { if (it is RuntimeRestViolation) throw it else null } else null
         check(revision != null || enteringSummary) {
             "Next cannot preserve the approved Class finish with the remaining " +
                 "future Sessions. No phase was skipped."
@@ -882,7 +887,19 @@ class MonotonicSessionTimer(
         // Recompute only future automatic Specials by observed + future POSE work.
         val updatedFuture = recenterFutureSpecials(
             revision?.phases ?: activePhases, nextIndex)
-        RuntimeRestSafety.requireNoNewViolation(activePhases, updatedFuture)
+        if (!acknowledgeRestWarning) {
+            RuntimeRestSafety.requireNoNewViolation(activePhases, updatedFuture)
+            val observed = runtimeTimeline().segments.filter { it.observed }
+            val remaining = (previous.phaseRemainingMillis ?: 0L).let { ((it + 999L) / 1000L).toInt() }
+            val before = listOf(RuntimeTimelineSegment(current.id, current.kind,
+                remaining, observed = false)) + activePhases.drop(currentIndex + 1).map {
+                RuntimeTimelineSegment(it.id, it.kind, it.durationSeconds, observed = false)
+            }
+            val after = updatedFuture.drop(nextIndex).map {
+                RuntimeTimelineSegment(it.id, it.kind, it.durationSeconds, observed = false)
+            }
+            RuntimeRestSafety.requireNoNewObservedViolation(observed, before, after)
+        }
         val target = updatedFuture[nextIndex]
         check(updatedFuture.last().endSeconds.toLong() * 1_000L -
                 target.startSeconds.toLong() * 1_000L >= 0L) {
