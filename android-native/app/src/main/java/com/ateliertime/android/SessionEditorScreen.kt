@@ -92,8 +92,8 @@ fun SessionEditorScreen(
     }
     DisposableEffect(classStatusNotification, freeStatusNotification) {
         onDispose {
-            classStatusNotification.clear()
-            freeStatusNotification.clear()
+            classStatusNotification.clear(force = true)
+            freeStatusNotification.clear(force = true)
         }
     }
     val catalog = remember(context, presetStoreOverride) {
@@ -818,6 +818,8 @@ fun SessionEditorScreen(
                 }
                 timerView = tick.view
                 classClockTimes = classClockTracker.observe(tick.view, nowEpochMs)
+                if (tick.view.status == TimerStatus.FINISHED && soundEnabled && tick.cue != null)
+                    classStatusNotification.retainForCompletionCue(soundSettings.secondsFor(tick.cue))
                 classStatusNotification.update(
                     playingSession?.rules?.name ?: "Class",
                     tick.view,
@@ -865,6 +867,8 @@ fun SessionEditorScreen(
             }
             val freeTick = freeTimer.update()
             freeTimerView = freeTick.view
+            if (freeTick.completedNow && soundEnabled)
+                freeStatusNotification.retainForCompletionCue(soundSettings.secondsFor(TimerCue.FREE_TIMER_FINISHED))
             freeStatusNotification.update(freeTick.view, nowEpochMs)
             if (freeTick.completedNow && soundEnabled) {
                 freeMelodyPlayer.play(
@@ -933,6 +937,8 @@ fun SessionEditorScreen(
             }
             timerError = null
             saveActiveClassCheckpoint()
+            if (event.view.status == TimerStatus.FINISHED && soundEnabled && event.cue != null)
+                classStatusNotification.retainForCompletionCue(soundSettings.secondsFor(event.cue))
             if (soundEnabled && event.cue != null) {
                 val cueReport = currentReport
                 melodyPlayer.play(soundSettings.soundFor(event.cue),
@@ -1845,7 +1851,7 @@ fun SessionEditorScreen(
                             volumeRevision++
                             recordClassEvent("Exit", timer.view(), timer.view())
                             closeRunReport("user_exit")
-                            classStatusNotification.clear()
+                            classStatusNotification.clear(force = true)
                             playingSession = null
                             launchRunRequested = false
                             activeTab = MainTab.TIMER
