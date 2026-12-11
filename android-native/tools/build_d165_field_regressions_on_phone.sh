@@ -7,7 +7,7 @@ fail() { echo "STOP: $*" >&2; exit 2; }
   fail "Wrong branch: switch to the dedicated D165 development branch."
 git merge-base --is-ancestor 6791358a237af48cdedf82506e2153c3798377c7 HEAD ||
   fail "Candidate is not descended from immutable Stable20."
-for line in 'versionCode = 59' 'versionName = "D-164"' 'applicationIdSuffix = ".dev"'             'targetSdk = 36' 'compileSdk = 36'; do
+for line in 'versionCode = 59' 'versionName = "D-165"' 'applicationIdSuffix = ".dev"'             'targetSdk = 36' 'compileSdk = 36'; do
   grep -Fq "$line" app/build.gradle.kts || fail "Missing version/package guard: $line"
 done
 root="app/src/main/java/com/ateliertime"
