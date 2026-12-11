@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import android.os.SystemClock
+import android.os.PowerManager
 import android.os.Build
 import android.Manifest
 import android.content.pm.PackageManager
@@ -222,7 +223,8 @@ fun SessionEditorScreen(
     // D-149: Sound ON/OFF comes from persisted SoundSettings, shared by
     // Class, Free Timer, previews and the main Sounds tab.
     val soundEnabled = soundSettings.timerSoundsEnabled
-    var keepScreenAwake by remember { mutableStateOf(false) }
+    var keepScreenAwake by remember { mutableStateOf(true) }
+    var resumeFinishChoice by remember { mutableStateOf(false) }
     val classVolumeControl = remember(context) { ClassVolumeControl(context) }
     // D156: timer volume choices remain in Android until the user changes them.
     // No restore-on-exit/dispose, and Max no longer needs a confirmation.
@@ -298,6 +300,16 @@ fun SessionEditorScreen(
         PhaseKind.SUMMARY -> "Summary"
         null -> "Class end"
     }
+    fun audioEnvironment(): String {
+        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val alarm = soundSettings.classAlertsUseAlarmVolume
+        val stream = if (alarm) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
+        return "interactive=${power.isInteractive}; idle=${power.isDeviceIdleMode}; " +
+            "route=${if (alarm) "Alarm" else "Media"}; " +
+            "volume=${audio.getStreamVolume(stream)}/${audio.getStreamMaxVolume(stream)}; " +
+            "muted=${audio.isStreamMute(stream)}; ringerMode=${audio.ringerMode}"
+    }
     fun recordClassEvent(
         source: String,
         before: TimerView?,
@@ -332,6 +344,8 @@ fun SessionEditorScreen(
                 cue = cue, alertsEnabled = soundEnabled,
                 sounds = soundSettings, rejectedReason = rejectedReason,
             )
+            if (cue != null || source == "Start" || source == "Resume")
+                currentReport?.note("audio_environment", audioEnvironment())
         } catch (failure: Exception) {
             diagnosticError = "Diagnostic report cannot be saved: " +
                 (failure.message ?: "storage error")
@@ -473,6 +487,28 @@ fun SessionEditorScreen(
                     beeper.beep()
                     delay(850L)
                 }
+            }
+        }
+    }
+    // Keep CPU ticking only during a user-started active timer, even if the
+    // display is deliberately locked. Bounded renewals; cancellation releases it.
+    // This is not a guarantee against Android process termination or Doze.
+    LaunchedEffect(activeClass || activeFree) {
+        if (activeClass || activeFree) {
+            val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val lock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                "AtelierTime:active-countdown")
+            lock.setReferenceCounted(false)
+            try {
+                while (true) {
+                    if (!lock.isHeld) lock.acquire(10 * 60 * 1_000L)
+                    else { lock.release(); lock.acquire(10 * 60 * 1_000L) }
+                    delay(9 * 60 * 1_000L)
+                }
+            } catch (failure: SecurityException) {
+                runCatching { currentReport?.note("wake_lock_error", failure.message ?: "Permission denied") }
+            } finally {
+                if (lock.isHeld) lock.release()
             }
         }
     }
@@ -665,12 +701,25 @@ fun SessionEditorScreen(
                 ).correctionSeconds
                 val view = clock.start(correction,
                     physicalDurationMillis = target - startEpochMs)
+                keepScreenAwake = true
+                val startSoundSettings = runCatching {
+                    val levels = classVolumeControl.maxSelected(soundSettings.classAlertsUseAlarmVolume)
+                    volumeRevision++
+                    classVolumeError = null
+                    soundSettings.afterSelectedStreamVolumeChange(
+                        levels.selected(soundSettings.classAlertsUseAlarmVolume))
+                }.getOrElse {
+                    classVolumeError = it.message ?: "Android did not permit maximum volume."
+                    soundSettings.afterSelectedStreamVolumeChange(classVolumeControl.levels()
+                        .selected(soundSettings.classAlertsUseAlarmVolume))
+                }
+                if (startSoundSettings != soundSettings) saveSoundSettings(startSoundSettings)
                 eventHistory.clear()
                 diagnosticError = null
                 classClockTimes = classClockTracker.newClass(view, startEpochMs, target)
                 currentReport = try {
                     diagnosticArchive?.begin(session, startEpochMs, target,
-                        soundSettings, soundEnabled)
+                        startSoundSettings, startSoundSettings.timerSoundsEnabled)
                 } catch (failure: Exception) {
                     diagnosticError = "Could not create Run diagnostic report: " +
                         (failure.message ?: "storage error")
@@ -686,10 +735,17 @@ fun SessionEditorScreen(
                 saveActiveClassCheckpoint()
                 // D-144: a quiet, short three-note sound/volume indicator
                 // starts ONLY with a user-confirmed Class, never at splash.
-                if (soundEnabled) {
+                runCatching {
+                    currentReport?.note("class_start_audio", audioEnvironment())
+                    classVolumeError?.let { currentReport?.note("class_start_max_failed", it) }
+                }
+                if (startSoundSettings.timerSoundsEnabled) {
                     val runReport = currentReport
                     melodyPlayer.playClassStartCheck(
-                        useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
+                        useAlarmVolume = startSoundSettings.classAlertsUseAlarmVolume,
+                        onPlaybackState = { state ->
+                            runCatching { runReport?.note("opening_audio_" + state, audioEnvironment()) }
+                        },
                     ) { message ->
                         melodyError = message
                         timerError = message
@@ -745,7 +801,9 @@ fun SessionEditorScreen(
                 // Physical Class deadline is immutable. If a long Pause or
                 // uncompensated Next leaves virtual phases, finish exactly
                 // when the originally approved wall-time deadline is reached.
-                val before = clock.view()
+                // view() already sees the new phase; retain prior published view
+                // to journal silent preparation transitions too.
+                val before = timerView ?: clock.view()
                 val phasesBefore = clock.activePhasesSnapshot()
                 val deadlineReached = classClockTracker.hasReachedClassDeadline(nowEpochMs) &&
                     (before.status == TimerStatus.RUNNING ||
@@ -779,7 +837,11 @@ fun SessionEditorScreen(
                         soundSettings.secondsFor(tick.cue),
                         useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
                         playbackVolumePercent =
-                            soundSettings.playbackVolumePercentFor(tick.cue)) { message ->
+                            soundSettings.playbackVolumePercentFor(tick.cue),
+                        onPlaybackState = { state ->
+                            runCatching { cueReport?.note("cue_audio_" + state,
+                                tick.cue.name + "; " + audioEnvironment()) }
+                        }) { message ->
                         melodyError = message
                         timerError = message
                         val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -826,13 +888,16 @@ fun SessionEditorScreen(
             timerView = updated
             classClockTimes = classClockTracker.observe(updated, System.currentTimeMillis())
             timerError = null
+            resumeFinishChoice = false
             saveActiveClassCheckpoint()
         } catch (error: IllegalArgumentException) {
             timerError = error.message ?: "Cannot fit the interruption into the final Sessions."
+            if (source == "Resume") resumeFinishChoice = true
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
                 rejectedReason = timerError)
         } catch (error: IllegalStateException) {
             timerError = error.message ?: "Cannot change a Session that has already started."
+            if (source == "Resume") resumeFinishChoice = true
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
                 rejectedReason = timerError)
         }
@@ -873,7 +938,11 @@ fun SessionEditorScreen(
                     soundSettings.secondsFor(event.cue),
                     useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
                     playbackVolumePercent =
-                        soundSettings.playbackVolumePercentFor(event.cue)) { error ->
+                        soundSettings.playbackVolumePercentFor(event.cue),
+                    onPlaybackState = { state ->
+                        runCatching { cueReport?.note("cue_audio_" + state,
+                            event.cue.name + "; " + audioEnvironment()) }
+                    }) { error ->
                     melodyError = error
                     val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                         .format(Date(System.currentTimeMillis()))
@@ -2317,7 +2386,52 @@ fun SessionEditorScreen(
         )
     }
 
-    if (pauseWarning.showing) {
+    if (resumeFinishChoice && liveTimer != null &&
+        (timerView?.status == TimerStatus.PAUSED || timerView?.status == TimerStatus.STOPPED)) {
+        val oldFinish = classClockTimes.classEndEpochMs
+        val remaining = timerView?.totalRemainingSeconds ?: 0
+        val proposed = wallClockMillis + remaining * 1_000L
+        AlertDialog(
+            onDismissRequest = { resumeFinishChoice = false },
+            title = { Text("Cannot keep the original Class finish") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(timerError ?: "There is not enough adjustable time.")
+                    Text("Keep the remaining Sessions and Summary by extending the finish?")
+                    Text("New finish: " + SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+                        .format(Date(proposed)))
+                }
+            },
+            confirmButton = {
+                AtelierTextButton(colors = atelierTextColors(), onClick = {
+                    resumeFinishChoice = false
+                    val before = liveTimer.view()
+                    val original = liveTimer.activePhasesSnapshot()
+                    try {
+                        val updated = liveTimer.resumeWithNewFinish()
+                        val epoch = System.currentTimeMillis()
+                        classClockTimes = classClockTracker.reviseFinishAfterResume(updated, epoch)
+                        timerView = updated
+                        recordClassEvent("Resume with approved new finish", before, updated,
+                            beforePhases = original)
+                        runCatching {
+                            currentReport?.note("approved_finish_revision",
+                                "old=$oldFinish; new=" + classClockTimes.classEndEpochMs)
+                        }
+                        timerError = null
+                        saveActiveClassCheckpoint()
+                    } catch (failure: Exception) {
+                        timerError = failure.message ?: "Unable to resume."
+                    }
+                }) { Text("Resume with new finish") }
+            },
+            dismissButton = {
+                AtelierTextButton(colors = atelierTextColors(),
+                    onClick = { resumeFinishChoice = false }) { Text("Stay paused") }
+            },
+        )
+    }
+    if (pauseWarning.showing && !resumeFinishChoice) {
         val affected = when {
             pauseWarning.classWarning && pauseWarning.freeWarning ->
                 "Class + Free Timer"
