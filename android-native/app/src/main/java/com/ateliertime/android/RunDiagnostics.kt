@@ -110,7 +110,7 @@ internal class RunDiagnosticsRecorder(
     private val file: File,
     val runId: String,
     val startedEpochMs: Long,
-    val approvedEndEpochMs: Long,
+    private var approvedEndEpochMs: Long,
     private val rules: SessionRules,
 ) {
     private var sequence = 0
@@ -182,6 +182,12 @@ internal class RunDiagnosticsRecorder(
                 else JSONObject.NULL)
             .put("scheduleAfter", if (changed) phasesAfter!!.toDiagnosticJson()
                 else JSONObject.NULL))
+    }
+
+    fun reviseApprovedFinish(newEndEpochMs: Long) {
+        val old = approvedEndEpochMs
+        approvedEndEpochMs = newEndEpochMs
+        note("approved_finish_revision", "old=$old; new=$newEndEpochMs")
     }
 
     fun soundChange(sounds: SoundSettings, alertsEnabled: Boolean) {
