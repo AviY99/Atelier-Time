@@ -208,6 +208,7 @@ fun SessionEditorScreen(
     var launchRunRequested by remember { mutableStateOf(false) }
     var runStartTargetEpochMs by remember { mutableStateOf<Long?>(null) }
     var runFollowSuggestedFinish by remember { mutableStateOf(false) }
+    var runStartRestAcknowledged by remember { mutableStateOf(false) }
     var pendingRunApproval by remember { mutableStateOf<PendingRunApproval?>(null) }
     var pendingRecovery by remember { mutableStateOf<StoredClassRunCheckpoint?>(null) }
     var restoringCheckpoint by remember { mutableStateOf<StoredClassRunCheckpoint?>(null) }
@@ -222,7 +223,7 @@ fun SessionEditorScreen(
     // D-149: Sound ON/OFF comes from persisted SoundSettings, shared by
     // Class, Free Timer, previews and the main Sounds tab.
     val soundEnabled = soundSettings.timerSoundsEnabled
-    var keepScreenAwake by remember { mutableStateOf(false) }
+    var keepScreenAwake by remember { mutableStateOf(true) }
     val classVolumeControl = remember(context) { ClassVolumeControl(context) }
     // D156: timer volume choices remain in Android until the user changes them.
     // No restore-on-exit/dispose, and Max no longer needs a confirmation.
@@ -329,9 +330,16 @@ fun SessionEditorScreen(
                 action = source, before = before, after = after,
                 phasesBefore = beforePhases,
                 phasesAfter = liveTimer?.activePhasesSnapshot(),
-                cue = cue, alertsEnabled = soundEnabled,
+                cue = cue, alertsEnabled = soundSettings.timerSoundsEnabled,
                 sounds = soundSettings, rejectedReason = rejectedReason,
             )
+            if (cue != null) {
+                val levels = classVolumeControl.levels()
+                val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+                currentReport?.note("cue_environment", "cue=$cue; soundOn=${soundSettings.timerSoundsEnabled}; " +
+                    "alarm=${soundSettings.classAlertsUseAlarmVolume}; media=${levels.media}/${levels.mediaMax}; " +
+                    "alarmVolume=${levels.alarm}/${levels.alarmMax}; interactive=${power.isInteractive}")
+            }
         } catch (failure: Exception) {
             diagnosticError = "Diagnostic report cannot be saved: " +
                 (failure.message ?: "storage error")
@@ -355,7 +363,7 @@ fun SessionEditorScreen(
     // D156: ONE immediate Max action for Programmed/Class and Free timers.
     // It affects only the currently selected device audio channel, reads back
     // the actual level and preserves that level on every Timer exit.
-    fun applySelectedVolumeMax() {
+    fun applySelectedVolumeMax(recordEvent: Boolean = true) {
         val useAlarm = soundSettings.classAlertsUseAlarmVolume
         runCatching {
             classVolumeControl.maxSelected(useAlarm)
@@ -363,7 +371,7 @@ fun SessionEditorScreen(
             volumeRevision++
             classVolumeError = null
             syncSoundAfterTimerVolume(changed)
-            if (playingSession != null) {
+            if (recordEvent && playingSession != null) {
                 recordClassEvent("Volume max: selected " +
                     (if (useAlarm) "Alarm" else "Media"), timerView, timerView)
             }
@@ -660,17 +668,23 @@ fun SessionEditorScreen(
                 else selectedTarget
                 // Re-evaluate at ACTUAL start, not button press, to keep the
                 // accepted wall-clock deadline after UI/scheduling latency.
-                val correction = RunEndTimePlanner.plan(
-                    session, startEpochMs, target
-                ).correctionSeconds
-                val view = clock.start(correction,
+                val actualPlan = RunEndTimePlanner.plan(session, startEpochMs, target)
+                require(!PlanRestRisk.increased(session.phases, actualPlan.adjusted.phases) ||
+                    runStartRestAcknowledged) {
+                    "25/5 warning changed. Confirm the revised Class finish and warning."
+                }
+                val view = clock.start(actualPlan.correctionSeconds,
                     physicalDurationMillis = target - startEpochMs)
                 eventHistory.clear()
                 diagnosticError = null
+                // D165: only a confirmed NEW Class resets these defaults.
+                // Resume, process recovery and Free Timer start never force Max.
+                keepScreenAwake = true
+                applySelectedVolumeMax(recordEvent = false)
                 classClockTimes = classClockTracker.newClass(view, startEpochMs, target)
                 currentReport = try {
                     diagnosticArchive?.begin(session, startEpochMs, target,
-                        soundSettings, soundEnabled)
+                        soundSettings, soundSettings.timerSoundsEnabled)
                 } catch (failure: Exception) {
                     diagnosticError = "Could not create Run diagnostic report: " +
                         (failure.message ?: "storage error")
@@ -681,15 +695,28 @@ fun SessionEditorScreen(
                 // records the actual runtime plan whenever those differ.
                 recordClassEvent("Start", null, view,
                     beforePhases = session.phases)
+                runCatching {
+                    val levels = classVolumeControl.levels()
+                    currentReport?.note("class_start_defaults",
+                        "awake=true; alarm=${soundSettings.classAlertsUseAlarmVolume}; " +
+                        "media=${levels.media}/${levels.mediaMax}; alarmVolume=${levels.alarm}/${levels.alarmMax}; " +
+                        "soundOn=${soundSettings.timerSoundsEnabled}; volumeError=$classVolumeError")
+                    if (runStartRestAcknowledged)
+                        currentReport?.note("rest_warning_acknowledged", "Initial finish")
+                    Unit
+                }
                 timerView = view
                 timerError = null
                 saveActiveClassCheckpoint()
                 // D-144: a quiet, short three-note sound/volume indicator
                 // starts ONLY with a user-confirmed Class, never at splash.
-                if (soundEnabled) {
+                if (soundSettings.timerSoundsEnabled) {
                     val runReport = currentReport
                     melodyPlayer.playClassStartCheck(
                         useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
+                        onDiagnostic = { message ->
+                            runCatching { runReport?.note("audio_trace_opening", message) }
+                        },
                     ) { message ->
                         melodyError = message
                         timerError = message
@@ -709,6 +736,7 @@ fun SessionEditorScreen(
                 launchRunRequested = false
                 runStartTargetEpochMs = null
                 runFollowSuggestedFinish = false
+                runStartRestAcknowledged = false
             }
         }
     }
@@ -779,7 +807,10 @@ fun SessionEditorScreen(
                         soundSettings.secondsFor(tick.cue),
                         useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
                         playbackVolumePercent =
-                            soundSettings.playbackVolumePercentFor(tick.cue)) { message ->
+                            soundSettings.playbackVolumePercentFor(tick.cue),
+                        onDiagnostic = { detail ->
+                            runCatching { cueReport?.note("audio_trace_${tick.cue}", detail) }
+                        }) { message ->
                         melodyError = message
                         timerError = message
                         val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
@@ -873,7 +904,10 @@ fun SessionEditorScreen(
                     soundSettings.secondsFor(event.cue),
                     useAlarmVolume = soundSettings.classAlertsUseAlarmVolume,
                     playbackVolumePercent =
-                        soundSettings.playbackVolumePercentFor(event.cue)) { error ->
+                        soundSettings.playbackVolumePercentFor(event.cue),
+                    onDiagnostic = { detail ->
+                        runCatching { cueReport?.note("audio_trace_${event.cue}", detail) }
+                    }) { error ->
                     melodyError = error
                     val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                         .format(Date(System.currentTimeMillis()))
@@ -1763,8 +1797,14 @@ fun SessionEditorScreen(
                                     restAcknowledged, selectedPhaseId))
                             }
                         },
-                        onNextPhase = {
-                            runTimedCue(advancedByNext = true) { timer.nextPhase() }
+                        onNextPhase = { restAcknowledged ->
+                            runTimedCue(advancedByNext = true) {
+                                timer.nextPhase(restAcknowledged).also {
+                                    if (restAcknowledged) runCatching {
+                                        currentReport?.note("rest_warning_acknowledged", "Next")
+                                    }
+                                }
+                            }
                         },
                         onExit = {
                             volumeRevision++
@@ -2032,6 +2072,8 @@ fun SessionEditorScreen(
         val trial = runCatching { RunEndTimePlanner.plan(request.session, now, chosen) }
         val plan = trial.getOrNull()
         val isValid = plan != null
+        val newRestWarning = plan?.let { PlanRestRisk.increased(request.session.phases, it.adjusted.phases) } == true
+        var acceptRunRestWarning by remember(request.presetId, chosen) { mutableStateOf(false) }
         // Validate each ADJACENT hour/minute step. Invalid (red) candidates
         // are visible at the wheel edge but cannot become selected, even by a
         // long swipe. The actual Run is revalidated again at confirmation.
@@ -2197,6 +2239,17 @@ fun SessionEditorScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    if (newRestWarning) {
+                        Text("25/5 REST WARNING: the selected finish increases planned " +
+                            "work beyond 25 minutes without a qualifying 5-minute break.",
+                            color = atelierErrorTextColor())
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = acceptRunRestWarning,
+                                onCheckedChange = { acceptRunRestWarning = it },
+                                modifier = Modifier.testTag("run_end_25_5_acknowledge"))
+                            Text("I understand and approve this 25/5 exception.")
+                        }
+                    }
                     runApprovalError?.let { Text(it, color = atelierErrorTextColor()) }
                 }
             },
@@ -2247,7 +2300,7 @@ fun SessionEditorScreen(
                         AtelierButton(
                             modifier = Modifier.weight(1f)
                                 .testTag("run_end_confirm"),
-                            enabled = isValid,
+                            enabled = isValid && (!newRestWarning || acceptRunRestWarning),
                             onClick = {
                         val actualNow = System.currentTimeMillis()
                         try {
@@ -2263,6 +2316,11 @@ fun SessionEditorScreen(
                             val approvedPlan = RunEndTimePlanner.plan(
                                 request.session, actualNow, actualTarget
                             )
+                            require(!PlanRestRisk.increased(request.session.phases,
+                                approvedPlan.adjusted.phases) || (newRestWarning && acceptRunRestWarning)) {
+                                "25/5 warning changed. Review the new plan before confirming."
+                            }
+                            runStartRestAcknowledged = newRestWarning && acceptRunRestWarning
                             // Never activate/run an invalid finish.
                             val activatedSession = catalog.activate(request.presetId)
                             selectedPresetId = request.presetId

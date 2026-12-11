@@ -47,7 +47,7 @@ fun SessionTimerScreen(
     onPauseResume: () -> Unit,
     onRestartSession: (Boolean) -> Unit,
     onRepeatLast: (String?, Boolean) -> Unit,
-    onNextPhase: () -> Unit,
+    onNextPhase: (Boolean) -> Unit,
     onExit: () -> Unit,
 ) {
     var confirmation by remember { mutableStateOf<String?>(null) }
@@ -336,7 +336,7 @@ fun SessionTimerScreen(
                         )
                         SlimTimerAction(
                             label = "Next",
-                            onClick = { confirmation = "next" },
+                            onClick = { accept25RestWarning = false; confirmation = "next" },
                             enabled = underway,
                             modifier = controlModifier,
                             tag = "class_control_next",
@@ -405,6 +405,7 @@ fun SessionTimerScreen(
         }
         val requiresRepeatChoice = choice == "repeat" && repeatTargets.size > 1
         val restWarning = when (choice) {
+            "next" -> timer.nextRequiresRestWarning()
             "restart" -> timer.restartCurrentRequiresRestWarning()
             "repeat" -> chosenRepeat?.let {
                 timer.repeatLastRequiresRestWarning(it.id)
@@ -486,7 +487,11 @@ fun SessionTimerScreen(
                     }
                     if (restWarning) {
                         Text(
-                            "25/5 REST WARNING: this full repeat would exceed 25 " +
+                            if (choice == "next")
+                                "25/5 REST WARNING: this revised future would increase " +
+                                    "planned work beyond 25 minutes without a qualifying " +
+                                    "5-minute break. Confirm to continue."
+                            else "25/5 REST WARNING: this full repeat would exceed 25 " +
                                 "accumulated work minutes without an actual break of " +
                                 "at least 5 minutes. Confirm that you want to continue.",
                             color = atelierErrorTextColor(),
@@ -513,7 +518,7 @@ fun SessionTimerScreen(
                         confirmation = null
                         when (choice) {
                             "exit" -> onExit()
-                            "next" -> onNextPhase()
+                            "next" -> onNextPhase(restWarning && accept25RestWarning)
                             "repeat" -> onRepeatLast(chosenRepeat?.id, accept25RestWarning)
                             else -> onRestartSession(accept25RestWarning)
                         }

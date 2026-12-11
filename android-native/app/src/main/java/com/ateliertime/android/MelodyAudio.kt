@@ -225,11 +225,26 @@ class MelodyAudioPlayer(context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var active: Job? = null
 
+    private fun trace(stage: String, useAlarm: Boolean, sink: (String) -> Unit) {
+        // Playback state is NOT evidence that a person heard the sound.
+        runCatching {
+            val stream = if (useAlarm) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
+            val power = appContext.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            val process = android.app.ActivityManager.RunningAppProcessInfo()
+            android.app.ActivityManager.getMyMemoryState(process)
+            sink("stage=$stage; stream=${if (useAlarm) "Alarm" else "Media"}; " +
+                "volume=${audioManager.getStreamVolume(stream)}/${audioManager.getStreamMaxVolume(stream)}; " +
+                "interactive=${power.isInteractive}; idle=${power.isDeviceIdleMode}; " +
+                "processImportance=${process.importance}")
+        }
+    }
+
     fun play(
         choice: CueSound,
         durationSeconds: Int,
         useAlarmVolume: Boolean = false,
         playbackVolumePercent: Int = 100,
+        onDiagnostic: (String) -> Unit = {},
         onError: (String) -> Unit = {},
     ) {
         require(durationSeconds in 5..60)
@@ -247,6 +262,7 @@ class MelodyAudioPlayer(context: Context) {
                 )
                 .build()
             try {
+                trace("requested", useAlarmVolume, onDiagnostic)
                 // Request short-lived focus; never force media volume or
                 // bypass an intentional mute / Do Not Disturb decision.
                 // D-144: Poweramp / other audio apps may retain transient focus
@@ -260,6 +276,7 @@ class MelodyAudioPlayer(context: Context) {
                         if (!granted && attempt < 2) delay(180L)
                     }
                 }
+                trace(if (granted) "focus_granted" else "focus_denied", useAlarmVolume, onDiagnostic)
                 if (!granted) {
                     withContext(Dispatchers.Main) {
                         onError("Class sound unavailable: Android audio focus denied. " +
@@ -319,8 +336,11 @@ class MelodyAudioPlayer(context: Context) {
                         player.start()
                     }
                 }
+                trace("player_started track=${track?.playState} media=${media?.isPlaying}", useAlarmVolume, onDiagnostic)
                 delay(durationSeconds * 1_000L)
+                trace("duration_elapsed", useAlarmVolume, onDiagnostic)
             } catch (failure: Exception) {
+                trace(if (failure is CancellationException) "cancelled" else "playback_error", useAlarmVolume, onDiagnostic)
                 if (failure !is CancellationException) {
                     withContext(Dispatchers.Main) {
                         onError(failure.message ?:
@@ -344,6 +364,7 @@ class MelodyAudioPlayer(context: Context) {
      */
     fun playClassStartCheck(
         useAlarmVolume: Boolean = false,
+        onDiagnostic: (String) -> Unit = {},
         onError: (String) -> Unit = {},
     ) {
         active?.cancel()
@@ -357,6 +378,7 @@ class MelodyAudioPlayer(context: Context) {
                     Handler(Looper.getMainLooper()))
                 .build()
             try {
+                trace("requested", useAlarmVolume, onDiagnostic)
                 var granted = false
                 repeat(3) { attempt ->
                     if (!granted) {
@@ -365,6 +387,7 @@ class MelodyAudioPlayer(context: Context) {
                         if (!granted && attempt < 2) delay(180L)
                     }
                 }
+                trace(if (granted) "focus_granted" else "focus_denied", useAlarmVolume, onDiagnostic)
                 if (!granted) {
                     withContext(Dispatchers.Main) {
                         onError("Opening sound check failed: audio focus unavailable. " +
@@ -405,8 +428,11 @@ class MelodyAudioPlayer(context: Context) {
                     "Opening audio samples cannot load."
                 }
                 output.play()
+                trace("player_started track=${output.playState}", useAlarmVolume, onDiagnostic)
                 delay(900L)
+                trace("duration_elapsed", useAlarmVolume, onDiagnostic)
             } catch (failure: Exception) {
+                trace(if (failure is CancellationException) "cancelled" else "playback_error", useAlarmVolume, onDiagnostic)
                 if (failure !is CancellationException) withContext(Dispatchers.Main) {
                     onError(failure.message ?: "Opening sound check failed.")
                 }
