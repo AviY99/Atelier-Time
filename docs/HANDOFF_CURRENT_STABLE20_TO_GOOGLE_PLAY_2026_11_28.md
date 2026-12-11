@@ -1,3 +1,5 @@
+> **2026-12-11 — D165 / Code59 DEV candidate (source committed, BUILD/QA PENDING):** User confirmed D164 field reports (sound, final-session Pause lock, unapproved >25m work), supplied six private logs and approved combined fixes. See [D165 current development handoff](https://github.com/AviY99/Atelier-Time/blob/dev/d165-field-regressions-2026-12-11/docs/HANDOFF_D165_FIELD_REGRESSIONS_2026_12_11.md) and the separate [DEV branch](https://github.com/AviY99/Atelier-Time/tree/dev/d165-field-regressions-2026-12-11). Stable20 remains the latest accepted checkpoint; no new Stable or Play release. Do not treat prepared code/tests as executed or accepted. Next: guarded local Samsung build and targeted device QA.
+
 # CURRENT AUTHORITATIVE HANDOFF — Atelier Time Stable 20 / D-164 / Code 58 — user-accepted on Samsung, Google Play remains Stable19
 
 **Date:** 2026-11-28 (Asia/Jerusalem).  
