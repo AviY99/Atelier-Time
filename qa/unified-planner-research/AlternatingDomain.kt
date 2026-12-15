@@ -10,41 +10,45 @@ object AlternatingDomain {
     data class Special(val id:String,val seconds:Long,val genuine:Boolean,val ordinal:Int?=null,val allowedSlots:Set<Int>?=null)
     data class Request(val seconds:Long,val ordinary:Long,val prefix:List<U.Phase>,val suffix:List<U.Phase>,
         val specials:List<Special>,val fixedWork:Map<Int,U.Phase>,val fixedRest:Map<Int,U.Phase>,
-        val workId:(Int)->String,val restId:(Int)->String,val budget:Long)
+        val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false)
     data class Domain(val status:String,val topologies:List<U.Topology>,val steps:Long)
     private fun b(v:Long)=B.valueOf(v)
     fun generate(r:Request):Domain{
         require(r.seconds>=0&&r.ordinary>0&&r.budget>0)
         require((r.prefix+r.suffix).all{it.lo==it.hi&&it.lo>=0})
-        require(r.specials.map{it.id}.distinct().size==r.specials.size&&r.specials.all{it.seconds>0&&(it.genuine||it.allowedSlots!=null)&&it.allowedSlots?.all{v->v>0}!=false})
+        val lead=if(r.leadingRest)1 else 0
+        val firstSlot=1-lead
+        require(r.specials.map{it.id}.distinct().size==r.specials.size&&r.specials.all{it.seconds>0&&(it.genuine||it.allowedSlots!=null)&&it.allowedSlots?.all{v->v>=firstSlot}!=false})
         require(r.fixedWork.all{it.key>0&&it.value.kind==C.Kind.POSE&&it.value.source==C.Source.REGULAR&&it.value.lo==it.value.hi&&it.value.lo>=60})
-        require(r.fixedRest.all{it.key>0&&it.value.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK)&&it.value.lo==it.value.hi&&it.value.lo>0})
+        require(r.fixedRest.all{it.key>=firstSlot&&it.value.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK)&&it.value.lo==it.value.hi&&it.value.lo>0})
         val fixed=(r.prefix+r.suffix).fold(B.ZERO){a,p->a+b(p.lo)}
         val remain=b(r.seconds)-fixed
         val premium=r.specials.fold(B.ZERO){a,s->a+b(s.seconds)-b(r.ordinary)}+r.fixedRest.values.fold(B.ZERO){a,p->a+b(p.lo)-b(r.ordinary)}
-        val max=(remain+b(r.ordinary)-premium)/(b(60)+b(r.ordinary))
-        val min=maxOf(1L,r.specials.size+1L,(r.fixedWork.keys.maxOrNull()?:0).toLong(),1L+(r.fixedRest.keys.maxOrNull()?:0))
+        val max=(remain+b(r.ordinary)*b(1L-lead)-premium)/(b(60)+b(r.ordinary))
+        val min=maxOf(1L,r.specials.size+1L-lead,(r.fixedWork.keys.maxOrNull()?:0).toLong(),1L+(r.fixedRest.keys.maxOrNull()?:0))
         var steps=0L;val out=mutableListOf<U.Topology>()
         fun step(n:Long=1):Boolean{if(n>r.budget-steps)return false;steps+=n;return true}
         fun limited()=Domain("SEARCH_LIMIT",out.toList(),steps)
         if(remain.signum()<0)return Domain("COMPLETE",emptyList(),steps)
-        if(remain.signum()==0&&r.specials.isEmpty()&&r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())return Domain("COMPLETE",listOf(U.Topology("0:",r.prefix+r.suffix)),steps)
+        if(!r.leadingRest&&remain.signum()==0&&r.specials.isEmpty()&&r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())return Domain("COMPLETE",listOf(U.Topology("0:",r.prefix+r.suffix)),steps)
         var count=min
         while(b(count)<=max){
             if(!step()||count>Int.MAX_VALUE/2L)return limited()
-            val n=count.toInt();val work=remain-b(n-1L)*b(r.ordinary)-premium
+            val n=count.toInt();val work=remain-b(n-1L+lead)*b(r.ordinary)-premium
             val minima=r.fixedWork.values.fold(b(60L*n)){a,p->a+b(p.lo-60)}
             if(work<minima||work>b(r.seconds)){count++;continue}
-            val slots=IntArray(r.specials.size);val next=IntArray(slots.size+1){1};var depth=0
+            val slots=IntArray(r.specials.size);val next=IntArray(slots.size+1){firstSlot};var depth=0
             while(depth>=0){
                 if(!step())return limited()
                 if(depth==slots.size){
-                    if(!step(2L*n-1))return limited()
+                    if(!step(2L*n-1+lead))return limited()
                     val bySlot=slots.indices.associate{slots[it] to r.specials[it]};val phases=r.prefix.toMutableList()
+                    fun restAt(i:Int):U.Phase {val s=bySlot[i];return if(s!=null)U.Phase(s.id,C.Kind.SPECIAL_BREAK,s.seconds,source=C.Source.NONE,genuine=s.genuine,ordinal=s.ordinal)
+                        else r.fixedRest[i]?:U.Phase(r.restId(i),C.Kind.SHORT_BREAK,r.ordinary)}
+                    if(r.leadingRest)phases+=restAt(0)
                     for(i in 1..n){
                         phases+=r.fixedWork[i]?:U.Phase(r.workId(i),C.Kind.POSE,60,work.toLong(),C.Source.REGULAR)
-                        if(i<n){val s=bySlot[i];phases+=if(s!=null)U.Phase(s.id,C.Kind.SPECIAL_BREAK,s.seconds,source=C.Source.NONE,genuine=s.genuine,ordinal=s.ordinal)
-                            else r.fixedRest[i]?:U.Phase(r.restId(i),C.Kind.SHORT_BREAK,r.ordinary)}
+                        if(i<n)phases+=restAt(i)
                     }
                     phases+=r.suffix;require(phases.map{it.id}.distinct().size==phases.size)
                     out+=U.Topology(n.toString()+":"+slots.joinToString(","),phases);depth--;continue
