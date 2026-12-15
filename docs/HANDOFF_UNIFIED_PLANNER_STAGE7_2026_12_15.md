@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 7
+
+> **READ FIRST — latest Stage 8 checkpoint (2026-12-15):** [Current unified planner Stage 8 handoff](HANDOFF_UNIFIED_PLANNER_STAGE8_2026_12_15.md) supersedes older task-status notes below. Research checkpoint 6fbd4b89c21ee22b40c357c9fb50bd512084353a; scoped risk and A/B comparison, exact no-new-risk fixed-topology feasibility, 4007 synthetic comparison requests, 2406 feasibility requests, 6 partial-scope assertions, 43726 archived action comparisons, zero final oracle/native predicate mismatches. No new product rule, final ranking or native integration/build; Stable22 unchanged. Continue from Stage 8.
 2026-12-15. This supersedes task status in Stage6/Stage5 and Stable22 handoffs, not the binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Read earlier handoffs for full history and exact rules. Continue from here, do not restart or patch D169/D170. No further permission needed for previously approved holistic engineering; changed product rules or ranking priorities still require prior explanation and owner approval.
 
 ## Verified versions
