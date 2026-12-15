@@ -1,5 +1,7 @@
 # CURRENT HANDOFF — Stable22 D168 Code63 (2026-12-15)
 
+> **READ FIRST — latest Stage 19 checkpoint (2026-12-15):** [Current unified planner Stage 19 handoff](HANDOFF_UNIFIED_PLANNER_STAGE19_2026_12_15.md) supersedes older status. Research checkpoint e63765eb8b6f1833f23bd33efa2e09045c86ec71. Native checkpoint capture/update,240 synthetic contexts/6334 assertions passed. Actual timer-owner application, recovery, live-clock materiality/full native replays pending. Stable22 unchanged, no new law/build/release.
+
 > **READ FIRST — latest Stage 18 checkpoint (2026-12-15):** [Current unified planner Stage 18 handoff](HANDOFF_UNIFIED_PLANNER_STAGE18_2026_12_15.md) supersedes older status. Research checkpoint 7c016682e4148b44e36ac94ac0891dc7e06bf0f8. Selected proposal revalidation and scoped approval lifecycle;240 synthetic contexts/2883 checks pass with in-memory intent Port. Actual native capture/apply, materiality, remaining topology/full timer replay pending. Stable22 unchanged; no new law/build/release.
 
 > **READ FIRST — latest Stage 17 checkpoint (2026-12-15):** [Current unified planner Stage 17 handoff](HANDOFF_UNIFIED_PLANNER_STAGE17_2026_12_15.md) supersedes older status. Research checkpoint 983f0b0a409a6e19c769e553894d71bc3095ce13. Leading-rest and active-final Resume unified domain,2746 requests across independent/regression/archive checks, no mismatches. Live native transactions, remaining structures and full native replay pending. Stable22 unchanged, no new law/build/release.
