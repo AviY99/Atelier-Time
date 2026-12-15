@@ -164,5 +164,5 @@ edit(harness,[
                 "observed_work_s" to done,"planned_total_work_s" to done+future))
         }"""),
     ('"violations" to violations,"fault" to fault,"specials" to script.specials,"manual" to script.manual))',
-     '"violations" to violations,"fault" to fault,"specials" to script.specials,"manual" to script.manual,\n            "actual_work_s" to timer.runtimeTimeline().segments.filter{it.observed && it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds}))'),
+     '"violations" to violations,"fault" to fault,"specials" to script.specials,"manual" to script.manual,\n            "actual_work_s" to timer.runtimeTimeline().segments.filter{it.observed && it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds},\n            "actual_special_s" to timer.runtimeTimeline().segments.filter{it.observed && it.kind==PhaseKind.SPECIAL_BREAK}.sumOf{it.durationSeconds}))'),
 ])
