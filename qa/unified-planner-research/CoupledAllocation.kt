@@ -19,7 +19,7 @@ internal class CoupledAllocation(
     }
     private data class Edge(val to:Int,val rev:Int,var cap:Int,val cost:Long)
     private data class Result(val loss:Long,val work:List<Int>)
-    private fun run(sums:List<Int>,low:List<Int>,high:List<Int>,tie:Int=-1,sign:Int=0):Result?{
+    private fun run(sums:List<Int>,low:List<Int>,high:List<Int>,tie:Int=-1,sign:Int=0,upperSums:List<Int> = sums,totalWork:Int = sums.sum()):Result?{
         // The total possible tie change is <= 1500; primary integral L1 wins.
         val scale=if(tie<0)1L else 1501L
         val source=0;val first=1;val second=first+count;val sink=second+caps.size
@@ -28,10 +28,22 @@ internal class CoupledAllocation(
             require(cap>=0);val e=Edge(b,graph[b].size,cap,cost);val rev=Edge(a,graph[a].size,0,-cost)
             graph[a].add(e);graph[b].add(rev);return e
         }
-        val need=sums.toIntArray();val room=caps.toIntArray()
-        for(i in 0 until n){if(low[i]>high[i])return null;need[segment[i]]-=low[i];room[group[i]]-=low[i]}
-        if(need.any{it<0}||room.any{it<0})return null
-        for(j in need.indices)add(source,first+j,need[j],0)
+        val need=sums.toIntArray();val upper=upperSums.toIntArray();val room=caps.toIntArray()
+        for(i in 0 until n){if(low[i]>high[i])return null;need[segment[i]]-=low[i];upper[segment[i]]-=low[i];room[group[i]]-=low[i]}
+        if(upper.any{it<0}||room.any{it<0})return null
+        for(j in need.indices)need[j]=maxOf(0,need[j])
+        if(need.indices.any{need[it]>upper[it]})return null
+        val total=totalWork-low.sum()
+        if(total<need.sum()||total>upper.sum())return null
+        val relaxed=sums!=upperSums
+        check(!relaxed||tie<0)
+        // Lower-bound arcs must saturate. A missed integer unit costs
+        // more than the maximum difference in L1 across all feasible flows.
+        val mandatory=need.indices.map{j->
+            val edge=add(source,first+j,need[j],if(relaxed) -(2L*totalWork+1) else 0)
+            if(upper[j]>need[j])add(source,first+j,upper[j]-need[j],0)
+            edge
+        }
         for(j in room.indices)add(second+j,sink,room[j],0)
         val arcs=Array(n){mutableListOf<Pair<Edge,Int>>()}
         for(i in 0 until n){
@@ -40,7 +52,7 @@ internal class CoupledAllocation(
             if(a>0)arcs[i].add(add(first+segment[i],second+group[i],a,-scale+extra) to a)
             if(b>0)arcs[i].add(add(first+segment[i],second+group[i],b,scale+extra) to b)
         }
-        var left=need.sum()
+        var left=total
         while(left>0){
             val dist=LongArray(graph.size){Long.MAX_VALUE/4};val prev=IntArray(graph.size){-1};val edge=IntArray(graph.size)
             val queue=java.util.ArrayDeque<Int>();val inQueue=BooleanArray(graph.size)
@@ -57,10 +69,12 @@ internal class CoupledAllocation(
             while(v!=source){val u=prev[v];d=minOf(d,graph[u][edge[v]].cap);v=u}
             v=sink;while(v!=source){val u=prev[v];val e=graph[u][edge[v]];e.cap-=d;graph[v][e.rev].cap+=d;v=u};left-=d
         }
+        if(mandatory.any{it.cap!=0})return null
         val w=low.indices.map{i->low[i]+arcs[i].sumOf{(e,original)->original-e.cap}}
         return Result(w.indices.sumOf{kotlin.math.abs(w[it].toLong()-target[it])},w)
     }
     fun loss(sums:List<Int>):Long?=run(sums,lo,hi)?.loss
+    fun relaxedLoss(lower:List<Int>,upper:List<Int>,total:Int):Long?=run(lower,lo,hi,upperSums=upper,totalWork=total)?.loss
     fun witness(sums:List<Int>,expected:Long):List<Int>{
         val low=lo.toMutableList();val high=hi.toMutableList()
         // The projection of integral optimal flows on a single pose is an
