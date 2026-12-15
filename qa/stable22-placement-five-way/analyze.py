@@ -106,7 +106,8 @@ def stats(rs):
         fallback_runs=sum(r["fallback_actions"]>0 for r in rs),fallback_actions=sum(r["fallback_actions"] for r in rs),
         eligible_actions=len(mm),slot_move_actions=len(changed),slot_move_runs=sum(r["slot_moves"]>0 for r in rs),
         slot_returns=sum(r["slot_returns"] for r in rs),coordinate_reversals=sum(r["coordinate_reversals"] for r in rs),
-        entered_one_special=sum(r["special_entries"]==1 for r in rs))
+        entered_one_special=sum(r["special_entries"]==1 for r in rs),
+        full_special_runs=sum(r.get("actual_special_s",0)>=898 for r in rs))
     for metric in ("forecast_delta_s","coordinate_delta_s","target_delta_s"):
         result[metric]={"absolute":dist([abs(a[metric]) for a in mm]),"changed_slot_only":dist([abs(a[metric]) for a in changed])}
         for t in (300,600,1200):
@@ -125,6 +126,7 @@ for v in versions:
     r=[x for x in mainrows if x["version"]==v]
     groups[v+"/all"]=stats(r)
     groups[v+"/completed"]=stats([x for x in r if normal(x)])
+    groups[v+"/completed_full_special"]=stats([x for x in r if normal(x) and x.get("actual_special_s",0)>=898])
     for ex in ("A","B"):
         er=[x for x in r if x["example"]==ex]
         groups[v+"/"+ex]=stats(er)
@@ -133,6 +135,7 @@ for v in versions:
         for f in ("early","30m","60m","90m","120m","middle","late","unrestricted"):
             groups[v+"/"+ex+"/first_"+f]=stats([x for x in er if x["first_policy"]==f and x.get("opportunities")])
         groups[v+"/"+ex+"/completed"]=stats([x for x in er if normal(x)])
+        groups[v+"/"+ex+"/completed_full_special"]=stats([x for x in er if normal(x) and x.get("actual_special_s",0)>=898])
         groups[v+"/"+ex+"/paused_deadline"]=stats([x for x in er if x["outcome"]=="paused_deadline"])
         groups[v+"/"+ex+"/recovered"]=stats([x for x in er if x.get("recoveries")])
         groups[v+"/"+ex+"/fallback"]=stats([x for x in er if x["fallback_actions"]])
@@ -157,6 +160,7 @@ for v in versions:
     if v=="D168":continue
     keys=sorted(set(mainindex[v])&set(mainindex["D168"]))
     for cohort,kk in (("all",keys),("both_completed",[k for k in keys if normal(mainindex[v][k]) and normal(mainindex["D168"][k])]),
+                      ("both_completed_full_special",[k for k in keys if normal(mainindex[v][k]) and normal(mainindex["D168"][k]) and mainindex[v][k].get("actual_special_s",0)>=898 and mainindex["D168"][k].get("actual_special_s",0)>=898]),
                       ("A",[k for k in keys if k[0]=="A"]),("B",[k for k in keys if k[0]=="B"])):
         data={}
         for metric in ("max_abs_forecast_delta_s","max_abs_coordinate_delta_s","max_changed_slot_forecast_s","slot_moves"):
@@ -217,7 +221,7 @@ summary=dict(main_runs=len(mainrows),targeted_runs=len(targeted),integrity_error
         "Gross target is center of break on physical wall clock, from actual start to approved end minus Summary. Net target is cumulative Pose time.",
         "Hybrid score = average normalized absolute gross and net errors, no hysteresis. One-special oracle checked after recenter.",
         "Entry gross metric uses actual entry plus half configured break duration (not measured actual midpoint if shortened). Net realized metric uses eventual observed work, which includes later actions. Interpret completed and all-entry cohorts separately.",
-        "No-entry runs remain in run/attrition metrics; balance metrics conditional on exactly one entry. Synthetic sample is not real usage prevalence.",
+        "No-entry runs remain in run/attrition metrics; balance metrics conditional on exactly one entry. Full special cohort uses observed break >=898s (integer fragment rounding tolerance). Synthetic sample is not real usage prevalence.",
         "Fixed physical deadline A/B; no pre-start finish-time correction campaign. Supplemental multi-special fixture failures separately reported."])
 (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding="utf8")
 lines=["ATELIER TIME: FIVE-WAY NATIVE KOTLIN PLACEMENT","Main: "+str(len(mainrows))+" / 10000; supplemental: "+str(len(targeted)),
@@ -225,7 +229,7 @@ lines=["ATELIER TIME: FIVE-WAY NATIVE KOTLIN PLACEMENT","Main: "+str(len(mainrow
        "Version/scope | Runs | Normal | Paused deadline | Fault | Warnings | Slot-move runs | Forecast >=10m / >=20m runs | Entered | Gross / net planned / hybrid planned mean error % points"]
 def fmt(d):return "NA" if d["mean"] is None else f'{d["mean"]:.3f}'
 for v in versions:
-    for scope in ("all","A","A/natural","A/mixed","A/intensive","B","B/natural","B/mixed","B/intensive","completed"):
+    for scope in ("all","A","A/natural","A/mixed","A/intensive","B","B/natural","B/mixed","B/intensive","completed","completed_full_special"):
         g=groups[v+"/"+scope];o=g["outcomes"];f=g["forecast_delta_s"]
         lines.append(f'{v}/{scope} | {g["runs"]} | {o.get("normal",0)+o.get("running_deadline",0)} | {o.get("paused_deadline",0)} | {o.get("harness_fault",0)} | {g["warnings"]} | {g["slot_move_runs"]} | {f["600"]["runs"]}/{f["1200"]["runs"]} | {g["entered_one_special"]} | {fmt(g["gross_entry_error_pct"])}/{fmt(g["net_entry_forecast_error_pct"])}/{fmt(g["hybrid_entry_forecast_error_pct"])}')
 lines+=["","Initial fixtures: "+str(fixture_summary),"Net equivalence: "+str(net_equivalence),"Violations/faults: "+str(summary["violations"]),
