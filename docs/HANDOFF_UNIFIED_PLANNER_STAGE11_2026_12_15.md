@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 11
+
+> **READ FIRST — latest Stage 12 checkpoint (2026-12-15):** [Current unified planner Stage 12 handoff](HANDOFF_UNIFIED_PLANNER_STAGE12_2026_12_15.md) supersedes older task status. Research checkpoint f5118c0a3078712db8447706adf1644eaf92da6e. Opt-in single-Special stabilization integrated in research, 3267 exhaustive requests and 384 static archive requests; prior regressions pass. Exact D169 4pp mean distinction documented. Native clock/action adapter, final ranking and full replay remain pending. Stable22 unchanged; no new rule, build or release.
 2026-12-15. Supersedes earlier task status, not binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Read [Stage10 handoff](HANDOFF_UNIFIED_PLANNER_STAGE10_2026_12_15.md) for history. No new product constraints or scoring priorities without owner approval.
 
 ## Verified versions
