@@ -97,7 +97,9 @@ object UnifiedSearch {
                     val modeWeight=primaryWeight*((if(c.runtime)nv else gv)+B.ONE)
                     val plWeight=(W+B.ONE)*(W*B.TWO+B.ONE)
                     val plPrimary=plWeight*(jv+B.ONE)
+                    val independent=scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
                     fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
+                        if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
                         val modeW=if(policy==Policy.PLACEMENT)W+B.ONE else modeWeight
                         val primaryW=if(policy==Policy.PLACEMENT)plPrimary else primaryWeight
                         val jointW=if(policy==Policy.PLACEMENT)plWeight else jointWeight
@@ -120,6 +122,7 @@ object UnifiedSearch {
                     fun canonical(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,first:List<Long>):List<Long>{
                         val l=lo.toMutableList();val h=hi.toMutableList();var d=first
                         val optimum=score(profile,d,d)
+                        if(independent&&prefix.isEmpty()||optimum.loss==z)return first
                         for(i in poses)if(l[i]!=h[i]){
                             val a=flow(profile,l,h,prefix,i,1)?:error("lost optimal face")
                             val v=flow(profile,l,h,prefix,i,-1)?:error("lost optimal face")
