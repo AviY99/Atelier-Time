@@ -49,13 +49,13 @@ object CompactOptimizer {
             Plan(w,rests,slots,loss,single,tail,net,gross,joint,shift,a,b)
         }
     }
-    fun solve(c:Context,clean:Boolean,cap:Boolean):Selection{
+    fun solve(c:Context,clean:Boolean,cap:Boolean,requiredCount:Int?=null):Selection{
         val r=c.r
         require(c.policy in listOf("MODE","PLACEMENT","BAND")&&c.band in 0..100&&c.limit>0)
-        val f=ExactFeasibility.solve(r,clean,cap);if(f.status!="FEASIBLE")return Selection(f.status,null,0)
+        val f=ExactFeasibility.solve(r,clean,cap,requiredCount);if(f.status!="FEASIBLE")return Selection(f.status,null,0)
         val n=f.witness!!.work.size
         if(n==0)return Selection("OPTIMAL",Plan(emptyList(),emptyList(),emptyList(),0,0,0,0,0,0,0,false,false),0)
-        val ref=if(c.policy=="BAND")solve(c.copy(policy="PLACEMENT"),clean,cap)else null
+        val ref=if(c.policy=="BAND")solve(c.copy(policy="PLACEMENT"),clean,cap,requiredCount)else null
         if(ref!=null&&ref.status!="OPTIMAL")return ref
         val anchor=ref?.plan
         val W=r.seconds-((n-1)*r.ordinary+r.specialCount*(r.special-r.ordinary)+r.fixedRest.values.sumOf{it-r.ordinary})
@@ -98,7 +98,24 @@ object CompactOptimizer {
                     if(seg.any{it.blocks.any{b->b.min>b.max}}||W !in seg.sumOf{it.min}..seg.sumOf{it.max})continue
                     val low=IntArray(seg.size+1);val high=IntArray(seg.size+1)
                     for(i in seg.lastIndex downTo 0){low[i]=low[i+1]+seg[i].min;high[i]=high[i+1]+seg[i].max}
+                    // Every contiguous interval of segments is constrained by the
+                    // real safety groups, including a group spanning short Specials.
+                    // Account for minimum work outside the interval in each group.
+                    val intervalMax=Array(seg.size+1){IntArray(seg.size+1)}
+                    val safetyGroups=mutableListOf<IntRange>();var gStart=0
+                    for(j in rests.indices)if(rests[j]>=300){safetyGroups+=gStart..j;gStart=j+1}
+                    safetyGroups+=gStart until n
+                    val safetyCost=safetyGroups.sumOf{g->Block(lo.subList(g.first,g.last+1),hi.subList(g.first,g.last+1),target.subList(g.first,g.last+1),1500-if(g.first==0)r.priorWork else 0).cost}
+                    for(j in seg.indices)for(k in j+1..seg.size){
+                        val first=boundaries[j];val end=boundaries[k]
+                        intervalMax[j][k]=safetyGroups.sumOf{g->
+                            val inside=g.filter{it>=first&&it<end}
+                            val outside=g.filter{it<first||it>=end}
+                            minOf(inside.sumOf{hi[it]},1500-(if(g.first==0)r.priorWork else 0)-outside.sumOf{lo[it]})
+                        }
+                    }
                     val sums=IntArray(seg.size)
+                    val prefix=IntArray(seg.size+1)
                     fun visit(i:Int,used:Int,loss:Long,net:Long,gross:Long,shift:Int){
                         if(!step())return
                         val old=best
@@ -132,18 +149,63 @@ object CompactOptimizer {
                             val ord=c.consumed+i+1
                             if(c.runtime)(tw*ord/F-c.netBefore-used).toInt() else ((tg*ord/F-r.special)/2-c.grossBefore-used-restPrefix[slots[i]-1]).toInt()
                         }else seg[i].middle
-                        val ordered=if(r.specialCount>1)sequence{val x=center.coerceIn(a,b);yield(x);for(d in 1..maxOf(x-a,b-x)){if(x-d>=a)yield(x-d);if(x+d<=b)yield(x+d)}}else (a..b).asSequence()
-                        for(v in ordered){
-                            if(!step())return
-                            val newLoss=loss+seg[i].loss(v);val u=used+v;sums[i]=v
-                            if(i==seg.lastIndex){val exactLoss=if(coupled==null)newLoss else coupled.loss(sums.toList())?:continue;accept(Candidate(seg,sums.toList(),rests,slots,exactLoss,single,tail,net,gross,net*tg+gross*tw,shift,r,coupled));continue}
+                        fun evaluate(v:Int){
+                            val newLoss=loss+seg[i].loss(v);val u=used+v;sums[i]=v;prefix[i+1]=u
+                            if(i==seg.lastIndex){val exactLoss=if(coupled==null)newLoss else coupled.loss(sums.toList())?:return;accept(Candidate(seg,sums.toList(),rests,slots,exactLoss,single,tail,net,gross,net*tg+gross*tw,shift,r,coupled));return}
                             val ord=c.consumed+i+1;val start=c.grossBefore+u+restPrefix[slots[i]-1]
                             val ne=net+abs((c.netBefore+u)*F-tw*ord);val ge=gross+abs((2L*start+r.special)*F-tg*ord)
-                            if(!band(ne,ge))continue
+                            if(!band(ne,ge))return
                             val prev=best
-                            if(c.policy=="PLACEMENT"&&prev!=null){val primary=if(c.runtime)ne else ge;val p=if(c.runtime)prev.net else prev.gross;if(primary>p||primary==p&&ne*tg+ge*tw>prev.joint)continue}
+                            if(c.policy=="PLACEMENT"&&prev!=null){val primary=if(c.runtime)ne else ge;val p=if(c.runtime)prev.net else prev.gross;if(primary>p||primary==p&&ne*tg+ge*tw>prev.joint)return}
                             visit(i+1,u,newLoss,ne,ge,if(r.specialCount==1&&c.forecast>=0)abs(start-c.forecast)else shift)
                         }
+                        // Conservative interval lower bounds; retain all score ties.
+                        fun distance(a:Long,b:Long):Long=if(a>0)a else if(b<0)-b else 0
+                        val suffixCost=(i+1 until seg.size).sumOf{seg[it].cost}
+                        val suffixMiddle=(i+1 until seg.size).sumOf{seg[it].middle}
+                        fun range(l:Int,h:Int){
+                            if(l>h||!step())return
+                            if(coupled!=null){
+                                if(W-used>intervalMax[i][seg.size]||W-used-l<low[i+1]||W-used-h>intervalMax[i+1][seg.size])return
+                                for(k in 0..i)if(used+l-prefix[k]>intervalMax[k][i+1])return
+                            }
+                            val m=seg[i].middle.toLong();val t=W.toLong()-used-suffixMiddle
+                            var mb=maxOf(safetyCost,loss+seg[i].cost+suffixCost+abs(m-t)+2*distance(l.toLong()-maxOf(m,t),h.toLong()-minOf(m,t)))
+                            var ne=net;var ge=gross;var lu=used+l;var hu=used+h
+                            for(j in i until seg.lastIndex){
+                                if(j>i){lu+=seg[j].min;hu+=seg[j].max}
+                                var lowU=maxOf(lu,W-high[j+1]);var highU=minOf(hu,W-low[j+1])
+                                if(coupled!=null){
+                                    lowU=maxOf(lowU,W-intervalMax[j+1][seg.size]);highU=minOf(highU,used+h+intervalMax[i+1][j+1])
+                                    for(k in 0..i)highU=minOf(highU,prefix[k]+intervalMax[k][j+1])
+                                }
+                                if(lowU>highU)return
+                                val ord=c.consumed+j+1;val offset=c.grossBefore+restPrefix[slots[j]-1]
+                                ne+=distance((c.netBefore+lowU)*F-tw*ord,(c.netBefore+highU)*F-tw*ord)
+                                ge+=distance((2L*(offset+lowU)+r.special)*F-tg*ord,(2L*(offset+highU)+r.special)*F-tg*ord)
+                            }
+                            if(!band(ne,ge))return
+                            val incumbent=best
+                            if(coupled!=null&&c.policy!="PLACEMENT"){
+                                if(incumbent!=null&&mb>incumbent.loss)return
+                                val lower=List(seg.size){j->when{j<i->sums[j];j==i->l;else->seg[j].min}}
+                                val upper=List(seg.size){j->when{j<i->sums[j];j==i->h;else->seg[j].max}}
+                                mb=maxOf(mb,coupled.relaxedLoss(lower,upper,W)?:return)
+                            }
+                            if(incumbent!=null){
+                                val primary=if(c.runtime)ne else ge;val p=if(c.runtime)incumbent.net else incumbent.gross
+                                val joint=ne*tg+ge*tw
+                                val modeCmp=compareValuesBy(Triple(mb,single,tail),Triple(incumbent.loss,incumbent.single,incumbent.tail),{it.first},{it.second},{it.third})
+                                val placeCmp=if(primary!=p)primary.compareTo(p) else joint.compareTo(incumbent.joint)
+                                if(c.policy=="PLACEMENT"){
+                                    if(placeCmp>0||placeCmp==0&&modeCmp>0)return
+                                }else if(modeCmp>0||modeCmp==0&&!stabilize&&placeCmp>0)return
+                            }
+                            if(l==h){evaluate(l);return}
+                            val mid=l+(h-l)/2
+                            if(center<=mid){range(l,mid);range(mid+1,h)}else{range(mid+1,h);range(l,mid)}
+                        }
+                        if(r.specialCount>1)range(a,b) else for(v in a..b){if(!step())return;evaluate(v)}
                     }
                     visit(0,0,0,0,0,0)
                 }
@@ -164,6 +226,6 @@ private fun map(s:String)=if(s=="-")emptyMap()else s.split(',').associate{val p=
 fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
     val f=line.split('\t');val r=Request(f[1].toInt(),f[2].toInt(),f[3].toInt(),f[4].toInt(),f[5].toInt(),f[6].toInt(),f[7]=="1",map(f[8]),map(f[9]),if(f[10]=="-")emptySet()else f[10].split(',').map{it.toInt()}.toSet())
     val c=Context(r,f[13],f[14].toInt(),f[15].toInt(),f[16].toInt(),f[17].toInt(),f[18].toInt(),f[19].toInt(),f[20].toInt(),f[21]=="1",f[22]=="1",f[23].toLong(),f.getOrNull(24)?:"MODE",f.getOrNull(25)?.toInt()?:4)
-    val a=CompactOptimizer.solve(c,f[11]=="1",f[12]=="1");val p=a.plan
+    val a=CompactOptimizer.solve(c,f[11]=="1",f[12]=="1",f.getOrNull(26)?.toIntOrNull());val p=a.plan
     println((listOf(f[0],a.status,a.nodes.toString())+(if(p==null)listOf("-")else listOf(p.w.joinToString(","),p.rests.joinToString(","),p.slots.joinToString(","),p.loss,p.single,p.tail,p.net,p.gross,p.joint,p.shift,p.a,p.b))).joinToString("\t"))
 }}
