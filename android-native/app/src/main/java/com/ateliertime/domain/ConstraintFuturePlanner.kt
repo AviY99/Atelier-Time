@@ -171,6 +171,12 @@ internal object ConstraintFuturePlanner {
         val last = ordinary.getOrNull(lastIndex) ?: return null
         if (first.kind != PhaseKind.POSE || first.poseSource != PoseSource.REGULAR ||
             rest.kind !in setOf(PhaseKind.SHORT_BREAK, PhaseKind.SPECIAL_BREAK)) return null
+        // Require the same two IDs as the actual current ending pair. Do not
+        // reinterpret a last-only split or an ordinary merge as an Even pair.
+        val sourcePair = active.filter {
+            it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+        }.takeLast(2)
+        if (sourcePair.map { it.id } != listOf(first.id, last.id)) return null
         val maximum = 25 * SECONDS_PER_MINUTE
         if (first.durationSeconds <= maximum && last.durationSeconds <= maximum) return null
         // This is a substitute only for an Even pair, not a merged/last-only

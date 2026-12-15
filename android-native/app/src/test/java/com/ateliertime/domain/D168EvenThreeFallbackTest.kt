@@ -91,6 +91,20 @@ class D168EvenThreeFallbackTest {
         assertEquals(before,timer.activePhasesSnapshot().map{it.id})
         assertEquals(deadline,timer.recoverySnapshot().physicalDeadlineMs)
     }
+    @Test fun insufficientOrdinaryRestKeepsOriginalPairAndWarning() {
+        val s=engine.approve(engine.generate(SessionRules("short-rest","QA",
+            10500,900,poseSeconds=1500,shortBreakSeconds=240,
+            specialBreakSeconds=900,specialBreakCount=1),
+            FinalPoseChoice.even()),acknowledgeWarnings=true)
+        val pair=regular(s.phases).takeLast(2)
+        val credit=3100-pair.sumOf { it.durationSeconds }
+        assertTrue(credit>0)
+        val p=plan(s,credit).phases
+        assertEquals(s.phases.map { it.id },p.map { it.id })
+        assertEquals(listOf(1550,1550),regular(p).takeLast(2).map { it.durationSeconds })
+        assertTrue(PlanRestRisk.increased(s.phases,p))
+    }
+
     @Test fun enteredEndingCannotBeRewrittenToThree() {
         val s=session()
         val first=s.phases.indexOfLast { it.kind==PhaseKind.POSE }-2
