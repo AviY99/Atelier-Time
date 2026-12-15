@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 18
+
+> **READ FIRST — latest Stage 19 checkpoint (2026-12-15):** [Current unified planner Stage 19 handoff](HANDOFF_UNIFIED_PLANNER_STAGE19_2026_12_15.md) supersedes older status. Research checkpoint e63765eb8b6f1833f23bd33efa2e09045c86ec71. Native checkpoint capture/update,240 synthetic contexts/6334 assertions passed. Actual timer-owner application, recovery, live-clock materiality/full native replays pending. Stable22 unchanged, no new law/build/release.
 2026-12-15. Supersedes previous task status; binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md), owner's Repeat B clarification 0832a09908f852e7b1c36d40e81d40079a7d917f unchanged. See [Stage17 handoff](HANDOFF_UNIFIED_PLANNER_STAGE17_2026_12_15.md) for previous topology progress. Continue approved engineering, no new product rule/priority/restriction without approval.
 
 ## Versions
