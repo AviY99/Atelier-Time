@@ -146,15 +146,23 @@ class MonotonicSessionTimer(
     /** A proposed, not-yet-committed timeline may only reposition FUTURE specials. */
     private fun recenterFutureSpecials(
         phases: List<SchedulePhase>, enteredIndex: Int,
-    ): List<SchedulePhase> = SpecialBreakRebalancer.rebalanceByWork(
-        phases = phases,
-        activeIndex = enteredIndex,
-        firstUnstartedIndex = enteredIndex + 1,
-        workedSeconds = performedWorkSeconds(),
-        ordinaryBreakSeconds = session.rules.shortBreakSeconds,
-        specialBreakSeconds = session.rules.specialBreakSeconds,
-        automatic = session.rules.placement.automatic,
-    )
+    ): List<SchedulePhase> {
+        val worked = performedWorkSeconds()
+        val native = SpecialBreakRebalancer.rebalanceByWork(
+            phases = phases,
+            activeIndex = enteredIndex,
+            firstUnstartedIndex = enteredIndex + 1,
+            workedSeconds = worked,
+            ordinaryBreakSeconds = session.rules.shortBreakSeconds,
+            specialBreakSeconds = session.rules.specialBreakSeconds,
+            automatic = session.rules.placement.automatic,
+        )
+        return SpecialBreakPlacementControl.choose(
+            activePhases, native, enteredIndex, nowMillis(), elapsedMs(),
+            originalStartMs ?: return native, physicalDeadlineMs ?: return native,
+            worked, session.rules,
+        )
+    }
 
     private fun appendPause(durationMs: Long) {
         val duration = durationMs.coerceAtLeast(0L) + pauseRemainderMs
