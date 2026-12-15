@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 9
+
+> **READ FIRST — latest Stage 10 checkpoint (2026-12-15):** [Current unified planner Stage 10 handoff](HANDOFF_UNIFIED_PLANNER_STAGE10_2026_12_15.md) supersedes older task-status notes. Research checkpoint 23242b5c8dbd5dfe9228c333121a70558dab8c95. Exact prefix-flow optimization; 2700 exhaustive and 607 generation/integration requests rerun; 41/42 probes complete (one deliberate limit), 288 paired archive exact matches. Owner 3–12h realistic duration clarification documented; no duration cap adopted. All-count long-duration performance, cross-count policy and native integration pending. Stable22 unchanged, no build/release.
 2026-12-15. This supersedes earlier task status, not the binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Read [Stage8 handoff](HANDOFF_UNIFIED_PLANNER_STAGE8_2026_12_15.md) for earlier work. Continue approved holistic development without restarting or patching D169/D170. No new product restrictions, priorities or approval rules without owner approval.
 
 ## Verified versions
