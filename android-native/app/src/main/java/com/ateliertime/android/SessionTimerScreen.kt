@@ -441,13 +441,13 @@ fun SessionTimerScreen(
                             "phase and enters the next one. It is rejected if the " +
                             "approved fixed finish cannot be preserved."
                         "repeat" -> if (chosenRepeat?.kind == PhaseKind.PREPARATION) {
-                            "Repeat the full 5-second preparation, then return to " +
+                            "Repeat the full ${chosenRepeat.durationSeconds}-second preparation, then return to " +
                                 "the current Session. The Class finish stays fixed. " +
                                 "The repeat is rejected if compensation cannot fit."
                         } else {
                             "Repeat the previous Session/Break for its FULL original " +
                                 "length. When this is an opening-group Session, " +
-                                "its 5-second preparation follows again. " +
+                                "its preparation follows again if included in the approved plan. " +
                                 "Past real activity stays recorded and the fixed " +
                                 "Class finish is preserved where feasible."
                         }
@@ -456,7 +456,9 @@ fun SessionTimerScreen(
                             "calculation. Future Sessions compensate where feasible."
                     })
                     if (requiresRepeatChoice) {
-                        Text("Would you like to repeat the 5-second preparation " +
+                        Text("Would you like to repeat the " +
+                            (repeatTargets.firstOrNull { it.kind == PhaseKind.PREPARATION }?.durationSeconds ?: 0) +
+                            "-second preparation " +
                             "or the previous Session?")
                         repeatTargets.forEach { target ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -474,14 +476,14 @@ fun SessionTimerScreen(
                                 )
                                 Text(
                                     if (target.kind == PhaseKind.PREPARATION)
-                                        "Preparation — 00:05"
+                                        "Preparation — " + formatTime(target.durationSeconds)
                                     else phaseLabel(target) + " — " +
                                         formatTime(target.durationSeconds),
                                 )
                             }
                         }
                         Text("Repeating the previous Session also includes its " +
-                            "5-second preparation afterward. The approved Class " +
+                            "preparation afterward. The approved Class " +
                             "finish remains fixed; an impossible repeat is rejected.",
                             style = MaterialTheme.typography.bodySmall)
                     }

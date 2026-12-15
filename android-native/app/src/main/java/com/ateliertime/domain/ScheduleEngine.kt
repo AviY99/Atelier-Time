@@ -40,8 +40,8 @@ class ScheduleEngine {
             rules.tailPoseExtensionSeconds % SECONDS_PER_MINUTE != 0) {
             error("invalid_tail_extension", "Final Session extension requires whole positive minutes.")
         }
-        if (rules.preparationSeconds !in listOf(0, 5)) {
-            error("invalid_preparation", "Preparation time must be either 0 or 5 seconds.")
+        if (rules.preparationSeconds !in listOf(0, 5, EDITOR_PREPARATION_SECONDS)) {
+            error("invalid_preparation", "Preparation time must be 0, 5 (legacy), or 10 seconds.")
         }
         var openingSum = 0L
         rules.openingGroups.forEachIndexed { index, group ->

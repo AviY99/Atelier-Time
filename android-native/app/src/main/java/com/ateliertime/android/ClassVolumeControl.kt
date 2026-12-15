@@ -8,14 +8,18 @@ import com.ateliertime.domain.VolumeSliderMath
 
 internal data class ClassVolumeLevels(
     val media: Int, val mediaMax: Int, val alarm: Int, val alarmMax: Int,
+    val mediaMin: Int = 0, val alarmMin: Int = 0,
 ) {
     fun mediaPercent(): Int = VolumeSliderMath.percent(media, mediaMax)
     fun alarmPercent(): Int = VolumeSliderMath.percent(alarm, alarmMax)
     fun selected(useAlarm: Boolean): Int = if (useAlarm) alarm else media
+    fun selectedMin(useAlarm: Boolean): Int = if (useAlarm) alarmMin else mediaMin
+    fun selectedMax(useAlarm: Boolean): Int = if (useAlarm) alarmMax else mediaMax
 }
 
 /**
- * Phone-wide Android audio streams, changed ONLY by explicit user actions:
+ * Phone-wide Android audio streams, changed ONLY by user actions or the
+ * approved one-shot Max at confirmed new Class start:
  * the selected stream's slider, one-shot minimum-volume Mute or immediate
  * Max for that selected stream. It never changes the other channel.
  *
@@ -40,8 +44,13 @@ internal class ClassVolumeControl(context: Context) {
 
     fun canMuteSelected(useAlarm: Boolean): Boolean = minIndex(useAlarm) == 0
 
+    // D167: requested index is diagnostic only; it NEVER drives the UI.
+    var lastWriteNotice: String? = null
+        private set
+
     private fun rememberPositive(useAlarm: Boolean, index: Int) {
-        if (index > 0) history.edit().putInt(key(useAlarm), index).apply()
+        if (index > 0 && history.getInt(key(useAlarm), -1) != index)
+            history.edit().putInt(key(useAlarm), index).apply()
     }
 
     /**
@@ -62,28 +71,35 @@ internal class ClassVolumeControl(context: Context) {
         val requested = if (!enabled) minimum else if (current > 0) current else
             MediaSoundRestorePolicy.restoreLevel(lastPositive, maxIndex)
                 .coerceAtLeast(minimum).coerceAtMost(maxIndex)
-        if (requested == current) {
-            rememberPositive(useAlarm, current)
-            return before
-        }
-        try {
-            audio.setStreamVolume(stream(useAlarm), requested, 0)
-            val after = levels()
-            check(after.selected(useAlarm) == requested) {
-                "Android did not accept the selected sound volume."
+        return writeSelected(useAlarm, requested, before)
+    }
+
+    /** All actions share one hardware write/readback. Never restore an old
+     * index if Android clamps, rejects or delays a request. */
+    private fun writeSelected(useAlarm: Boolean, target: Int,
+        before: ClassVolumeLevels): ClassVolumeLevels {
+        lastWriteNotice = null
+        val current = before.selected(useAlarm)
+        val label = if (useAlarm) "Alarm" else "Media"
+        rememberPositive(useAlarm, current)
+        if (target != current) {
+            try {
+                audio.setStreamVolume(stream(useAlarm), target, 0)
+            } catch (failure: Exception) {
+                throw IllegalStateException(
+                    "Could not adjust $label volume. Check Android volume or Do Not Disturb settings. " +
+                        (failure.message ?: ""), failure)
             }
-            rememberPositive(useAlarm, current)
-            rememberPositive(useAlarm, after.selected(useAlarm))
-            return after
-        } catch (failure: Exception) {
-            runCatching {
-                if (levels().selected(useAlarm) == requested)
-                    audio.setStreamVolume(stream(useAlarm), current, 0)
-            }
-            throw IllegalStateException(
-                "Selected sound volume was not changed by Android: " +
-                    (failure.message ?: "device restriction"), failure)
         }
+        val actual = levels()
+        rememberPositive(useAlarm, actual.selected(useAlarm))
+        if (actual.selected(useAlarm) != target) {
+            lastWriteNotice = "$label: Android reports " +
+                actual.selected(useAlarm) + "/" + actual.selectedMax(useAlarm) +
+                " (requested step $target)."
+            android.util.Log.w("AtelierVolume", lastWriteNotice.orEmpty())
+        }
+        return actual
     }
 
 
@@ -92,13 +108,16 @@ internal class ClassVolumeControl(context: Context) {
         mediaMax = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
         alarm = audio.getStreamVolume(AudioManager.STREAM_ALARM),
         alarmMax = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+        mediaMin = minIndex(false), alarmMin = minIndex(true),
     )
 
-    init {
-        val initial = levels()
-        rememberPositive(false, initial.media)
-        rememberPositive(true, initial.alarm)
+    // External hardware changes also update the last-positive restore value.
+    fun observe(levels: ClassVolumeLevels) {
+        rememberPositive(false, levels.media)
+        rememberPositive(true, levels.alarm)
     }
+
+    init { observe(levels()) }
 
     fun setMediaPercent(percent: Int): ClassVolumeLevels =
         setPercent(AudioManager.STREAM_MUSIC, percent)
@@ -110,36 +129,9 @@ internal class ClassVolumeControl(context: Context) {
         val before = levels()
         val media = stream == AudioManager.STREAM_MUSIC
         val max = if (media) before.mediaMax else before.alarmMax
-        val current = if (media) before.media else before.alarm
         check(max > 0) { "The Android volume stream is unavailable." }
-        val target = VolumeSliderMath.selectedTarget(percent, minIndex(!media), max)
-        if (target == current) {
-            rememberPositive(!media, current)
-            return before
-        }
-        try {
-            audio.setStreamVolume(stream, target, 0)
-            val after = levels()
-            check((if (media) after.media else after.alarm) == target) {
-                "Android volume protection blocked this level."
-            }
-            // This change persists across Class/Free exit (no auto-restore).
-            rememberPositive(!media, current)
-            rememberPositive(!media, after.selected(!media))
-            return after
-        } catch (failure: Exception) {
-            // If a device partially accepts a level before reporting a
-            // failure, try to preserve the previous user's selected level.
-            runCatching {
-                val actual = levels()
-                if ((if (media) actual.media else actual.alarm) == target)
-                    audio.setStreamVolume(stream, current, 0)
-            }
-            throw IllegalStateException(
-                "Could not adjust ${if (media) "Media" else "Alarm"} volume. " +
-                    "Check Android volume or Do Not Disturb settings. " +
-                    (failure.message ?: ""), failure)
-        }
+        val target = VolumeSliderMath.selectedTarget(percent, before.selectedMin(!media), max)
+        return writeSelected(!media, target, before)
     }
 
     /**
@@ -149,29 +141,9 @@ internal class ClassVolumeControl(context: Context) {
      */
     fun maxSelected(useAlarm: Boolean): ClassVolumeLevels {
         val before = levels()
-        val stream = if (useAlarm) AudioManager.STREAM_ALARM
-            else AudioManager.STREAM_MUSIC
-        val current = if (useAlarm) before.alarm else before.media
-        val maximum = if (useAlarm) before.alarmMax else before.mediaMax
+        val maximum = before.selectedMax(useAlarm)
         check(maximum > 0) { "The selected volume channel is unavailable." }
-        if (current == maximum) return before
-        try {
-            audio.setStreamVolume(stream, maximum, 0)
-            val after = levels()
-            check((if (useAlarm) after.alarm else after.media) == maximum) {
-                "Android volume protection blocked maximum volume."
-            }
-            rememberPositive(useAlarm, current)
-            rememberPositive(useAlarm, after.selected(useAlarm))
-            return after
-        } catch (failure: Exception) {
-            runCatching { audio.setStreamVolume(stream, current, 0) }
-            throw IllegalStateException(
-                "Could not maximize selected " +
-                    (if (useAlarm) "Alarm" else "Media") +
-                    " volume. Check Android restrictions. " +
-                    (failure.message ?: ""), failure)
-        }
+        return writeSelected(useAlarm, maximum, before)
     }
 
     /**

@@ -228,13 +228,16 @@ fun SessionEditorScreen(
     // D156: timer volume choices remain in Android until the user changes them.
     // No restore-on-exit/dispose, and Max no longer needs a confirmation.
     var classVolumeError by remember { mutableStateOf<String?>(null) }
-    // Force immediate refresh after a user releases either Android volume slider;
-    // the running wall clock refresh also picks up hardware-button changes.
-    var volumeRevision by remember { mutableIntStateOf(0) }
+    // D167: ONE hardware snapshot shared by both Timers and Sounds.
+    var deviceVolumes by remember(classVolumeControl) { mutableStateOf(classVolumeControl.levels()) }
+    var volumeReadbackNotice by remember { mutableStateOf<String?>(null) }
     // D155: one device-volume source of truth for Class, Free and Sounds,
     // regardless of which stream the user selected. Android alone controls
     // whether the selected Media/Alarm channel can actually reach zero.
     fun syncSoundAfterTimerVolume(levels: ClassVolumeLevels) {
+        if (deviceVolumes != levels) volumeReadbackNotice = null
+        deviceVolumes = levels
+        classVolumeControl.observe(levels)
         val updated = soundSettings.afterSelectedStreamVolumeChange(
             levels.selected(soundSettings.classAlertsUseAlarmVolume))
         if (updated != soundSettings) {
@@ -249,9 +252,11 @@ fun SessionEditorScreen(
         if (selectedAlarm != soundSettings.classAlertsUseAlarmVolume) {
             // Changing output route never changes either phone stream.
             // The Sound toggle reflects the NEW route's actual hardware level.
-            volumeRevision++
-            saveSoundSettings(updated.afterSelectedStreamVolumeChange(
-                classVolumeControl.levels().selected(selectedAlarm)))
+            val actual = classVolumeControl.levels()
+            deviceVolumes = actual
+            classVolumeControl.observe(actual)
+            volumeReadbackNotice = null
+            saveSoundSettings(updated.afterSelectedStreamVolumeChange(actual.selected(selectedAlarm)))
         } else if (updated.timerSoundsEnabled != soundSettings.timerSoundsEnabled) {
             // Sound ON/OFF has EXACTLY the same volume effect as slider/Mute.
             // Do not save a false ON/OFF when Android rejects the volume.
@@ -259,11 +264,14 @@ fun SessionEditorScreen(
                 classVolumeControl.setSelectedSoundEnabled(
                     selectedAlarm, updated.timerSoundsEnabled)
             }.onSuccess { actual ->
-                volumeRevision++
+                deviceVolumes = actual
+                classVolumeControl.observe(actual)
                 classVolumeError = null
+                volumeReadbackNotice = classVolumeControl.lastWriteNotice
                 saveSoundSettings(updated.afterSelectedStreamVolumeChange(
                     actual.selected(selectedAlarm)))
             }.onFailure {
+                syncSoundAfterTimerVolume(classVolumeControl.levels())
                 melodyError = it.message ?: "Android did not change selected volume."
             }
         } else {
@@ -368,25 +376,49 @@ fun SessionEditorScreen(
         runCatching {
             classVolumeControl.maxSelected(useAlarm)
         }.onSuccess { changed ->
-            volumeRevision++
             classVolumeError = null
             syncSoundAfterTimerVolume(changed)
+            volumeReadbackNotice = classVolumeControl.lastWriteNotice
             if (recordEvent && playingSession != null) {
                 recordClassEvent("Volume max: selected " +
                     (if (useAlarm) "Alarm" else "Media"), timerView, timerView)
             }
         }.onFailure {
+            syncSoundAfterTimerVolume(classVolumeControl.levels())
             classVolumeError = it.message ?: "Could not set selected sound volume to Max."
         }
     }
 
     var wallClockMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    // Recover from older versions where a saved Sound OFF did not change
-    // hardware volume, and from device volume-button adjustments. Never move
-    // either hardware stream without a direct user tap on an app control.
-    LaunchedEffect(soundSettings.classAlertsUseAlarmVolume,
-        wallClockMillis / 1_000L) {
-        syncSoundAfterTimerVolume(classVolumeControl.levels())
+    // Read-only refresh independent of timer/audio coroutine keys.
+    LaunchedEffect(classVolumeControl) {
+        val owner = context as? androidx.lifecycle.LifecycleOwner
+        while (true) {
+            syncSoundAfterTimerVolume(classVolumeControl.levels())
+            delay(if (owner?.lifecycle?.currentState?.isAtLeast(
+                    androidx.lifecycle.Lifecycle.State.STARTED) != false) 250L else 1_000L)
+        }
+    }
+    // Public Android Activity API: physical buttons follow selected stream
+    // while this Activity is visible, even when no cue is playing.
+    val selectedAlarmRoute = soundSettings.classAlertsUseAlarmVolume
+    DisposableEffect(context, selectedAlarmRoute) {
+        val host = context as? Activity
+        val oldStream = host?.volumeControlStream
+        val route = if (selectedAlarmRoute) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
+        host?.volumeControlStream = route
+        val owner = context as? androidx.lifecycle.LifecycleOwner
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                host?.volumeControlStream = route
+                syncSoundAfterTimerVolume(classVolumeControl.levels())
+            }
+        }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose {
+            owner?.lifecycle?.removeObserver(observer)
+            if (oldStream != null) host?.volumeControlStream = oldStream
+        }
     }
 
     val hourOfDay = remember(wallClockMillis / 60_000L) {
@@ -494,13 +526,7 @@ fun SessionEditorScreen(
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
-    val classAlertVolumeMuted = remember(wallClockMillis / 1_000L,
-        soundSettings.classAlertsUseAlarmVolume, volumeRevision) {
-        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val stream = if (soundSettings.classAlertsUseAlarmVolume)
-            AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
-        audio.getStreamVolume(stream) == 0
-    }
+    val classAlertVolumeMuted = deviceVolumes.selected(soundSettings.classAlertsUseAlarmVolume) == 0
     var helpSection by remember { mutableStateOf<Pair<String, String>?>(null) }
     var nextOpeningId by remember { mutableIntStateOf(1) }
     val opening = remember { mutableStateListOf<OpeningDraft>() }
@@ -854,7 +880,6 @@ fun SessionEditorScreen(
                     }
                 }
                 if (tick.view.status == TimerStatus.FINISHED) {
-                    volumeRevision++
                     closeRunReport(if (deadlineReached) "deadline" else "natural_finish")
                     classStatusNotification.clear()
                     // Return to Timer's saved-class HOME once the class ends.
@@ -950,7 +975,6 @@ fun SessionEditorScreen(
                 }
             }
             if (event.view.status == TimerStatus.FINISHED) {
-                volumeRevision++
                 closeRunReport("natural_finish")
                 classStatusNotification.clear(if (soundEnabled && event.cue != null)
                     TimerWakePolicy.cueTailMs(soundSettings.secondsFor(event.cue)) else 0L)
@@ -1106,9 +1130,7 @@ fun SessionEditorScreen(
                 Text("Free timer", style = MaterialTheme.typography.headlineSmall)
                 // Class and Free share the selected-stream slider, immediate Max
                 // and Mute; volume never automatically reverts on exit.
-                val freeVolumes = remember(wallClockMillis / 1_000L, volumeRevision) {
-                    classVolumeControl.levels()
-                }
+                val freeVolumes = deviceVolumes
                 RunningClassQuickControls(
                     containerTag = "free_timer_quick_controls",
                     keepScreenAwake = keepScreenAwake,
@@ -1123,10 +1145,11 @@ fun SessionEditorScreen(
                                 classVolumeControl.setAlarmPercent(percent)
                             else classVolumeControl.setMediaPercent(percent)
                         }.onSuccess { changed ->
-                            volumeRevision++
                             classVolumeError = null
                             syncSoundAfterTimerVolume(changed)
+                            volumeReadbackNotice = classVolumeControl.lastWriteNotice
                         }.onFailure {
+                            syncSoundAfterTimerVolume(classVolumeControl.levels())
                             classVolumeError = it.message ?:
                                 "Could not adjust selected sound volume."
                         }
@@ -1137,16 +1160,17 @@ fun SessionEditorScreen(
                             classVolumeControl.muteSelected(
                                 soundSettings.classAlertsUseAlarmVolume)
                         }.onSuccess { changed ->
-                            volumeRevision++
                             classVolumeError = null
                             syncSoundAfterTimerVolume(changed)
+                            volumeReadbackNotice = classVolumeControl.lastWriteNotice
                         }.onFailure {
+                            syncSoundAfterTimerVolume(classVolumeControl.levels())
                             classVolumeError = it.message ?:
                                 "Could not mute selected sound volume."
                         }
                     },
                 )
-                classVolumeError?.let {
+                (classVolumeError ?: volumeReadbackNotice)?.let {
                     Text(it, color = atelierErrorTextColor())
                 }
                 FreeCountdownSection(
@@ -1169,8 +1193,6 @@ fun SessionEditorScreen(
                     },
                     onExit = {
                         freeMelodyPlayer.stop()
-                        volumeRevision++
-                        volumeRevision++
                         freeTimerView = freeTimer.exit()
                         freeStatusNotification.clear()
                         // Also cancel an already-finishing cue tail on explicit Exit.
@@ -1548,7 +1570,7 @@ fun SessionEditorScreen(
                     candidate.phases.forEach { phase ->
                         val label = when (phase.kind) {
                             PhaseKind.POSE -> "Session " + phase.poseNumber
-                            PhaseKind.PREPARATION -> "Preparation · 5 seconds"
+                            PhaseKind.PREPARATION -> "Preparation · ${phase.durationSeconds} seconds"
                             PhaseKind.SHORT_BREAK ->
                                 if (phase.openingGroupId != null)
                                     "Break · opening group"
@@ -1592,8 +1614,8 @@ fun SessionEditorScreen(
                 MelodySettingsSection(
                     settings = soundSettings,
                     onSettingsChange = { updated -> onSoundTabChange(updated) },
-                    canMuteSelectedAudio = classVolumeControl.canMuteSelected(
-                        soundSettings.classAlertsUseAlarmVolume),
+                    canMuteSelectedAudio = deviceVolumes.selectedMin(
+                        soundSettings.classAlertsUseAlarmVolume) == 0,
                     onChooseSystemSound = { cue ->
                         pickingCue = cue
                         val selected = soundSettings.soundFor(cue)
@@ -1661,9 +1683,7 @@ fun SessionEditorScreen(
                 // share one audio output route; each slider changes just
                 // the matching Android Media/Alarm volume.
                 if (runningClass) {
-                    val volumes = remember(wallClockMillis / 1_000L, volumeRevision) {
-                        classVolumeControl.levels()
-                    }
+                    val volumes = deviceVolumes
                     RunningClassQuickControls(
                         keepScreenAwake = keepScreenAwake,
                         onKeepScreenAwakeChange = { keepScreenAwake = it },
@@ -1677,9 +1697,9 @@ fun SessionEditorScreen(
                                     classVolumeControl.setAlarmPercent(percent)
                                 else classVolumeControl.setMediaPercent(percent)
                             }.onSuccess { changed ->
-                                volumeRevision++
                                 classVolumeError = null
                                 syncSoundAfterTimerVolume(changed)
+                                volumeReadbackNotice = classVolumeControl.lastWriteNotice
                                 recordClassEvent(
                                     "Selected sound volume " +
                                         (if (soundSettings.classAlertsUseAlarmVolume)
@@ -1687,6 +1707,7 @@ fun SessionEditorScreen(
                                         else changed.mediaPercent().toString() + "% Media"),
                                     timerView, timerView)
                             }.onFailure { failure ->
+                                syncSoundAfterTimerVolume(classVolumeControl.levels())
                                 classVolumeError = failure.message ?:
                                     "Could not adjust selected sound volume."
                             }
@@ -1697,9 +1718,9 @@ fun SessionEditorScreen(
                                 classVolumeControl.muteSelected(
                                     soundSettings.classAlertsUseAlarmVolume)
                             }.onSuccess { changed ->
-                                volumeRevision++
                                 classVolumeError = null
                                 syncSoundAfterTimerVolume(changed)
+                                volumeReadbackNotice = classVolumeControl.lastWriteNotice
                                 recordClassEvent(
                                     "Mute: selected " +
                                         (if (soundSettings.classAlertsUseAlarmVolume)
@@ -1708,6 +1729,7 @@ fun SessionEditorScreen(
                                         " (Android permitted minimum)",
                                     timerView, timerView)
                             }.onFailure { failure ->
+                                syncSoundAfterTimerVolume(classVolumeControl.levels())
                                 classVolumeError = failure.message ?:
                                     "Could not mute selected sound volume."
                             }
@@ -1741,7 +1763,7 @@ fun SessionEditorScreen(
                     )
                 }
                 if (runningClass) {
-                    classVolumeError?.let {
+                    (classVolumeError ?: volumeReadbackNotice)?.let {
                         Text(it, color = atelierErrorTextColor(),
                             modifier = Modifier.padding(horizontal = 16.dp))
                     }
@@ -1843,7 +1865,6 @@ fun SessionEditorScreen(
                             }
                         },
                         onExit = {
-                            volumeRevision++
                             recordClassEvent("Exit", timer.view(), timer.view())
                             closeRunReport("user_exit")
                             classStatusNotification.clear()

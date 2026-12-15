@@ -2,6 +2,8 @@ package com.ateliertime.domain
 
 /** All durations and phase boundaries are integer seconds. No Android dependencies. */
 const val SECONDS_PER_MINUTE = 60
+/** D167: new or explicitly reapproved Editor plans only. */
+const val EDITOR_PREPARATION_SECONDS = 10
 
 enum class CycleStart { POSE_FIRST, BREAK_FIRST }
 enum class PhaseKind { POSE, PREPARATION, SHORT_BREAK, SPECIAL_BREAK, SUMMARY }
@@ -50,7 +52,7 @@ data class SessionRules(
     val placement: SpecialBreakPlacement = SpecialBreakPlacement(),
     /** Explicit user-approved terminal extension. Zero preserves every old preset. */
     val tailPoseExtensionSeconds: Int = 0,
-    /** 0 retains original saved Class signatures; fresh Editor schedules use 5 seconds. */
+    /** 0/5 retain original saved Class signatures; new Editor schedules use 10 seconds. */
     val preparationSeconds: Int = 0,
 ) {
     val workSeconds: Int get() = totalSeconds - summarySeconds

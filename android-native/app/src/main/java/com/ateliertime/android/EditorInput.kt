@@ -84,7 +84,8 @@ data class EditorInput(
             specialBreakCount = count,
             cycleStart = cycleStart,
             placement = placement,
-            preparationSeconds = if (opening.any { (it.count.trim().toIntOrNull() ?: 0) > 1 }) 5 else 0,
+            preparationSeconds = if (opening.any { (it.count.trim().toIntOrNull() ?: 0) > 1 })
+                EDITOR_PREPARATION_SECONDS else 0,
             tailPoseExtensionSeconds = run {
                 val value = tailExtensionMinutes.toLong() * SECONDS_PER_MINUTE
                 require(value in 0L..Int.MAX_VALUE.toLong()) {
