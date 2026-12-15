@@ -12,25 +12,34 @@ data class Request(val seconds:Int,val nominal:Int,val ordinary:Int,val special:
 data class Witness(val work:List<Int>,val rests:List<Int>,val specialSlots:List<Int>,val cut:Int)
 data class Answer(val status:String,val witness:Witness?,val patterns:Int)
 object ExactFeasibility {
-    fun solve(r:Request, clean:Boolean, nominalCap:Boolean):Answer {
+    /** Algebraic envelope for the alternating research skeleton; not an app eligibility rule. */
+    fun candidateCounts(r:Request):IntRange {
+        val premium=r.specialCount.toLong()*(r.special-r.ordinary)+r.fixedRest.values.sumOf{it.toLong()-r.ordinary}
+        val maxN=Math.floorDiv(r.seconds.toLong()+r.ordinary-premium,60L+r.ordinary).toInt()
+        val minN=maxOf(1,r.specialCount+1,r.fixedWork.keys.maxOrNull()?:0,
+            1+(r.fixedRest.keys.maxOrNull()?:0),1+(r.fixedSpecial.maxOrNull()?:0))
+        return minN..maxN
+    }
+    // A specific count is a research query, not a product restriction. The
+    // risk-allowed tier is feasibility only; it must never auto-approve risk.
+    fun solve(r:Request, clean:Boolean, nominalCap:Boolean, requiredCount:Int?=null, absoluteSafe:Boolean=true):Answer {
         require(r.seconds in 0..43200 && r.nominal in 60..43200 && r.ordinary in 1..43200 && r.special in 1..43200)
         require(r.specialCount in 0..100 && r.priorWork>=0 && r.maxPatterns>0)
         require(r.fixedWork.all{it.key>0&&it.value>=60} && r.fixedRest.all{it.key>0&&it.value>0})
         require(r.fixedSpecial.all{it>0} && r.fixedSpecial.size<=r.specialCount && r.fixedSpecial.none{it in r.fixedRest})
-        if(r.seconds==0 && r.specialCount==0 && r.fixedWork.isEmpty() && r.fixedRest.isEmpty())return Answer("FEASIBLE",Witness(emptyList(),emptyList(),emptyList(),0),0)
+        if((requiredCount==null||requiredCount==0)&&r.seconds==0 && r.specialCount==0 && r.fixedWork.isEmpty() && r.fixedRest.isEmpty())return Answer("FEASIBLE",Witness(emptyList(),emptyList(),emptyList(),0),0)
         if(clean && r.priorShort && r.specialCount>0 && r.special>r.ordinary)return Answer("INFEASIBLE",null,0)
-        val minRest=minOf(r.ordinary,r.special,r.fixedRest.values.minOrNull()?:Int.MAX_VALUE)
-        val maxN=(r.seconds+minRest)/(60+minRest)
-        val minN=maxOf(1,r.specialCount+1,r.fixedWork.keys.maxOrNull()?:0,
-            1+(r.fixedRest.keys.maxOrNull()?:0),1+(r.fixedSpecial.maxOrNull()?:0))
+        val counts=candidateCounts(r)
+        val countRange=if(requiredCount==null)counts else if(requiredCount in counts)requiredCount..requiredCount else IntRange.EMPTY
+        val maxWork=if(absoluteSafe)1500 else r.seconds
         var patterns=0; var limited=false; var found:Witness?=null
-        for(n in minN..maxN){
+        for(n in countRange){
             val free=(1 until n).filter{it !in r.fixedRest && it !in r.fixedSpecial}
             val needed=r.specialCount-r.fixedSpecial.size
             if(needed>free.size)continue
             val totalRest=(n-1).toLong()*r.ordinary + r.specialCount.toLong()*(r.special-r.ordinary) + r.fixedRest.values.sumOf{it.toLong()-r.ordinary}
             val budget=r.seconds-totalRest
-            if(budget<60L*n || budget>1500L*n || (nominalCap && budget>r.nominal.toLong()*n))continue
+            if(budget<60L*n || budget>maxWork.toLong()*n || (nominalCap && budget>r.nominal.toLong()*n))continue
             fun evaluate(slots:List<Int>){
                 val rests=List(n-1){i->if(i+1 in slots)r.special else r.fixedRest[i+1]?:r.ordinary}
                 // All clean schedules consist of a prefix >= nominal followed by
@@ -40,7 +49,7 @@ object ExactFeasibility {
                 for(cut in cuts){
                     if(patterns>=r.maxPatterns){limited=true;return};patterns++
                     val lo=IntArray(n){i->if(clean && i<cut)r.nominal else 60}
-                    val hi=IntArray(n){i->minOf(1500,if(nominalCap)r.nominal else 1500,if(clean && i>=cut)r.nominal-1 else 1500)}
+                    val hi=IntArray(n){i->minOf(maxWork,if(nominalCap)r.nominal else maxWork,if(clean && i>=cut)r.nominal-1 else maxWork)}
                     for((index,d) in r.fixedWork){val i=index-1;lo[i]=maxOf(lo[i],d);hi[i]=minOf(hi[i],d)}
                     if(lo.indices.any{lo[it]>hi[it]})continue
                     // Each qualifying rest divides independent accumulated-work blocks.
@@ -50,7 +59,7 @@ object ExactFeasibility {
                     val groups=mutableListOf<IntRange>();var start=0
                     for(i in rests.indices)if(rests[i]>=300){groups+=start..i;start=i+1};groups+=start until n
                     val low=groups.map{g->g.sumOf{lo[it]}}
-                    val high=groups.mapIndexed{j,g->minOf(g.sumOf{hi[it]},1500-if(j==0)r.priorWork else 0)}
+                    val high=groups.mapIndexed{j,g->minOf(g.sumOf{hi[it]},if(absoluteSafe)1500-if(j==0)r.priorWork else 0 else r.seconds)}
                     if(low.indices.any{low[it]>high[it]} || budget !in low.sum().toLong()..high.sum().toLong())continue
                     // Build a deterministic witness, distributing remaining time
                     // as evenly as feasible under independent block caps.
@@ -82,6 +91,6 @@ object ExactFeasibility {
 private fun mapping(s:String):Map<Int,Int> = if(s=="-")emptyMap() else s.split(',').associate{val p=it.split(':');p[0].toInt() to p[1].toInt()}
 fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
     val f=line.split('\t');val r=Request(f[1].toInt(),f[2].toInt(),f[3].toInt(),f[4].toInt(),f[5].toInt(),f[6].toInt(),f[7]=="1",mapping(f[8]),mapping(f[9]),if(f[10]=="-")emptySet() else f[10].split(',').map{it.toInt()}.toSet(),f[13].toInt())
-    val a=ExactFeasibility.solve(r,f[11]=="1",f[12]=="1");val w=a.witness
+    val a=ExactFeasibility.solve(r,f[11]=="1",f[12]=="1",f.getOrNull(14)?.toIntOrNull(),f.getOrNull(15)!="0");val w=a.witness
     println(listOf(f[0],a.status,a.patterns,w?.work?.joinToString(",")?:"-",w?.rests?.joinToString(",")?:"-",w?.specialSlots?.joinToString(",")?:"-",w?.cut?:-2).joinToString("\t"))
 }}
