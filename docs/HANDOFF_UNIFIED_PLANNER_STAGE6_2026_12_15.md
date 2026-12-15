@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner, Stage 6
+
+> **READ FIRST — latest Stage 7 checkpoint (2026-12-15):** [Current unified planner Stage 7 handoff](HANDOFF_UNIFIED_PLANNER_STAGE7_2026_12_15.md) supersedes older task-status notes below. Research checkpoint 06ea98a31e83e19b23f94b4a0ac579a32e7628d8; all-count risk diagnostic, 1660 independent oracle requests, 2084 archive requests and 2463 cross-count policy sample requests completed; no new product rule or final ranking, no native integration/build, Stable22 unchanged. Continue remaining engineering gates from Stage 7.
 2026-12-15. This supersedes pending-task/status in the Stage5 and general Stable22 handoffs, not the approved product rules. Read the [approved contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) and [Stage5 handoff](HANDOFF_UNIFIED_PLANNER_STAGE5_2026_12_15.md) for complete earlier history; do not restart research or patch D169/D170. Owner approval already covers holistic implementation and approved research, not arbitrary new product laws or final preference ordering.
 
 ## Versions (verified)
