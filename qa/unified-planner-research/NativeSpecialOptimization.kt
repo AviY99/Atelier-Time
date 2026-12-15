@@ -89,7 +89,7 @@ object NativeSpecialOptimization {
             check(PlanRestRisk.increased(p,phases)==plan.report.risk.any{it.state=="NEW_OR_INCREASED"})
             val future=phases.filter{it.kind==PhaseKind.POSE}.sumOf{(it.endSeconds*1000L-maxOf(it.startSeconds*1000L,b.targetCursorMs)).coerceAtLeast(0L)}
             val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
-                NativeTailOptimization.reentryRisk(s.observed,phases.dropWhile{it.id==b.targetId},p[current].id) else null
+                NativeTailOptimization.reentryRisk(s.observed,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
             Point(pt.stratum,phases,plan.score,plan.report,observed,future,b.replayExcess,reentry)
         }}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
