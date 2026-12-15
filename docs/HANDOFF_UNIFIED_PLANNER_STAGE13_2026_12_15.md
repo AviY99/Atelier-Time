@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 13
+
+> **READ FIRST — latest Stage 14 checkpoint (2026-12-15):** [Current unified planner Stage 14 handoff](HANDOFF_UNIFIED_PLANNER_STAGE14_2026_12_15.md) supersedes older task status. Research checkpoint af9117ed8c2ea4e23b1abb77242790964fd40276. All728 fixed-layout misses audited;80 solved with strict ordinary-tail expansion;648 Repeat reentry duration cases require clarification, experimental comparator finds witnesses but not adopted. 2912 tier comparisons exact oracle matches. Native dispatch/final ranking/full replay pending; Stable22 unchanged, no rule change/build/release.
 2026-12-15. Supersedes earlier task status, not the binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). See [Stage12 handoff](HANDOFF_UNIFIED_PLANNER_STAGE12_2026_12_15.md) for previous evidence. Continue authorized engineering, no new product rule, restrictions or preference without owner approval.
 
 ## Verified versions
