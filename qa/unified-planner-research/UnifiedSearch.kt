@@ -15,7 +15,9 @@ object UnifiedSearch {
     data class Topology(val key:String,val phases:List<Phase>)
     data class Context(val seconds:Long,val nominal:Long,val mode:Mode,val num:Long=1,val den:Long=2,
         val netBefore:Long=0,val grossBefore:Long=0,val grossTotal:Long=seconds,val totalOrdinals:Int=0,
-        val forecast:Long?=null,val runtime:Boolean=true,val policy:Policy=Policy.MODE,val band:Int=4,val budget:Long=100000)
+        val forecast:Long?=null,val runtime:Boolean=true,val policy:Policy=Policy.MODE,val band:Int=4,val budget:Long=100000,
+        // Adapter must establish automatic, genuine, strictly future and action eligibility.
+        val stabilizeSingle:Boolean=false)
     data class Stratum(val count:Int,val work:Long)
     data class Score(val loss:B,val single:Int,val tail:Int,val net:B,val gross:B,val joint:B,val shift:B)
     data class Plan(val topology:String,val phases:List<C.Phase>,val score:Score,val report:C.Report)
@@ -26,6 +28,8 @@ object UnifiedSearch {
     private fun sum(v:Iterable<Long>)=v.fold(z){a,x->a+b(x)}
     private fun Phase.pose()=kind==C.Kind.POSE
     private fun Phase.regular()=pose()&&source==C.Source.REGULAR
+    private enum class StableRank { JOINT, SHIFT }
+    private data class Stabilizing(val raw:Plan,val rank:StableRank,val bestJoint:B?=null)
     private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
     private data class Box(val lo:List<Long>,val hi:List<Long>,val prefix:Map<Int,LongRange> = emptyMap())
     private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
@@ -60,20 +64,31 @@ object UnifiedSearch {
         for((stratum,topologies) in groups.entries.sortedWith(compareBy({it.key.count},{it.key.work}))){
             val tw=b(c.netBefore)+b(stratum.work);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
             val nd=tw*f;val gd=tg*f;val jd=tw*tg*f
-            fun search(policy:Policy,anchor:Score?):Plan?{
+            fun search(policy:Policy,anchor:Score?,stable:Stabilizing?=null):Plan?{
                 var best:Plan?=null
                 fun place(s:Score)=if(c.runtime)s.net else s.gross
                 fun cmp(a:Score,d:Score):Int{
                     val m=compareValuesBy(a,d,{it.loss},{it.single},{it.tail});val p=compareValuesBy(a,d,{place(it)},{it.joint})
+                    if(stable!=null){
+                        if(m!=0)return m
+                        val v=if(stable.rank==StableRank.JOINT)compareValuesBy(a,d,{it.joint},{place(it)},{it.shift})
+                            else compareValuesBy(a,d,{it.shift},{it.joint},{place(it)})
+                        return v
+                    }
                     val first=if(policy==Policy.PLACEMENT){if(p!=0)p else m}else if(m!=0)m else p
                     return if(first!=0)first else a.shift.compareTo(d.shift)
                 }
-                fun band(s:Score)=anchor==null||((s.net-anchor.net)*b(100)<=b(c.band.toLong())*nd&&(s.gross-anchor.gross)*b(100)<=b(c.band.toLong())*gd&&(s.joint-anchor.joint)*b(100)<=b(c.band.toLong())*jd)
+                val limits=mutableListOf<B?>(null,null,null)
+                fun constrain(i:Int,v:B){limits[i]=limits[i]?.let{minOf(it,v)}?:v}
+                if(anchor!=null){constrain(0,anchor.net+b(c.band.toLong())*nd/b(100));constrain(1,anchor.gross+b(c.band.toLong())*gd/b(100));constrain(2,anchor.joint+b(c.band.toLong())*jd/b(100))}
+                if(stable?.rank==StableRank.SHIFT){constrain(0,stable.raw.score.net+b(4)*nd/b(100));constrain(1,stable.raw.score.gross+b(4)*gd/b(100));stable.bestJoint?.let{constrain(2,it+b(8)*jd/b(100))}}
+                fun band(s:Score)=listOf(s.net,s.gross,s.joint).indices.all{i->limits[i]?.let{listOf(s.net,s.gross,s.joint)[i]<=it}?:true}
                 fun distance(l:B,h:B)=if(l.signum()>0)l else if(h.signum()<0)-h else z
                 for(t in topologies){
                     val p=t.phases;val regular=p.indices.filter{p[it].regular()};val poses=p.indices.filter{p[it].pose()}
                     val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.regular()}.map{it.lo});if(rw.signum()<0)continue
-                    val caps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
+                    val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
+                    val caps=if(stable==null)baseCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
                     val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
                     val scored=p.indices.filter{p[it].ordinal!=null}
                     fun score(profile:Profile,lo:List<Long>,hi:List<Long>):Score{
@@ -100,14 +115,19 @@ object UnifiedSearch {
                     val independent=scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
                     fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
                         if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
-                        val modeW=if(policy==Policy.PLACEMENT)W+B.ONE else modeWeight
-                        val primaryW=if(policy==Policy.PLACEMENT)plPrimary else primaryWeight
-                        val jointW=if(policy==Policy.PLACEMENT)plWeight else jointWeight
+                        // Proven variation bounds: preserve mode tuple first, then
+                        // joint/primary/shift or shift/joint/primary in stabilization.
+                        val pv=if(c.runtime)nv else gv
+                        val (modeW,primaryW,jointW,shiftW)=when(stable?.rank){
+                            StableRank.JOINT->{val pw=W+B.ONE;val jw=pw*(pv+B.ONE);listOf(jw*(jv+B.ONE),pw,jw,B.ONE)}
+                            StableRank.SHIFT->{val jw=pv+B.ONE;val sw=jw*(jv+B.ONE);listOf(sw*(W+B.ONE),B.ONE,jw,sw)}
+                            null->listOf(if(policy==Policy.PLACEMENT)W+B.ONE else modeWeight,if(policy==Policy.PLACEMENT)plPrimary else primaryWeight,if(policy==Policy.PLACEMENT)plWeight else jointWeight,B.ONE)
+                        }
                         val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
                         val sc=scored.associateWith{i->val ord=b(p[i].ordinal!!.toLong());val off=b(c.grossBefore)+offsets[i]
                             val terms=mutableListOf(PrefixFlow.Term(f,b(c.netBefore)*f-tw*ord,jointW*tg+if(c.runtime)primaryW else z),
                                 PrefixFlow.Term(f*B.TWO,(off*B.TWO+b(p[i].lo))*f-tg*ord,jointW*tw+if(!c.runtime)primaryW else z))
-                            if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(B.ONE,off-b(c.forecast),B.ONE);terms.toList()}
+                            if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(B.ONE,off-b(c.forecast),shiftW);terms.toList()}
                         return PrefixFlow.solve(p,lo,hi,stratum.work,caps,prefix,pc,sc,tie,sign)?.durations
                     }
                     // Optimal integral network-flow face projects to an integer interval.
@@ -136,7 +156,7 @@ object UnifiedSearch {
                     // Project each sum constraint onto each prefix using independent minima
                     // of the other terms. This is necessary (exact for a single boundary).
                     fun narrow(lo:List<Long>,hi:List<Long>,old:Map<Int,LongRange>):Map<Int,LongRange>?{
-                        if(anchor==null)return old
+                        if(limits.all{it==null})return old
                         val lower=Array(p.size+1){z};val upper=Array(p.size+1){z}
                         for(i in p.indices){lower[i+1]=lower[i]+if(p[i].pose())b(lo[i]) else z;upper[i+1]=upper[i]+if(p[i].pose())b(hi[i]) else z}
                         val rs=linkedMapOf<Int,LongRange>()
@@ -150,11 +170,10 @@ object UnifiedSearch {
                             var a=r.first;var h=r.last
                             while(a<h){val m=a+(h-a)/2;if(value(i,m,k)<=value(i,m+1,k))h=m else a=m+1};return a
                         }
-                        val caps=listOf(anchor.net+b(c.band.toLong())*nd/b(100),anchor.gross+b(c.band.toLong())*gd/b(100),anchor.joint+b(c.band.toLong())*jd/b(100))
-                        for(k in caps.indices){
+                        for(k in limits.indices){val limit=limits[k]?:continue
                             val mins=rs.mapValues{(i,r)->value(i,minimum(i,r,k),k)};val total=mins.values.fold(z,B::add)
-                            if(total>caps[k])return null
-                            for(i in scored){val r=rs.getValue(i);val m=minimum(i,r,k);val cap=caps[k]-total+mins.getValue(i);if(value(i,m,k)>cap)return null
+                            if(total>limit)return null
+                            for(i in scored){val r=rs.getValue(i);val m=minimum(i,r,k);val cap=limit-total+mins.getValue(i);if(value(i,m,k)>cap)return null
                                 var a=r.first;var h=m
                                 while(a<h){val q=a+(h-a)/2;if(value(i,q,k)<=cap)h=q else a=q+1};val left=a
                                 a=m;h=r.last
@@ -222,7 +241,21 @@ object UnifiedSearch {
                 return best
             }
             val anchor=if(c.policy==Policy.BAND)search(Policy.PLACEMENT,null)else null
-            val plan=if(limited||c.policy==Policy.BAND&&anchor==null)null else search(c.policy,anchor?.score)
+            val raw=if(limited||c.policy==Policy.BAND&&anchor==null)null else search(c.policy,anchor?.score)
+            var plan=raw
+            val oldSpecial=before.filter{it.kind==C.Kind.SPECIAL_BREAK}.singleOrNull()
+            val eligible=c.stabilizeSingle&&c.runtime&&c.policy!=Policy.PLACEMENT&&c.forecast!=null&&c.totalOrdinals==1&&tw.signum()>0&&oldSpecial?.genuine==true&&oldSpecial.planned&&topologies.all{t->
+                val s=t.phases.filter{it.kind==C.Kind.SPECIAL_BREAK}.singleOrNull();s?.genuine==true&&s.ordinal==1&&s.id==oldSpecial.id
+            }
+            // Exact inclusive D169 trigger in seconds; no rounded-down 80% threshold.
+            if(!limited&&eligible&&raw!=null&&raw.score.shift*b(5)>=minOf(b(6000),b(c.nominal)*b(4))){
+                val joint=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.JOINT))
+                if(!limited&&joint!=null){
+                    val stable=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.SHIFT,joint.score.joint))
+                    // Same mode quality; strictly reduce forecast movement; no risk increase vs raw.
+                    if(stable!=null&&listOf(stable.score.loss,stable.score.single,stable.score.tail)==listOf(raw.score.loss,raw.score.single,raw.score.tail)&&stable.score.shift<raw.score.shift)plan=stable
+                }
+            }
             if(limited)return Result("SEARCH_LIMIT",points,nodes)
             points+=Point(stratum,if(plan==null)"NO_WITNESS_IN_TIER" else "OPTIMAL",plan)
         }
