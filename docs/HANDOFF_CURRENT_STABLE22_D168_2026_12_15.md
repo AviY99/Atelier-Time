@@ -1,5 +1,7 @@
 # CURRENT HANDOFF — Stable22 D168 Code63 (2026-12-15)
 
+> **READ FIRST — latest Stage 21 checkpoint (2026-12-16):** [Current unified planner Stage 21 handoff](HANDOFF_UNIFIED_PLANNER_STAGE21_2026_12_16.md) supersedes earlier status. Research checkpoint 2f38743640a53d5c5867a5f0fb9e3fbf6061eece. Exact clock-only revalidation,240 controlled native tests and40 moving-clock first-attempt commits,120 native regressions pass. Scored-Special live clock, owner lifecycle/storage and full historical/device replay pending. Stable22 unchanged; no new rule/build/release.
+
 > **READ FIRST — latest Stage 20 checkpoint (2026-12-15):** [Current unified planner Stage 20 handoff](HANDOFF_UNIFIED_PLANNER_STAGE20_2026_12_15.md) supersedes older status. Research checkpoint e30e2a537b7579d601e7fc371bae5170fa238e46. Actual isolated native timer-owner compilation/commit,120 paired single-action scenarios and3603 assertions passed. Live clock/remaining recovery, scope storage, full historical and device replays pending. Stable22 unchanged; no new law/build/release.
 
 > **READ FIRST — latest Stage 19 checkpoint (2026-12-15):** [Current unified planner Stage 19 handoff](HANDOFF_UNIFIED_PLANNER_STAGE19_2026_12_15.md) supersedes older status. Research checkpoint e63765eb8b6f1833f23bd33efa2e09045c86ec71. Native checkpoint capture/update,240 synthetic contexts/6334 assertions passed. Actual timer-owner application, recovery, live-clock materiality/full native replays pending. Stable22 unchanged, no new law/build/release.
