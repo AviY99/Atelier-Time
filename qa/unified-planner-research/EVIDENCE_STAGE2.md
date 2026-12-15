@@ -1,0 +1,25 @@
+# Stage 2 — exact feasibility over unrestricted integer durations, 2026-12-15
+Status: independently executed research; NOT full integrated planner or release. Owner approved holistic architecture. Stable22 frozen.
+
+## New method
+ExactFeasibility.kt enumerates all admissible counts and ordered Special slot choices for an alternating work/rest future, including indexed fixed work durations, fixed rest durations and mandatory Special slots. For strict clean search, enumerate the boundary between nominal-or-longer prefix and strictly-short suffix. All genuine Special slots must precede the short suffix; a protected prior short with a remaining genuine Special makes strict structural cleanliness logically impossible. Prior work accumulation is carried into first block; each >=300-second rest resets it. For each topology/cut, each pose has an integer interval, with fixed lengths intersected. Each qualifying-rest-delimited block has minimum sum and maximum min(sum of upper bounds, remaining safety allowance). Sum of integer intervals has no gaps, so checking total work against the summed intervals is necessary and sufficient. A priority queue constructs a deterministic witness. This removes the previous allocation-template restriction for feasibility. Search returns first minimum-count witness (within requested nominal cap and clean tier), not global preferred plan. Optional nominal cap is a separate search, not the 25/5 rule.
+
+## Actual results
+Kotlin compiler and JVM executed locally. Exact checked source blobs:
+- ExactFeasibility.kt 8861313839ae035aff30a29a1a99f711dbe8a7a5
+- verify_exact.py 26f5024e5d824df918903a6e3ee7a35d4ff66664
+- exact_archive.py 23fd018b3a2d1a833db0cc8dc471b281ab4185a8
+
+974 exhaustive small-case oracle comparisons, 246 feasible / 728 infeasible, all agree including minimum count and valid witness; 510 further boundary/random cases, 187 feasible / 262 infeasible / 61 explicit SEARCH_LIMIT with intentionally low 2000-pattern stress limit (includes a 1-pattern targeted limit). No assertion failures. A0086 yields 762+300+762; 53min clean yields 1500+900+780. Fixed-work/rest/partial special case verified. 25:00 vs 25:01, prior work, short rests, no solution cases exercised.
+
+4,168 exact feasibility requests (four tiers: clean/non-clean x nominal cap/no nominal cap) on the SAME 1,042 native D169 archive snapshots as stage 1. No search limits in these snapshots; all 1,042 have an absolute 25/5-safe witness. Strict clean feasibility with or without nominal cap: A232/235, B272/292, C274/274, D241/241 = 1,019/1,042. The same 23 missing clean cases as previous template search, all from dense-Next targeted sequences (A3, B20). Raw planned prefixes independently checked: A has entered/just-departed runtime-added-pose-1 planned 976, 929 or 939 seconds; B has planned 999 seconds in runtime-added-pose-1 (5 distinct sequences, 4 snapshots per sequence). These are planned lengths, NOT simply actual skipped fragment lengths. In each snapshot a genuine Special remains in the mutable future. Under the supplied immutable-prefix model strict A cleanliness cannot be achieved by any future allocation. This is not proof the original action should be rejected: an unchanged previously accepted exception is not a new exception; the correct time to choose is before the original shortening becomes protected. Need trace-based scoped approval and true dynamic replay, not retrospective cleanup. These 23 are snapshots, not 23 independent users/classes. Raw private archive not committed.
+
+## Run
+From this directory:
+    kotlinc ExactFeasibility.kt -include-runtime -d exact-feasibility.jar
+    python3 verify_exact.py
+    kotlinc UnifiedTail.kt -include-runtime -d unified-tail.jar
+    python3 exact_archive.py /path/to/extracted/Atelier-Time-User-Choice-20261215-163528
+
+## Limits / next gate
+This is exact *feasibility* under explicit alternating indexed skeleton, absolute safety, fixed prefix context and strict clean flags, not an optimized solution for all selected modes or accepted-risk exceptions. It does not yet represent general nonalternating opening/Preparation/Summary/replay blocks or exact runtime phase identity/time/operation context. A witness may use more rests to meet cumulative safety (especially B<300); avoid selecting it automatically without mode, work/rest and approval comparison. The 61 capped random cases remain unknown, not infeasible. No proof of globally optimal gross/net/delta or Even/Custom/Remainder ranking. Implement joint optimizer using these interval feasibility certificates and independent ranking oracle; then a real immutable snapshot adapter from pinned Kotlin timer for all action semantics, scoped incremental risk/consent, full native replays including fractional/pause/repeat, and Editor integration. The feasibility oracle is a verification/search primitive of the one future planner, not a separate runtime repair pass. No source under android-native changed; no production build or release.
