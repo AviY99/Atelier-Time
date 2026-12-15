@@ -53,7 +53,7 @@ private data class Opportunity(val at: Long,val action:String,val pause:Long=0,
 private data class Script(val example:String,val id:String,val profile:String,val seed:Long,
     val firstPolicy:String,val opportunities:List<Opportunity>,val specials:Int=1,val manual:Boolean=false)
 private fun randomScript(ex:String,i:Int): Script {
-    val seed=MASTER + (if(ex=="A") 0L else 100000L) + i
+    val seed=MASTER + (if(ex=="A") 0L else 100000L) + i*1000003L
     val r=Random(seed)
     val profile=when {i<600 -> "natural";i<900 -> "mixed";else -> "intensive"}
     val count=when(profile) {"natural" -> r.nextInt(4);"mixed" -> 4+r.nextInt(5);else -> 9+r.nextInt(8)}
@@ -387,6 +387,7 @@ private fun targeted(ex:String,s:ApprovedSession):List<Script> {
             Opportunity(p.startSeconds*1000L+3000,"PAUSE",120000)))
     }
     add("overshoot",listOf(Opportunity(10500000,"PAUSE",2400000)))
+    add("late-resume-reject",listOf(Opportunity(10400000,"PAUSE",390000)))
     for(ack in listOf(false,true)) add("credit-1492-"+ack,listOf(Opportunity(7788,"NEXT",ack=ack)))
     // Only the first timestamp and approximate total span are documented.
     // Explicitly NOT a byte-exact replay of the unavailable private eight-Next log.
