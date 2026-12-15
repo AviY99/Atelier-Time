@@ -1,0 +1,136 @@
+package atelier.research.unified
+
+import atelier.research.consent.ScopedConsent as C
+import atelier.research.consent.ScopedFeasibility as F
+import java.math.BigInteger as B
+
+/** Exact joint research search over supplied finite topology domain. No cross-count product ranking. */
+object UnifiedSearch {
+    enum class Risk { SAFE, NO_INCREASE, ANY }
+    enum class Structure { CLEAN, RETAINED, ANY }
+    enum class Policy { MODE, PLACEMENT, BAND }
+    enum class Mode { EVEN, CUSTOM, REMAINDER }
+    data class Phase(val id:String,val kind:C.Kind,val lo:Long,val hi:Long=lo,
+        val source:C.Source=C.Source.NONE,val genuine:Boolean=false,val ordinal:Int?=null)
+    data class Topology(val key:String,val phases:List<Phase>)
+    data class Context(val seconds:Long,val nominal:Long,val mode:Mode,val num:Long=1,val den:Long=2,
+        val netBefore:Long=0,val grossBefore:Long=0,val grossTotal:Long=seconds,val totalOrdinals:Int=0,
+        val forecast:Long?=null,val runtime:Boolean=true,val policy:Policy=Policy.MODE,val band:Int=4,val budget:Long=100000)
+    data class Stratum(val count:Int,val work:Long)
+    data class Score(val loss:B,val single:Int,val tail:Int,val net:B,val gross:B,val joint:B,val shift:B)
+    data class Plan(val topology:String,val phases:List<C.Phase>,val score:Score,val report:C.Report)
+    data class Point(val stratum:Stratum,val status:String,val plan:Plan?)
+    data class Result(val status:String,val points:List<Point>,val nodes:Long)
+    private fun b(x:Long)=B.valueOf(x)
+    private val z=B.ZERO
+    private fun sum(v:Iterable<Long>)=v.fold(z){a,x->a+b(x)}
+    private fun Phase.pose()=kind==C.Kind.POSE
+    private fun Phase.regular()=pose()&&source==C.Source.REGULAR
+    private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
+    private data class Box(val lo:List<Long>,val hi:List<Long>)
+    private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
+    private fun profiles(c:Context,n:Int,w:Long):List<Profile>{
+        if(n==0)return listOf(Profile(emptyList(),0,0))
+        val ks=when(c.mode){Mode.EVEN->(0 until n).toList();Mode.CUSTOM->listOf(maxOf(0,n-2));Mode.REMAINDER->listOf(n-1)}
+        return ks.map{k->val t=n-k;val rem=b(w)-b(c.nominal)*b(k.toLong());val m=b(t.toLong())
+            val tail=when(c.mode){
+                Mode.EVEN->{val q=floor(rem,m);val r=(rem-q*m).toInt();List(t){j->q+if(j>=t-r)B.ONE else z}}
+                Mode.CUSTOM->if(t==1)listOf(rem)else{val first=floor(rem*b(c.num)+b(c.den/2),b(c.den));listOf(first,rem-first)}
+                Mode.REMAINDER->listOf(rem)
+            }
+            Profile(List(k){b(c.nominal)}+tail,if(c.mode==Mode.EVEN&&n>1&&t==1&&rem!=b(c.nominal))1 else 0,if(tail.all{it==b(c.nominal)})0 else t)
+        }
+    }
+    fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
+        approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet()):Result {
+        require(c.seconds>=0&&c.nominal>=60&&c.den>0&&c.num in 1 until c.den&&c.grossTotal>0&&c.netBefore>=0&&c.grossBefore>=0&&c.totalOrdinals>=0&&c.budget>0&&c.band in 0..100)
+        require(domain.map{it.key}.distinct().size==domain.size)
+        val oldRisk=C.exposure(before);val oldRelations=C.relations(before,c.nominal)
+        val groups=linkedMapOf<Stratum,MutableList<Topology>>()
+        for(t in domain){
+            require(t.phases.map{it.id}.distinct().size==t.phases.size)
+            require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.regular()||it.lo==it.hi)})
+            val ord=t.phases.mapNotNull{it.ordinal};require(ord.zipWithNext().all{(a,d)->a<d}&&ord.all{it in 1..c.totalOrdinals}&&t.phases.all{it.ordinal==null||it.kind==C.Kind.SPECIAL_BREAK})
+            val w=b(c.seconds)-sum(t.phases.filter{!it.pose()}.map{it.lo})
+            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.regular()},w.toLong())){mutableListOf()}.add(t)
+        }
+        var nodes=0L;var limited=false
+        fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
+        val points=mutableListOf<Point>()
+        for((stratum,topologies) in groups.entries.sortedWith(compareBy({it.key.count},{it.key.work}))){
+            val tw=b(c.netBefore)+b(stratum.work);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
+            val nd=tw*f;val gd=tg*f;val jd=tw*tg*f
+            fun search(policy:Policy,anchor:Score?):Plan?{
+                var best:Plan?=null
+                fun place(s:Score)=if(c.runtime)s.net else s.gross
+                fun cmp(a:Score,d:Score):Int{
+                    val m=compareValuesBy(a,d,{it.loss},{it.single},{it.tail});val p=compareValuesBy(a,d,{place(it)},{it.joint})
+                    val first=if(policy==Policy.PLACEMENT){if(p!=0)p else m}else if(m!=0)m else p
+                    return if(first!=0)first else a.shift.compareTo(d.shift)
+                }
+                fun band(s:Score)=anchor==null||((s.net-anchor.net)*b(100)<=b(c.band.toLong())*nd&&(s.gross-anchor.gross)*b(100)<=b(c.band.toLong())*gd&&(s.joint-anchor.joint)*b(100)<=b(c.band.toLong())*jd)
+                fun distance(l:B,h:B)=if(l.signum()>0)l else if(h.signum()<0)-h else z
+                for(t in topologies){
+                    val p=t.phases;val regular=p.indices.filter{p[it].regular()};val poses=p.indices.filter{p[it].pose()}
+                    val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.regular()}.map{it.lo});if(rw.signum()<0)continue
+                    val caps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
+                    val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
+                    val scored=p.indices.filter{p[it].ordinal!=null}
+                    fun score(profile:Profile,lo:List<Long>,hi:List<Long>):Score{
+                        val clipped=regular.indices.map{j->val i=regular[j];profile.targets[j].coerceIn(b(lo[i]),b(hi[i]))}
+                        val loss=regular.indices.fold(z){a,j->a+(clipped[j]-profile.targets[j]).abs()}+(rw-clipped.fold(z,B::add)).abs()
+                        val low=Array(p.size+1){z};val high=Array(p.size+1){z}
+                        for(i in p.indices){low[i+1]=low[i]+if(p[i].pose())b(lo[i]) else z;high[i+1]=high[i]+if(p[i].pose())b(hi[i]) else z}
+                        var net=z;var gross=z;var shift=z
+                        for(i in scored){val l=maxOf(low[i],b(stratum.work)-(high.last()-high[i]));val h=minOf(high[i],b(stratum.work)-(low.last()-low[i]));val ord=b(p[i].ordinal!!.toLong());val offset=b(c.grossBefore)+offsets[i]
+                            net+=distance((b(c.netBefore)+l)*f-tw*ord,(b(c.netBefore)+h)*f-tw*ord)
+                            gross+=distance(((offset+l)*B.TWO+b(p[i].lo))*f-tg*ord,((offset+h)*B.TWO+b(p[i].lo))*f-tg*ord)
+                            if(scored.size==1&&c.forecast!=null)shift=distance(offset+l-b(c.forecast),offset+h-b(c.forecast))
+                        }
+                        return Score(loss,profile.single,profile.tail,net,gross,net*tg+gross*tw,shift)
+                    }
+                    for(profile in profiles(c,regular.size,rw.toLong())){
+                        val stack=ArrayDeque<Box>();stack.add(Box(p.map{it.lo},p.map{minOf(it.hi,c.seconds)}))
+                        while(stack.isNotEmpty()){
+                            if(!step())return null
+                            val box=stack.removeLast();val lo=box.lo.toMutableList();val hi=box.hi.toMutableList()
+                            if(lo.indices.any{lo[it]>hi[it]})continue
+                            val lsum=sum(lo);val hsum=sum(hi);val total=b(c.seconds)
+                            if(total<lsum||total>hsum)continue
+                            for(i in poses){val l=maxOf(b(lo[i]),total-hsum+b(hi[i]));val h=minOf(b(hi[i]),total-lsum+b(lo[i]));lo[i]=l.toLong();hi[i]=h.toLong()}
+                            if(structure!=Structure.ANY){
+                                var impossible=false
+                                for(i in regular)if(hi[i]<c.nominal)for(j in i+1 until p.size){
+                                    val type=when{p[j].kind==C.Kind.SPECIAL_BREAK&&p[j].genuine->'A';p[j].regular()&&lo[j]>=c.nominal->'B';else->null}?:continue
+                                    val previous=oldRelations[C.Key(type,p[i].id,p[j].id)]
+                                    if(structure==Structure.CLEAN||previous==null||previous.shortSeconds !in lo[i]..hi[i]||previous.laterSeconds !in lo[j]..hi[j])impossible=true
+                                }
+                                if(impossible)continue
+                            }
+                            // Feasibility (including per-ID prefix allowances) is inside the search.
+                            val d=F.solve(c.seconds,p.indices.map{i->F.Bound(p[i].id,p[i].kind,lo[i],hi[i])},caps)?.durations?:continue
+                            val bound=score(profile,lo,hi);if(!band(bound)||best?.let{cmp(bound,it.score)>0}==true)continue
+                            val candidate=p.indices.map{i->C.Phase(p[i].id,p[i].kind,d[i],p[i].source,p[i].genuine)}
+                            val relations=C.relations(candidate,c.nominal)
+                            val ok=when(structure){Structure.CLEAN->relations.isEmpty();Structure.RETAINED->relations.values.all{oldRelations[it.key]==it};Structure.ANY->true}
+                            if(ok){val s=score(profile,d,d);val old=best
+                                val lex=poses.joinToString(","){d[it].toString()};val oldLex=old?.phases?.filter{it.kind==C.Kind.POSE}?.joinToString(","){it.seconds.toString()}
+                                if(band(s)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
+                            }
+                            // A disallowed witness does not discard the box; split until proof or singleton.
+                            val i=poses.maxByOrNull{hi[it]-lo[it]}?:-1;if(i<0||hi[i]==lo[i])continue
+                            val mid=lo[i]+(hi[i]-lo[i])/2;val left=Box(lo,hi.toMutableList().also{it[i]=mid});val right=Box(lo.toMutableList().also{it[i]=mid+1},hi)
+                            val j=regular.indexOf(i);val target=if(j>=0)profile.targets[j] else b(d[i]);if(target<=b(mid)){stack.add(right);stack.add(left)}else{stack.add(left);stack.add(right)}
+                        }
+                    }
+                }
+                return best
+            }
+            val anchor=if(c.policy==Policy.BAND)search(Policy.PLACEMENT,null)else null
+            val plan=if(limited||c.policy==Policy.BAND&&anchor==null)null else search(c.policy,anchor?.score)
+            if(limited)return Result("SEARCH_LIMIT",points,nodes)
+            points+=Point(stratum,if(plan==null)"NO_WITNESS_IN_TIER" else "OPTIMAL",plan)
+        }
+        return Result("COMPLETE",points,nodes)
+    }
+}
