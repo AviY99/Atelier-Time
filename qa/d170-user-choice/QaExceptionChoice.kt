@@ -118,8 +118,12 @@ internal object QaExceptionChoice {
             if(c.count{it.kind==PhaseKind.SPECIAL_BREAK}!=1)return 0.0
             val i=c.indexOfFirst{it.kind==PhaseKind.SPECIAL_BREAK}
             if(i<first)return 0.0
-            val total=worked+c.drop(entered).filter{it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds.toLong()}
-            val prior=worked+c.subList(entered,i).filter{it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds.toLong()}
+            // Recenter enters a full phase; Resume enters only its remaining
+            // portion. Do not count observed work in the current pose twice.
+            val remainingCurrent=if(c[entered].kind==PhaseKind.POSE)
+                ((c[entered].endSeconds*1000L-entryCursor).coerceAtLeast(0L)/1000L) else 0L
+            val total=worked+remainingCurrent+c.drop(first).filter{it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds.toLong()}
+            val prior=worked+remainingCurrent+c.subList(first,i).filter{it.kind==PhaseKind.POSE}.sumOf{it.durationSeconds.toLong()}
             val budget=classDeadline-classStart-rules.summarySeconds*1000L
             val center=forecast(c)!!-classStart+c[i].durationSeconds*500L
             return if(total>0 && budget>0) (abs(prior.toDouble()/total-0.5)+abs(center.toDouble()/budget-0.5))*50 else 0.0
