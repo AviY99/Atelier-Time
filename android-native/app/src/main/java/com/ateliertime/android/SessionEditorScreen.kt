@@ -235,9 +235,11 @@ fun SessionEditorScreen(
     // regardless of which stream the user selected. Android alone controls
     // whether the selected Media/Alarm channel can actually reach zero.
     fun syncSoundAfterTimerVolume(levels: ClassVolumeLevels) {
-        if (deviceVolumes != levels) volumeReadbackNotice = null
-        deviceVolumes = levels
-        classVolumeControl.observe(levels)
+        if (deviceVolumes != levels) {
+            volumeReadbackNotice = null
+            deviceVolumes = levels
+            classVolumeControl.observe(levels)
+        }
         val updated = soundSettings.afterSelectedStreamVolumeChange(
             levels.selected(soundSettings.classAlertsUseAlarmVolume))
         if (updated != soundSettings) {
@@ -706,6 +708,7 @@ fun SessionEditorScreen(
                 // D165: only a confirmed NEW Class resets these defaults.
                 // Resume, process recovery and Free Timer start never force Max.
                 keepScreenAwake = true
+                val volumesBeforeStartMax = classVolumeControl.levels()
                 applySelectedVolumeMax(recordEvent = false)
                 classClockTimes = classClockTracker.newClass(view, startEpochMs, target)
                 currentReport = try {
@@ -725,8 +728,10 @@ fun SessionEditorScreen(
                     val levels = classVolumeControl.levels()
                     currentReport?.note("class_start_defaults",
                         "awake=true; alarm=${soundSettings.classAlertsUseAlarmVolume}; " +
+                        "mediaBefore=${volumesBeforeStartMax.media}; alarmBefore=${volumesBeforeStartMax.alarm}; " +
                         "media=${levels.media}/${levels.mediaMax}; alarmVolume=${levels.alarm}/${levels.alarmMax}; " +
-                        "soundOn=${soundSettings.timerSoundsEnabled}; volumeError=$classVolumeError")
+                        "mediaMin=${levels.mediaMin}; alarmMin=${levels.alarmMin}; " +
+                        "soundOn=${soundSettings.timerSoundsEnabled}; volumeError=$classVolumeError; readbackNotice=$volumeReadbackNotice")
                     if (runStartRestAcknowledged)
                         currentReport?.note("rest_warning_acknowledged", "Initial finish")
                     Unit
@@ -764,6 +769,18 @@ fun SessionEditorScreen(
                 runFollowSuggestedFinish = false
                 runStartRestAcknowledged = false
             }
+        }
+    }
+
+    // Existing private diagnostic report, only on changes (not every poll).
+    LaunchedEffect(deviceVolumes, soundSettings.classAlertsUseAlarmVolume) {
+        val actual = deviceVolumes
+        runCatching {
+            currentReport?.note("volume_readback",
+                "selectedAlarm=${soundSettings.classAlertsUseAlarmVolume}; " +
+                "media=${actual.media}/${actual.mediaMax}; mediaMin=${actual.mediaMin}; " +
+                "alarm=${actual.alarm}/${actual.alarmMax}; alarmMin=${actual.alarmMin}; " +
+                "notice=$volumeReadbackNotice")
         }
     }
 
@@ -1259,7 +1276,7 @@ fun SessionEditorScreen(
             }) { Text("Help") }
         }
         if (opening.isNotEmpty()) {
-            Text("A 5-second preparation phase is included between consecutive Sessions " +
+            Text("A $EDITOR_PREPARATION_SECONDS-second preparation phase is included between consecutive Sessions " +
                 "inside each opening group. These seconds are already included in " +
                 "the Editor timeline and do not extend the Class finish.",
                 style = MaterialTheme.typography.bodySmall)
