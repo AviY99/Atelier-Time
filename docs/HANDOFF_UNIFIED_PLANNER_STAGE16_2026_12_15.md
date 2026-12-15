@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 16
+
+> **READ FIRST — latest Stage 17 checkpoint (2026-12-15):** [Current unified planner Stage 17 handoff](HANDOFF_UNIFIED_PLANNER_STAGE17_2026_12_15.md) supersedes older status. Research checkpoint 983f0b0a409a6e19c769e553894d71bc3095ce13. Leading-rest and active-final Resume unified domain,2746 requests across independent/regression/archive checks, no mismatches. Live native transactions, remaining structures and full native replay pending. Stable22 unchanged, no new law/build/release.
 2026-12-15. Supersedes older task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md), including owner's Repeat B clarification commit 0832a09908f852e7b1c36d40e81d40079a7d917f. See [Stage15 handoff](HANDOFF_UNIFIED_PLANNER_STAGE15_2026_12_15.md) and evidence chain. Continue authorized engineering; no new rules, restrictions or preference without approval.
 
 ## Versions
