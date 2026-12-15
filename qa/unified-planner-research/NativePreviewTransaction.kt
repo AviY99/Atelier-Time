@@ -1,0 +1,95 @@
+package atelier.research.nativebridge
+
+import atelier.research.consent.ScopedConsent as C
+import atelier.research.nativebridge.NativeBoundaryAdapter as A
+import atelier.research.nativebridge.NativeSpecialOptimization as N
+import atelier.research.unified.UnifiedSearch as U
+import java.util.Collections
+
+/** Research optimistic transaction; no Android timer or persistence is mutated here.
+ * Port must implement atomic exact-snapshot comparison and application. */
+object NativePreviewTransaction {
+    private fun <T> list(x:List<T>):List<T> = Collections.unmodifiableList(ArrayList(x))
+    private fun <T> set(x:Set<T>):Set<T> = Collections.unmodifiableSet(LinkedHashSet(x))
+    private fun <K,V> map(x:Map<K,V>):Map<K,V> = Collections.unmodifiableMap(LinkedHashMap(x))
+    data class Scope(val risk:Map<String,Long> = emptyMap(),val relations:Set<C.Relation> = emptySet()) {
+        fun frozen()=Scope(map(risk),set(relations))
+    }
+    class Frame(val capture:A.Capture,scope:Scope,eligible:Set<String>) {
+        val scope=scope.frozen();val eligible=set(eligible)
+        fun sameState(other:Frame)=capture.rules==other.capture.rules&&capture.phases==other.capture.phases&&
+            capture.state==other.capture.state&&capture.repeatLock==other.capture.repeatLock&&capture.revision==other.capture.revision&&
+            capture.clock.originalStartMs==other.capture.clock.originalStartMs&&capture.clock.physicalDeadlineMs==other.capture.clock.physicalDeadlineMs&&
+            capture.clock.initialCorrectionSeconds==other.capture.clock.initialCorrectionSeconds&&scope==other.scope&&eligible==other.eligible
+        fun exact(other:Frame)=sameState(other)&&capture.same(other.capture)
+    }
+    data class Request(val action:A.Action,val targetId:String,val mode:U.Mode,val risk:U.Risk,
+        val structure:U.Structure=U.Structure.ANY,val policy:U.Policy=U.Policy.MODE,val num:Long=1,val den:Long=2,
+        val stabilize:Boolean=false,val budget:Long=100000)
+    data class Additional(val relations:Set<C.Relation> = emptySet(),val reentry:Boolean=false)
+    data class Requirements(val risk:Map<String,Long>,val relations:Set<C.Relation>,val replay:Boolean,val reentry:Boolean)
+    fun interface Review { fun additional(point:N.Point):Additional }
+    class Choice internal constructor(val request:Request,val frame:Frame,val boundary:A.Boundary,
+        val point:N.Point,val required:Requirements)
+    data class Preview(val status:String,val choices:List<Choice>)
+    data class Receipt(val choice:Choice,val accepted:Boolean,val acknowledged:Requirements)
+    data class Intent(val choice:Choice,val nextScope:Scope)
+    interface Port {
+        /** Action-specific eligibility and actual observations must be supplied by native owner. */
+        fun capture(request:Request):Frame
+        /** Must atomically compare exact state, sampled clock and eligibility, then apply once.
+         * On false, absolutely no writes, history append or cues. */
+        fun compareAndCommit(expected:Frame,intent:Intent):Boolean
+    }
+    data class Outcome(val status:String,val fresh:Preview?=null)
+    private fun requirements(p:N.Point,review:Review):Requirements {
+        val extra=review.additional(p)
+        require(extra.relations.all{r->p.report.structure.any{it.relation==r}})
+        require(!extra.reentry||(p.reentryRisk?.excess?:0)>0)
+        return Requirements(map(p.report.risk.filter{it.state=="NEW_OR_INCREASED"}.associate{it.id to it.after}),
+            set(extra.relations),p.replayExcess>0,extra.reentry)
+    }
+    private fun frozen(p:N.Point)=p.copy(phases=list(p.phases),report=p.report.copy(
+        risk=list(p.report.risk),structure=list(p.report.structure),removed=set(p.report.removed)))
+    fun preview(frame:Frame,request:Request,review:Review):Preview {
+        if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
+        val prepared=A.prepare(frame.capture,request.action,request.targetId)
+        val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
+        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations)
+        // Do not present a truncated search as a complete choice set.
+        if(r.status!="COMPLETE")return Preview(r.status,emptyList())
+        return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->
+            val f=frozen(p);Choice(request,frame,b,f,requirements(f,review))}))
+    }
+    private fun nextScope(c:Choice):Scope {
+        // Never inherit a removed exception or infer approval from a candidate.
+        // Explicitly approved reduced exposure is scoped to its new value.
+        val risk=c.point.report.risk.filter{it.state=="RETAINED_APPROVED"||c.required.risk[it.id]==it.after}
+            .associate{it.id to it.after}
+        val relations=c.point.report.structure.filter{it.state=="UNCHANGED_APPROVED"||it.relation in c.required.relations}
+            .map{it.relation}.toSet()
+        return Scope(risk,relations).frozen()
+    }
+    fun confirm(receipt:Receipt,port:Port,review:Review):Outcome {
+        if(!receipt.accepted)return Outcome("CANCELLED")
+        val old=receipt.choice
+        if(receipt.acknowledged!=old.required)return Outcome("ACKNOWLEDGEMENT_MISMATCH")
+        val live=port.capture(old.request)
+        if(!old.frame.sameState(live))return Outcome("STATE_CHANGED",preview(live,old.request,review))
+        if(live.capture.clock.nowMs<old.frame.capture.clock.nowMs||live.capture.clock.cursorMs<old.frame.capture.clock.cursorMs)
+            return Outcome("CLOCK_CHANGED")
+        val fresh=preview(live,old.request,review)
+        if(fresh.status!="READY")return Outcome(fresh.status,fresh)
+        val selected=fresh.choices.singleOrNull{it.point.stratum==old.point.stratum}
+        // Exact research comparison, not a final UI materiality policy.
+        // Clock alone may advance; if any displayed plan/risk/score evidence differs,
+        // return the refreshed alternatives without making a choice for the user.
+        if(selected==null||selected.point!=old.point||selected.required!=old.required||
+            selected.boundary.targetCursorMs!=old.boundary.targetCursorMs||
+            selected.boundary.correctedSeconds!=old.boundary.correctedSeconds)
+            return Outcome("PROPOSAL_CHANGED",fresh)
+        val intent=Intent(selected,nextScope(selected))
+        return Outcome(if(port.compareAndCommit(live,intent))"COMMITTED_BY_PORT" else "CONCURRENT_CHANGE")
+    }
+}
