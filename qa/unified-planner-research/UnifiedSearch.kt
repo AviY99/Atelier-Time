@@ -27,7 +27,7 @@ object UnifiedSearch {
     private fun Phase.pose()=kind==C.Kind.POSE
     private fun Phase.regular()=pose()&&source==C.Source.REGULAR
     private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
-    private data class Box(val lo:List<Long>,val hi:List<Long>)
+    private data class Box(val lo:List<Long>,val hi:List<Long>,val prefix:Map<Int,LongRange> = emptyMap())
     private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
     private fun profiles(c:Context,n:Int,w:Long):List<Profile>{
         if(n==0)return listOf(Profile(emptyList(),0,0))
@@ -89,6 +89,77 @@ object UnifiedSearch {
                         }
                         return Score(loss,profile.single,profile.tail,net,gross,net*tg+gross*tw,shift)
                     }
+                    // Exact lexicographic scalarization with proven variation bounds.
+                    val W=b(stratum.work)
+                    val nv=f*W*b(scored.size.toLong());val gv=nv*B.TWO;val jv=nv*tg+gv*tw
+                    val jointWeight=W+B.ONE
+                    val primaryWeight=jointWeight*(jv+B.ONE)
+                    val modeWeight=primaryWeight*((if(c.runtime)nv else gv)+B.ONE)
+                    val plWeight=(W+B.ONE)*(W*B.TWO+B.ONE)
+                    val plPrimary=plWeight*(jv+B.ONE)
+                    fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
+                        val modeW=if(policy==Policy.PLACEMENT)W+B.ONE else modeWeight
+                        val primaryW=if(policy==Policy.PLACEMENT)plPrimary else primaryWeight
+                        val jointW=if(policy==Policy.PLACEMENT)plWeight else jointWeight
+                        val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
+                        val sc=scored.associateWith{i->val ord=b(p[i].ordinal!!.toLong());val off=b(c.grossBefore)+offsets[i]
+                            val terms=mutableListOf(PrefixFlow.Term(f,b(c.netBefore)*f-tw*ord,jointW*tg+if(c.runtime)primaryW else z),
+                                PrefixFlow.Term(f*B.TWO,(off*B.TWO+b(p[i].lo))*f-tg*ord,jointW*tw+if(!c.runtime)primaryW else z))
+                            if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(B.ONE,off-b(c.forecast),B.ONE);terms.toList()}
+                        return PrefixFlow.solve(p,lo,hi,stratum.work,caps,prefix,pc,sc,tie,sign)?.durations
+                    }
+                    // Optimal integral network-flow face projects to an integer interval.
+                    fun lexical(a:Long,h:Long):Long{
+                        var best=a;var scale=B.ONE
+                        while(scale<=b(h)){
+                            val q=(b(a)+scale-B.ONE)/scale*scale
+                            if(q<=b(h)&&q.toString()<best.toString())best=q.toLong()
+                            scale*=b(10)
+                        };return best
+                    }
+                    fun canonical(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,first:List<Long>):List<Long>{
+                        val l=lo.toMutableList();val h=hi.toMutableList();var d=first
+                        val optimum=score(profile,d,d)
+                        for(i in poses)if(l[i]!=h[i]){
+                            val a=flow(profile,l,h,prefix,i,1)?:error("lost optimal face")
+                            val v=flow(profile,l,h,prefix,i,-1)?:error("lost optimal face")
+                            check(cmp(score(profile,a,a),optimum)==0&&cmp(score(profile,v,v),optimum)==0)
+                            val pick=lexical(a[i],v[i]);l[i]=pick;h[i]=pick
+                            d=when(pick){a[i]->a;v[i]->v;else->flow(profile,l,h,prefix)?:error("nonintegral projection")}
+                            check(cmp(score(profile,d,d),optimum)==0)
+                        };return d
+                    }
+                    // BAND limits are sums of convex absolute deviations of global prefixes.
+                    // Project each sum constraint onto each prefix using independent minima
+                    // of the other terms. This is necessary (exact for a single boundary).
+                    fun narrow(lo:List<Long>,hi:List<Long>,old:Map<Int,LongRange>):Map<Int,LongRange>?{
+                        if(anchor==null)return old
+                        val lower=Array(p.size+1){z};val upper=Array(p.size+1){z}
+                        for(i in p.indices){lower[i+1]=lower[i]+if(p[i].pose())b(lo[i]) else z;upper[i+1]=upper[i]+if(p[i].pose())b(hi[i]) else z}
+                        val rs=linkedMapOf<Int,LongRange>()
+                        for(i in scored){val a=maxOf(lower[i],W-(upper.last()-upper[i]),b(old[i]?.first?:0));val h=minOf(upper[i],W-(lower.last()-lower[i]),b(old[i]?.last?:stratum.work));if(a>h)return null;rs[i]=a.toLong()..h.toLong()}
+                        fun value(i:Int,x:Long,which:Int):B{
+                            val ord=b(p[i].ordinal!!.toLong());val off=b(c.grossBefore)+offsets[i]
+                            val ne=((b(c.netBefore)+b(x))*f-tw*ord).abs();val ge=((off+b(x))*B.TWO*f+b(p[i].lo)*f-tg*ord).abs()
+                            return when(which){0->ne;1->ge;else->ne*tg+ge*tw}
+                        }
+                        fun minimum(i:Int,r:LongRange,k:Int):Long{
+                            var a=r.first;var h=r.last
+                            while(a<h){val m=a+(h-a)/2;if(value(i,m,k)<=value(i,m+1,k))h=m else a=m+1};return a
+                        }
+                        val caps=listOf(anchor.net+b(c.band.toLong())*nd/b(100),anchor.gross+b(c.band.toLong())*gd/b(100),anchor.joint+b(c.band.toLong())*jd/b(100))
+                        for(k in caps.indices){
+                            val mins=rs.mapValues{(i,r)->value(i,minimum(i,r,k),k)};val total=mins.values.fold(z,B::add)
+                            if(total>caps[k])return null
+                            for(i in scored){val r=rs.getValue(i);val m=minimum(i,r,k);val cap=caps[k]-total+mins.getValue(i);if(value(i,m,k)>cap)return null
+                                var a=r.first;var h=m
+                                while(a<h){val q=a+(h-a)/2;if(value(i,q,k)<=cap)h=q else a=q+1};val left=a
+                                a=m;h=r.last
+                                while(a<h){val q=a+(h-a)/2+(h-a)%2;if(value(i,q,k)<=cap)a=q else h=q-1};rs[i]=left..a
+                            }
+                        }
+                        return rs
+                    }
                     for(profile in profiles(c,regular.size,rw.toLong())){
                         val stack=ArrayDeque<Box>();stack.add(Box(p.map{it.lo},p.map{minOf(it.hi,c.seconds)}))
                         while(stack.isNotEmpty()){
@@ -108,8 +179,20 @@ object UnifiedSearch {
                                 if(impossible)continue
                             }
                             // Feasibility (including per-ID prefix allowances) is inside the search.
-                            val d=F.solve(c.seconds,p.indices.map{i->F.Bound(p[i].id,p[i].kind,lo[i],hi[i])},caps)?.durations?:continue
                             val bound=score(profile,lo,hi);if(!band(bound)||best?.let{cmp(bound,it.score)>0}==true)continue
+                            val prefix=narrow(lo,hi,box.prefix)?:continue
+                            var d=flow(profile,lo,hi,prefix)?:continue
+                            val exact=score(profile,d,d)
+                            if(best?.let{cmp(exact,it.score)>0}==true)continue
+                            fun permitted(v:List<Long>):Boolean{
+                                val rs=C.relations(p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)},c.nominal)
+                                return band(score(profile,v,v))&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
+                            }
+                            var closed=false
+                            if(permitted(d)){
+                                d=canonical(profile,lo,hi,prefix,d)
+                                closed=permitted(d)
+                            }
                             val candidate=p.indices.map{i->C.Phase(p[i].id,p[i].kind,d[i],p[i].source,p[i].genuine)}
                             val relations=C.relations(candidate,c.nominal)
                             val ok=when(structure){Structure.CLEAN->relations.isEmpty();Structure.RETAINED->relations.values.all{oldRelations[it.key]==it};Structure.ANY->true}
@@ -117,9 +200,18 @@ object UnifiedSearch {
                                 val lex=poses.joinToString(","){d[it].toString()};val oldLex=old?.phases?.filter{it.kind==C.Kind.POSE}?.joinToString(","){it.seconds.toString()}
                                 if(band(s)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
                             }
+                            if(closed)continue
+                            if(!band(score(profile,d,d))){
+                                val i=prefix.keys.maxByOrNull{prefix.getValue(it).last-prefix.getValue(it).first}?:continue
+                                val r=prefix.getValue(i);if(r.first==r.last)continue
+                                val mid=r.first+(r.last-r.first)/2
+                                stack.add(Box(lo,hi,prefix+(i to (mid+1..r.last))))
+                                stack.add(Box(lo,hi,prefix+(i to (r.first..mid))))
+                                continue
+                            }
                             // A disallowed witness does not discard the box; split until proof or singleton.
                             val i=poses.maxByOrNull{hi[it]-lo[it]}?:-1;if(i<0||hi[i]==lo[i])continue
-                            val mid=lo[i]+(hi[i]-lo[i])/2;val left=Box(lo,hi.toMutableList().also{it[i]=mid});val right=Box(lo.toMutableList().also{it[i]=mid+1},hi)
+                            val mid=lo[i]+(hi[i]-lo[i])/2;val left=Box(lo,hi.toMutableList().also{it[i]=mid},prefix);val right=Box(lo.toMutableList().also{it[i]=mid+1},hi,prefix)
                             val j=regular.indexOf(i);val target=if(j>=0)profile.targets[j] else b(d[i]);if(target<=b(mid)){stack.add(right);stack.add(left)}else{stack.add(left);stack.add(right)}
                         }
                     }
