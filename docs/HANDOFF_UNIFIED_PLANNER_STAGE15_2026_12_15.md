@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 15
+
+> **READ FIRST — latest Stage 16 checkpoint (2026-12-15):** [Current unified planner Stage 16 handoff](HANDOFF_UNIFIED_PLANNER_STAGE16_2026_12_15.md) supersedes older task status. Research checkpoint 92b6909e15d616c492cea664bbdfc51ba60d3a6c. Native alternating Special suffix joint search with actual+future millisecond placement/forecast and Repeat B projection;1098 ms+648 native synthetic exact requests,132 archived witness comparisons,8127 regression requests passed. General native domain/transactions/full replay pending. Stable22 unchanged; no new product rule/build/release.
 2026-12-15. Supersedes earlier task status. Read binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md), now updated with owner-approved Repeat Last option B in main commit 0832a09908f852e7b1c36d40e81d40079a7d917f. See [Stage14 handoff](HANDOFF_UNIFIED_PLANNER_STAGE14_2026_12_15.md) for miss audit. No new product priorities/restrictions without owner approval.
 
 ## Versions
