@@ -1,0 +1,97 @@
+package atelier.research.nativebridge
+
+import com.ateliertime.domain.*
+import atelier.research.consent.ScopedConsent as C
+import atelier.research.unified.UnifiedSearch as U
+import atelier.research.unified.AlternatingDomain as D
+import atelier.research.nativebridge.NativeBoundaryAdapter as A
+
+/** Research bridge for the alternating regular suffix including ordered Specials.
+ * Nonalternating/protected leading blocks are fixed, not proof of all legal layouts. */
+object NativeSpecialOptimization {
+    data class Point(val stratum:U.Stratum,val phases:List<SchedulePhase>,val score:U.Score,val report:C.Report,
+        val observedWorkMs:Long,val futureWorkMs:Long,val replayExcess:Long,val reentryRisk:NativeTailOptimization.ReentryRisk?)
+    data class Result(val status:String,val points:List<Point>,val layouts:Int,val nodes:Long)
+    private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
+    private fun rest(p:SchedulePhase,r:SessionRules)=p.openingGroupId==null&&
+        (p.kind==PhaseKind.SPECIAL_BREAK||p.kind==PhaseKind.SHORT_BREAK&&p.durationSeconds==r.shortBreakSeconds)
+    fun solve(b:A.Boundary,mode:U.Mode,risk:U.Risk,structure:U.Structure=U.Structure.ANY,
+              policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
+              approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet()):Result {
+        require(budget>0)
+        val s=b.capture;val p=s.phases;val r=s.rules
+        val current=p.indexOfFirst{s.clock.cursorMs>=it.startSeconds*1000L&&s.clock.cursorMs<it.endSeconds*1000L}
+        val target=p.indexOfFirst{it.id==b.targetId}
+        require(current>=0&&target>=0&&r.shortBreakSeconds>0)
+        val lock=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))current-1 else current
+        val last=p.indexOfLast(::regular)
+        if(last<=lock||p.drop(last+1).any{it.kind!=PhaseKind.SUMMARY})return Result("OUTSIDE_ALTERNATING_DOMAIN",emptyList(),0,0)
+        var first=last
+        while(first-2>lock&&regular(p[first-2])&&rest(p[first-1],r))first-=2
+        val head=p.take(first);val foot=p.drop(last+1);val template=p.subList(first,last+1)
+        val old=A.consentPhases(r,p);val genuine=old.filter{it.genuine}.map{it.id}
+        val scoring=p.indices.filter{it>maxOf(current,target)&&p[it].id in genuine}.map{p[it].id}.toSet()
+        fun ordinal(id:String)=if(id in scoring)genuine.indexOf(id)+1 else null
+        fun fixed(v:SchedulePhase):U.Phase{
+            val c=A.consentPhases(r,listOf(v)).single();return U.Phase(v.id,c.kind,c.seconds,source=c.source,genuine=c.genuine,ordinal=ordinal(v.id),modeAdjustable=false)
+        }
+        val movable=r.placement.automatic&&b.action!=A.Action.RESUME
+        val replacements=template.withIndex().filter{it.value.kind==PhaseKind.SPECIAL_BREAK}.map{(i,v)->
+            val slot=(i+1)/2;val isGenuine=v.id in genuine
+            val move=movable&&isGenuine&&v.id in scoring&&v.durationSeconds==r.specialBreakSeconds
+            D.Special(v.id,v.durationSeconds.toLong(),isGenuine,ordinal(v.id),if(move)null else setOf(slot))
+        }
+        val originalWork=template.filter(::regular);val originalOrdinary=template.filter{it.kind==PhaseKind.SHORT_BREAK}
+        val existing=p.map{it.id}.toSet()
+        fun id(k:String,i:Int):String {var v="unified-special-$k-$i";while(v in existing)v+="-new";return v}
+        val domain=D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
+            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget))
+        if(domain.status!="COMPLETE")return Result(domain.status,emptyList(),domain.topologies.size,domain.steps)
+        // At least one regular remains in this suffix; preserve reentry/Next target.
+        val layouts=domain.topologies.filter{t->t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
+            var ordinary=0
+            t.copy(phases=t.phases.mapIndexed{i,v->if(i>=head.size&&i<t.phases.size-foot.size&&v.kind==C.Kind.SHORT_BREAK){
+                ordinary++;v.copy(id=originalOrdinary.getOrNull(ordinary-1)?.id?:id("rest",ordinary))
+            }else v})
+        }
+        if(layouts.isEmpty())return Result("COMPLETE",emptyList(),0,domain.steps)
+        if(domain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),layouts.size,domain.steps)
+        val observed=s.observed.takeWhile{it.observed}.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}*1000L
+        // For the full-plan prefix x: actual+future net = observed + 1000*x - virtual work already before cursor.
+        val virtualWork=p.filter{it.kind==PhaseKind.POSE}.sumOf{(minOf(it.endSeconds*1000L,b.targetCursorMs)-it.startSeconds*1000L).coerceAtLeast(0L)}
+        val grossOffset=s.clock.nowMs-s.clock.originalStartMs-b.targetCursorMs
+        val grossTotal=s.clock.physicalDeadlineMs-s.clock.originalStartMs-r.summarySeconds*1000L
+        if(grossTotal<=0)return Result("OUTSIDE_ALTERNATING_DOMAIN",emptyList(),layouts.size,domain.steps)
+        val prior=p.singleOrNull{it.id in scoring}
+        val forecast=prior?.let{s.clock.nowMs-s.clock.originalStartMs+it.startSeconds*1000L-s.clock.cursorMs}
+        val eligible=stabilize&&movable&&genuine.size==1&&prior!=null&&prior.startSeconds*1000L>s.clock.cursorMs&&
+            replacements.any{it.id==prior.id&&it.allowedSlots==null}
+        val context=U.Context(b.totalSeconds,r.poseSeconds.toLong(),mode,num,den,observed-virtualWork,grossOffset,grossTotal,genuine.size,
+            forecast,true,policy,budget=budget-domain.steps,stabilizeSingle=eligible,scoreScale=1000)
+        val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations)
+        val oldById=p.associateBy{it.id};val points=solved.points.mapNotNull{pt->pt.plan?.let{plan->
+            var start=0;var restSlot=0
+            val phases=plan.phases.mapIndexed{i,v->
+                val end=Math.addExact(start,v.seconds.toInt());val orig=oldById[v.id]
+                val base=orig?:SchedulePhase(v.id,PhaseKind.valueOf(v.kind.name),0,0,poseSource=if(v.kind==C.Kind.POSE)PoseSource.REGULAR else null)
+                // Native slot ordinal is distinct from persistent Special identity. Keep the slot's metadata where known;
+                // new slot numbering remains a native integration gate.
+                val inTail=i in head.size until plan.phases.size-foot.size
+                val slotMeta=if(inTail&&v.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK))template.getOrNull(2*(restSlot++)+1)?.breakOrdinal else base.breakOrdinal
+                base.copy(startSeconds=start,endSeconds=end,breakOrdinal=slotMeta).also{start=end}
+            }
+            check(phases.take(first)==head&&start.toLong()==b.totalSeconds)
+            val chosen=phases.single{it.id==b.targetId};check(chosen.startSeconds==p[target].startSeconds&&chosen.kind==p[target].kind)
+            if(b.action==A.Action.RESTART||b.action==A.Action.REPEAT_LAST)check(chosen==p[target])
+            if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))check(phases.any{it.id==p[current].id&&regular(it)})
+            if(b.action==A.Action.RESUME)check(b.targetCursorMs<chosen.endSeconds*1000L)
+            check(phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}==p.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id})
+            check(PlanRestRisk.increased(p,phases)==plan.report.risk.any{it.state=="NEW_OR_INCREASED"})
+            val future=phases.filter{it.kind==PhaseKind.POSE}.sumOf{(it.endSeconds*1000L-maxOf(it.startSeconds*1000L,b.targetCursorMs)).coerceAtLeast(0L)}
+            val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
+                NativeTailOptimization.reentryRisk(s.observed,phases.dropWhile{it.id==b.targetId},p[current].id) else null
+            Point(pt.stratum,phases,plan.score,plan.report,observed,future,b.replayExcess,reentry)
+        }}
+        return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
+    }
+}
