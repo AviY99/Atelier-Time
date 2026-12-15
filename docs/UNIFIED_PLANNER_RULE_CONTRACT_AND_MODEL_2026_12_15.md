@@ -111,3 +111,9 @@ Independent oracle enumerates small feasible integer-second budgets, protected b
 
 ## Status
 Completed initial source/document inventory and mathematical model draft; not complete exhaustive historical/test audit; Q1-Q6 require one consolidated approval. No code written, no new runs performed, no production changes.
+
+## Owner clarification — research assumptions are not product rules (2026-12-15)
+
+The owner explicitly objected to introducing restrictions without prior explanation and approval. The approved rule contract above remains binding. In particular, the Stage 4 optimizer's temporary UNSUPPORTED result for a Special shorter than 300 seconds was a research implementation limitation, not an approved restriction or existing application rule. Stage 5 removes that implementation restriction and accounts for work accumulation across nonqualifying Special boundaries. [Stage 5 evidence and assumptions register](https://github.com/AviY99/Atelier-Time/blob/715d0abe210f39f042d4ca17a5a0d87192eca748/qa/unified-planner-research/EVIDENCE_STAGE5.md).
+
+Every proposed change to product behavior, eligibility, timing, approval semantics or approved preference priority requires explanation and explicit owner approval before adoption. Numerical optimization preserving the approved feasible set and ordering may proceed under the existing authorization, with validation and disclosure of assumptions. Research envelopes, nominal-cap/absolute-safe test tiers, minimum-count experiments, node/time budgets and unsupported input states are not new product laws and must never be silently used to reject a lawful user action. An unfinished search is distinct from a proof of infeasibility. Do not promote or connect an incomplete research solver as the production planner. No new product rules adopted in Stage 5.
