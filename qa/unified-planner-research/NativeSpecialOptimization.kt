@@ -25,9 +25,13 @@ object NativeSpecialOptimization {
         require(current>=0&&target>=0&&r.shortBreakSeconds>0)
         val lock=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))current-1 else current
         val last=p.indexOfLast(::regular)
-        if(last<=lock||p.drop(last+1).any{it.kind!=PhaseKind.SUMMARY})return Result("OUTSIDE_ALTERNATING_DOMAIN",emptyList(),0,0)
+        val activeFinal=b.action==A.Action.RESUME&&current==last
+        if(last<0||(!activeFinal&&last<=lock)||p.drop(last+1).any{it.kind!=PhaseKind.SUMMARY})return Result("OUTSIDE_ALTERNATING_DOMAIN",emptyList(),0,0)
         var first=last
         while(first-2>lock&&regular(p[first-2])&&rest(p[first-1],r))first-=2
+        val leading=!activeFinal&&r.placement.automatic&&b.action!=A.Action.RESUME&&first>=2&&
+            first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1],r)
+        if(leading)first--
         val head=p.take(first);val foot=p.drop(last+1);val template=p.subList(first,last+1)
         val old=A.consentPhases(r,p);val genuine=old.filter{it.genuine}.map{it.id}
         val scoring=p.indices.filter{it>maxOf(current,target)&&p[it].id in genuine}.map{p[it].id}.toSet()
@@ -37,18 +41,23 @@ object NativeSpecialOptimization {
         }
         val movable=r.placement.automatic&&b.action!=A.Action.RESUME
         val replacements=template.withIndex().filter{it.value.kind==PhaseKind.SPECIAL_BREAK}.map{(i,v)->
-            val slot=(i+1)/2;val isGenuine=v.id in genuine
+            val slot=if(leading)i/2 else (i+1)/2;val isGenuine=v.id in genuine
             val move=movable&&isGenuine&&v.id in scoring&&v.durationSeconds==r.specialBreakSeconds
             D.Special(v.id,v.durationSeconds.toLong(),isGenuine,ordinal(v.id),if(move)null else setOf(slot))
         }
         val originalWork=template.filter(::regular);val originalOrdinary=template.filter{it.kind==PhaseKind.SHORT_BREAK}
         val existing=p.map{it.id}.toSet()
         fun id(k:String,i:Int):String {var v="unified-special-$k-$i";while(v in existing)v+="-new";return v}
-        val domain=D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget))
+        val domain=if(activeFinal){
+            val d=b.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
+            val bound=b.bounds.single{it.id==p[current].id}
+            val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
+            D.Domain("COMPLETE",layouts,1)
+        }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
+            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading))
         if(domain.status!="COMPLETE")return Result(domain.status,emptyList(),domain.topologies.size,domain.steps)
         // At least one regular remains in this suffix; preserve reentry/Next target.
-        val layouts=domain.topologies.filter{t->t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
+        val layouts=domain.topologies.filter{t->activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
             var ordinary=0
             t.copy(phases=t.phases.mapIndexed{i,v->if(i>=head.size&&i<t.phases.size-foot.size&&v.kind==C.Kind.SHORT_BREAK){
                 ordinary++;v.copy(id=originalOrdinary.getOrNull(ordinary-1)?.id?:id("rest",ordinary))
@@ -77,7 +86,7 @@ object NativeSpecialOptimization {
                 // Native slot ordinal is distinct from persistent Special identity. Keep the slot's metadata where known;
                 // new slot numbering remains a native integration gate.
                 val inTail=i in head.size until plan.phases.size-foot.size
-                val slotMeta=if(inTail&&v.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK))template.getOrNull(2*(restSlot++)+1)?.breakOrdinal else base.breakOrdinal
+                val slotMeta=if(inTail&&v.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK))template.getOrNull(2*(restSlot++)+if(leading)0 else 1)?.breakOrdinal else base.breakOrdinal
                 base.copy(startSeconds=start,endSeconds=end,breakOrdinal=slotMeta).also{start=end}
             }
             check(phases.take(first)==head&&start.toLong()==b.totalSeconds)
