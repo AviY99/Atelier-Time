@@ -261,7 +261,7 @@ fun SessionTimerScreen(
                 }
                 if (nextPreparation != null && afterPreparation != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("Next: " + phaseLabel(nextPreparation) +
+                        Text("Next: Preparation" +
                             " (" + formatTime(nextPreparation.durationSeconds) + ")")
                         Text("Then: " + phaseLabel(afterPreparation) +
                             " (" + formatTime(afterPreparation.durationSeconds) + ")")

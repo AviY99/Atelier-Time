@@ -105,7 +105,20 @@ internal object ConstraintFuturePlanner {
                 cause = attempt.exceptionOrNull()
                 continue
             }
-            val proposed = attempt.getOrThrow()
+            val ordinary = attempt.getOrThrow()
+            // D168: only Next, with an entirely unentered editable ending.
+            // Keep the existing legal two-way result whenever it is 25/5-safe.
+            // An optional three-way ending must pass the SAME validator, or
+            // the ordinary proposal (including its consent gate) survives.
+            val proposed = if (pairFlexible && mayRebuild && entering != null &&
+                session.selectedChoice?.mode == FinalPoseMode.EVEN_SPLIT) {
+                runCatching {
+                    evenThreeFallback(session, active, ordinary, boundary)?.also {
+                        validate(session, active, it, correctionSeconds, total, boundary)
+                        require(!PlanRestRisk.increased(active, it))
+                    }
+                }.getOrNull() ?: ordinary
+            } else ordinary
             val actualRegular = proposed.filter {
                 it.kind == PhaseKind.POSE &&
                     it.poseSource == PoseSource.REGULAR
@@ -132,6 +145,63 @@ internal object ConstraintFuturePlanner {
         throw IllegalArgumentException(
             "No legal future layout preserves the approved Class boundary " +
                 "and protected Sessions/Breaks.", cause)
+    }
+
+    /**
+     * Secondary Even-only solution. The ordinary allocator already ran.
+     * Add precisely ONE regular work/rest cycle immediately before the last
+     * pair and split their remaining work (minus the extra break) evenly.
+     * Keep the two existing final pose IDs adjacent to their existing break,
+     * including a protected Special Break, and keep all earlier phases fixed.
+     */
+    private fun evenThreeFallback(
+        session: ApprovedSession,
+        active: List<SchedulePhase>,
+        ordinary: List<SchedulePhase>,
+        boundary: ReflowBoundary,
+    ): List<SchedulePhase>? {
+        val lastIndex = ordinary.indexOfLast {
+            it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+        }
+        val firstIndex = lastIndex - 2
+        if (firstIndex <= boundary.protectedThroughIndex ||
+            firstIndex <= (boundary.nextIndex ?: return null)) return null
+        val first = ordinary.getOrNull(firstIndex) ?: return null
+        val rest = ordinary.getOrNull(firstIndex + 1) ?: return null
+        val last = ordinary.getOrNull(lastIndex) ?: return null
+        if (first.kind != PhaseKind.POSE || first.poseSource != PoseSource.REGULAR ||
+            rest.kind !in setOf(PhaseKind.SHORT_BREAK, PhaseKind.SPECIAL_BREAK)) return null
+        val maximum = 25 * SECONDS_PER_MINUTE
+        if (first.durationSeconds <= maximum && last.durationSeconds <= maximum) return null
+        // This is a substitute only for an Even pair, not a merged/last-only
+        // ending or a different distribution. Existing regular cycles remain.
+        if (kotlin.math.abs(first.durationSeconds - last.durationSeconds) > 1) return null
+        val b = session.rules.shortBreakSeconds
+        if (b < 5 * SECONDS_PER_MINUTE || rest.durationSeconds < 5 * SECONDS_PER_MINUTE) return null
+        val work = first.durationSeconds.toLong() + last.durationSeconds - b
+        if (work !in (3L * SECONDS_PER_MINUTE)..(3L * maximum)) return null
+        val length = (work / 3).toInt()
+        // Deterministic integer rounding: earlier pieces get floor, with the
+        // remainder distributed one second at a time to later pieces.
+        val middle = ((work + 1) / 3).toInt()
+        val final = (work - length - middle).toInt()
+        if (listOf(length, middle, final).any { it !in SECONDS_PER_MINUTE..maximum }) return null
+        val used = (active + ordinary).map { it.id }.toSet()
+        var serial = 1
+        while ("runtime-added-pose-$serial" in used ||
+            "runtime-added-break-$serial" in used) serial++
+        val start = first.startSeconds
+        val added = first.copy(id = "runtime-added-pose-$serial",
+            startSeconds = start, endSeconds = start + length)
+        val extraRest = SchedulePhase(id = "runtime-added-break-$serial",
+            kind = PhaseKind.SHORT_BREAK, startSeconds = 0, endSeconds = b)
+        val revisedFirst = first.copy(startSeconds = 0, endSeconds = middle,
+            poseNumber = first.poseNumber?.plus(1))
+        val revisedLast = last.copy(startSeconds = 0, endSeconds = final,
+            poseNumber = last.poseNumber?.plus(1))
+        return retime(ordinary.take(firstIndex) +
+            listOf(added, extraRest, revisedFirst, rest, revisedLast) +
+            ordinary.drop(lastIndex + 1), firstIndex)
     }
 
     private fun allocatePair(

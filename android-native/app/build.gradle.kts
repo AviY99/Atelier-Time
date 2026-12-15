@@ -18,8 +18,8 @@ android {
         // Android versionCode is the monotonic package-upgrade integer.
         // versionName is the real development iteration shown verbatim in About.
         // Keep this D-identifier synchronized with each future APK build.
-        versionCode = 62
-        versionName = "D-167"
+        versionCode = 63
+        versionName = "D-168"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
