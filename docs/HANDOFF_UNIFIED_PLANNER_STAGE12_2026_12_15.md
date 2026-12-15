@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 12
+
+> **READ FIRST — latest Stage 13 checkpoint (2026-12-15):** [Current unified planner Stage 13 handoff](HANDOFF_UNIFIED_PLANNER_STAGE13_2026_12_15.md) supersedes older task status. Research checkpoint a6cb1b7b44b5f3985c3e6d414c33eb6ebb77e61b. Exact native-model boundary bridge; 17604 archived accepted actions exact clock parity,4795 replay warning parity; 728 unrestricted fixed-layout misses to audit. Native dispatch, topology/ranking and full replay pending. No rule change, stable change, build or release.
 2026-12-15. Supersedes earlier status, not the binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Read [Stage11 handoff](HANDOFF_UNIFIED_PLANNER_STAGE11_2026_12_15.md) for prior evidence. Continue approved engineering; no new product restrictions, priorities or approval semantics without owner approval.
 
 ## Verified versions
