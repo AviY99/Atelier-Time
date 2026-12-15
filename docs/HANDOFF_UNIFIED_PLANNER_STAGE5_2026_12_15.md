@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner, Stage 5
+
+> **READ FIRST — latest Stage 6 checkpoint (2026-12-15):** [Current unified planner Stage 6 handoff](HANDOFF_UNIFIED_PLANNER_STAGE6_2026_12_15.md) supersedes older task-status notes below. Research checkpoint ba46465f8c35015d36677b25727ebc995509668e; exact range search and explicit-count/risk feasibility tested, 72-request probe 67/3/2 at original cap and 69/3/0 at extended cap, 3750 new oracle comparisons no mismatches, 6252 static archive requests rerun. No new rules or final policy, no native integration/build; Stable22 frozen. Continue outstanding work from Stage 6.
 Date: 2026-12-15. This is the authoritative continuation checkpoint for the new project conversation. The user asked for complete documentation and continuation without repeating approval. It supplements and supersedes older pending-task/status notes in HANDOFF_CURRENT_STABLE22_D168_2026_12_15.md, not the approved product rule contract. Do not restart research or make incremental D169/D170 fixes.
 
 ## 1. Versions and source authority (verified at handoff)
