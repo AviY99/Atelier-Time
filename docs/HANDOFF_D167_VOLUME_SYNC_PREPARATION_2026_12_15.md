@@ -1,0 +1,20 @@
+# D167 / Code62 — volume synchronization and Editor 10-second preparation — 2026-12-15
+
+Owner approved both targeted changes and specifically clarified Preparation happens in Editor exactly as before. Source branch `dev/d167-volume-sync-preparation-2026-12-15` based on immutable Stable21 D166 `a36ae0c06aa69e627267fb0ba12ee4fc95ce14a4`. No app code changes outside two approved scopes, no signing/Play upload. Earlier root-cause audit: D157 through D166 core volume files had identical blobs; D165 introduced one-shot Max on new Class. First failing device version/cause still not proven. [Audit and approved scope](https://github.com/AviY99/Atelier-Time/blob/main/docs/D167_PROPOSED_VOLUME_SYNC_AND_TEN_SECOND_PREPARATION_2026_12_15.md).
+
+## Changes
+- Keep original Android streams and slider design, commit on gesture release unchanged. One actual device snapshot with min/index/max feeds Class/Free/Sounds/zero warning. Independent read-only polling every 250ms while Activity STARTED, 1s otherwise, immediate on resume and after actions. Use public Activity.volumeControlStream for physical keys while Atelier visible, restores prior routing on disposal; no forced routing of other apps. Device-volume changes outside Atelier are observed, not overwritten. https://developer.android.com/media/platform/output
+- Existing ClassVolumeControl now uses a single write and actual readback for slider, Mute, Sound toggle and Max; no rollback to stale pre-write values, reconcile on errors and delayed/clamped values. Notice when Android reports different step; no DND bypass. Positive hardware restore history refreshed only when changed. Still one automatic Max at confirmed new Class; no Max on Free start/recovery/Resume; no restore on exit. No changes to D166 wake lock, cue focus/player, or 25/5/scheduling runtime algorithms.
+- EditorInput chooses 10 seconds using original within-group condition, ScheduleEngine accepts 0/5 legacy and 10 new, existing budget/phase creation identical. Existing saved Classes retain original exact signature, duration and checkpoint. Edit/recalculate/reapprove/save to migrate. Timeline, group label, notification, Repeat Last display real phase duration. No new phase boundary placement or Run-time injection, no change to fixed class deadline, configured sessions/breaks, Summary.
+- 12 new JVM tests + two simulated readback Compose UI tests. No claim of hardware instrumentation or root cause confirmation. Build gate >=396 JVM, zero errors/failures/skips, D165 13 + D166 11 + D167 12, AndroidTest compile only. Preserve approved artwork and frozen app logic. Actual local Samsung build pending.
+
+## Manual acceptance (mandatory, same phone)
+Before and after starting Class: compare explicit Android Alarm bar vs app and physical keys. Also Free before any Class, manual Max vs automatic Max, Mute at real min, drag up/down including min and step quantization, other stream unchanged, Sound toggle follows actual, Media zero and warning, route switch, Pause/Resume/Exit keep chosen level, no surprise Max. Verify 10s new/edited Editor timeline (N-1 within group), fixed end and Summary, legacy saved 0/5 classes unchanged, re-save migration, Repeat/Next/notification labels, lock-screen cues and parallel timers. Actual D164/D165 same-device comparison remains optional if failure persists; never downgrade active DEV or clear user data. No AAB until owner acceptance; previous signed D166 Code61 not to be promoted with known field defect. Next release must submit revised specialUse declaration/video, version check and privacy/Play gates. Code62 proposed subject to actual Console version availability.
+
+## Local build
+```bash
+cd /storage/emulated/0/CodeOnTheGoProjects/Atelier-Time-Android/Atelier-Time/android-native &&
+git fetch origin refs/heads/dev/d167-volume-sync-preparation-2026-12-15:refs/remotes/origin/dev/d167-volume-sync-preparation-2026-12-15 &&
+git switch -c dev/d167-volume-sync-preparation-2026-12-15 --track origin/dev/d167-volume-sync-preparation-2026-12-15 &&
+bash tools/build_d167_volume_sync_preparation_on_phone.sh
+```
