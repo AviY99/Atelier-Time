@@ -11,7 +11,8 @@ object UnifiedSearch {
     enum class Policy { MODE, PLACEMENT, BAND }
     enum class Mode { EVEN, CUSTOM, REMAINDER }
     data class Phase(val id:String,val kind:C.Kind,val lo:Long,val hi:Long=lo,
-        val source:C.Source=C.Source.NONE,val genuine:Boolean=false,val ordinal:Int?=null)
+        val source:C.Source=C.Source.NONE,val genuine:Boolean=false,val ordinal:Int?=null,
+        val modeAdjustable:Boolean=true)
     data class Topology(val key:String,val phases:List<Phase>)
     data class Context(val seconds:Long,val nominal:Long,val mode:Mode,val num:Long=1,val den:Long=2,
         val netBefore:Long=0,val grossBefore:Long=0,val grossTotal:Long=seconds,val totalOrdinals:Int=0,
@@ -28,6 +29,7 @@ object UnifiedSearch {
     private fun sum(v:Iterable<Long>)=v.fold(z){a,x->a+b(x)}
     private fun Phase.pose()=kind==C.Kind.POSE
     private fun Phase.regular()=pose()&&source==C.Source.REGULAR
+    private fun Phase.adjustable()=regular()&&modeAdjustable
     private enum class StableRank { JOINT, SHIFT }
     private data class Stabilizing(val raw:Plan,val rank:StableRank,val bestJoint:B?=null)
     private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
@@ -53,10 +55,10 @@ object UnifiedSearch {
         val groups=linkedMapOf<Stratum,MutableList<Topology>>()
         for(t in domain){
             require(t.phases.map{it.id}.distinct().size==t.phases.size)
-            require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.regular()||it.lo==it.hi)})
+            require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.adjustable()||it.lo==it.hi)})
             val ord=t.phases.mapNotNull{it.ordinal};require(ord.zipWithNext().all{(a,d)->a<d}&&ord.all{it in 1..c.totalOrdinals}&&t.phases.all{it.ordinal==null||it.kind==C.Kind.SPECIAL_BREAK})
             val w=b(c.seconds)-sum(t.phases.filter{!it.pose()}.map{it.lo})
-            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.regular()},w.toLong())){mutableListOf()}.add(t)
+            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.adjustable()},w.toLong())){mutableListOf()}.add(t)
         }
         var nodes=0L;var limited=false
         fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
@@ -85,8 +87,8 @@ object UnifiedSearch {
                 fun band(s:Score)=listOf(s.net,s.gross,s.joint).indices.all{i->limits[i]?.let{listOf(s.net,s.gross,s.joint)[i]<=it}?:true}
                 fun distance(l:B,h:B)=if(l.signum()>0)l else if(h.signum()<0)-h else z
                 for(t in topologies){
-                    val p=t.phases;val regular=p.indices.filter{p[it].regular()};val poses=p.indices.filter{p[it].pose()}
-                    val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.regular()}.map{it.lo});if(rw.signum()<0)continue
+                    val p=t.phases;val regular=p.indices.filter{p[it].adjustable()};val poses=p.indices.filter{p[it].pose()}
+                    val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.adjustable()}.map{it.lo});if(rw.signum()<0)continue
                     val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
                     val caps=if(stable==null)baseCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
                     val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
@@ -193,7 +195,7 @@ object UnifiedSearch {
                             for(i in poses){val l=maxOf(b(lo[i]),total-hsum+b(hi[i]));val h=minOf(b(hi[i]),total-lsum+b(lo[i]));lo[i]=l.toLong();hi[i]=h.toLong()}
                             if(structure!=Structure.ANY){
                                 var impossible=false
-                                for(i in regular)if(hi[i]<c.nominal)for(j in i+1 until p.size){
+                                for(i in p.indices.filter{p[it].regular()})if(hi[i]<c.nominal)for(j in i+1 until p.size){
                                     val type=when{p[j].kind==C.Kind.SPECIAL_BREAK&&p[j].genuine->'A';p[j].regular()&&lo[j]>=c.nominal->'B';else->null}?:continue
                                     val previous=oldRelations[C.Key(type,p[i].id,p[j].id)]
                                     if(structure==Structure.CLEAN||previous==null||previous.shortSeconds !in lo[i]..hi[i]||previous.laterSeconds !in lo[j]..hi[j])impossible=true
