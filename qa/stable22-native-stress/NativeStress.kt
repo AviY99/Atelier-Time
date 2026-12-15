@@ -151,6 +151,7 @@ private class Runner(val version:String,val script:Script,val session:ApprovedSe
     private val seenSpecial=mutableSetOf<String>()
     private var recovered=0
     private var stranded=false
+    private var pauseStartSpecial:Special?=null
     private var outcome="unfinished"
     private var finishedMs:Long?=null
     private data class Queued(val serial:Int,val op:Opportunity)
@@ -303,23 +304,28 @@ private class Runner(val version:String,val script:Script,val session:ApprovedSe
         val s=b.special;val t=a.special
         val comparable=error==null && s!=null && t!=null
         val recenter=op.action in listOf("NEXT","RESTART","REPEAT")
-        val minError=t?.slots?.values?.minOfOrNull{abs(it-t.target)}
+        val minError=if(t!=null) t.slots.values.minOfOrNull{abs(it-t.target)} else null
         if(error==null && recenter && !script.manual && t!=null && minError!=null &&
             abs(t.coord-t.target)>minError+0.00001) violation("nearest_slot_oracle",
                 obj("chosen" to t.data(),"min_error" to minError))
         if(error==null && !recenter && comparable && s!!.id!=t!!.id) violation("non_recenter_slot_move")
-        val movement=if(comparable) obj(
-            "slot_changed" to (s!!.id!=t!!.id),"coordinate_delta_s" to (t!!.coord-s!!.coord),
+        val movement=if(error==null && s!=null && t!=null) obj(
+            "slot_changed" to (s.id!=t.id),"coordinate_delta_s" to (t.coord-s.coord),
             "target_delta_s" to (t.target-s.target),"forecast_delta_ms" to (t.forecastMs-s.forecastMs),
             "error_after_s" to abs(t.coord-t.target),
             "improvement_vs_prior_legal_s" to t.slots[s.id]?.let{abs(it-t.target)-abs(t.coord-t.target)},
             "nearest_error_s" to minError) else null
+        val pauseEpisode=if(error==null && b.view.status==TimerStatus.PAUSED && a.view.status==TimerStatus.RUNNING)
+            pauseStartSpecial?.let { old->t?.let{cur->obj("start_id" to old.id,"end_id" to cur.id,
+                "forecast_delta_ms" to (cur.forecastMs-old.forecastMs))} } else null
+        if(error==null && op.action=="PAUSE") pauseStartSpecial=s
+        if(error==null && b.view.status==TimerStatus.PAUSED && a.view.status==TimerStatus.RUNNING) pauseStartSpecial=null
         emit("action",obj("input" to op.data(),"outcome" to result,"warning" to warning,
             "consent" to if(warning) if(op.ack) "approved" else "declined" else "not_required",
             "error" to error?.message,"error_class" to error?.javaClass?.simpleName,
             "target" to phase(target),"repeat_choices" to repeat.map{phase(it)},
             "cue" to cue?.name,"fallback" to fb,"before" to b.data(),"after" to a.data(),
-            "movement" to movement))
+            "movement" to movement,"pause_episode" to pauseEpisode))
         return result
     }
     private fun recovery(op:Opportunity) {
