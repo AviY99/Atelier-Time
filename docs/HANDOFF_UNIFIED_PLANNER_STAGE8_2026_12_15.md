@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 8
+
+> **READ FIRST — latest Stage 9 checkpoint (2026-12-15):** [Current unified planner Stage 9 handoff](HANDOFF_UNIFIED_PLANNER_STAGE9_2026_12_15.md) supersedes older task-status notes. Research checkpoint 2a90f29502adf8cac9503e0b930d3e77b5151015. Joint research entry point, 2700 exact oracle requests, 607 generation/integration requests, 16 exact paired archive comparisons, 42 probes with 23 COMPLETE/19 SEARCH_LIMIT (one intentional). Compact performance and native integration pending. No new product law, final preference, app build or release. Stable22 unchanged.
 2026-12-15. This supersedes task status in earlier handoffs, not the binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Read [Stage7 handoff](HANDOFF_UNIFIED_PLANNER_STAGE7_2026_12_15.md) for prior history. Continue already authorized holistic development; no new product restrictions, scoring priorities or approval semantics without owner approval. No restart or incremental D169/D170 production patches.
 
 ## Verified versions
