@@ -42,7 +42,7 @@ object NativePreviewTransaction {
         fun compareAndCommit(expected:Frame,intent:Intent):Boolean
     }
     data class Outcome(val status:String,val fresh:Preview?=null)
-    private fun requirements(p:N.Point,review:Review):Requirements {
+    internal fun requirements(p:N.Point,review:Review):Requirements {
         val extra=review.additional(p)
         require(extra.relations.all{r->p.report.structure.any{it.relation==r}})
         require(!extra.reentry||(p.reentryRisk?.excess?:0)>0)
@@ -62,7 +62,7 @@ object NativePreviewTransaction {
         return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->
             val f=frozen(p);Choice(request,frame,b,f,requirements(f,review))}))
     }
-    private fun nextScope(c:Choice):Scope {
+    internal fun nextScope(c:Choice):Scope {
         // Never inherit a removed exception or infer approval from a candidate.
         // Explicitly approved reduced exposure is scoped to its new value.
         val risk=c.point.report.risk.filter{it.state=="RETAINED_APPROVED"||c.required.risk[it.id]==it.after}
