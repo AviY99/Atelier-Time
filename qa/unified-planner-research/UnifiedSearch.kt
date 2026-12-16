@@ -28,8 +28,8 @@ object UnifiedSearch {
     data class Result(val status:String,val points:List<Point>,val nodes:Long)
     // Research certificate only: expanded endpoint domains contain all feasible
     // candidates at any intervening millisecond. Never expose relaxed winners.
-    class ClockAudit(val spanMs:Long,val selected:Stratum){
-        init { require(spanMs>=0) }
+    class ClockAudit(val spanMs:Long,val selected:Stratum,val direction:Int=0){
+        init { require(spanMs>=0&&direction in -1..1) }
         var valid=true; internal set
         val passes=mutableListOf<Plan?>()
         val flags=mutableListOf<Boolean>()
@@ -43,7 +43,7 @@ object UnifiedSearch {
     private fun Phase.regular()=pose()&&source==C.Source.REGULAR
     private fun Phase.adjustable()=regular()&&modeAdjustable
     private enum class StableRank { JOINT, SHIFT }
-    private data class Stabilizing(val raw:Plan,val rank:StableRank,val bestJoint:B?=null)
+    private data class Stabilizing(val raw:Plan,val rank:StableRank,val bestJoint:Plan?=null)
     private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
     private data class Box(val lo:List<Long>,val hi:List<Long>,val prefix:Map<Int,LongRange> = emptyMap())
     private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
@@ -80,7 +80,7 @@ object UnifiedSearch {
             if(clockAudit!=null&&stratum!=clockAudit.selected)continue
             val scale=b(c.scoreScale);val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
             val nd=tw*f;val gd=tg*f;val jd=tw*tg*f
-            fun search(policy:Policy,anchor:Score?,stable:Stabilizing?=null):Plan?{
+            fun search(policy:Policy,anchorPlan:Plan?,stable:Stabilizing?=null):Plan?{
                 var best:Plan?=null
                 fun place(s:Score)=if(c.runtime)s.net else s.gross
                 fun cmp(a:Score,d:Score):Int{
@@ -95,17 +95,34 @@ object UnifiedSearch {
                     return if(first!=0)first else a.shift.compareTo(d.shift)
                 }
                 val limits=mutableListOf<B?>(null,null,null)
-                fun constrain(i:Int,v:B){limits[i]=limits[i]?.let{minOf(it,v)}?:v}
-                if(anchor!=null){constrain(0,anchor.net+b(c.band.toLong())*nd/b(100));constrain(1,anchor.gross+b(c.band.toLong())*gd/b(100));constrain(2,anchor.joint+b(c.band.toLong())*jd/b(100))}
-                if(stable?.rank==StableRank.SHIFT){constrain(0,stable.raw.score.net+b(4)*nd/b(100));constrain(1,stable.raw.score.gross+b(4)*gd/b(100));stable.bestJoint?.let{constrain(2,it+b(8)*jd/b(100))}}
-                val exactLimits=limits.toList()
-                if(clockAudit!=null){
-                    // Both the candidate and its certified reference have this
-                    // global Lipschitz bound; net and denominators are constant.
-                    val margin=b(clockAudit.spanMs)*b(4)*f*b(c.totalOrdinals.toLong())
-                    limits[1]=limits[1]?.plus(margin)
-                    limits[2]=limits[2]?.plus(margin*tw)
+                val exact=mutableListOf<B?>(null,null,null)
+                // Reference gross difference is exact on the certified affine interval.
+                // Candidate decrease in the inward direction is at most 2*f*N*d.
+                fun grossMargin(ref:Plan):B {
+                    val audit=clockAudit?:return z
+                    val span=b(audit.spanMs);val maxChange=b(2)*f*b(c.totalOrdinals.toLong())*span
+                    if(audit.direction==0)return maxChange*B.TWO
+                    val t=topologies.single{it.key==ref.topology}
+                    var prefix=z;var change=z
+                    for(i in t.phases.indices){
+                        val phase=t.phases[i];val ord=phase.ordinal
+                        if(ord!=null){
+                            val signed=(b(c.grossBefore)*B.TWO+prefix*scale*B.TWO+b(phase.lo)*scale)*f-tg*b(ord.toLong())
+                            change+=(signed+b(audit.direction.toLong())*span*B.TWO*f).abs()-signed.abs()
+                        }
+                        prefix+=b(ref.phases[i].seconds)
+                    }
+                    return (maxChange+change).max(z)
                 }
+                fun constrain(i:Int,v:B,ref:Plan){
+                    exact[i]=exact[i]?.let{minOf(it,v)}?:v
+                    val margin=when(i){1->grossMargin(ref);2->grossMargin(ref)*tw;else->z}
+                    val expanded=v+margin
+                    limits[i]=limits[i]?.let{minOf(it,expanded)}?:expanded
+                }
+                if(anchorPlan!=null){val anchor=anchorPlan.score;constrain(0,anchor.net+b(c.band.toLong())*nd/b(100),anchorPlan);constrain(1,anchor.gross+b(c.band.toLong())*gd/b(100),anchorPlan);constrain(2,anchor.joint+b(c.band.toLong())*jd/b(100),anchorPlan)}
+                if(stable?.rank==StableRank.SHIFT){constrain(0,stable.raw.score.net+b(4)*nd/b(100),stable.raw);constrain(1,stable.raw.score.gross+b(4)*gd/b(100),stable.raw);stable.bestJoint?.let{constrain(2,it.score.joint+b(8)*jd/b(100),it)}}
+                val exactLimits=exact.toList()
                 fun band(s:Score)=listOf(s.net,s.gross,s.joint).indices.all{i->limits[i]?.let{listOf(s.net,s.gross,s.joint)[i]<=it}?:true}
                 fun distance(l:B,h:B)=if(l.signum()>0)l else if(h.signum()<0)-h else z
                 for(t in topologies){
@@ -269,7 +286,7 @@ object UnifiedSearch {
                 return best
             }
             val anchor=if(c.policy==Policy.BAND)search(Policy.PLACEMENT,null)else null
-            val raw=if(limited||c.policy==Policy.BAND&&anchor==null)null else search(c.policy,anchor?.score)
+            val raw=if(limited||c.policy==Policy.BAND&&anchor==null)null else search(c.policy,anchor)
             var plan=raw
             val oldSpecial=before.filter{it.kind==C.Kind.SPECIAL_BREAK}.singleOrNull()
             val eligible=c.stabilizeSingle&&c.runtime&&c.policy!=Policy.PLACEMENT&&c.forecast!=null&&c.totalOrdinals==1&&tw.signum()>0&&oldSpecial?.genuine==true&&oldSpecial.planned&&topologies.all{t->
@@ -279,9 +296,9 @@ object UnifiedSearch {
             val triggered=!limited&&eligible&&raw!=null&&raw.score.shift*b(5)>=minOf(b(6000),b(c.nominal)*b(4))*scale
             clockAudit?.flags?.addAll(listOf(eligible,triggered))
             if(triggered&&raw!=null){
-                val joint=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.JOINT))
+                val joint=search(c.policy,anchor,Stabilizing(raw,StableRank.JOINT))
                 if(!limited&&joint!=null){
-                    val stable=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.SHIFT,joint.score.joint))
+                    val stable=search(c.policy,anchor,Stabilizing(raw,StableRank.SHIFT,joint))
                     // Same mode quality; strictly reduce forecast movement; no risk increase vs raw.
                     if(stable!=null&&listOf(stable.score.loss,stable.score.single,stable.score.tail)==listOf(raw.score.loss,raw.score.single,raw.score.tail)&&stable.score.shift<raw.score.shift)plan=stable
                 }
