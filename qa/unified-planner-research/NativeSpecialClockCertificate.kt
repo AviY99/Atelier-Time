@@ -80,7 +80,7 @@ object NativeSpecialClockCertificate {
         val cap=sample(start,end,req)?:return Prepared("BOUNDARY_CHANGED")
         val last=A.prepare(cap.frame.capture,req.action,req.targetId).boundary?:return Prepared("BOUNDARY_CHANGED")
         if(!compatible(old,cap,last))return Prepared("BOUNDARY_CHANGED")
-        val a=U.ClockAudit(span,old.point.stratum);val z=U.ClockAudit(span,old.point.stratum)
+        val a=U.ClockAudit(span,old.point.stratum,1);val z=U.ClockAudit(span,old.point.stratum,-1)
         // These are proof-only solves: relaxed candidates never appear in a preview.
         val left=T.proofPreview(f,req,review,a)
         if(left.status!="READY")return Prepared(left.status)
