@@ -1,0 +1,116 @@
+    // Research-only owner-thread entry points. Existing production dispatch is untouched.
+    private var researchRevision = 0L
+    private var researchScope = atelier.research.nativebridge.NativePreviewTransaction.Scope()
+    internal fun researchCapture(request: atelier.research.nativebridge.NativePreviewTransaction.Request): atelier.research.nativebridge.NativeSnapshotTransition.Read {
+        val sampled = nowMillis()
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED)
+            return atelier.research.nativebridge.NativeSnapshotTransition.Read("OUTSIDE_ACTIVE_STATE")
+        return atelier.research.nativebridge.NativeSnapshotTransition.capture(session.rules,
+            session.phases.count { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR },
+            recoverySnapshot(), sampled, researchRevision, researchScope, request)
+    }
+    internal fun researchCommit(expected: atelier.research.nativebridge.NativeSnapshotTransition.Captured,
+        intent: atelier.research.nativebridge.NativePreviewTransaction.Intent): TimerTick? {
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(expected, recoverySnapshot(), sampled,
+            researchRevision, researchScope, intent).update ?: return null
+        val next = update.snapshot
+        // All checks and allocations above. Only this owner thread may invoke timer operations.
+        status = next.status
+        originalStartMs = next.originalStartMs
+        elapsedBeforeRunMs = next.elapsedBeforeRunMs
+        runningFromMs = next.runningFromMs
+        suspendedFromMs = next.suspendedFromMs
+        lostSeconds = next.lostSeconds
+        lostMillis = next.lostMillis
+        initialEndCorrectionSeconds = next.initialEndCorrectionSeconds
+        physicalDeadlineMs = next.physicalDeadlineMs
+        activePhases = next.activePhases
+        activeTotalMs = next.activeTotalMs
+        lastPhaseIndex = next.lastPhaseIndex
+        classFinishCueIssued = next.classFinishCueIssued
+        nextHasOccurred = next.nextHasOccurred
+        repeatLockedPhaseId = next.repeatLockedPhaseId
+        observedFragments.clear()
+        observedFragments.addAll(next.observedFragments)
+        fragmentStartMs = next.fragmentStartMs
+        pauseRemainderMs = next.pauseRemainderMs
+        researchScope = update.scope
+        researchRevision = update.revision
+        return TimerTick(view(), update.cue)
+    }
+    internal fun researchScopeSnapshot() = researchScope.frozen()
+    internal fun researchRevisionSnapshot() = researchRevision
+    internal fun researchCommitRebased(expected: atelier.research.nativebridge.NativeSnapshotTransition.Captured,
+        intent: atelier.research.nativebridge.NativePreviewTransaction.Intent): TimerTick? {
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        val rebased = atelier.research.nativebridge.NativeClockRebase.rebase(expected, live, sampled,
+            researchRevision, researchScope, intent)
+        val fresh = rebased.captured ?: return null
+        val valid = rebased.intent ?: return null
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid).update ?: return null
+        val next = update.snapshot
+        // All checks and allocations above. Only this owner thread may invoke timer operations.
+        status = next.status
+        originalStartMs = next.originalStartMs
+        elapsedBeforeRunMs = next.elapsedBeforeRunMs
+        runningFromMs = next.runningFromMs
+        suspendedFromMs = next.suspendedFromMs
+        lostSeconds = next.lostSeconds
+        lostMillis = next.lostMillis
+        initialEndCorrectionSeconds = next.initialEndCorrectionSeconds
+        physicalDeadlineMs = next.physicalDeadlineMs
+        activePhases = next.activePhases
+        activeTotalMs = next.activeTotalMs
+        lastPhaseIndex = next.lastPhaseIndex
+        classFinishCueIssued = next.classFinishCueIssued
+        nextHasOccurred = next.nextHasOccurred
+        repeatLockedPhaseId = next.repeatLockedPhaseId
+        observedFragments.clear()
+        observedFragments.addAll(next.observedFragments)
+        fragmentStartMs = next.fragmentStartMs
+        pauseRemainderMs = next.pauseRemainderMs
+        researchScope = update.scope
+        researchRevision = update.revision
+        return TimerTick(view(), update.cue)
+    }
+    internal fun researchCommitCertified(certificate: atelier.research.nativebridge.NativeSpecialClockCertificate.Certificate,
+        review: atelier.research.nativebridge.NativePreviewTransaction.Review): TimerTick? {
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        val rebased = atelier.research.nativebridge.NativeSpecialClockCertificate.rebase(certificate, live, sampled,
+            researchRevision, researchScope, review)
+        val fresh = rebased.captured ?: return null
+        val valid = rebased.intent ?: return null
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid).update ?: return null
+        val next = update.snapshot
+        // All checks and allocations above. Only this owner thread may invoke timer operations.
+        status = next.status
+        originalStartMs = next.originalStartMs
+        elapsedBeforeRunMs = next.elapsedBeforeRunMs
+        runningFromMs = next.runningFromMs
+        suspendedFromMs = next.suspendedFromMs
+        lostSeconds = next.lostSeconds
+        lostMillis = next.lostMillis
+        initialEndCorrectionSeconds = next.initialEndCorrectionSeconds
+        physicalDeadlineMs = next.physicalDeadlineMs
+        activePhases = next.activePhases
+        activeTotalMs = next.activeTotalMs
+        lastPhaseIndex = next.lastPhaseIndex
+        classFinishCueIssued = next.classFinishCueIssued
+        nextHasOccurred = next.nextHasOccurred
+        repeatLockedPhaseId = next.repeatLockedPhaseId
+        observedFragments.clear()
+        observedFragments.addAll(next.observedFragments)
+        fragmentStartMs = next.fragmentStartMs
+        pauseRemainderMs = next.pauseRemainderMs
+        researchScope = update.scope
+        researchRevision = update.revision
+        return TimerTick(view(), update.cue)
+    }
