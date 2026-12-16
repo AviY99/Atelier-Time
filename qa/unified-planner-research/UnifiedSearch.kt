@@ -26,6 +26,16 @@ object UnifiedSearch {
     data class Plan(val topology:String,val phases:List<C.Phase>,val score:Score,val report:C.Report)
     data class Point(val stratum:Stratum,val status:String,val plan:Plan?)
     data class Result(val status:String,val points:List<Point>,val nodes:Long)
+    // Research certificate only: expanded endpoint domains contain all feasible
+    // candidates at any intervening millisecond. Never expose relaxed winners.
+    class ClockAudit(val spanMs:Long,val selected:Stratum){
+        init { require(spanMs>=0) }
+        var valid=true; internal set
+        val passes=mutableListOf<Plan?>()
+        val flags=mutableListOf<Boolean>()
+        internal fun record(p:Plan?){passes+=p?.copy(score=p.score.copy(gross=B.ZERO,joint=B.ZERO,shift=B.ZERO))}
+        fun agrees(other:ClockAudit)=valid&&other.valid&&selected==other.selected&&spanMs==other.spanMs&&passes==other.passes&&flags==other.flags
+    }
     private fun b(x:Long)=B.valueOf(x)
     private val z=B.ZERO
     private fun sum(v:Iterable<Long>)=v.fold(z){a,x->a+b(x)}
@@ -50,7 +60,8 @@ object UnifiedSearch {
         }
     }
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
-        approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet()):Result {
+        approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null):Result {
+        require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
         require(c.seconds>=0&&c.nominal>=60&&c.den>0&&c.num in 1 until c.den&&c.grossTotal>0&&c.scoreScale>0&&(c.scoreScale!=1L||c.netBefore>=0&&c.grossBefore>=0)&&c.totalOrdinals>=0&&c.budget>0&&c.band in 0..100)
         require(domain.map{it.key}.distinct().size==domain.size)
         val oldRisk=C.exposure(before);val oldRelations=C.relations(before,c.nominal)
@@ -66,6 +77,7 @@ object UnifiedSearch {
         fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
         val points=mutableListOf<Point>()
         for((stratum,topologies) in groups.entries.sortedWith(compareBy({it.key.count},{it.key.work}))){
+            if(clockAudit!=null&&stratum!=clockAudit.selected)continue
             val scale=b(c.scoreScale);val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
             val nd=tw*f;val gd=tg*f;val jd=tw*tg*f
             fun search(policy:Policy,anchor:Score?,stable:Stabilizing?=null):Plan?{
@@ -86,6 +98,14 @@ object UnifiedSearch {
                 fun constrain(i:Int,v:B){limits[i]=limits[i]?.let{minOf(it,v)}?:v}
                 if(anchor!=null){constrain(0,anchor.net+b(c.band.toLong())*nd/b(100));constrain(1,anchor.gross+b(c.band.toLong())*gd/b(100));constrain(2,anchor.joint+b(c.band.toLong())*jd/b(100))}
                 if(stable?.rank==StableRank.SHIFT){constrain(0,stable.raw.score.net+b(4)*nd/b(100));constrain(1,stable.raw.score.gross+b(4)*gd/b(100));stable.bestJoint?.let{constrain(2,it+b(8)*jd/b(100))}}
+                val exactLimits=limits.toList()
+                if(clockAudit!=null){
+                    // Both the candidate and its certified reference have this
+                    // global Lipschitz bound; net and denominators are constant.
+                    val margin=b(clockAudit.spanMs)*b(4)*f*b(c.totalOrdinals.toLong())
+                    limits[1]=limits[1]?.plus(margin)
+                    limits[2]=limits[2]?.plus(margin*tw)
+                }
                 fun band(s:Score)=listOf(s.net,s.gross,s.joint).indices.all{i->limits[i]?.let{listOf(s.net,s.gross,s.joint)[i]<=it}?:true}
                 fun distance(l:B,h:B)=if(l.signum()>0)l else if(h.signum()<0)-h else z
                 for(t in topologies){
@@ -242,6 +262,10 @@ object UnifiedSearch {
                         }
                     }
                 }
+                if(clockAudit!=null){
+                    best?.let{p->if(listOf(p.score.net,p.score.gross,p.score.joint).indices.any{i->exactLimits[i]?.let{listOf(p.score.net,p.score.gross,p.score.joint)[i]>it}?:false})clockAudit.valid=false}
+                    clockAudit.record(best)
+                }
                 return best
             }
             val anchor=if(c.policy==Policy.BAND)search(Policy.PLACEMENT,null)else null
@@ -252,7 +276,9 @@ object UnifiedSearch {
                 val s=t.phases.filter{it.kind==C.Kind.SPECIAL_BREAK}.singleOrNull();s?.genuine==true&&s.ordinal==1&&s.id==oldSpecial.id
             }
             // Exact inclusive D169 trigger in seconds; no rounded-down 80% threshold.
-            if(!limited&&eligible&&raw!=null&&raw.score.shift*b(5)>=minOf(b(6000),b(c.nominal)*b(4))*scale){
+            val triggered=!limited&&eligible&&raw!=null&&raw.score.shift*b(5)>=minOf(b(6000),b(c.nominal)*b(4))*scale
+            clockAudit?.flags?.addAll(listOf(eligible,triggered))
+            if(triggered&&raw!=null){
                 val joint=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.JOINT))
                 if(!limited&&joint!=null){
                     val stable=search(c.policy,anchor?.score,Stabilizing(raw,StableRank.SHIFT,joint.score.joint))
@@ -260,6 +286,7 @@ object UnifiedSearch {
                     if(stable!=null&&listOf(stable.score.loss,stable.score.single,stable.score.tail)==listOf(raw.score.loss,raw.score.single,raw.score.tail)&&stable.score.shift<raw.score.shift)plan=stable
                 }
             }
+            clockAudit?.flags?.add(plan!=raw)
             if(limited)return Result("SEARCH_LIMIT",points,nodes)
             points+=Point(stratum,if(plan==null)"NO_WITNESS_IN_TIER" else "OPTIMAL",plan)
         }
