@@ -10,7 +10,7 @@ import atelier.research.unified.UnifiedSearch as U
 import java.math.BigInteger as B
 
 /** Research: same optimal plan at both ends of an affine interval implies
- * same lexicographic winner throughout. MODE/PLACEMENT, no stabilization.
+ * same lexicographic winner throughout; constrained passes require a superset proof.
  * Plan/consent equivalence is diagnostic, not final UI materiality. */
 object NativeSpecialClockCertificate {
     class Certificate internal constructor(val start:S.Captured,val endMs:Long,
@@ -54,10 +54,10 @@ object NativeSpecialClockCertificate {
         if(!receipt.accepted)return Prepared("CANCELLED")
         val old=receipt.choice;val req=old.request
         if(receipt.acknowledged!=old.required)return Prepared("ACKNOWLEDGEMENT_MISMATCH")
-        if(req.policy==U.Policy.BAND||req.stabilize)return Prepared("OUTSIDE_CERTIFICATE_POLICY")
         val f=start.frame
         if(!old.frame.sameState(f)||f.capture.clock.nowMs<old.frame.capture.clock.nowMs||
             f.capture.clock.cursorMs<old.frame.capture.clock.cursorMs)return Prepared("STATE_CHANGED")
+        if(req.policy==U.Policy.BAND||req.stabilize)return constrained(old,start,review)
         val fresh=T.preview(f,req,review)
         if(fresh.status!="READY")return Prepared(fresh.status,fresh=fresh)
         val chosen=fresh.choices.singleOrNull{it.point.stratum==old.point.stratum}
@@ -71,6 +71,27 @@ object NativeSpecialClockCertificate {
         val endpoint=last.choices.singleOrNull{it.point.stratum==chosen.point.stratum}
         if(endpoint==null||!sameChoice(chosen,endpoint))return Prepared("ENDPOINT_PLAN_CHANGED",fresh=fresh)
         return Prepared("READY",Certificate(start,end,chosen,endpoint.point.score),fresh)
+    }
+    private fun constrained(old:T.Choice,start:S.Captured,review:T.Review):Prepared {
+        val f=start.frame;val req=old.request
+        val bd=A.prepare(f.capture,req.action,req.targetId).boundary?:return Prepared("BOUNDARY_CHANGED")
+        if(!compatible(old,start,bd))return Prepared("BOUNDARY_CHANGED")
+        val end=horizon(start,bd);val span=end-f.capture.clock.nowMs
+        val cap=sample(start,end,req)?:return Prepared("BOUNDARY_CHANGED")
+        val last=A.prepare(cap.frame.capture,req.action,req.targetId).boundary?:return Prepared("BOUNDARY_CHANGED")
+        if(!compatible(old,cap,last))return Prepared("BOUNDARY_CHANGED")
+        val a=U.ClockAudit(span,old.point.stratum);val z=U.ClockAudit(span,old.point.stratum)
+        // These are proof-only solves: relaxed candidates never appear in a preview.
+        val left=T.proofPreview(f,req,review,a)
+        if(left.status!="READY")return Prepared(left.status)
+        if(!a.valid)return Prepared("INTERVAL_UNPROVEN")
+        val winner=left.choices.singleOrNull()?:return Prepared("INTERVAL_UNPROVEN")
+        if(!sameChoice(old,winner))return Prepared("PROPOSAL_CHANGED")
+        val right=T.proofPreview(cap.frame,req,review,z)
+        if(right.status!="READY")return Prepared(right.status)
+        val endpoint=right.choices.singleOrNull()?:return Prepared("INTERVAL_UNPROVEN")
+        if(!a.agrees(z)||!sameChoice(winner,endpoint))return Prepared("INTERVAL_UNPROVEN")
+        return Prepared("READY",Certificate(start,end,winner,endpoint.point.score))
     }
     internal fun rebase(cert:Certificate,live:ClassTimerSnapshot,now:Long,revision:Long,scope:T.Scope,review:T.Review):NativeClockRebase.Result {
         val old=cert.choice;val start=cert.start;val f=start.frame;val req=old.request
