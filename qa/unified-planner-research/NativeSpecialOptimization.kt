@@ -47,8 +47,9 @@ object NativeSpecialOptimization {
             D.Special(v.id,v.durationSeconds.toLong(),isGenuine,ordinal(v.id),if(move)null else setOf(slot))
         }
         val originalWork=template.filter(::regular);val originalOrdinary=template.filter{it.kind==PhaseKind.SHORT_BREAK}
-        val existing=p.map{it.id}.toSet()
-        fun id(k:String,i:Int):String {var v="unified-special-$k-$i";while(v in existing)v+="-new";return v}
+        val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-special")
+            ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
+        fun id(k:String,i:Int)=namespace.id(k,i)
         val domain=if(activeFinal){
             val d=b.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
             val bound=b.bounds.single{it.id==p[current].id}

@@ -10,22 +10,22 @@ import java.util.Collections
 object NativeBoundaryAdapter {
     enum class Action { NEXT, RESTART, REPEAT_LAST, RESUME }
     enum class State { RUNNING, PAUSED, STOPPED }
-    enum class Status { READY, OUTSIDE_ADAPTER, DEADLINE_REACHED, NO_WITNESS_IN_FIXED_LAYOUT }
+    enum class Status { READY, OUTSIDE_ADAPTER, DEADLINE_REACHED, NO_WITNESS_IN_FIXED_LAYOUT, IDENTITY_LEDGER_MISMATCH }
     private fun <T> freeze(v:List<T>):List<T> = Collections.unmodifiableList(ArrayList(v))
     data class Clock(val nowMs:Long,val originalStartMs:Long,val physicalDeadlineMs:Long,
         val cursorMs:Long,val initialCorrectionSeconds:Int)
     class Capture private constructor(val rules:SessionRules,val phases:List<SchedulePhase>,
-        val observed:List<C.Fragment>,val clock:Clock,val state:State,val repeatLock:String?,val revision:Long,val historicalGaps:Boolean) {
+        val observed:List<C.Fragment>,val clock:Clock,val state:State,val repeatLock:String?,val revision:Long,val historicalGaps:Boolean,val identityLedger:NativeIdentityLedger31.Ledger?) {
         // Old archive inputs include planned future; native snapshot inputs do not.
         val history:List<C.Fragment> get()=if(historicalGaps)observed else observed.takeWhile{it.observed}
         companion object {
             fun of(rules:SessionRules,phases:List<SchedulePhase>,observed:List<C.Fragment>,clock:Clock,
-                   state:State,repeatLock:String?,revision:Long,historicalGaps:Boolean=false)=Capture(
+                   state:State,repeatLock:String?,revision:Long,historicalGaps:Boolean=false,identityLedger:NativeIdentityLedger31.Ledger?=null)=Capture(
                 rules.copy(openingGroups=freeze(rules.openingGroups),placement=rules.placement.copy(breakOrdinals=freeze(rules.placement.breakOrdinals))),
-                freeze(phases),freeze(observed),clock,state,repeatLock,revision,historicalGaps)
+                freeze(phases),freeze(observed),clock,state,repeatLock,revision,historicalGaps,identityLedger)
         }
         fun same(other:Capture)=rules==other.rules&&phases==other.phases&&observed==other.observed&&
-            clock==other.clock&&state==other.state&&repeatLock==other.repeatLock&&revision==other.revision&&historicalGaps==other.historicalGaps
+            clock==other.clock&&state==other.state&&repeatLock==other.repeatLock&&revision==other.revision&&historicalGaps==other.historicalGaps&&identityLedger==other.identityLedger
     }
     data class Boundary(val capture:Capture,val action:Action,val targetId:String,val targetCursorMs:Long,
         val correctionMs:Long,val correctedSeconds:Long,val totalSeconds:Long,val physicalRemainingMs:Long,
@@ -42,6 +42,7 @@ object NativeBoundaryAdapter {
     fun prepare(s:Capture,action:Action,eligibleTargetId:String):Prepared {
         val out=Prepared(Status.OUTSIDE_ADAPTER)
         val c=s.clock;val p=s.phases;val r=s.rules
+        if(!NativeIdentityPlan31.matches(s.identityLedger,p))return Prepared(Status.IDENTITY_LEDGER_MISMATCH)
         if(c.nowMs>=c.physicalDeadlineMs)return Prepared(Status.DEADLINE_REACHED)
         if(c.nowMs<c.originalStartMs||c.cursorMs<0||p.isEmpty()||p.first().startSeconds!=0||
             p.map{it.id}.distinct().size!=p.size||p.any{it.durationSeconds<=0||it.kind==PhaseKind.POSE&&it.durationSeconds<60}||

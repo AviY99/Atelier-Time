@@ -53,8 +53,9 @@ object NativeTailOptimization {
         val head=p.take(first);val foot=p.drop(last+1);val template=p.subList(first,last+1)
         val workBudget=b.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
         val max=(workBudget+r.shortBreakSeconds)/(60L+r.shortBreakSeconds)
-        val existing=p.map{it.id}.toSet()
-        fun id(kind:String,i:Int):String {var v="unified-tail-$kind-$i";while(v in existing)v+="-new";return v}
+        val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-tail")
+            ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
+        fun id(kind:String,i:Int)=namespace.id(kind,i)
         val originalCount=(template.size+1)/2
         val layouts=linkedMapOf<String,List<SchedulePhase>>();val domain=mutableListOf<U.Topology>();var examined=0;var spent=0L
         var n=1L

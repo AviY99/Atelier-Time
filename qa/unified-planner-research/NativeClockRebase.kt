@@ -12,12 +12,12 @@ import atelier.research.nativebridge.NativeSnapshotTransition as S
 object NativeClockRebase {
     data class Result(val status:String,val captured:S.Captured?=null,val intent:T.Intent?=null)
     fun rebase(expected:S.Captured,live:ClassTimerSnapshot,now:Long,revision:Long,
-               scope:T.Scope,intent:T.Intent):Result {
+               scope:T.Scope,intent:T.Intent,liveLedger:NativeIdentityLedger31.Ledger?=null):Result {
         val old=intent.choice;val f=expected.frame;val req=old.request
-        if(!f.exact(old.frame)||live!=expected.snapshot||revision!=f.capture.revision||scope!=f.scope)
+        if(!f.exact(old.frame)||live!=expected.snapshot||revision!=f.capture.revision||scope!=f.scope||liveLedger!=f.capture.identityLedger)
             return Result("STATE_CHANGED")
         if(now<f.capture.clock.nowMs)return Result("CLOCK_CHANGED")
-        val read=S.capture(f.capture.rules,expected.originalRegularCount,live,now,revision,scope,req)
+        val read=S.capture(f.capture.rules,expected.originalRegularCount,live,now,revision,scope,req,liveLedger)
         val cap=read.captured?:return Result(read.status)
         if(!f.sameState(cap.frame)||req.targetId !in cap.frame.eligible)return Result("STATE_CHANGED")
         if(now==f.capture.clock.nowMs)return Result("READY",cap,intent)

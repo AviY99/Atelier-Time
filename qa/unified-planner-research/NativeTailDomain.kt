@@ -32,8 +32,9 @@ object NativeTailDomain {
         val max=(workBudget+r.shortBreakSeconds)/(60L+r.shortBreakSeconds)
         val old=A.consentPhases(r,p);val exposure=C.exposure(old)
         val out=mutableListOf<Point>();var examined=0
-        val existing=p.map{it.id}.toSet()
-        fun id(kind:String,i:Int):String {var v="unified-tail-$kind-$i";while(v in existing)v+="-new";return v}
+        val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-tail")
+            ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0)
+        fun id(kind:String,i:Int)=namespace.id(kind,i)
         val originalCount=(template.size+1)/2
         var n=1L
         while(n<=max){

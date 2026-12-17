@@ -18,7 +18,7 @@ object NativePreviewTransaction {
     class Frame(val capture:A.Capture,scope:Scope,eligible:Set<String>) {
         val scope=scope.frozen();val eligible=set(eligible)
         fun sameState(other:Frame)=capture.rules==other.capture.rules&&capture.phases==other.capture.phases&&
-            capture.historicalGaps==other.capture.historicalGaps&&capture.state==other.capture.state&&capture.repeatLock==other.capture.repeatLock&&capture.revision==other.capture.revision&&
+            capture.historicalGaps==other.capture.historicalGaps&&capture.identityLedger==other.capture.identityLedger&&capture.state==other.capture.state&&capture.repeatLock==other.capture.repeatLock&&capture.revision==other.capture.revision&&
             capture.clock.originalStartMs==other.capture.clock.originalStartMs&&capture.clock.physicalDeadlineMs==other.capture.clock.physicalDeadlineMs&&
             capture.clock.initialCorrectionSeconds==other.capture.clock.initialCorrectionSeconds&&scope==other.scope&&eligible==other.eligible
         fun exact(other:Frame)=sameState(other)&&capture.same(other.capture)

@@ -22,7 +22,7 @@ object NativeSpecialClockCertificate {
         a.required==b.required&&a.boundary.targetCursorMs==b.boundary.targetCursorMs&&
         a.boundary.correctedSeconds==b.boundary.correctedSeconds&&a.boundary.totalSeconds==b.boundary.totalSeconds
     private fun sample(start:S.Captured,now:Long,request:T.Request)=S.capture(start.frame.capture.rules,
-        start.originalRegularCount,start.snapshot,now,start.frame.capture.revision,start.frame.scope,request).captured
+        start.originalRegularCount,start.snapshot,now,start.frame.capture.revision,start.frame.scope,request,start.frame.capture.identityLedger).captured
     private fun compatible(a:T.Choice,cap:S.Captured,b:A.Boundary)=a.frame.sameState(cap.frame)&&
         a.request.targetId in cap.frame.eligible&&relevant(a.frame.capture)==relevant(cap.frame.capture)&&
         b.targetCursorMs==a.boundary.targetCursorMs&&b.correctedSeconds==a.boundary.correctedSeconds&&
@@ -93,9 +93,9 @@ object NativeSpecialClockCertificate {
         if(!a.agrees(z)||!sameChoice(winner,endpoint))return Prepared("INTERVAL_UNPROVEN")
         return Prepared("READY",Certificate(start,end,winner,endpoint.point.score))
     }
-    internal fun rebase(cert:Certificate,live:ClassTimerSnapshot,now:Long,revision:Long,scope:T.Scope,review:T.Review):NativeClockRebase.Result {
+    internal fun rebase(cert:Certificate,live:ClassTimerSnapshot,now:Long,revision:Long,scope:T.Scope,review:T.Review,liveLedger:NativeIdentityLedger31.Ledger?=null):NativeClockRebase.Result {
         val old=cert.choice;val start=cert.start;val f=start.frame;val req=old.request
-        if(live!=start.snapshot||revision!=f.capture.revision||scope!=f.scope)return NativeClockRebase.Result("STATE_CHANGED")
+        if(live!=start.snapshot||revision!=f.capture.revision||scope!=f.scope||liveLedger!=f.capture.identityLedger)return NativeClockRebase.Result("STATE_CHANGED")
         val first=f.capture.clock.nowMs
         if(now !in first..cert.endMs)return NativeClockRebase.Result("CERTIFICATE_EXPIRED")
         val cap=sample(start,now,req)?:return NativeClockRebase.Result("BOUNDARY_CHANGED")
