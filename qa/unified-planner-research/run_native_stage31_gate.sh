@@ -36,6 +36,11 @@ echo "FULL_NATIVE_COMPILE_OK"
 kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyNativeIdentityIntegration31.kt" -d "$WORK/verify.jar"
 java -Xmx768m -cp "$WORK/verify.jar:$WORK/timer31.jar" atelier.research.nativebridge.VerifyNativeIdentityIntegration31Kt
 echo "TRACKED_OWNER_INTEGRATION_OK"
+for suite in VerifyFinalMerge31 VerifyIdentityLedger31; do
+  kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/$suite.kt" -d "$WORK/$suite.jar"
+  java -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" "atelier.research.nativebridge.${suite}Kt"
+done
+echo "FINAL_MERGE_AND_LEDGER_GATE_OK"
 # Existing regressions from the exact previously verified Stage30 archive.
 git show refs/remotes/origin/qa-research-archives:archives/Atelier-Time-Research-Archives-Stages05-30.zip > "$WORK/archives.zip"
 python3 - "$WORK" <<'PY'
@@ -63,3 +68,4 @@ for suite in VerifyTimer26Regression VerifySpecialClock26Regression VerifyLifecy
   fi
 done
 echo "STAGE31_REGRESSION_GATE_OK"
+

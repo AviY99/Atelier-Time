@@ -10,9 +10,10 @@ object NativeTopologyPreview31 {
     data class Evidence(val complete:Boolean,val issues:List<String>,val identities:List<NativeTopology31.Identity>)
     data class Prepared(val phases:List<SchedulePhase>,val evidence:Evidence)
     fun prepare(rules:SessionRules,before:List<SchedulePhase>,raw:List<SchedulePhase>,
-        action:NativeTopology31.Action,currentId:String,targetId:String,cursorMs:Long,totalSeconds:Int):Prepared {
-        val p=NativeTopology31.project(rules,before,raw,action,currentId,targetId,cursorMs,totalSeconds)
+        action:NativeTopology31.Action,currentId:String,targetId:String,cursorMs:Long,totalSeconds:Int,ledger:NativeIdentityLedger31.Ledger?=null):Prepared {
+        val p=NativeTopology31.project(rules,before,raw,action,currentId,targetId,cursorMs,totalSeconds,ledger)
         if(!p.complete)return Prepared(freeze(raw),Evidence(false,freeze(p.issues),emptyList()))
         return Prepared(freeze(p.phases!!),Evidence(true,emptyList(),freeze(p.identities)))
     }
 }
+

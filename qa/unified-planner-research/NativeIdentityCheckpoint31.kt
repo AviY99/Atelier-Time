@@ -8,7 +8,7 @@ import java.io.DataOutputStream
 /** Ledger payload inside the existing checksummed checkpoint, not a second file.
  * No independent generation token; caller must use Stage30 lifecycle CAS. */
 object NativeIdentityCheckpoint31 {
-    fun write(out:DataOutputStream,ledger:L.Ledger?) {
+    fun write(out:DataOutputStream,ledger:L.Ledger?,withCollapses:Boolean=false) {
         out.writeBoolean(ledger!=null)
         if(ledger==null)return
         out.writeBoolean(ledger.completeFromStart)
@@ -19,10 +19,17 @@ object NativeIdentityCheckpoint31 {
         }
         out.writeInt(ledger.active.size)
         ledger.active.keys.sorted().forEach{out.writeUTF(it)}
+        if(withCollapses){
+            out.writeInt(ledger.collapses.size)
+            for(c in ledger.collapses.toSortedMap().values){
+                out.writeUTF(c.restId);out.writeUTF(c.removedPoseId);out.writeUTF(c.survivorId)
+                out.writeUTF(c.restKind.name);out.writeInt(c.restSeconds);out.writeInt(c.oldSlot?:-1)
+            }
+        }else require(ledger.collapses.isEmpty())
     }
     private fun text(out:DataOutputStream,value:String?){out.writeBoolean(value!=null);if(value!=null)out.writeUTF(value)}
     private fun text(input:DataInputStream)=if(input.readBoolean())input.readUTF() else null
-    fun read(input:DataInputStream,active:List<SchedulePhase>):L.Ledger? {
+    fun read(input:DataInputStream,active:List<SchedulePhase>,withCollapses:Boolean=false):L.Ledger? {
         if(!input.readBoolean())return null
         val complete=input.readBoolean();val n=input.readInt();require(n>=0&&n<=input.available()/3)
         val issued=linkedMapOf<String,L.Key?>()
@@ -33,7 +40,17 @@ object NativeIdentityCheckpoint31 {
         val count=input.readInt();require(count>=0&&count<=input.available()/2)
         val current=linkedSetOf<String>();repeat(count){require(current.add(input.readUTF()))}
         require(current==active.map{it.id}.toSet())
-        return requireNotNull(L.restore(issued,active,complete).ledger)
+        val collapses=linkedMapOf<String,NativeFinalMerge31.Collapse>()
+        if(withCollapses){
+            val m=input.readInt();require(m>=0&&m<=input.available()/16)
+            repeat(m){
+                val id=input.readUTF();val pose=input.readUTF();val survivor=input.readUTF()
+                val kind=PhaseKind.valueOf(input.readUTF());val seconds=input.readInt();val slot=input.readInt()
+                require(slot==-1||slot>0)
+                require(collapses.put(id,NativeFinalMerge31.Collapse(id,pose,survivor,kind,seconds,slot.takeIf{it>0}))==null)
+            }
+        }
+        return requireNotNull(L.restore(issued,active,complete,collapses).ledger)
     }
     /** Reserve known historical phase IDs; pause records have no PhaseKind. */
     fun known(ledger:L.Ledger?,active:List<SchedulePhase>,history:List<Pair<String,PhaseKind>>):Boolean {
@@ -53,6 +70,7 @@ object NativeIdentityCheckpoint31 {
         if(old==null)return next?.completeFromStart!=true
         if(next==null||old.completeFromStart!=next.completeFromStart)return false
         return old.issued.all{(id,k)->id in next.issued&&next.issued[id]==k}&&
-            next.active.keys.none{it in old.issued&&it !in old.active}
+            next.active.keys.none{it in old.issued&&it !in old.active}&&old.collapses.all{(id,c)->next.collapses[id]==c}
     }
 }
+

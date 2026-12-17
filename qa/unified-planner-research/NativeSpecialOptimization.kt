@@ -50,14 +50,33 @@ object NativeSpecialOptimization {
         val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-special")
             ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
         fun id(k:String,i:Int)=namespace.id(k,i)
-        val domain=if(activeFinal){
+        val baseDomain=if(activeFinal){
             val d=b.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
             val bound=b.bounds.single{it.id==p[current].id}
             val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
             D.Domain("COMPLETE",layouts,1)
         }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
             emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading))
-        if(domain.status!="COMPLETE")return Result(domain.status,emptyList(),domain.topologies.size,domain.steps)
+        if(baseDomain.status!="COMPLETE")return Result(baseDomain.status,emptyList(),baseDomain.topologies.size,baseDomain.steps)
+        // The standard family already contains every ordinary shrink count.
+        // A nongenuine terminal replacement needs its own joint topology;
+        // removing it changes the fixed rest budget, not just metadata.
+        // Legacy comparator remains available without the tracked owner.
+        val merge=if(!activeFinal&&s.identityLedger!=null)
+            NativeFinalMerge31.eligible(r,p,lock,b.targetId,if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))p[current].id else null)
+            else null
+        var domain=baseDomain
+        if(merge!=null&&merge.restKind==PhaseKind.SPECIAL_BREAK&&replacements.any{it.id==merge.restId}&&originalWork.size>=2){
+            if(baseDomain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),baseDomain.topologies.size,baseDomain.steps)
+            val more=D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),
+                replacements.filter{it.id!=merge.restId},emptyMap(),emptyMap(),
+                {i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},
+                budget-baseDomain.steps,leading,originalWork.size-1))
+            if(more.status!="COMPLETE")return Result(more.status,emptyList(),baseDomain.topologies.size+more.topologies.size,baseDomain.steps+more.steps)
+            val merged=more.topologies.map{t->t.copy(key="merge:"+t.key,phases=t.phases.map{v->
+                if(v.id==merge.survivorId)v.copy(hi=minOf(v.hi,r.poseSeconds.toLong()))else v})}
+            domain=D.Domain("COMPLETE",baseDomain.topologies+merged,baseDomain.steps+more.steps)
+        }
         // At least one regular remains in this suffix; preserve reentry/Next target.
         val layouts=domain.topologies.filter{t->activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
             var ordinary=0
@@ -96,7 +115,10 @@ object NativeSpecialOptimization {
             if(b.action==A.Action.RESTART||b.action==A.Action.REPEAT_LAST)check(chosen==p[target])
             if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))check(phases.any{it.id==p[current].id&&regular(it)})
             if(b.action==A.Action.RESUME)check(b.targetCursorMs<chosen.endSeconds*1000L)
-            check(phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}==p.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id})
+            val missing=p.filter{it.kind==PhaseKind.SPECIAL_BREAK&&phases.none{v->v.id==it.id}}
+            check(if(missing.isEmpty())phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}==p.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}
+                else merge!=null&&missing.map{it.id}==listOf(merge.restId)&&NativeFinalMerge31.legal(r,merge,phases)&&
+                    phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}==p.filter{it.kind==PhaseKind.SPECIAL_BREAK&&it.id!=merge.restId}.map{it.id})
             check(PlanRestRisk.increased(p,phases)==plan.report.risk.any{it.state=="NEW_OR_INCREASED"})
             val future=phases.filter{it.kind==PhaseKind.POSE}.sumOf{(it.endSeconds*1000L-maxOf(it.startSeconds*1000L,b.targetCursorMs)).coerceAtLeast(0L)}
             val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
@@ -104,9 +126,10 @@ object NativeSpecialOptimization {
             // Metadata-only projection before preview, clock certificate and snapshot commit.
             // Unsupported topology is a research diagnostic, not a new rejection or ranking.
             val projected=NativeTopologyPreview31.prepare(r,p,phases,NativeTopology31.Action.valueOf(b.action.name),
-                p[current].id,b.targetId,s.clock.cursorMs,b.totalSeconds.toInt())
+                p[current].id,b.targetId,s.clock.cursorMs,b.totalSeconds.toInt(),s.identityLedger)
             Point(pt.stratum,projected.phases,plan.score,plan.report,observed,future,b.replayExcess,reentry,projected.evidence)
         }}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
     }
 }
+

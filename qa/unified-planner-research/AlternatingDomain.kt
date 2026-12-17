@@ -10,11 +10,11 @@ object AlternatingDomain {
     data class Special(val id:String,val seconds:Long,val genuine:Boolean,val ordinal:Int?=null,val allowedSlots:Set<Int>?=null)
     data class Request(val seconds:Long,val ordinary:Long,val prefix:List<U.Phase>,val suffix:List<U.Phase>,
         val specials:List<Special>,val fixedWork:Map<Int,U.Phase>,val fixedRest:Map<Int,U.Phase>,
-        val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false)
+        val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false,val exactCount:Int?=null)
     data class Domain(val status:String,val topologies:List<U.Topology>,val steps:Long)
     private fun b(v:Long)=B.valueOf(v)
     fun generate(r:Request):Domain{
-        require(r.seconds>=0&&r.ordinary>0&&r.budget>0)
+        require(r.seconds>=0&&r.ordinary>0&&r.budget>0&& (r.exactCount==null||r.exactCount>0))
         require((r.prefix+r.suffix).all{it.lo==it.hi&&it.lo>=0})
         val lead=if(r.leadingRest)1 else 0
         val firstSlot=1-lead
@@ -30,9 +30,9 @@ object AlternatingDomain {
         fun step(n:Long=1):Boolean{if(n>r.budget-steps)return false;steps+=n;return true}
         fun limited()=Domain("SEARCH_LIMIT",out.toList(),steps)
         if(remain.signum()<0)return Domain("COMPLETE",emptyList(),steps)
-        if(!r.leadingRest&&remain.signum()==0&&r.specials.isEmpty()&&r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())return Domain("COMPLETE",listOf(U.Topology("0:",r.prefix+r.suffix)),steps)
-        var count=min
-        while(b(count)<=max){
+        if(r.exactCount==null&&!r.leadingRest&&remain.signum()==0&&r.specials.isEmpty()&&r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())return Domain("COMPLETE",listOf(U.Topology("0:",r.prefix+r.suffix)),steps)
+        var count=maxOf(min,r.exactCount?.toLong()?:min)
+        while(b(count)<=max&&(r.exactCount==null||count==r.exactCount.toLong())){
             if(!step()||count>Int.MAX_VALUE/2L)return limited()
             val n=count.toInt();val work=remain-b(n-1L+lead)*b(r.ordinary)-premium
             val minima=r.fixedWork.values.fold(b(60L*n)){a,p->a+b(p.lo-60)}
@@ -74,3 +74,4 @@ object AlternatingDomain {
         return result.copy(nodes=result.nodes+d.steps)
     }
 }
+

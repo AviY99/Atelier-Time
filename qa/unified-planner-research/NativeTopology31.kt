@@ -29,7 +29,7 @@ object NativeTopology31 {
      * An opening-only legacy plan is recognized. Shared BREAK_FIRST rest is one
      * replaceable ordinal, not an extra group rest. A different final group rest
      * substitutes for the leading regular rest in BREAK_FIRST. */
-    fun audit(r:SessionRules,p:List<SchedulePhase>,totalSeconds:Int=r.totalSeconds):Audit {
+    fun audit(r:SessionRules,p:List<SchedulePhase>,totalSeconds:Int=r.totalSeconds,mergedReplacementSlots:Set<Int> = emptySet()):Audit {
         val issues=mutableListOf<String>()
         fun check(ok:Boolean,code:String){if(!ok)issues+=code}
         check(p.isNotEmpty()&&p.first().startSeconds==0&&p.last().endSeconds==totalSeconds,"TIMELINE_COVERAGE")
@@ -72,10 +72,9 @@ object NativeTopology31 {
             check(regular(suffix.last()),"TERMINAL_REST")
         }
         val specials=suffix.filter{it.kind==PhaseKind.SPECIAL_BREAK}
-        // This audit is limited to the replacement-preserving layout family;
-        // a legal merged short/equal replacement needs a separate provenance model.
-        check(specials.size==r.specialBreakCount,"REPLACEMENT_COUNT_FAMILY")
-        if(!r.placement.automatic)check(specials.mapNotNull{it.breakOrdinal}==r.placement.breakOrdinals.sorted(),"MANUAL_SLOT")
+        check(mergedReplacementSlots.isEmpty()||r.specialBreakSeconds<=r.shortBreakSeconds,"GENUINE_REPLACEMENT_REMOVED")
+        check(specials.size+mergedReplacementSlots.size==r.specialBreakCount,"REPLACEMENT_COUNT_FAMILY")
+        if(!r.placement.automatic)check(specials.mapNotNull{it.breakOrdinal}==r.placement.breakOrdinals.filter{it !in mergedReplacementSlots}.sorted(),"MANUAL_SLOT")
         return Audit(issues.toList(),opening,shared,suffix.count(::regular),suffix.count(::slot))
     }
     /** Caller supplies actual native selected target and cursor; no eligibility decision here.
@@ -83,7 +82,7 @@ object NativeTopology31 {
      * active-final Resume bounds, fixed openings/summary and ordered replacement IDs.
      * Existing protected metadata is never repaired retroactively. */
     fun project(r:SessionRules,before:List<SchedulePhase>,proposal:List<SchedulePhase>,action:Action,
-        currentId:String,targetId:String,cursorMs:Long,totalSeconds:Int):Projection {
+        currentId:String,targetId:String,cursorMs:Long,totalSeconds:Int,ledger:NativeIdentityLedger31.Ledger?=null):Projection {
         val issues=mutableListOf<String>()
         fun check(ok:Boolean,code:String){if(!ok)issues+=code}
         val current=before.indexOfFirst{it.id==currentId};val target=before.indexOfFirst{it.id==targetId}
@@ -100,7 +99,11 @@ object NativeTopology31 {
         val oldSummary=before.filter{it.kind==PhaseKind.SUMMARY};val newSummary=proposal.filter{it.kind==PhaseKind.SUMMARY}
         check(oldSummary.map{it.copy(startSeconds=0,endSeconds=it.durationSeconds)}==newSummary.map{it.copy(startSeconds=0,endSeconds=it.durationSeconds)},"FIXED_SUMMARY")
         val oldSpecial=before.filter{it.kind==PhaseKind.SPECIAL_BREAK};val newSpecial=proposal.filter{it.kind==PhaseKind.SPECIAL_BREAK}
-        check(oldSpecial.map{it.id to it.durationSeconds}==newSpecial.map{it.id to it.durationSeconds},"REPLACEMENT_IDENTITY_FAMILY")
+        val missing=oldSpecial.filter{v->newSpecial.none{it.id==v.id}}
+        val collapse=NativeFinalMerge31.eligible(r,before,locked,targetId,if(freshReentry)currentId else null)
+        val merged=collapse?.takeIf{missing.map{v->v.id}==listOf(it.restId)&&it.restKind==PhaseKind.SPECIAL_BREAK&&
+            NativeFinalMerge31.legal(r,it,proposal)}
+        check(oldSpecial.filter{it.id!=merged?.restId}.map{it.id to it.durationSeconds}==newSpecial.map{it.id to it.durationSeconds},"REPLACEMENT_IDENTITY_FAMILY")
         for(v in proposal){val prior=old[v.id]?:continue;check(v.kind==prior.kind&&v.poseSource==prior.poseSource&&v.openingGroupId==prior.openingGroupId,"REUSED_ID_KIND_${v.id}")}
         val t=raw[targetId]
         check(t!=null&&t.kind==selected.kind&&t.startSeconds==selected.startSeconds,"TARGET_ID_KIND_START")
@@ -121,7 +124,9 @@ object NativeTopology31 {
             if(entered||!r.placement.automatic||action==Action.RESUME||prior.durationSeconds<=r.shortBreakSeconds)
                 check(v.breakOrdinal==prior.breakOrdinal,"FIXED_SPECIAL_SLOT_${v.id}")
         }
-        issues+=audit(r,normalized,totalSeconds).issues
+        val priorMerges=ledger?.collapses?.values.orEmpty().filter{it.restKind==PhaseKind.SPECIAL_BREAK}
+        val slots=(priorMerges+listOfNotNull(merged)).mapNotNull{it.oldSlot}.toSet()
+        issues+=audit(r,normalized,totalSeconds,slots).issues
         val fresh=normalized.associateBy{it.id}
         val identities=(before.map{it.id}+normalized.map{it.id}).distinct().map{id->
             val a=old[id];val b=fresh[id]
@@ -130,3 +135,4 @@ object NativeTopology31 {
         return Projection(issues.distinct(),if(issues.isEmpty())normalized else null,identities)
     }
 }
+

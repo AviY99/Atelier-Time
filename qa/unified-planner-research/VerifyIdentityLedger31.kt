@@ -38,7 +38,7 @@ fun main(){
     val changed=seed.map{if(it.id=="phase_3")it.copy(endSeconds=it.endSeconds+60)else it}
     ck(L.advance(initial,seed,changed).ledger==initial)
     // A mutable caller cannot rewrite ledger state after restore.
-    val supplied=LinkedHashMap(shrunk.issued);val recovered=L.restore(supplied,seed,true).ledger!!
+    val supplied=LinkedHashMap(shrunk.issued);val recovered=L.restore(supplied,seed,true,shrunk.collapses).ledger!!
     supplied.clear();ck(recovered==shrunk)
     try{(recovered.issued as MutableMap).clear();error("mutable ledger")}catch(e:UnsupportedOperationException){ck(true)}
     // Independent set oracle over repeated grow/shrink/restore sequences.
@@ -70,10 +70,11 @@ fun main(){
                 ck(!L.advance(ledger,old,candidate).ready);stale++
             }
             if(random.nextInt(4)==0){
-                val restored=L.restore(LinkedHashMap(ledger.issued),active,ledger.completeFromStart).ledger!!
+                val restored=L.restore(LinkedHashMap(ledger.issued),active,ledger.completeFromStart,ledger.collapses).ledger!!
                 ck(restored==ledger);ledger=restored;restores++
             }
         }
     }
     println("chains=96 transitions=$transitions retired=$retired restore_values=$restores stale_rejections=$stale assertions=$checks")
 }
+

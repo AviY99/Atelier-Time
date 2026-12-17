@@ -12,15 +12,23 @@ object NativeIdentityLedger31 {
     private fun key(p:SchedulePhase)=Key(p.kind,p.poseSource,p.openingGroupId)
     private fun <K,V> freeze(m:Map<K,V>):Map<K,V> = Collections.unmodifiableMap(LinkedHashMap(m))
     private fun <T> freeze(s:Set<T>):Set<T> = Collections.unmodifiableSet(LinkedHashSet(s))
-    class Ledger private constructor(issued:Map<String,Key?>,active:Map<String,Key>,val completeFromStart:Boolean) {
+    class Ledger private constructor(issued:Map<String,Key?>,active:Map<String,Key>,val completeFromStart:Boolean,collapses:Map<String,NativeFinalMerge31.Collapse>) {
         val issued=freeze(issued)
         val active=freeze(active)
-        override fun equals(other:Any?)=other is Ledger&&issued==other.issued&&active==other.active&&completeFromStart==other.completeFromStart
-        override fun hashCode()=31*(31*issued.hashCode()+active.hashCode())+completeFromStart.hashCode()
+        // Structural final-pair retirement lineage; legality belongs to topology/action validation.
+        val collapses=freeze(collapses)
+        override fun equals(other:Any?)=other is Ledger&&issued==other.issued&&active==other.active&&completeFromStart==other.completeFromStart&&collapses==other.collapses
+        override fun hashCode()=31*(31*(31*issued.hashCode()+active.hashCode())+completeFromStart.hashCode())+collapses.hashCode()
         companion object {
-            internal fun make(issued:Map<String,Key?>,active:Map<String,Key>,complete:Boolean):Ledger {
+            internal fun make(issued:Map<String,Key?>,active:Map<String,Key>,complete:Boolean,collapses:Map<String,NativeFinalMerge31.Collapse> = emptyMap()):Ledger {
                 require(active.all{(id,k)->issued[id]==k})
-                return Ledger(issued,active,complete)
+                require(collapses.all{(id,c)->id==c.restId&&id !in active&&c.removedPoseId !in active&&
+                    c.restKind in listOf(PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK)&&c.restSeconds>0&&c.oldSlot?.let{it>0}!=false&&
+                    issued[id]?.kind==c.restKind&&issued[id]?.group==null&&
+                    issued[c.removedPoseId]==Key(PhaseKind.POSE,PoseSource.REGULAR,null)&&
+                    issued[c.survivorId]==Key(PhaseKind.POSE,PoseSource.REGULAR,null)&&
+                    setOf(id,c.removedPoseId,c.survivorId).size==3})
+                return Ledger(issued,active,complete,collapses)
             }
         }
     }
@@ -68,14 +76,19 @@ object NativeIdentityLedger31 {
         }
         if(issues.isNotEmpty())return Result(issues.toList())
         val issued=LinkedHashMap(ledger.issued);issued.putAll(next)
-        return Result(emptyList(),Ledger.make(issued,next,ledger.completeFromStart))
+        val collapses=LinkedHashMap(ledger.collapses)
+        NativeFinalMerge31.retiredPair(before,after)?.let{collapses[it.restId]=it}
+        val disappeared=old.filter{(id,k)->k.kind==PhaseKind.SPECIAL_BREAK&&id !in next}.keys
+        if(disappeared.any{it !in collapses})return Result(listOf("UNEXPLAINED_REPLACEMENT_RETIREMENT"))
+        return Result(emptyList(),Ledger.make(issued,next,ledger.completeFromStart,collapses))
     }
     /** Validate data reconstructed by the existing generation-scoped checkpoint
      * codec. Caller supplies active snapshot; not a replacement storage codec. */
-    fun restore(issued:Map<String,Key?>,activePhases:List<SchedulePhase>,completeFromStart:Boolean):Result {
+    fun restore(issued:Map<String,Key?>,activePhases:List<SchedulePhase>,completeFromStart:Boolean,collapses:Map<String,NativeFinalMerge31.Collapse> = emptyMap()):Result {
         val active=index(activePhases)?:return Result(listOf("DUPLICATE_ACTIVE_ID"))
         if(active.any{(id,k)->issued[id]!=k})return Result(listOf("LEDGER_ACTIVE_MISMATCH"))
         if(completeFromStart&&issued.values.any{it==null})return Result(listOf("UNKNOWN_PROVENANCE"))
-        return Result(emptyList(),Ledger.make(issued,active,completeFromStart))
+        return try { Result(emptyList(),Ledger.make(issued,active,completeFromStart,collapses)) }catch(e:IllegalArgumentException){Result(listOf("INVALID_COLLAPSE_PROVENANCE"))}
     }
 }
+
