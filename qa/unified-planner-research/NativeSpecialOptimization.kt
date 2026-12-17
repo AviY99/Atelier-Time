@@ -65,7 +65,7 @@ object NativeSpecialOptimization {
         }
         if(layouts.isEmpty())return Result("COMPLETE",emptyList(),0,domain.steps)
         if(domain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),layouts.size,domain.steps)
-        val observed=s.observed.takeWhile{it.observed}.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}*1000L
+        val observed=NativeHistoryEvidence.assess(s.history).observedWork*1000L
         // For the full-plan prefix x: actual+future net = observed + 1000*x - virtual work already before cursor.
         val virtualWork=p.filter{it.kind==PhaseKind.POSE}.sumOf{(minOf(it.endSeconds*1000L,b.targetCursorMs)-it.startSeconds*1000L).coerceAtLeast(0L)}
         val grossOffset=s.clock.nowMs-s.clock.originalStartMs-b.targetCursorMs
@@ -98,7 +98,7 @@ object NativeSpecialOptimization {
             check(PlanRestRisk.increased(p,phases)==plan.report.risk.any{it.state=="NEW_OR_INCREASED"})
             val future=phases.filter{it.kind==PhaseKind.POSE}.sumOf{(it.endSeconds*1000L-maxOf(it.startSeconds*1000L,b.targetCursorMs)).coerceAtLeast(0L)}
             val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
-                NativeTailOptimization.reentryRisk(s.observed,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
+                NativeTailOptimization.reentryRisk(s.history,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
             Point(pt.stratum,phases,plan.score,plan.report,observed,future,b.replayExcess,reentry)
         }}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
