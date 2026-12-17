@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 26
+
+> **READ FIRST — latest Stage 27 research checkpoint (2026-12-17):** [Current unified planner Stage 27 handoff](HANDOFF_UNIFIED_PLANNER_STAGE27_2026_12_17.md) supersedes earlier status. Research checkpoint 47369f5912e18915e77a8031d852653bb2c999d4. History-aware optimizer,32 scoped suspended restores/resumes,48 gap restores,11831 assertions pass; unresolved history review remains research-only. Durable storage, typed routing, historical/device replay and latency pending. Stable22 D168 unchanged; no rule/build/release.
 2026-12-17. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) and owner Repeat B clarification unchanged. See [Stage25 handoff](HANDOFF_UNIFIED_PLANNER_STAGE25_2026_12_17.md) and evidence chain. No product rule, priority, or restriction without owner approval.
 
 ## Verified versions
