@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 24
+
+> **READ FIRST — latest Stage 25 research checkpoint (2026-12-17):** [Current unified planner Stage 25 handoff](HANDOFF_UNIFIED_PLANNER_STAGE25_2026_12_17.md) supersedes earlier status. Research checkpoint 13c882725f130755591718aa7dc7aaca87158e73. Exact candidate projection integrated in Kotlin,93/96 controlled commits,465 exact comparisons,24/24 moving-clock commits in latest run,8127 regressions passed. Robust latency, owner lifecycle/recovery and historical/device replay pending. Stable22 D168 unchanged; no product rule/build/release.
 2026-12-17. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) including owner Repeat B clarification remains unchanged. See [Stage23 handoff](HANDOFF_UNIFIED_PLANNER_STAGE23_2026_12_16.md). No new product laws, restrictions or ranking without owner approval.
 
 ## Verified versions
