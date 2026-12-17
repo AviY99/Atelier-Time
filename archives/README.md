@@ -43,3 +43,15 @@ After downloading the uploaded archive, check the outer SHA-256, extract, and ru
 
 ## Stage31b partial — incremental research bundle (Stage31 open)
 [Atelier-Time-Unified-Planner-Stage31B-Partial.zip](https://github.com/AviY99/Atelier-Time/blob/qa-research-archives/archives/Atelier-Time-Unified-Planner-Stage31B-Partial.zip). 12 entries, 35227 bytes, Git blob fe48ad217ceb829bfaad799a44a7f4032979c824, SHA-256 4eae2cc9e5ff4d668eda2b9f5090d20427ad39e4b278240ec73272772bf449a6. Exact locally tested component sources, output and evidence, plus uncompiled integration call site. Does not replace earlier archives. Source checkpoint dce4fd093d15a61bdf20f33304b6a78119685abb. No stable change.
+
+## Stage31 closure and incremental archives — 2026-12-18
+Stage31 is closed at research engineering scope after final successful run 50178914524, source 5f951dab39a84bc775ca86cab182e1dd8e009814, exact frozen Stable22 unchanged. 372,216 counted checks; not 372,216 timer actions. Stage32 next; no release/DEV/stable promotion. Stages05–30 combined ZIP unchanged. The prior Stage31 C/D/integrated packages remain stored separately.
+
+| Bundle | Entries | Bytes | SHA-256 | Git blob |
+|---|---:|---:|---|---|
+| [Stage31e](Atelier-Time-Unified-Planner-Stage31e.zip) | 15 | 33109 | `7b8a842a39fef4b8158b5bde2a813539d55dc6bcae691f3c667c03f38900adb3` | `c93a341bac63839618934a2dde90d9621d9007da` |
+| [Stage31f](Atelier-Time-Unified-Planner-Stage31f.zip) | 7 | 23028 | `884daeb306d27f9a9f5b11d1cb34460445c5248fcf41bf68a68b0470273e23d1` | `9b6b75b58d14c234f71ef246fa1a8eb7d2c4b29b` |
+| [Stage31g](Atelier-Time-Unified-Planner-Stage31g.zip) | 7 | 19854 | `ed14a23a2970aad219e2ac6639be01a0bbd2402576e61e28cd32d3fad798edd6` | `c0181a272379b40eb22920f7c54be42c21a51cde` |
+| [Stage31 Closure](Atelier-Time-Unified-Planner-Stage31-Closure.zip) | 68 | 159746 | `de90348e02d4b654ccf27aed0150db1fe67770a29d45f1f6ce66c083d1adb872` | `4b587b2e6b21bf6d17ac0a05b9d08cf14f6db446` |
+
+The e/f/g are incremental code/test/log packages, with exact source pinned and remote blob identities re-read. Closure package includes **all 65 changed Stage31 files** at the final tested source (each independently checked against its Git blob), plus the full final execution log, closure evidence and source manifest. CRC and SHA-256 verified locally. No historical raw data or full repository duplication. Previous packages are preserved unchanged.
