@@ -1,0 +1,6 @@
+# CURRENT CONTINUATION — Stage31c partial (Stage31 open)
+2026-12-17. Research branch only. Prior [Stage31b handoff](HANDOFF_UNIFIED_PLANNER_STAGE31B_PARTIAL_2026_12_17.md), [Stage31c evidence](../qa/unified-planner-research/EVIDENCE_STAGE31C_PARTIAL.md), and binding [approved rule contract](https://github.com/AviY99/Atelier-Time/blob/main/docs/UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md). Stable22 D168 Code63 frozen at 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd, D169 unaccepted. Repeat B unchanged.
+
+Stage31c: isolated immutable identity ledger implemented, exact D168 model compiled, 96 chains / 11520 synthetic transitions / 83530 assertions passed. No full timer execution or checkpoint IO newly verified. Source blobs and reproduction in evidence. Ledger is not yet wired into optimization, approval, clock paths, owner or durable codec; no new policy. Old snapshots have incomplete retired-ID provenance. Stage31 remains open: integrate and verify ledger, full native replay of 31b/c, merged ordinary/short/equal layout search, durable identity and consent provenance. Stage32–39 roadmap unchanged; no production changes or APK/Play release.
+
+Canonical archives Stage05–30 and Stage31a/b are on qa-research-archives; incremental Stage31c archive destination: archives/Atelier-Time-Unified-Planner-Stage31C-Partial.zip (verify existence before relying on it).
