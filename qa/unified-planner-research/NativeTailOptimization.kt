@@ -26,7 +26,7 @@ object NativeTailOptimization {
             C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK->if(d>=300)work=0
             else->Unit
         }}
-        for(f in observed.takeWhile{it.observed})add(f.kind,f.seconds)
+        for(f in observed.filter{it.observed})add(f.kind,f.seconds)
         val initial=work
         for(p in future){
             val before=work;add(C.Kind.valueOf(p.kind.name),p.durationSeconds.toLong())
@@ -82,7 +82,7 @@ object NativeTailOptimization {
         // Their placement is constant within each count; no virtual-prefix score is used.
         val solved=U.solve(U.Context(b.totalSeconds,r.poseSeconds.toLong(),mode,num,den,budget=budget-spent),
             domain,A.consentPhases(r,p),risk,structure,approvedRisk,approvedRelations)
-        val observed=s.observed.takeWhile{it.observed}.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}
+        val observed=NativeHistoryEvidence.assess(s.history).observedWork
         val genuine=p.filter{it.kind==PhaseKind.SPECIAL_BREAK&&r.specialBreakSeconds>r.shortBreakSeconds}
         val futureIds=p.drop(current+1).map{it.id}.toSet()
         val points=solved.points.mapNotNull{it.plan?.let{plan->
@@ -109,7 +109,7 @@ object NativeTailOptimization {
                 Placement(v.id,j+1,netBefore,netTotal,grossCenter,grossTotal)
             }
             val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
-                reentryRisk(s.observed,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
+                reentryRisk(s.history,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
             Point(it.stratum.count,phases,plan.score,plan.report,observed,future,b.replayExcess,placement,reentry)
         }}
         return Result(solved.status,points,examined,spent+solved.nodes)
