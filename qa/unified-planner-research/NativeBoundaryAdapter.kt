@@ -15,15 +15,17 @@ object NativeBoundaryAdapter {
     data class Clock(val nowMs:Long,val originalStartMs:Long,val physicalDeadlineMs:Long,
         val cursorMs:Long,val initialCorrectionSeconds:Int)
     class Capture private constructor(val rules:SessionRules,val phases:List<SchedulePhase>,
-        val observed:List<C.Fragment>,val clock:Clock,val state:State,val repeatLock:String?,val revision:Long) {
+        val observed:List<C.Fragment>,val clock:Clock,val state:State,val repeatLock:String?,val revision:Long,val historicalGaps:Boolean) {
+        // Old archive inputs include planned future; native snapshot inputs do not.
+        val history:List<C.Fragment> get()=if(historicalGaps)observed else observed.takeWhile{it.observed}
         companion object {
             fun of(rules:SessionRules,phases:List<SchedulePhase>,observed:List<C.Fragment>,clock:Clock,
-                   state:State,repeatLock:String?,revision:Long)=Capture(
+                   state:State,repeatLock:String?,revision:Long,historicalGaps:Boolean=false)=Capture(
                 rules.copy(openingGroups=freeze(rules.openingGroups),placement=rules.placement.copy(breakOrdinals=freeze(rules.placement.breakOrdinals))),
-                freeze(phases),freeze(observed),clock,state,repeatLock,revision)
+                freeze(phases),freeze(observed),clock,state,repeatLock,revision,historicalGaps)
         }
         fun same(other:Capture)=rules==other.rules&&phases==other.phases&&observed==other.observed&&
-            clock==other.clock&&state==other.state&&repeatLock==other.repeatLock&&revision==other.revision
+            clock==other.clock&&state==other.state&&repeatLock==other.repeatLock&&revision==other.revision&&historicalGaps==other.historicalGaps
     }
     data class Boundary(val capture:Capture,val action:Action,val targetId:String,val targetCursorMs:Long,
         val correctionMs:Long,val correctedSeconds:Long,val totalSeconds:Long,val physicalRemainingMs:Long,
@@ -82,7 +84,7 @@ object NativeBoundaryAdapter {
             }
         }
         val replay=if(action==Action.RESTART||action==Action.REPEAT_LAST)
-            C.replayExcess(s.observed,consentPhases(r,listOf(t)).single()) else 0L
+            NativeHistoryEvidence.replay(s.history,consentPhases(r,listOf(t)).single()) else 0L
         return Prepared(Status.READY,Boundary(s,action,t.id,cursor,correction,rounded,total,remaining,residual,freeze(bounds),replay))
     }
     /** Same native layout and all fixed blocks. Other legal layouts remain unsearched. */
