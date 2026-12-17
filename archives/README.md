@@ -40,3 +40,6 @@ After downloading the uploaded archive, check the outer SHA-256, extract, and ru
 
 ## Stage 31a — incremental research bundle (Stage31 remains open)
 [Atelier-Time-Unified-Planner-Stage31A.zip](https://github.com/AviY99/Atelier-Time/blob/21a3cc0358959f4853facbd51a4e080294a1503d/archives/Atelier-Time-Unified-Planner-Stage31A.zip). Stored separately; does not replace the unchanged combined Stages05–30 archive. 9 entries, 52703 bytes, Git blob 307c8dda032360cfa0f46a34ad07c4500d724376, SHA-256 d80fd71da15e581187723a4061744099e3ee54460234cab833171aec95152d51. Remote local-header entry CRC checks all passed. Exact tested source, actual D168 Models/ScheduleEngine, evidence and compiler/JVM logs; no JAR. Partial Stage31 evidence, not full timer integration.
+
+## Stage31b partial — incremental research bundle (Stage31 open)
+[Atelier-Time-Unified-Planner-Stage31B-Partial.zip](https://github.com/AviY99/Atelier-Time/blob/qa-research-archives/archives/Atelier-Time-Unified-Planner-Stage31B-Partial.zip). 12 entries, 35227 bytes, Git blob fe48ad217ceb829bfaad799a44a7f4032979c824, SHA-256 4eae2cc9e5ff4d668eda2b9f5090d20427ad39e4b278240ec73272772bf449a6. Exact locally tested component sources, output and evidence, plus uncompiled integration call site. Does not replace earlier archives. Source checkpoint dce4fd093d15a61bdf20f33304b6a78119685abb. No stable change.
