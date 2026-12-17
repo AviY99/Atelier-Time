@@ -20,3 +20,6 @@ Proposed work organization, not new laws or fixed number of iterations:
 - 38: DEV build for owner device acceptance only after validation.
 - 39: corrections and stable promotion only with explicit owner acceptance.
 Stages may overlap or split according to evidence. Next execute Stage31; keep remaining integration/storage and latency gates visible. No signing/Play release or Stable22 change.
+
+## Research archive centralization — 2026-12-17
+Owner requested ALL research bundles in GitHub. Dedicated branch `qa-research-archives` created from verified Stage30 research checkpoint; [archive inventory and SHA-256 manifest](https://github.com/AviY99/Atelier-Time/tree/qa-research-archives/archives) are committed. All 26 available original ZIPs (Stages5–30) were locally CRC-tested and bundled byte-for-byte into `Atelier-Time-Research-Archives-Stages05-30.zip` (9,545,716 bytes; SHA256 `56e52efeb34a96e272084d3787d5201e54cb4455fb72a77070f519a35659be61`). **Binary upload remains pending**: GitHub connector has no direct local binary access and direct network DNS fails. Upload the combined ZIP via GitHub browser to `qa-research-archives/archives`, then independently verify and mark status complete. Stages1–4 have no separate original ZIP available; separate raw-data archive excluded. No change to research code or Stable22. Stage31 remains next engineering task.
