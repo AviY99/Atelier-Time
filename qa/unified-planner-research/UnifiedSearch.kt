@@ -28,13 +28,13 @@ object UnifiedSearch {
     data class Result(val status:String,val points:List<Point>,val nodes:Long)
     // Research certificate only: expanded endpoint domains contain all feasible
     // candidates at any intervening millisecond. Never expose relaxed winners.
-    class ClockAudit(val spanMs:Long,val selected:Stratum,val direction:Int=0){
+    class ClockAudit(val spanMs:Long,val selected:Stratum,val direction:Int=0,val project:Boolean=true){
         init { require(spanMs>=0&&direction in -1..1) }
         var valid=true; internal set
         val passes=mutableListOf<Plan?>()
         val flags=mutableListOf<Boolean>()
         internal fun record(p:Plan?){passes+=p?.copy(score=p.score.copy(gross=B.ZERO,joint=B.ZERO,shift=B.ZERO))}
-        fun agrees(other:ClockAudit)=valid&&other.valid&&selected==other.selected&&spanMs==other.spanMs&&passes==other.passes&&flags==other.flags
+        fun agrees(other:ClockAudit)=valid&&other.valid&&selected==other.selected&&spanMs==other.spanMs&&project==other.project&&passes==other.passes&&flags==other.flags
     }
     private fun b(x:Long)=B.valueOf(x)
     private val z=B.ZERO
@@ -96,12 +96,13 @@ object UnifiedSearch {
                 }
                 val limits=mutableListOf<B?>(null,null,null)
                 val exact=mutableListOf<B?>(null,null,null)
+                // Keep each original affine cap, not just its minimum.
+                val projectedCaps=mutableListOf<Triple<Int,B,B>>()
                 // Reference gross difference is exact on the certified affine interval.
                 // Candidate decrease in the inward direction is at most 2*f*N*d.
-                fun grossMargin(ref:Plan):B {
+                fun grossChange(ref:Plan):B {
                     val audit=clockAudit?:return z
-                    val span=b(audit.spanMs);val maxChange=b(2)*f*b(c.totalOrdinals.toLong())*span
-                    if(audit.direction==0)return maxChange*B.TWO
+                    val span=b(audit.spanMs)
                     val t=topologies.single{it.key==ref.topology}
                     var prefix=z;var change=z
                     for(i in t.phases.indices){
@@ -112,11 +113,17 @@ object UnifiedSearch {
                         }
                         prefix+=b(ref.phases[i].seconds)
                     }
-                    return (maxChange+change).max(z)
+                    return change
                 }
                 fun constrain(i:Int,v:B,ref:Plan){
                     exact[i]=exact[i]?.let{minOf(it,v)}?:v
-                    val margin=when(i){1->grossMargin(ref);2->grossMargin(ref)*tw;else->z}
+                    val audit=clockAudit
+                    val maxChange=if(audit==null)z else b(2)*f*b(c.totalOrdinals.toLong())*b(audit.spanMs)
+                    val change=if(audit!=null&&audit.direction!=0)grossChange(ref)else z
+                    val grossMargin=if(audit?.direction==0)maxChange*B.TWO else (maxChange+change).max(z)
+                    val margin=when(i){1->grossMargin;2->grossMargin*tw;else->z}
+                    if(audit!=null&&audit.project&&audit.direction!=0)
+                        projectedCaps+=Triple(i,v,when(i){1->change;2->change*tw;else->z})
                     val expanded=v+margin
                     limits[i]=limits[i]?.let{minOf(it,expanded)}?:expanded
                 }
@@ -144,6 +151,40 @@ object UnifiedSearch {
                             if(scored.size==1&&c.forecast!=null)shift=distance(offset+l*scale-b(c.forecast),offset+h*scale-b(c.forecast))
                         }
                         return Score(loss,profile.single,profile.tail,net,gross,net*tg+gross*tw,shift)
+                    }
+                    // Exact projection at a complete witness. Widened bounds still
+                    // prune boxes, but a witness must satisfy all caps at ONE integer
+                    // millisecond in the interval. No enumeration of time samples.
+                    fun projected(profile:Profile,d:List<Long>):Boolean {
+                        val s=score(profile,d,d)
+                        if(!band(s))return false
+                        if(projectedCaps.isEmpty())return true
+                        val audit=clockAudit!!;val span=b(audit.spanMs)
+                        var prefix=z;var change=z
+                        for(i in p.indices){
+                            val ord=p[i].ordinal
+                            if(ord!=null){
+                                val signed=(b(c.grossBefore)*B.TWO+prefix*scale*B.TWO+b(p[i].lo)*scale)*f-tg*b(ord.toLong())
+                                change+=(signed+b(audit.direction.toLong())*span*B.TWO*f).abs()-signed.abs()
+                            }
+                            prefix+=b(d[i])
+                        }
+                        var first=z;var last=span
+                        val scores=listOf(s.net,s.gross,s.joint)
+                        for((i,limit,refChange) in projectedCaps){
+                            val gap=scores[i]-limit
+                            if(span==z){if(gap>z)return false;continue}
+                            val diff=when(i){1->change;2->change*tw;else->z}-refChange
+                            val qr=diff.divideAndRemainder(span);check(qr[1]==z)
+                            val slope=qr[0]
+                            when(slope.signum()){
+                                0->if(gap>z)return false
+                                1->last=minOf(last,floor(-gap,slope))
+                                -1->first=maxOf(first,-floor(-gap,-slope))
+                            }
+                            if(first>last)return false
+                        }
+                        return true
                     }
                     // Exact lexicographic scalarization with proven variation bounds.
                     val W=b(stratum.work)
@@ -249,7 +290,7 @@ object UnifiedSearch {
                             if(best?.let{cmp(exact,it.score)>0}==true)continue
                             fun permitted(v:List<Long>):Boolean{
                                 val rs=C.relations(p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)},c.nominal)
-                                return band(score(profile,v,v))&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
+                                return projected(profile,v)&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
                             }
                             var closed=false
                             if(permitted(d)){
@@ -261,10 +302,10 @@ object UnifiedSearch {
                             val ok=when(structure){Structure.CLEAN->relations.isEmpty();Structure.RETAINED->relations.values.all{oldRelations[it.key]==it};Structure.ANY->true}
                             if(ok){val s=score(profile,d,d);val old=best
                                 val lex=poses.joinToString(","){d[it].toString()};val oldLex=old?.phases?.filter{it.kind==C.Kind.POSE}?.joinToString(","){it.seconds.toString()}
-                                if(band(s)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
+                                if(projected(profile,d)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
                             }
                             if(closed)continue
-                            if(!band(score(profile,d,d))){
+                            if(!projected(profile,d)){
                                 val i=prefix.keys.maxByOrNull{prefix.getValue(it).last-prefix.getValue(it).first}?:continue
                                 val r=prefix.getValue(i);if(r.first==r.last)continue
                                 val mid=r.first+(r.last-r.first)/2
