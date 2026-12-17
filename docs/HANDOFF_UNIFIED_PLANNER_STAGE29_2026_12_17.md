@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 29
+
+> **READ FIRST — latest Stage 30 research checkpoint (2026-12-17):** [Current unified planner Stage 30 handoff and remaining roadmap](HANDOFF_UNIFIED_PLANNER_STAGE30_2026_12_17.md) supersedes earlier status. Research checkpoint 60a7a2198737df80a51ea724c99e8e94c04deb1c. Interrupted Special-clock regression completed (2798 checks), durable checkpoint lifecycle (1177 checks),24 cross-process claim contests and24 abrupt exits after confirmed claim. Android controller, remaining topology/Editor, historical/device replay and latency pending. Stable22 D168 unchanged; no new rule/build/release.
 2026-12-17. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) and owner Repeat B clarification unchanged. See [Stage28 handoff](HANDOFF_UNIFIED_PLANNER_STAGE28_2026_12_17.md). No new product rule, priority or restriction without owner approval.
 
 ## Verified versions
