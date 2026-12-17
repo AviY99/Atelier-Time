@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 27
+
+> **READ FIRST — latest Stage 28 research checkpoint (2026-12-17):** [Current unified planner Stage 28 handoff](HANDOFF_UNIFIED_PLANNER_STAGE28_2026_12_17.md) supersedes earlier status. Research checkpoint 56a58775d1e054ff108d9a7772bad0955e7fb463. Versioned atomic file checkpoint,24 fresh JVM restores,830 assertions pass. Android storage/crash lifecycle, typed routing, historical/device replay and latency pending. Stable22 D168 unchanged; no rule/build/release.
 2026-12-17. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) and owner Repeat B clarification unchanged. See [Stage26 handoff](HANDOFF_UNIFIED_PLANNER_STAGE26_2026_12_17.md) and evidence chain. No product rule, priority or restriction without owner approval.
 
 ## Verified versions
