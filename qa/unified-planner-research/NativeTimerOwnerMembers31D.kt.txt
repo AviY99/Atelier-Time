@@ -1,0 +1,218 @@
+    // Research-only owner-thread entry points. Existing production dispatch is untouched.
+    private var researchRevision = atelier.research.nativebridge.NativeOwnerLifecycle.nextRevision()
+    private var researchScope = atelier.research.nativebridge.NativePreviewTransaction.Scope()
+    // Explicit research opt-in preserves the historical comparator path.
+    private var researchIdentityState = atelier.research.nativebridge.NativeIdentityOwner31.disabled()
+    private val researchIdentityLedger get() = researchIdentityState.ledger
+    @Synchronized internal fun researchEnableIdentityTracking() {
+        check(status == TimerStatus.READY)
+        researchIdentityState = atelier.research.nativebridge.NativeIdentityOwner31.pending()
+    }
+    @Synchronized internal fun researchIdentitySnapshot() = researchIdentityState
+    private fun researchIdentityHistory(snapshot:ClassTimerSnapshot) =
+        snapshot.observedFragments.mapNotNull{ f -> f.kind?.let { f.id to it } }
+    @Synchronized internal fun researchCapture(request: atelier.research.nativebridge.NativePreviewTransaction.Request): atelier.research.nativebridge.NativeSnapshotTransition.Read {
+        val sampled = nowMillis()
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED)
+            return atelier.research.nativebridge.NativeSnapshotTransition.Read("OUTSIDE_ACTIVE_STATE")
+        if(!researchIdentityState.ready)return atelier.research.nativebridge.NativeSnapshotTransition.Read("IDENTITY_LEDGER_REVIEW")
+        return atelier.research.nativebridge.NativeSnapshotTransition.capture(session.rules,
+            session.phases.count { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR },
+            recoverySnapshot(), sampled, researchRevision, researchScope, request, researchIdentityLedger)
+    }
+    @Synchronized internal fun researchCommit(expected: atelier.research.nativebridge.NativeSnapshotTransition.Captured,
+        intent: atelier.research.nativebridge.NativePreviewTransaction.Intent): TimerTick? {
+        if (!researchIdentityState.ready || status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(expected, recoverySnapshot(), sampled,
+            researchRevision, researchScope, intent, researchIdentityLedger).update ?: return null
+        return researchInstallUpdate(update)
+    }
+    @Synchronized internal fun researchScopeSnapshot() = researchScope.frozen()
+    @Synchronized internal fun researchRevisionSnapshot() = researchRevision
+    @Synchronized internal fun researchCommitRebased(expected: atelier.research.nativebridge.NativeSnapshotTransition.Captured,
+        intent: atelier.research.nativebridge.NativePreviewTransaction.Intent): TimerTick? {
+        if (!researchIdentityState.ready || status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        val rebased = atelier.research.nativebridge.NativeClockRebase.rebase(expected, live, sampled,
+            researchRevision, researchScope, intent, researchIdentityLedger)
+        val fresh = rebased.captured ?: return null
+        val valid = rebased.intent ?: return null
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid, researchIdentityLedger).update ?: return null
+        return researchInstallUpdate(update)
+    }
+    @Synchronized internal fun researchCommitCertified(certificate: atelier.research.nativebridge.NativeSpecialClockCertificate.Certificate,
+        review: atelier.research.nativebridge.NativePreviewTransaction.Review): TimerTick? {
+        if (!researchIdentityState.ready || status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return null
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        val rebased = atelier.research.nativebridge.NativeSpecialClockCertificate.rebase(certificate, live, sampled,
+            researchRevision, researchScope, review, researchIdentityLedger)
+        val fresh = rebased.captured ?: return null
+        val valid = rebased.intent ?: return null
+        val update = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid, researchIdentityLedger).update ?: return null
+        return researchInstallUpdate(update)
+    }
+    // All public timer entry points share the reentrant JVM monitor.
+    private inline fun <R> researchTrack(reset:Boolean=false, force:Boolean=false, restoreLegacy:Boolean=false, block:()->R):R {
+        val oldStatus=status
+        val before=if(status==TimerStatus.RUNNING||status==TimerStatus.PAUSED||status==TimerStatus.STOPPED) recoverySnapshot() else null
+        val oldPlan=activePhases.toList()
+        var success=false
+        try { val result=block();success=true;return result }
+        finally {
+            val after=if(status==TimerStatus.RUNNING||status==TimerStatus.PAUSED||status==TimerStatus.STOPPED) recoverySnapshot() else null
+            if(oldStatus!=status||before!=after||success&&force){
+                researchScope=if(reset||after==null||before==null) atelier.research.nativebridge.NativePreviewTransaction.Scope()
+                    else atelier.research.nativebridge.NativeOwnerLifecycle.retain(session.rules,oldPlan,activePhases,researchScope)
+                val identity=atelier.research.nativebridge.NativeIdentityOwner31
+                researchIdentityState=when {
+                    after==null -> identity.ended(researchIdentityState)
+                    success && (reset || before==null) -> if(restoreLegacy)
+                        identity.restore(researchIdentityState,null,session.phases,after.activePhases,researchIdentityHistory(after))
+                            ?: researchIdentityState.copy(fault=true)
+                        else identity.start(researchIdentityState,session.phases,after.activePhases)
+                    else -> identity.track(researchIdentityState,session.phases,oldPlan,after.activePhases,researchIdentityHistory(after))
+                }
+                researchRevision=atelier.research.nativebridge.NativeOwnerLifecycle.nextRevision()
+            }
+        }
+    }
+    @Synchronized internal fun researchSaveCheckpoint():atelier.research.nativebridge.NativeOwnerLifecycle.Saved {
+        if(status!=TimerStatus.RUNNING&&status!=TimerStatus.PAUSED&&status!=TimerStatus.STOPPED)return atelier.research.nativebridge.NativeOwnerLifecycle.Saved("OUTSIDE_ACTIVE_STATE")
+        if(!researchIdentityState.ready)return atelier.research.nativebridge.NativeOwnerLifecycle.Saved("IDENTITY_LEDGER_REVIEW")
+        return atelier.research.nativebridge.NativeOwnerLifecycle.save(session,recoverySnapshot(),nowMillis(),researchScope,researchIdentityLedger)
+    }
+    @Synchronized internal fun researchRestoreCheckpoint(cp:atelier.research.nativebridge.NativeOwnerLifecycle.Checkpoint,shift:Long):String {
+        if(status!=TimerStatus.READY)return "OWNER_ALREADY_USED"
+        val result=atelier.research.nativebridge.NativeOwnerLifecycle.restore(session,cp,nowMillis(),shift)
+        val next=result.snapshot?:return result.status
+        val identity=atelier.research.nativebridge.NativeIdentityOwner31.restore(researchIdentityState,
+            result.identityLedger,session.phases,next.activePhases,researchIdentityHistory(next))
+            ?: return "IDENTITY_LEDGER_REVIEW"
+        status = next.status
+        originalStartMs = next.originalStartMs
+        elapsedBeforeRunMs = next.elapsedBeforeRunMs
+        runningFromMs = next.runningFromMs
+        suspendedFromMs = next.suspendedFromMs
+        lostSeconds = next.lostSeconds
+        lostMillis = next.lostMillis
+        initialEndCorrectionSeconds = next.initialEndCorrectionSeconds
+        physicalDeadlineMs = next.physicalDeadlineMs
+        activePhases = next.activePhases
+        activeTotalMs = next.activeTotalMs
+        lastPhaseIndex = next.lastPhaseIndex
+        classFinishCueIssued = next.classFinishCueIssued
+        nextHasOccurred = next.nextHasOccurred
+        repeatLockedPhaseId = next.repeatLockedPhaseId
+        observedFragments.clear()
+        observedFragments.addAll(next.observedFragments)
+        fragmentStartMs = next.fragmentStartMs
+        pauseRemainderMs = next.pauseRemainderMs
+        researchIdentityState=identity
+        researchScope=result.scope
+        researchRevision=atelier.research.nativebridge.NativeOwnerLifecycle.nextRevision()
+        return result.status
+    }
+    @Synchronized internal fun researchConfirmRouted(expected: atelier.research.nativebridge.NativeSnapshotTransition.Captured,
+        receipt: atelier.research.nativebridge.NativePreviewTransaction.Receipt): atelier.research.nativebridge.NativeActionRouting.Result {
+        val routing=atelier.research.nativebridge.NativeActionRouting
+        routing.receipt(receipt)?.let{return it}
+        val intent=atelier.research.nativebridge.NativePreviewTransaction.Intent(receipt.choice,atelier.research.nativebridge.NativePreviewTransaction.nextScope(receipt.choice))
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return routing.status("OUTSIDE_ACTIVE_STATE")
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        if(sampled>=live.physicalDeadlineMs)return routing.status("DEADLINE_REACHED")
+        if(!researchIdentityState.ready)return routing.status("IDENTITY_LEDGER_REVIEW")
+        val rebased = atelier.research.nativebridge.NativeClockRebase.rebase(expected, live, sampled,
+            researchRevision, researchScope, intent, researchIdentityLedger)
+        val fresh = rebased.captured ?: return routing.status(rebased.status)
+        val valid = rebased.intent ?: return routing.status(rebased.status)
+        val applied = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid, researchIdentityLedger)
+        val update = applied.update ?: return routing.status(applied.status)
+        val tick=researchInstallUpdate(update)?:return routing.status("IDENTITY_LEDGER_REVIEW")
+        return routing.committed(tick)
+    }
+    @Synchronized internal fun researchCommitCertificateRouted(certificate: atelier.research.nativebridge.NativeSpecialClockCertificate.Certificate,
+        review: atelier.research.nativebridge.NativePreviewTransaction.Review): atelier.research.nativebridge.NativeActionRouting.Result {
+        val routing=atelier.research.nativebridge.NativeActionRouting
+        if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return routing.status("OUTSIDE_ACTIVE_STATE")
+        val sampled = nowMillis()
+        val live = recoverySnapshot()
+        if(sampled>=live.physicalDeadlineMs)return routing.status("DEADLINE_REACHED")
+        if(!researchIdentityState.ready)return routing.status("IDENTITY_LEDGER_REVIEW")
+        val rebased = atelier.research.nativebridge.NativeSpecialClockCertificate.rebase(certificate, live, sampled,
+            researchRevision, researchScope, review, researchIdentityLedger)
+        val fresh = rebased.captured ?: return routing.status(rebased.status)
+        val valid = rebased.intent ?: return routing.status(rebased.status)
+        val applied = atelier.research.nativebridge.NativeSnapshotTransition.apply(fresh, live, sampled,
+            researchRevision, researchScope, valid, researchIdentityLedger)
+        val update = applied.update ?: return routing.status(applied.status)
+        val tick=researchInstallUpdate(update)?:return routing.status("IDENTITY_LEDGER_REVIEW")
+        return routing.committed(tick)
+    }
+    @Synchronized internal fun researchServiceClock(): atelier.research.nativebridge.NativeActionRouting.Result {
+        val routing=atelier.research.nativebridge.NativeActionRouting
+        if(status!=TimerStatus.RUNNING&&status!=TimerStatus.PAUSED&&status!=TimerStatus.STOPPED)return routing.status("OUTSIDE_ACTIVE_STATE")
+        val sampled=nowMillis()
+        val live=recoverySnapshot()
+        if(sampled>=live.physicalDeadlineMs){
+            if(status==TimerStatus.STOPPED)return routing.status("DEADLINE_REACHED")
+            val tick=if(status==TimerStatus.RUNNING&&view().totalRemainingSeconds==0)update() else finishAtDeadline()
+            return routing.status("DEADLINE_REACHED").copy(tick=tick)
+        }
+        if(status==TimerStatus.RUNNING){
+            val cursor=(live.elapsedBeforeRunMs+sampled-live.runningFromMs!!).coerceIn(0L,live.activeTotalMs-1)
+            val index=live.activePhases.indexOfFirst{cursor>=it.startSeconds*1000L&&cursor<it.endSeconds*1000L}
+            if(index!=live.lastPhaseIndex)return routing.status("NATIVE_BOUNDARY_PENDING").copy(tick=update())
+        }
+        return routing.status("READY")
+    }
+    @Synchronized internal fun researchCaptureRouted(request: atelier.research.nativebridge.NativePreviewTransaction.Request): atelier.research.nativebridge.NativeActionRouting.Result {
+        val routing=atelier.research.nativebridge.NativeActionRouting
+        val read=researchCapture(request)
+        val cap=read.captured?:return routing.status(read.status)
+        if(request.targetId !in cap.frame.eligible){
+            val index=cap.snapshot.lastPhaseIndex!!
+            val following=cap.snapshot.activePhases.getOrNull(index+1)
+            if(request.action==atelier.research.nativebridge.NativeBoundaryAdapter.Action.NEXT &&
+                (following==null||following.kind==PhaseKind.SUMMARY&&following.id==request.targetId))
+                return routing.status("TERMINAL_PROTECTED")
+            return routing.status("ELIGIBILITY_NOT_ESTABLISHED")
+        }
+        return routing.status("READY").copy(captured=cap)
+    }
+
+    private fun researchInstallUpdate(update: atelier.research.nativebridge.NativeSnapshotTransition.Update):TimerTick? {
+        val next = update.snapshot
+        val identity=atelier.research.nativebridge.NativeIdentityOwner31.commit(researchIdentityState,
+            update.identityLedger,session.phases,activePhases,next.activePhases,researchIdentityHistory(next)) ?: return null
+        // All checks and allocations above. Only this owner thread may invoke timer operations.
+        status = next.status
+        originalStartMs = next.originalStartMs
+        elapsedBeforeRunMs = next.elapsedBeforeRunMs
+        runningFromMs = next.runningFromMs
+        suspendedFromMs = next.suspendedFromMs
+        lostSeconds = next.lostSeconds
+        lostMillis = next.lostMillis
+        initialEndCorrectionSeconds = next.initialEndCorrectionSeconds
+        physicalDeadlineMs = next.physicalDeadlineMs
+        activePhases = next.activePhases
+        activeTotalMs = next.activeTotalMs
+        lastPhaseIndex = next.lastPhaseIndex
+        classFinishCueIssued = next.classFinishCueIssued
+        nextHasOccurred = next.nextHasOccurred
+        repeatLockedPhaseId = next.repeatLockedPhaseId
+        observedFragments.clear()
+        observedFragments.addAll(next.observedFragments)
+        fragmentStartMs = next.fragmentStartMs
+        pauseRemainderMs = next.pauseRemainderMs
+        researchIdentityState = identity
+        researchScope = update.scope
+        researchRevision = atelier.research.nativebridge.NativeOwnerLifecycle.nextRevision()
+        return TimerTick(view(), update.cue)
+    }
