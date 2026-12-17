@@ -1,6 +1,6 @@
 # Research archives — stages 5–30
 2026-12-17. Dedicated archival branch, based on research checkpoint 60a7a2198737df80a51ea724c99e8e94c04deb1c. Stable22 unchanged.
-**Upload status: PENDING BINARY UPLOAD.** The manifest is published, but ZIP bytes are not yet in GitHub. All 26 original locally available stage ZIPs were CRC-tested and SHA-256 verified, then bundled unchanged into one ZIP (9,545,716 bytes). The connector supports base64 blobs but cannot access local file bytes; direct network access failed. Upload the combined ZIP to this directory in one browser operation, then verify actual bytes before marking uploaded.
+**Upload status: COMPLETE AND VERIFIED.** All 26 original stage ZIPs (5–30) are stored unchanged in the [combined archive](https://github.com/AviY99/Atelier-Time/blob/ccc330190e4fce2b59b5d3a86d85e6f6f47b76e4/archives/Atelier-Time-Research-Archives-Stages05-30.zip), uploaded in commit ccc330190e4fce2b59b5d3a86d85e6f6f47b76e4. Remote Git blob SHA-1 `992f8ada593801c029c2ab543496a3623cf9c71c` exactly matches the local archive's computed Git blob hash. Local outer SHA-256 and size verified; all 26 nested SHA-256 values and ZIP CRCs rechecked successfully. The archive contains 29 entries (26 ZIPs and 3 manifest/readme files).
 
 Expected filename: `Atelier-Time-Research-Archives-Stages05-30.zip`
 Expected SHA-256: `56e52efeb34a96e272084d3787d5201e54cb4455fb72a77070f519a35659be61`
