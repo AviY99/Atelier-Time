@@ -1,0 +1,39 @@
+# Research archives — stages 5–30
+2026-12-17. Dedicated archival branch, based on research checkpoint 60a7a2198737df80a51ea724c99e8e94c04deb1c. Stable22 unchanged.
+**Upload status: PENDING BINARY UPLOAD.** The manifest is published, but ZIP bytes are not yet in GitHub. All 26 original locally available stage ZIPs were CRC-tested and SHA-256 verified, then bundled unchanged into one ZIP (9,545,716 bytes). The connector supports base64 blobs but cannot access local file bytes; direct network access failed. Upload the combined ZIP to this directory in one browser operation, then verify actual bytes before marking uploaded.
+
+Expected filename: `Atelier-Time-Research-Archives-Stages05-30.zip`
+Expected SHA-256: `56e52efeb34a96e272084d3787d5201e54cb4455fb72a77070f519a35659be61`
+
+The combined ZIP contains all 26 original ZIPs, SHA256SUMS.txt, INDEX.json and README.txt. Stages 1–4 are not available as original separate ZIPs; the separate raw-data tar.gz is not a research-stage package and is not included. Do not fabricate missing originals. No production or stable change.
+
+| Stage | Original bytes | Entries | SHA-256 |
+|---:|---:|---:|---|
+| 5 | 46023 | 25 | `dfc7cbb5d8f8f26940d27680771b92d06ecb69b137c0a70f000c08c6765e3310` |
+| 6 | 78074 | 44 | `08cc243547c2cac01f34feee40721ad64693b1db38a73a04239f07388f360629` |
+| 7 | 160516 | 60 | `2289792441fbf459b8e28585a8154a013aeb40dff8bb5d2447466a29dd6ae6af` |
+| 8 | 174268 | 82 | `1ad104ad653bf8969f4bd58b0fca9978a792740b6b6be49e412e5a9f6bb015fb` |
+| 9 | 202053 | 105 | `88e892cc0971f67b7816e269a3afb7381470dd4e8670a420e348e2e84a394856` |
+| 10 | 216035 | 118 | `60740f5262c06fe2982666c3a76425b15074878e52678f6acb0fca6129921f30` |
+| 11 | 233859 | 131 | `671ada112a777ba527e9df67e5cb6fff6da78d7e3cca8021b128a277999e3501` |
+| 12 | 252635 | 147 | `0dd8685b1ff44076a7c25de0381a0ad8d4c0c6f930beb3826ad3ccc0acdda1a8` |
+| 13 | 269110 | 158 | `4f11968f56e0a47edfa4c4b2ef3fade2982ab72e6c16a672863af0c50e94f2c4` |
+| 14 | 282543 | 171 | `44d43ad3a97a54a7336cc4629bc1567e8d81f5667f1bad05b70c2b96de85cf36` |
+| 15 | 292935 | 186 | `5c68dc314a1ff3dba2b8444a974a8f5bca8fd9d97744303dfc85d1d56a6e37a6` |
+| 16 | 322248 | 207 | `6d7c144edce757bd6f291aaa1c3c4daea5855cf6129c3e4266b5fee4b12af915` |
+| 17 | 348408 | 228 | `21338c77f8f86f55619f80b285bc47aed2230616bf9061b396de6f96fb6742d3` |
+| 18 | 357204 | 233 | `1cc1e95dfa14ed675d03cf77e5ca8b433388d3fbf727f11f5eacb08f65e726b2` |
+| 19 | 370667 | 245 | `1a2809fdfeba842bba4036bd8d0f5f366e2d58bb429bc4eb3c3d17d3eb3dbf00` |
+| 20 | 419570 | 261 | `4f1cd65f25a3c9612eed8c6679c29bfc3246785b6759733e892e70828cacbfb6` |
+| 21 | 444893 | 280 | `cc20a4c4c3d33e8a8f6bbd9675c04a338481ca0add9a951c905cbe337c5ffa3c` |
+| 22 | 478240 | 307 | `37599dfd81a055040b35ab99bbc9209be22dd21e67742b861c44502614e88bcb` |
+| 23 | 493006 | 330 | `2ad60db676ca2483ff0a94ba294c4989c6ab59bf0cd788650088796b57508093` |
+| 24 | 505520 | 354 | `7011d22b2b63faf73cefb6e55d18ffac917a372cea403bdfa5e51bd7b5ade976` |
+| 25 | 518320 | 376 | `e8b2be238226bdc051ecbe1d1504f45265b0c37536241bb204493e84f2ad0ab7` |
+| 26 | 560333 | 403 | `303e11d160c89d469cb85d4825d365fafbf966b4a88a4a4309aeb04f3b0fd201` |
+| 27 | 600414 | 441 | `c0118dac30c9f1b22ae7a300509aa0e21bab268aa88ef847056c9ca857437dd9` |
+| 28 | 609510 | 449 | `daa763023a0959fb6ebba3928d1f07982f3745b80c43fdee67d22771514c143f` |
+| 29 | 642684 | 472 | `9dd4b0d0d5ded8ab83b6e2bdb5994b864986363e0749406afef355fa3e5b317c` |
+| 30 | 653589 | 485 | `fe1d923b6e91e198e1de9d6aecfd288e288cf55be2e4c712bf5d5d598bb69684` |
+
+After downloading the uploaded archive, check the outer SHA-256, extract, and run `sha256sum -c SHA256SUMS.txt`. All 26 individual hashes must match. 
