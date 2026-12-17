@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 23
+
+> **READ FIRST — latest Stage 24 research checkpoint (2026-12-17):** [Current unified planner Stage 24 handoff](HANDOFF_UNIFIED_PLANNER_STAGE24_2026_12_17.md) supersedes earlier status. Research checkpoint f1757fdf509be332d4f0c63accc1446405690446. Directional proof margins:88/96 controlled commits,440 exact comparisons,22/24 moving-clock commits,8127 regressions passed. Two BAND fixtures diagnosed; responsiveness and full historical/device replay pending. Stable22 D168 unchanged; no product rule/build/release.
 2026-12-16. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md), owner Repeat B clarification 0832a09908f852e7b1c36d40e81d40079a7d917f unchanged. See [Stage22 handoff](HANDOFF_UNIFIED_PLANNER_STAGE22_2026_12_16.md) for affine clock certificate and prior evidence. No new product rule, priority or restriction without owner approval.
 
 ## Verified versions
