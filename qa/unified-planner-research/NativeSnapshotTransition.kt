@@ -20,7 +20,7 @@ object NativeSnapshotTransition {
                 scope:T.Scope,request:T.Request):Read {
         val state=when(s.status){TimerStatus.RUNNING->A.State.RUNNING;TimerStatus.PAUSED->A.State.PAUSED;TimerStatus.STOPPED->A.State.STOPPED;else->return Read("OUTSIDE_ACTIVE_STATE")}
         if(now>=s.physicalDeadlineMs)return Read("DEADLINE_REACHED")
-        if(now<s.originalStartMs||s.activeTotalMs<=0||s.pauseRemainderMs !in 0..999||s.observedFragments.any{!it.observed})return Read("OUTSIDE_CAPTURE_DOMAIN")
+        if(now<s.originalStartMs||s.activeTotalMs<=0||s.pauseRemainderMs !in 0..999)return Read("OUTSIDE_CAPTURE_DOMAIN")
         if(s.activePhases.isEmpty()||s.activeTotalMs!=ms(s.activePhases.last().endSeconds))return Read("OUTSIDE_CAPTURE_DOMAIN")
         if(state==A.State.RUNNING&&(s.runningFromMs==null||s.runningFromMs>now||s.suspendedFromMs!=null))return Read("OUTSIDE_CAPTURE_DOMAIN")
         if(state!=A.State.RUNNING&&(s.runningFromMs!=null||s.suspendedFromMs==null||s.suspendedFromMs>now))return Read("OUTSIDE_CAPTURE_DOMAIN")
@@ -47,12 +47,13 @@ object NativeSnapshotTransition {
         }
         val obs=history.map{C.Fragment(it.kind?.let{k->C.Kind.valueOf(k.name)}?:C.Kind.OTHER,it.durationSeconds.toLong(),it.observed)}
         val frozen=s.copy(activePhases=freeze(p),observedFragments=freeze(s.observedFragments))
-        val frame=T.Frame(A.Capture.of(rules,p,obs,A.Clock(now,s.originalStartMs,s.physicalDeadlineMs,cursor,s.initialEndCorrectionSeconds),state,s.repeatLockedPhaseId,revision),scope,eligible.map{it.id}.toSet())
+        val frame=T.Frame(A.Capture.of(rules,p,obs,A.Clock(now,s.originalStartMs,s.physicalDeadlineMs,cursor,s.initialEndCorrectionSeconds),state,s.repeatLockedPhaseId,revision,historicalGaps=true),scope,eligible.map{it.id}.toSet())
         return Read("READY",Captured(frozen,frame,originalRegularCount))
     }
     /** Pure update for the exact freshly sampled native checkpoint; no optimistic write yet. */
     fun apply(expected:Captured,live:ClassTimerSnapshot,now:Long,revision:Long,scope:T.Scope,intent:T.Intent):Apply {
         val c=intent.choice;val req=c.request;val f=expected.frame
+        if(c.historyReviewRequired)return Apply("HISTORY_REVIEW_REQUIRED")
         if(live!=expected.snapshot||revision!=f.capture.revision||now!=f.capture.clock.nowMs||scope!=f.scope)return Apply("STALE_SNAPSHOT")
         val fresh=capture(f.capture.rules,expected.originalRegularCount,live,now,revision,scope,req).captured?:return Apply("OUTSIDE_CAPTURE_DOMAIN")
         if(!f.exact(fresh.frame)||!f.exact(c.frame)||req.targetId !in f.eligible)return Apply("STALE_SNAPSHOT")
