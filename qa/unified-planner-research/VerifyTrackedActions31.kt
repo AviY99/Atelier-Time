@@ -15,7 +15,7 @@ fun main(){
     fun ck(ok:Boolean,why:String){checks++;check(ok){"$why (#$checks)"}}
     val engine=ScheduleEngine()
     val review=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
-    fun fixture(start:CycleStart,prep:Int,length:Int?,big:Boolean=false):ApprovedSession {
+    fun fixture(start:CycleStart,prep:Int,length:Int?,big:Boolean=false,minFinal:Int=90):ApprovedSession {
         val nominal=if(big)900 else 180
         val range=if(big)3000..3900 else 1080..1800
         for(total in range step 60){
@@ -24,7 +24,8 @@ fun main(){
                 if(length==null)0 else 1,start,preparationSeconds=prep)
             val initial=engine.generate(r)
             val c=if(initial.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.remainder())else initial
-            if(c.canApprove&&c.phases.count{it.poseSource==PoseSource.REGULAR}>=3)return engine.approve(c,true)
+            if(c.canApprove&&c.phases.count{it.poseSource==PoseSource.REGULAR}>=3&&
+                c.phases.last{it.poseSource==PoseSource.REGULAR}.durationSeconds>=minFinal)return engine.approve(c,true)
         }
         error("no fixture $start/$prep/$length/$big")
     }
@@ -103,6 +104,7 @@ fun main(){
         ck(fresh.researchRestoreCheckpoint(decoded,0)=="READY","recover")
         ck(fresh.researchIdentitySnapshot().ledger==next&&fresh.recoverySnapshot()==after&&fresh.researchScopeSnapshot()==cp.scope,"recovered exact snapshot/ledger/scope")
         counts[action]=(counts[action]?:0)+1
+        println("tracked passed action=$action session=${r.id} current=${a.kind}/${a.poseSource} target=${t.kind}")
     }
     for(start in CycleStart.entries)for(prep in listOf(0,5,10))for(l in listOf<Int?>(null,60,120,180)){
         val s=fixture(start,prep,l);val p=s.phases
@@ -118,6 +120,26 @@ fun main(){
         val openingSecond=p.indices.filter{p[it].poseSource==PoseSource.OPENING}[1]
         run(s,A.Action.REPEAT_LAST,openingSecond,openingSecond-1)
         if(prep>0)run(s,A.Action.REPEAT_LAST,openingSecond,openingSecond-2)
+    }
+    // Preserve and verify the exact fixture that failed the positive Resume
+    // test: if the remaining physical budget would require <60s total final
+    // work, no lawful active-final suffix can fit. No mutation on preview.
+    run {
+        val s=fixture(CycleStart.POSE_FIRST,0,60,minFinal=60)
+        val p=s.phases;val current=p.indexOfLast{it.poseSource==PoseSource.REGULAR};val final=p[current]
+        val start=100_000L;var now=start
+        val timer=MonotonicSessionTimer(s){now};timer.researchEnableIdentityTracking();timer.start()
+        for(v in p.take(current)){now=start+v.endSeconds*1000L;timer.update()}
+        now=start+(final.startSeconds+11)*1000L;timer.update();timer.pause();now+=17_000
+        val old=timer.recoverySnapshot();val ledger=timer.researchIdentitySnapshot().ledger!!
+        val req=T.Request(A.Action.RESUME,final.id,U.Mode.EVEN,U.Risk.ANY,budget=800_000)
+        val cap=timer.researchCapture(req).captured!!
+        val boundary=A.prepare(cap.frame.capture,req.action,req.targetId).boundary!!
+        ck(boundary.totalSeconds-final.startSeconds-s.rules.summarySeconds<60L,"original final fixture arithmetic duration=${final.durationSeconds}")
+        val preview=T.preview(cap.frame,req,review)
+        ck(preview.status=="NO_WITNESS_IN_DOMAIN"&&preview.choices.isEmpty(),"minimum active final work")
+        ck(timer.recoverySnapshot()==old&&timer.researchIdentitySnapshot().ledger==ledger,"failed positive fixture atomic")
+        println("negative_resume_fixture_final_seconds=${final.durationSeconds} corrected_final_seconds=${boundary.totalSeconds-final.startSeconds-s.rules.summarySeconds}")
     }
     // Explicit cumulative >25m case with short (nonqualifying) rests. Choose a
     // plan with a changed full new attempt and a real reentry approval.

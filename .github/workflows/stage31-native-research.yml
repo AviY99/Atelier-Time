@@ -1,4 +1,4 @@
-name: Stage31 native research verification — tracked action and cross-process coverage
+name: Stage31 native research verification — tracked action and cross-process coverage (positive and negative Resume fixtures)
 on:
   push:
     branches:
