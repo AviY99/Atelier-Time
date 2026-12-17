@@ -50,11 +50,26 @@ object NativeOwnerLifecycle {
         if(first<0||last<first||first!=s.lastPhaseIndex||s.fragmentStartMs !in s.activePhases[first].startSeconds*1000L..from)return Restored("OUTSIDE_CHECKPOINT_DOMAIN")
         if(to==from)return Restored("READY",shifted,cp.scope)
         val history=s.observedFragments.toMutableList()
-        fun append(p:SchedulePhase,start:Long,end:Long,observed:Boolean){val d=(end-start)/1000L;if(d>0)history+=RuntimeTimelineSegment(p.id,p.kind,Math.toIntExact(d),observed)}
+        fun append(p:SchedulePhase,start:Long,end:Long,observed:Boolean){val d=(end-start)/1000L;if(d>0||!observed&&end>start)history+=RuntimeTimelineSegment(p.id,p.kind,Math.toIntExact(d),observed)}
         append(s.activePhases[first],s.fragmentStartMs,from,true)
         for(i in first..last){val p=s.activePhases[i];append(p,maxOf(from,p.startSeconds*1000L),minOf(to,p.endSeconds*1000L),false)}
         val lock=s.repeatLockedPhaseId?.takeIf{it==s.activePhases[last].id}
         val out=shifted.copy(lastPhaseIndex=last,fragmentStartMs=to,repeatLockedPhaseId=lock,observedFragments=freeze(history))
         return Restored("READY",out,cp.scope)
     }
+    /** Restore the suspended checkpoint exactly; subsequent explicit Resume uses
+     * the existing proposal transaction. Not a change to legacy auto-resume UI. */
+    fun restore(session:ApprovedSession,cp:Checkpoint,now:Long,shift:Long):Restored {
+        if(cp.snapshot.status==TimerStatus.RUNNING)return restoreRunning(session,cp,now,shift)
+        if(cp.session!=key(session))return Restored("SESSION_MISMATCH")
+        val s=cp.snapshot
+        if(s.status !in listOf(TimerStatus.PAUSED,TimerStatus.STOPPED)||s.runningFromMs!=null||s.suspendedFromMs==null)return Restored("OUTSIDE_SUSPENDED_RECOVERY")
+        val sampled=Math.addExact(cp.sampledMs,shift);val deadline=Math.addExact(s.physicalDeadlineMs,shift)
+        if(now<sampled)return Restored("CLOCK_CHANGED")
+        if(now>=deadline)return Restored("DEADLINE_REACHED")
+        if(s.suspendedFromMs>cp.sampledMs||s.fragmentStartMs!=s.elapsedBeforeRunMs||index(s,s.elapsedBeforeRunMs)!=s.lastPhaseIndex)return Restored("OUTSIDE_CHECKPOINT_DOMAIN")
+        val out=s.copy(originalStartMs=Math.addExact(s.originalStartMs,shift),physicalDeadlineMs=deadline,suspendedFromMs=Math.addExact(s.suspendedFromMs,shift))
+        return Restored("READY",out,cp.scope)
+    }
+
 }
