@@ -1,4 +1,6 @@
 # CURRENT CONTINUATION — Atelier Time unified planner Stage 28
+
+> **READ FIRST — latest Stage 29 research checkpoint (2026-12-17):** [Current unified planner Stage 29 handoff](HANDOFF_UNIFIED_PLANNER_STAGE29_2026_12_17.md) supersedes earlier status. Research checkpoint c0ce9647d9ff597c80bfb391743b0635a57d1fc3. Typed action routing and natural terminal clock service,2971 new and8792 completed regression assertions pass. Special-clock regression timed out; not verified in Stage29. Durable lifecycle/storage, historical/device replay and latency pending. Stable22 D168 unchanged; no rule/build/release.
 2026-12-17. Supersedes earlier task status. Binding [approved rule contract](UNIFIED_PLANNER_RULE_CONTRACT_AND_MODEL_2026_12_15.md) and owner Repeat B clarification unchanged. See [Stage27 handoff](HANDOFF_UNIFIED_PLANNER_STAGE27_2026_12_17.md) and evidence chain. No product rule, priority or restriction without owner approval.
 
 ## Verified versions
