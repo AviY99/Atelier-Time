@@ -83,6 +83,7 @@ object NativeCheckpointLifecycle {
         if(e.token!=expected)return@locked Result("STALE_TOKEN",e.token)
         val old=decoded(e,session);val prev=old.checkpoint?:return@locked old
         val a=prev.snapshot;val b=cp.snapshot
+        if(!NativeIdentityCheckpoint31.extends(prev.identityLedger,cp.identityLedger))return@locked Result("CHECKPOINT_IDENTITY_REGRESSION",e.token)
         // Relative physical time survives an explicitly translated monotonic clock.
         if(Math.subtractExact(cp.sampledMs,b.originalStartMs)<Math.subtractExact(prev.sampledMs,a.originalStartMs)||
             Math.subtractExact(b.physicalDeadlineMs,b.originalStartMs)!=Math.subtractExact(a.physicalDeadlineMs,a.originalStartMs)||

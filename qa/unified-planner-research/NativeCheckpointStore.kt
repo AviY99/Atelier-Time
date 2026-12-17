@@ -12,7 +12,7 @@ import java.security.MessageDigest
 /** Trusted-local versioned research format, not Android wiring or authentication. */
 object NativeCheckpointStore {
     private const val MAGIC=0x41544350
-    private const val VERSION=1
+    private const val VERSION=2
     data class Read(val status:String,val checkpoint:L.Checkpoint?=null)
     private fun digest(b:ByteArray)=MessageDigest.getInstance("SHA-256").digest(b)
     private fun bytes(block:DataOutputStream.()->Unit):ByteArray {
@@ -53,8 +53,8 @@ object NativeCheckpointStore {
         require(s.repeatLockedPhaseId==null||p.any{it.id==s.repeatLockedPhaseId})
         if(s.status==TimerStatus.RUNNING)require(s.runningFromMs!=null&&s.suspendedFromMs==null&&s.runningFromMs in s.originalStartMs..cp.sampledMs)
         else require(s.runningFromMs==null&&s.suspendedFromMs!=null&&s.suspendedFromMs in s.originalStartMs..cp.sampledMs&&s.fragmentStartMs==s.elapsedBeforeRunMs)
-        val saved=L.save(session,s,cp.sampledMs,cp.scope).checkpoint
-        require(saved!=null&&saved.scope==cp.scope)
+        val saved=L.save(session,s,cp.sampledMs,cp.scope,cp.identityLedger).checkpoint
+        require(saved!=null&&saved.scope==cp.scope&&saved.identityLedger==cp.identityLedger)
     }
     fun encode(session:ApprovedSession,cp:L.Checkpoint):ByteArray {
         validate(session,cp);val s=cp.snapshot
@@ -69,6 +69,7 @@ object NativeCheckpointStore {
             writeInt(cp.scope.risk.size);for((id,v) in cp.scope.risk.toSortedMap()){writeUTF(id);writeLong(v)}
             val relations=cp.scope.relations.sortedWith(compareBy({it.key.type},{it.key.shortId},{it.key.laterId},{it.shortSeconds},{it.laterSeconds},{it.nominal}))
             writeInt(relations.size);for(r in relations){writeChar(r.key.type.code);writeUTF(r.key.shortId);writeUTF(r.key.laterId);writeLong(r.shortSeconds);writeLong(r.laterSeconds);writeLong(r.nominal)}
+            NativeIdentityCheckpoint31.write(this,cp.identityLedger)
         }
         return bytes{writeInt(MAGIC);writeInt(VERSION);writeInt(body.size);write(body);write(digest(body))}
     }
@@ -76,7 +77,7 @@ object NativeCheckpointStore {
         try {
             val input=DataInputStream(ByteArrayInputStream(data))
             if(input.readInt()!=MAGIC)return Read("INVALID_FORMAT")
-            if(input.readInt()!=VERSION)return Read("UNSUPPORTED_VERSION")
+            val version=input.readInt();if(version!=1&&version!=VERSION)return Read("UNSUPPORTED_VERSION")
             val n=input.readInt();require(n>=0&&n==input.available()-32)
             val body=ByteArray(n);input.readFully(body);val hash=ByteArray(32);input.readFully(hash)
             if(!MessageDigest.isEqual(hash,digest(body)))return Read("CHECKSUM_MISMATCH")
@@ -88,9 +89,10 @@ object NativeCheckpointStore {
             val history=List(d.count()){RuntimeTimelineSegment(d.readUTF(),d.nText()?.let{PhaseKind.valueOf(it)},d.readInt(),d.readBoolean())}
             val fragment=d.readLong();val remainder=d.readLong();val risk=linkedMapOf<String,Long>();repeat(d.count()){val id=d.readUTF();val v=d.readLong();require(v>0&&risk.put(id,v)==null)}
             val relations=linkedSetOf<C.Relation>();repeat(d.count()){require(relations.add(C.Relation(C.Key(d.readChar(),d.readUTF(),d.readUTF()),d.readLong(),d.readLong(),d.readLong())))}
+            val ledger=if(version==1)null else NativeIdentityCheckpoint31.read(d,phases)
             require(d.available()==0)
             val s=ClassTimerSnapshot(status,start,elapsed,running,suspended,lost,lostMs,initial,deadline,phases,total,index,finish,next,lock,history,fragment,remainder)
-            val cp=L.Checkpoint(sessionKey,sampled,s,T.Scope(risk,relations));validate(session,cp);return Read("READY",cp)
+            val cp=L.Checkpoint(sessionKey,sampled,s,T.Scope(risk,relations),ledger);validate(session,cp);return Read("READY",cp)
         }catch(e:IOException){return Read("INVALID_FORMAT")}catch(e:IllegalArgumentException){return Read("INVALID_CHECKPOINT")}catch(e:ArithmeticException){return Read("INVALID_CHECKPOINT")}
     }
     /** One writer per file. No fallback to non-atomic replacement. */
