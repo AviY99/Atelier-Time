@@ -26,7 +26,7 @@ object NativeClockRebase {
             b.totalSeconds!=old.boundary.totalSeconds)return Result("BUDGET_CHANGED")
         // Pauses have no influence on work/real-rest evaluation. Their actual duration
         // and fractional carry are still recomputed by the exact snapshot transition.
-        fun relevant(c:A.Capture)=c.observed.filter{it.kind!=C.Kind.OTHER}
+        fun relevant(c:A.Capture)=c.history.filter{it.kind!=C.Kind.OTHER||!it.observed}
         if(relevant(f.capture)!=relevant(cap.frame.capture)||b.replayExcess!=old.boundary.replayExcess)
             return Result("OBSERVATION_CHANGED")
         val p=f.capture.phases
