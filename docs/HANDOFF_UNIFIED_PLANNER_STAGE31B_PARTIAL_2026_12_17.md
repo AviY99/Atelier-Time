@@ -1,0 +1,6 @@
+# CURRENT CONTINUATION — Stage31b partial (Stage31 open)
+2026-12-17. Research branch only. [Prior Stage31a handoff](HANDOFF_UNIFIED_PLANNER_STAGE31A_2026_12_17.md) and [Stage31b evidence](../qa/unified-planner-research/EVIDENCE_STAGE31B_PARTIAL.md). Binding approved rule contract and Repeat B unchanged. Stable22 D168 Code63 frozen at 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd; D169 unaccepted; no APK/Play/promotion.
+
+Stage31b partial: pre-preview metadata projection implemented and called in NativeSpecialOptimization. Wrapper and exact native model/Stage31a audit compiled locally, 36 fixtures,168 projected,72 diagnostic,1236 assertions passed; call site/full native path not compiled or run. Uncovered inputs remain diagnostic, not product refusals. Per-transition evidence immutable, not durably persisted. Remaining Stage31: full native compile/replay, verify both clock paths/owner commit/checkpoint, complete merged ordinary/short/equal layout search and cross-revision durable identity and consent provenance. No Stage32 yet. Stage32–39 roadmap unchanged from Stage31a handoff.
+
+Canonical archive Stage05–30 and Stage31a remain in qa-research-archives. Direct git DNS blocked in compiler; GitHub connector reads archive bytes, no owner reattachment required.

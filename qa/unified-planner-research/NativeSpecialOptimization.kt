@@ -10,7 +10,8 @@ import atelier.research.nativebridge.NativeBoundaryAdapter as A
  * Nonalternating/protected leading blocks are fixed, not proof of all legal layouts. */
 object NativeSpecialOptimization {
     data class Point(val stratum:U.Stratum,val phases:List<SchedulePhase>,val score:U.Score,val report:C.Report,
-        val observedWorkMs:Long,val futureWorkMs:Long,val replayExcess:Long,val reentryRisk:NativeTailOptimization.ReentryRisk?)
+        val observedWorkMs:Long,val futureWorkMs:Long,val replayExcess:Long,val reentryRisk:NativeTailOptimization.ReentryRisk?,
+        val topologyEvidence:NativeTopologyPreview31.Evidence?=null)
     data class Result(val status:String,val points:List<Point>,val layouts:Int,val nodes:Long)
     private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
     private fun rest(p:SchedulePhase,r:SessionRules)=p.openingGroupId==null&&
@@ -84,7 +85,7 @@ object NativeSpecialOptimization {
                 val end=Math.addExact(start,v.seconds.toInt());val orig=oldById[v.id]
                 val base=orig?:SchedulePhase(v.id,PhaseKind.valueOf(v.kind.name),0,0,poseSource=if(v.kind==C.Kind.POSE)PoseSource.REGULAR else null)
                 // Native slot ordinal is distinct from persistent Special identity. Keep the slot's metadata where known;
-                // new slot numbering remains a native integration gate.
+                // Stage31b projects missing future numbering before publishing the Point.
                 val inTail=i in head.size until plan.phases.size-foot.size
                 val slotMeta=if(inTail&&v.kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK))template.getOrNull(2*(restSlot++)+if(leading)0 else 1)?.breakOrdinal else base.breakOrdinal
                 base.copy(startSeconds=start,endSeconds=end,breakOrdinal=slotMeta).also{start=end}
@@ -99,7 +100,11 @@ object NativeSpecialOptimization {
             val future=phases.filter{it.kind==PhaseKind.POSE}.sumOf{(it.endSeconds*1000L-maxOf(it.startSeconds*1000L,b.targetCursorMs)).coerceAtLeast(0L)}
             val reentry=if(b.action==A.Action.REPEAT_LAST&&regular(p[current]))
                 NativeTailOptimization.reentryRisk(s.history,phases.dropWhile{it.id!=b.targetId},p[current].id) else null
-            Point(pt.stratum,phases,plan.score,plan.report,observed,future,b.replayExcess,reentry)
+            // Metadata-only projection before preview, clock certificate and snapshot commit.
+            // Unsupported topology is a research diagnostic, not a new rejection or ranking.
+            val projected=NativeTopologyPreview31.prepare(r,p,phases,NativeTopology31.Action.valueOf(b.action.name),
+                p[current].id,b.targetId,s.clock.cursorMs,b.totalSeconds.toInt())
+            Point(pt.stratum,projected.phases,plan.score,plan.report,observed,future,b.replayExcess,reentry,projected.evidence)
         }}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
     }
