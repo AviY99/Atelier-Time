@@ -16,7 +16,7 @@ object NativeSpecialClockCertificate {
     class Certificate internal constructor(val start:S.Captured,val endMs:Long,
         internal val choice:T.Choice,internal val endScore:U.Score)
     data class Prepared(val status:String,val certificate:Certificate?=null,val fresh:T.Preview?=null)
-    private fun relevant(c:A.Capture)=c.observed.filter{it.kind!=C.Kind.OTHER}
+    private fun relevant(c:A.Capture)=c.history.filter{it.kind!=C.Kind.OTHER||!it.observed}
     private fun staticPoint(p:N.Point)=p.copy(score=p.score.copy(gross=B.ZERO,joint=B.ZERO,shift=B.ZERO))
     private fun sameChoice(a:T.Choice,b:T.Choice)=a.request==b.request&&staticPoint(a.point)==staticPoint(b.point)&&
         a.required==b.required&&a.boundary.targetCursorMs==b.boundary.targetCursorMs&&
