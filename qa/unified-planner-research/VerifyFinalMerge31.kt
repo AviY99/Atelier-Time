@@ -9,16 +9,12 @@ import atelier.research.unified.UnifiedSearch as U
 import java.nio.file.Files
 import java.io.ByteArrayInputStream
 import java.io.DataInputStream
+import java.nio.file.Path
+import java.util.UUID
+import java.util.concurrent.TimeUnit
 
-/** Exact small terminal-pair oracle plus actual D168 timer owner,
- * tracked research optimizer, durable save/claim/recovery and fresh IDs.
- * Generated fixtures, not historical traces. */
-fun main(){
-    var assertions=0;var oracleCases=0;var committed=0
-    fun ck(ok:Boolean,why:String){assertions++;check(ok){"$why (#$assertions)"}}
-    val engine=ScheduleEngine()
-    val review=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
-    fun fixture(start:CycleStart,l:Int):ApprovedSession {
+private fun fixture(start:CycleStart,l:Int):ApprovedSession {
+        val engine=ScheduleEngine()
         for(total in 600..1500 step 60)for(slot in 1..8){
             val r=SessionRules("merge-$start-$l","merge",total,60,emptyList(),180,120,l,1,start,SpecialBreakPlacement.manual(listOf(slot)))
             val c=runCatching{
@@ -31,6 +27,27 @@ fun main(){
         }
         error("no native terminal special fixture $start/$l")
     }
+
+/** Exact small terminal-pair oracle plus actual D168 timer owner,
+ * tracked research optimizer, durable save/claim/recovery and fresh IDs.
+ * Generated fixtures, not historical traces. */
+fun main(args:Array<String>){
+    if(args.isNotEmpty()){
+        require(args.size==7&&args[0]=="claim-halt")
+        val session=fixture(CycleStart.valueOf(args[1]),args[2].toInt())
+        val path=Path.of(args[3]);val token=L.Token(UUID.fromString(args[4]),args[5].toLong())
+        val claim=L.claim(path,token,session,args[6].toLong(),0)
+        println(claim.status);System.out.flush()
+        if(claim.status=="STORED"){
+            check(claim.checkpoint?.identityLedger?.collapses?.isNotEmpty()==true)
+            Runtime.getRuntime().halt(73)
+        }
+        check(claim.status=="STALE_TOKEN")
+        return
+    }
+    var assertions=0;var oracleCases=0;var committed=0;var contests=0
+    fun ck(ok:Boolean,why:String){assertions++;check(ok){"$why (#$assertions)"}}
+    val review=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
     for(start in CycleStart.entries)for(l in listOf(60,120,180)){
         val session=fixture(start,l);val r=session.rules;val p=session.phases
         val pair=NativeFinalMerge31.pair(p)!!
@@ -92,12 +109,30 @@ fun main(){
         try{
             val begin=L.begin(path,null,session,cp)
             ck(begin.status=="STORED",begin.status)
-            val claim=L.claim(path,begin.token!!,session,now,0)
+            val token=begin.token!!
+            fun worker():Process=ProcessBuilder(
+                Path.of(System.getProperty("java.home"),"bin","java").toString(),
+                "-cp",System.getProperty("java.class.path"),"atelier.research.nativebridge.VerifyFinalMerge31Kt",
+                "claim-halt",start.name,l.toString(),path.toString(),token.generation.toString(),token.sequence.toString(),now.toString()
+            ).redirectErrorStream(true).start()
+            val workers=listOf(worker(),worker())
+            for(w in workers)ck(w.waitFor(30,TimeUnit.SECONDS),"claim worker completed")
+            val codes=workers.map{it.exitValue()}.sorted()
+            val output=workers.map{it.inputStream.bufferedReader().readText()}
+            ck(codes==listOf(0,73)&&output.count{it.trim()=="STORED"}==1&&output.count{it.trim()=="STALE_TOKEN"}==1,"actual cross-JVM claim contest $codes $output")
+            val retained=L.inspect(path,session)
+            ck(retained.status=="READY"&&retained.checkpoint?.identityLedger==ledger&&retained.checkpoint?.snapshot==after,"post-halt v3 checkpoint")
+            ck(L.claim(path,token,session,now,0).status=="STALE_TOKEN","old token fenced")
+            val claim=L.claim(path,retained.token!!,session,now,0)
             ck(claim.status=="STORED",claim.status)
+            contests++
             val fresh=MonotonicSessionTimer(session){now};fresh.researchEnableIdentityTracking()
             ck(fresh.researchRestoreCheckpoint(claim.checkpoint!!,0)=="READY","restore")
             ck(fresh.researchIdentitySnapshot().ledger==ledger&&fresh.recoverySnapshot()==after,"exact recovered identity")
-            ck(L.retire(path,claim.token!!).status=="STORED","retire")
+            val saved=L.save(path,claim.token!!,session,fresh.researchSaveCheckpoint().checkpoint!!)
+            ck(saved.status=="STORED","fresh tracked save")
+            ck(L.save(path,claim.token!!,session,cp).status=="STALE_TOKEN","prior token fenced")
+            ck(L.retire(path,saved.token!!).status=="STORED","retire")
         }finally{Files.deleteIfExists(path);Files.deleteIfExists(dir.resolve("checkpoint.lock"));Files.deleteIfExists(dir)}
         // Independent lineage regrowth witness only (not an actual timer action).
         val active=after.activePhases
@@ -114,6 +149,6 @@ fun main(){
         committed++
         println("native merge passed start=$start length=$l")
     }
-    ck(committed==4,"all actual merge fixtures")
-    println("terminal_merge_oracle_cases=$oracleCases native_merges=$committed assertions=$assertions")
+    ck(committed==4&&contests==4,"all actual merge fixtures and contests")
+    println("terminal_merge_oracle_cases=$oracleCases native_merges=$committed tracked_cross_process_contests=$contests abrupt_halts=$contests assertions=$assertions")
 }
