@@ -68,14 +68,16 @@ object NativeSpecialOptimization {
         var domain=baseDomain
         if(merge!=null&&merge.restKind==PhaseKind.SPECIAL_BREAK&&replacements.any{it.id==merge.restId}&&originalWork.size>=2){
             if(baseDomain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),baseDomain.topologies.size,baseDomain.steps)
-            val more=D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),
-                replacements.filter{it.id!=merge.restId},emptyMap(),emptyMap(),
-                {i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},
-                budget-baseDomain.steps,leading,originalWork.size-1))
+            val requiredFirst=when{
+                b.action==A.Action.REPEAT_LAST&&regular(p[current])->p[current].id
+                originalWork.any{it.id==b.targetId}->b.targetId
+                else->null
+            }
+            val more=NativeFinalMerge31.alternatives(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),
+                replacements,emptyMap(),emptyMap(),{i->id("pose",i)},{i->id("slot",i)},
+                budget-baseDomain.steps,leading),merge,originalWork,r.poseSeconds,requiredFirst)
             if(more.status!="COMPLETE")return Result(more.status,emptyList(),baseDomain.topologies.size+more.topologies.size,baseDomain.steps+more.steps)
-            val merged=more.topologies.map{t->t.copy(key="merge:"+t.key,phases=t.phases.map{v->
-                if(v.id==merge.survivorId)v.copy(hi=minOf(v.hi,r.poseSeconds.toLong()))else v})}
-            domain=D.Domain("COMPLETE",baseDomain.topologies+merged,baseDomain.steps+more.steps)
+            domain=D.Domain("COMPLETE",baseDomain.topologies+more.topologies,baseDomain.steps+more.steps)
         }
         // At least one regular remains in this suffix; preserve reentry/Next target.
         val layouts=domain.topologies.filter{t->activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->

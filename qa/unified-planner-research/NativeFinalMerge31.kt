@@ -1,6 +1,9 @@
 package atelier.research.nativebridge
 
 import com.ateliertime.domain.*
+import atelier.research.unified.AlternatingDomain as D
+import atelier.research.unified.UnifiedSearch as U
+import atelier.research.consent.ScopedConsent as C
 
 /** Exact representation of the existing terminal-pair merge privilege.
  * Not a general nominal cap or a new eligibility rule. */
@@ -28,6 +31,37 @@ object NativeFinalMerge31 {
         if(survivor<=lockedThrough||c.restSeconds>r.shortBreakSeconds&&c.restKind==PhaseKind.SPECIAL_BREAK)return null
         if(targetId==c.restId||targetId==c.removedPoseId||protectedReentryId==c.removedPoseId)return null
         return c
+    }
+    /** Joint family for a single lawful terminal replacement collapse plus
+     * any budget-feasible redesign of ordinary cycles before its survivor.
+     * [request.workId] must produce fresh reserved-generation IDs; all retained
+     * IDs are installed before scoring. No additional replacement is removed.
+     * The survivor remains the final regular, not a newly issued session. */
+    fun alternatives(request:D.Request,c:Collapse,originalWork:List<SchedulePhase>,
+        nominal:Int,requiredFirstId:String?):D.Domain {
+        require(originalWork.takeLast(2).map{it.id}==listOf(c.survivorId,c.removedPoseId))
+        require(c.restKind==PhaseKind.SPECIAL_BREAK&&c.restSeconds<=request.ordinary&&nominal>=60)
+        require(request.specials.count{it.id==c.restId}==1)
+        val raw=D.generate(request.copy(specials=request.specials.filter{it.id!=c.restId},exactCount=null))
+        if(raw.status!="COMPLETE")return raw
+        val earlier=originalWork.dropLast(2)
+        val result=mutableListOf<U.Topology>()
+        for(t in raw.topologies){
+            val positions=t.phases.indices.filter{t.phases[it].modeAdjustable&&t.phases[it].source==C.Source.REGULAR}
+            if(positions.isEmpty())continue
+            val ids=positions.indices.map{i->
+                if(i==positions.lastIndex)c.survivorId else earlier.getOrNull(i)?.id?:request.workId(i+1)
+            }
+            if(requiredFirstId!=null&&ids.first()!=requiredFirstId)continue
+            val byPosition=positions.zip(ids).toMap()
+            val phases=t.phases.mapIndexed{i,v->
+                val id=byPosition[i]?:return@mapIndexed v
+                v.copy(id=id,hi=if(id==c.survivorId)minOf(v.hi,nominal.toLong())else v.hi)
+            }
+            check(phases.map{it.id}.distinct().size==phases.size)
+            result+=t.copy(key="merge:"+t.key,phases=phases)
+        }
+        return D.Domain("COMPLETE",result,raw.steps)
     }
     fun legal(r:SessionRules,c:Collapse,after:List<SchedulePhase>):Boolean {
         val a=after.lastOrNull(::regular)?:return false
