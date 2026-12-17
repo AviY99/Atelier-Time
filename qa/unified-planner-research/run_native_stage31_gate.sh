@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+R="$ROOT/qa/unified-planner-research"
+STABLE=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+echo "research=$(git rev-parse HEAD)"
+echo "stable=$STABLE"
+command -v kotlinc
+kotlinc -version
+java -version
+NATIVE=android-native/app/src/main/java/com/ateliertime/domain
+mkdir -p "$WORK/frozen" "$WORK/normalized"
+for file in Models ScheduleEngine PlanRestRisk RuntimeTimeline ConstraintFuturePlanner FinalPairCompensation SpecialBreakRebalancer MonotonicSessionTimer; do
+  git show "$STABLE:$NATIVE/$file.kt" > "$WORK/frozen/$file.kt"
+  test "$(git hash-object "$WORK/frozen/$file.kt")" = "$(git rev-parse "$STABLE:$NATIVE/$file.kt")"
+done
+# The owner generator expects public members at column zero. Only whitespace
+# is normalized before injection; preserve native function bodies.
+python3 - "$WORK" <<'PY'
+from pathlib import Path
+import sys,re
+w=Path(sys.argv[1])
+for p in (w/'frozen').glob('*.kt'):
+    s=p.read_text()
+    if p.name=='MonotonicSessionTimer.kt':
+        s=re.sub(r'^    fun ', 'fun ', s, flags=re.M)
+    (w/'normalized'/p.name).write_text(s)
+PY
+python3 "$R/build_timer_owner31d.py" "$WORK/normalized" "$WORK/owner"
+mapfile -t sources < <(find "$R" -maxdepth 1 -name '*.kt' ! -name 'Verify*.kt' -print | sort)
+kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" -include-runtime -d "$WORK/timer31.jar"
+echo "FULL_NATIVE_COMPILE_OK"
+kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyNativeIdentityIntegration31.kt" -d "$WORK/verify.jar"
+java -Xmx768m -cp "$WORK/verify.jar:$WORK/timer31.jar" atelier.research.nativebridge.VerifyNativeIdentityIntegration31Kt
+echo "TRACKED_OWNER_INTEGRATION_OK"
+# Existing regressions from the exact previously verified Stage30 archive.
+git show refs/remotes/origin/qa-research-archives:archives/Atelier-Time-Research-Archives-Stages05-30.zip > "$WORK/archives.zip"
+python3 - "$WORK" <<'PY'
+from pathlib import Path
+from zipfile import ZipFile
+from io import BytesIO
+import hashlib,sys
+w=Path(sys.argv[1])
+outer=(w/'archives.zip').read_bytes()
+assert hashlib.sha256(outer).hexdigest()=='56e52efeb34a96e272084d3787d5201e54cb4455fb72a77070f519a35659be61'
+with ZipFile(BytesIO(outer)) as z:
+    inner=z.read('Atelier-Time-Unified-Planner-Stage30.zip')
+assert hashlib.sha256(inner).hexdigest()=='fe1d923b6e91e198e1de9d6aecfd288e288cf55be2e4c712bf5d5d598bb69684'
+with ZipFile(BytesIO(inner)) as z:
+    for name in ['VerifyTimer26Regression.kt','VerifySpecialClock26Regression.kt','VerifyLifecycle30.kt']:
+        (w/name).write_bytes(z.read(name))
+PY
+for suite in VerifyTimer26Regression VerifySpecialClock26Regression VerifyLifecycle30; do
+  kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$WORK/$suite.kt" -d "$WORK/$suite.jar"
+  if [[ "$suite" == "VerifyLifecycle30" ]]; then
+    mkdir -p "$WORK/lifecycle"
+    java -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" "atelier.research.nativebridge.${suite}Kt" "$WORK/lifecycle"
+  else
+    java -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" "atelier.research.nativebridge.${suite}Kt"
+  fi
+done
+echo "STAGE31_REGRESSION_GATE_OK"
