@@ -1,4 +1,4 @@
-name: Stage31 native research verification — mixed terminal replacement and ordinary count joint domain
+name: Stage31 native research verification — final topology, identity and native regression closure gate
 on:
   push:
     branches:
@@ -22,6 +22,7 @@ jobs:
           git checkout --detach "$RESEARCH_SHA"
       - name: Compile and execute native JVM verification
         run: bash qa/unified-planner-research/run_native_stage31_gate.sh
+
 
 
 
