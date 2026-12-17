@@ -18,7 +18,7 @@ object NativePreviewTransaction {
     class Frame(val capture:A.Capture,scope:Scope,eligible:Set<String>) {
         val scope=scope.frozen();val eligible=set(eligible)
         fun sameState(other:Frame)=capture.rules==other.capture.rules&&capture.phases==other.capture.phases&&
-            capture.state==other.capture.state&&capture.repeatLock==other.capture.repeatLock&&capture.revision==other.capture.revision&&
+            capture.historicalGaps==other.capture.historicalGaps&&capture.state==other.capture.state&&capture.repeatLock==other.capture.repeatLock&&capture.revision==other.capture.revision&&
             capture.clock.originalStartMs==other.capture.clock.originalStartMs&&capture.clock.physicalDeadlineMs==other.capture.clock.physicalDeadlineMs&&
             capture.clock.initialCorrectionSeconds==other.capture.clock.initialCorrectionSeconds&&scope==other.scope&&eligible==other.eligible
         fun exact(other:Frame)=sameState(other)&&capture.same(other.capture)
@@ -30,7 +30,20 @@ object NativePreviewTransaction {
     data class Requirements(val risk:Map<String,Long>,val relations:Set<C.Relation>,val replay:Boolean,val reentry:Boolean)
     fun interface Review { fun additional(point:N.Point):Additional }
     class Choice internal constructor(val request:Request,val frame:Frame,val boundary:A.Boundary,
-        val point:N.Point,val required:Requirements)
+        val point:N.Point,val required:Requirements) {
+        val historyEvidence=NativeHistoryEvidence.assess(frame.capture.history)
+        /** Unresolved actual replay/reentry evidence requires policy review.
+         * Research diagnostic only, not a new product warning or prohibition. */
+        val historyReviewRequired:Boolean get() {
+            if(!historyEvidence.unresolvedGap)return false
+            val target=point.phases.single{it.id==request.targetId}
+            if(request.action in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)&&target.kind==com.ateliertime.domain.PhaseKind.POSE)return true
+            if(point.reentryRisk==null)return false
+            val current=frame.capture.phases.single{frame.capture.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
+            val through=point.phases.dropWhile{it.id!=request.targetId}.takeWhile{it.id!=current.id}
+            return through.none{it.kind in listOf(com.ateliertime.domain.PhaseKind.SHORT_BREAK,com.ateliertime.domain.PhaseKind.SPECIAL_BREAK)&&it.durationSeconds>=300}
+        }
+    }
     data class Preview(val status:String,val choices:List<Choice>)
     data class Receipt(val choice:Choice,val accepted:Boolean,val acknowledged:Requirements)
     data class Intent(val choice:Choice,val nextScope:Scope)
@@ -76,6 +89,7 @@ object NativePreviewTransaction {
     fun confirm(receipt:Receipt,port:Port,review:Review):Outcome {
         if(!receipt.accepted)return Outcome("CANCELLED")
         val old=receipt.choice
+        if(old.historyReviewRequired)return Outcome("HISTORY_REVIEW_REQUIRED")
         if(receipt.acknowledged!=old.required)return Outcome("ACKNOWLEDGEMENT_MISMATCH")
         val live=port.capture(old.request)
         if(!old.frame.sameState(live))return Outcome("STATE_CHANGED",preview(live,old.request,review))
