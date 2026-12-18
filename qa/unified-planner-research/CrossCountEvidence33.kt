@@ -17,6 +17,7 @@ object CrossCountEvidence33 {
         }
         override fun compareTo(other:Ratio)=(num*other.den).compareTo(other.num*den)
         operator fun plus(other:Ratio)=of(num*other.den+other.num*den,den*other.den)
+        operator fun minus(other:Ratio)=of(num*other.den-other.num*den,den*other.den)
         override fun toString()="$num/$den"
     }
     data class Coordinates(val scale:Long,val netOffset:Long,val grossOffset:Long,
@@ -42,7 +43,8 @@ object CrossCountEvidence33 {
     data class Vector(val input:Input,val stratum:U.Stratum,val regular:List<Int>,val workSeconds:Long,
         val restSeconds:Long,val shortRestSeconds:Long,val specialRestSeconds:Long,
         val nominalCount:Int,val ordinarySlots:Int,val introducedRegular:Set<String>,val removedRegular:Set<String>,
-        val score:U.Score,val balance:Balance,val runtime:Boolean,val exposure:Exposure)
+        val score:U.Score,val balance:Balance,val runtime:Boolean,val exposure:Exposure,
+        val perOrdinal:Map<Int,Balance>,val automatic:Boolean)
     enum class Direction { A_LOWER, B_LOWER, EQUAL }
     data class Difference(val countA:Int,val countB:Int,val workDeltaB:Long,val restDeltaB:Long,
         val identicalExposure:Boolean,val directions:Map<String,Direction>,val axisResult:String)
@@ -52,20 +54,21 @@ object CrossCountEvidence33 {
      * exact timeline, not a comparison of raw numerator scores across strata.
      * The old score is retained and checked, never re-ranked inside U.solve. */
     fun vector(input:Input,stratum:U.Stratum,p:List<SchedulePhase>,score:U.Score,report:C.Report,nominal:Int,
-        c:Coordinates,before:List<SchedulePhase> = emptyList(),replay:Long=0,reentry:Long?=null):Vector{
+        c:Coordinates,before:List<SchedulePhase> = emptyList(),replay:Long=0,reentry:Long?=null,automatic:Boolean=true):Vector{
         require(p.isNotEmpty()&&p.first().startSeconds==0&&p.zipWithNext().all{(a,d)->a.endSeconds==d.startSeconds})
         require(p.map{it.id}.toSet().size==p.size&&p.all{it.durationSeconds>0})
         val work=seconds(p,PhaseKind.POSE);check(work==stratum.work)
         val s=b(c.scale);val f=b(c.ordinalCount.toLong()+1);val tw=b(c.netOffset)+b(work)*s;val tg=b(c.grossLength)*B.TWO
         require(tw.signum()>0)
-        var prefix=z;var net=z;var gross=z;val seen=mutableSetOf<String>()
+        var prefix=z;var net=z;var gross=z;val seen=mutableSetOf<String>();val individual=linkedMapOf<Int,Balance>()
         for(v in p){
             val o=c.scored[v.id]
             if(o!=null){
                 check(v.kind==PhaseKind.SPECIAL_BREAK);seen+=v.id
-                net+=((b(c.netOffset)+prefix*s)*f-tw*b(o.toLong())).abs()
+                val en=((b(c.netOffset)+prefix*s)*f-tw*b(o.toLong())).abs();net+=en
                 val center=(b(c.grossOffset)+b(v.startSeconds.toLong())*s)*B.TWO+b(v.durationSeconds.toLong())*s
-                gross+=(center*f-tg*b(o.toLong())).abs()
+                val eg=(center*f-tg*b(o.toLong())).abs();gross+=eg
+                val n=Ratio.of(en,tw*f);val g=Ratio.of(eg,tg*f);individual[o]=Balance(n,g,n+g)
             }
             if(v.kind==PhaseKind.POSE)prefix+=b(v.durationSeconds.toLong())
         }
@@ -79,7 +82,8 @@ object CrossCountEvidence33 {
             r.count{it.durationSeconds==nominal},p.count{it.kind==PhaseKind.SHORT_BREAK&&it.openingGroupId==null},
             if(before.isEmpty())emptySet()else now-old,old-now,score,Balance(n,g,j),c.runtime,
             Exposure(report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),
-                report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),replay,reentry,score.loss.signum()!=0))
+                report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),replay,reentry,score.loss.signum()!=0),
+            individual.toMap(),automatic)
     }
     fun editor(p:NativeEditor32.Preview):List<Vector>{
         if(p.status!="READY")return emptyList()
@@ -87,7 +91,7 @@ object CrossCountEvidence33 {
         return p.points.map{v->
             val scored=v.phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.mapIndexed{i,s->s.id to i+1}.toMap()
             vector(Input.Editor(r,p.request.mode,p.request.customFirstSeconds),v.stratum,v.phases,v.score,v.report,r.poseSeconds,
-                Coordinates(1,0,0,r.workSeconds.toLong(),r.specialBreakCount,scored,false))
+                Coordinates(1,0,0,r.workSeconds.toLong(),r.specialBreakCount,scored,false),automatic=r.placement.automatic)
         }
     }
     fun initial(session:ApprovedSession,p:NativeInitialFinish32.Preview):List<Vector>{
@@ -97,7 +101,7 @@ object CrossCountEvidence33 {
         return p.points.map{v->
             val scored=v.phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.mapIndexed{i,s->s.id to i+1}.toMap()
             vector(Input.Initial(p.sourceSignature,p.requested.nowMs,p.requested.targetMs),v.stratum,v.phases,v.score!!,v.report,r.poseSeconds,
-                Coordinates(1,0,0,p.seconds!!.toLong()-r.summarySeconds,r.specialBreakCount,scored,true),session.phases)
+                Coordinates(1,0,0,p.seconds!!.toLong()-r.summarySeconds,r.specialBreakCount,scored,true),session.phases,automatic=r.placement.automatic)
         }
     }
     fun runtime(choice:T.Choice):Vector{
@@ -111,7 +115,7 @@ object CrossCountEvidence33 {
         val coordinates=Coordinates(1000,p.observedWorkMs-virtual,s.clock.nowMs-s.clock.originalStartMs-boundary.targetCursorMs,
             s.clock.physicalDeadlineMs-s.clock.originalStartMs-r.summarySeconds*1000L,genuine.size,scored,true)
         check(coordinates.netOffset+p.stratum.work*1000L==p.observedWorkMs+p.futureWorkMs)
-        return vector(Input.Runtime(choice.frame,choice.request.action,choice.request.targetId,choice.request.mode,choice.request.num,choice.request.den),p.stratum,p.phases,p.score,p.report,r.poseSeconds,coordinates,s.phases,p.replayExcess,p.reentryRisk?.excess)
+        return vector(Input.Runtime(choice.frame,choice.request.action,choice.request.targetId,choice.request.mode,choice.request.num,choice.request.den),p.stratum,p.phases,p.score,p.report,r.poseSeconds,coordinates,s.phases,p.replayExcess,p.reentryRisk?.excess,automatic=r.placement.automatic)
     }
     private fun direction(cmp:Int)=when{cmp<0->Direction.A_LOWER;cmp>0->Direction.B_LOWER;else->Direction.EQUAL}
     /** Caller compares only points from one exact planning input, action/mode
