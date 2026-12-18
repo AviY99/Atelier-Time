@@ -68,7 +68,8 @@ object NativePreviewTransaction {
     fun preview(frame:Frame,request:Request,review:Review):Preview = calculate(frame,request,review,null)
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
-        preferred:Choice):Preview=calculate(frame,request,review,null,scope,preferred)
+        preferred:Choice,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,preferred,
+        topologyWinners=profileWinners,profileWinners=profileWinners)
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         topologyWinners:Boolean,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
