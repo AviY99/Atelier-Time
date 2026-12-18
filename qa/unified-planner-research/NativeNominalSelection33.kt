@@ -67,13 +67,19 @@ object NativeNominalSelection33 {
     }
     /** All candidates must come from a complete same-input accepted search.
      * Never interpret an empty accepted slice as an empty legal domain. */
-    internal fun nominate(input:List<Candidate>,before:List<SchedulePhase>,completed:Boolean):Nomination {
+    internal fun nominate(input:List<Candidate>,before:List<SchedulePhase>,completed:Boolean):Nomination =
+        nominateInScope(input,before,completed,false)
+    /** Exact matching exposure/receipt only. Nomination is not authorization. */
+    internal fun nominateConsentScope(input:List<Candidate>,before:List<SchedulePhase>,completed:Boolean):Nomination =
+        nominateInScope(input,before,completed,true)
+    private fun nominateInScope(input:List<Candidate>,before:List<SchedulePhase>,completed:Boolean,consentScope:Boolean):Nomination {
         val vs=input.distinctBy{it.phases}
         if(!completed)return Nomination(vs,null,"NOMINAL_SEARCH_INCOMPLETE")
         if(vs.isEmpty())return Nomination(vs,null,"NO_ACCEPTED_EXACT_ENDING_WITNESS")
         val first=vs.first().vector
-        if(vs.any{it.vector.input!=first.input||it.vector.exposure!=first.exposure||!accepted(it.vector)||
-                it.choice?.historyReviewRequired==true||it.choice?.required?.let{r->r.risk.isNotEmpty()||r.relations.isNotEmpty()||r.replay||r.reentry}==true})
+        if(vs.any{it.vector.input!=first.input||it.vector.exposure!=first.exposure||
+                if(consentScope)it.choice==null||it.choice.required!=vs.first().choice?.required||it.choice.historyReviewRequired!=vs.first().choice?.historyReviewRequired
+                else !accepted(it.vector)||it.choice?.historyReviewRequired==true||it.choice?.required?.let{r->r.risk.isNotEmpty()||r.relations.isNotEmpty()||r.replay||r.reentry}==true})
             return Nomination(vs,null,"NONCOMPARABLE_OR_UNAPPROVED_SCOPE")
         val frontier=vs.filter{b->vs.none{a->a!==b&&dominates(a,b,before)}}
         if(frontier.any{!sameStructure(it,frontier.first(),before)})

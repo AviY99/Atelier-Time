@@ -2,22 +2,28 @@ package atelier.research.nativebridge
 
 import atelier.research.nativebridge.NativeDecisionBridge33 as B
 import atelier.research.nativebridge.DecisionTree33 as D
+import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
+import atelier.research.nativebridge.NativeExactProfileAuthorization33 as V
+import atelier.research.nativebridge.NativeSnapshotTransition as S
+import atelier.research.nativebridge.NativeExactConsentProfiles33 as E
+import atelier.research.nativebridge.CrossCountEvidence33 as X
 import atelier.research.nativebridge.NativePreviewTransaction as T
 import atelier.research.nativebridge.NativeBoundaryAdapter as A
 import atelier.research.unified.UnifiedSearch as U
 import com.ateliertime.domain.*
 
 fun main(){
-    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0
+    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0;var commits=0;var exceptionChoices=0
     fun ck(ok:Boolean,msg:String=""){checks++;check(ok){msg}}
     fun verify(r:B.Result){
         val d=r.decision?:error("unexpected unchanged")
         when(d.outcome){
             D.Outcome.AUTO_PROPOSAL->{automatic++;ck(d.options.size==1&&d.options.single().scope==D.Scope.ACCEPTED)}
-            D.Outcome.OWNER_GENERAL_RULE_REQUIRED->{ownerRule++;ck(d.options.isEmpty())}
+            D.Outcome.OWNER_GENERAL_RULE_REQUIRED->{ownerRule++;error("approved comparator must not return owner rule missing")}
             D.Outcome.ENGINEERING_PROOF_REQUIRED->{engineering++;ck(d.options.isEmpty())}
             D.Outcome.USER_PLACEMENT_CHOICE->{choice++;ck(d.options.size>=2&&d.options.all{it.scope==D.Scope.ACCEPTED})}
-            D.Outcome.USER_CONSENT_OR_MODE_CHOICE->{choice++;ck(d.options.any{it.scope==D.Scope.EXPLICIT_APPROVAL_REQUIRED})}
+            D.Outcome.USER_CONSENT_OR_MODE_CHOICE->{choice++;exceptionChoices++;ck(d.options.any{it.scope==D.Scope.EXPLICIT_APPROVAL_REQUIRED})}
+            D.Outcome.USER_EQUIVALENT_CHOICE->{choice++;ck(d.options.size>=2&&d.options.all{it.scope==D.Scope.ACCEPTED})}
             else->error("uncertified route "+d.outcome)
         }
         ck(d.options.all{it.payload.choice?.point?.topologyEvidence?.complete!=false})
@@ -25,12 +31,13 @@ fun main(){
     }
     val owner=SessionRules("tree","tree",28*60,60,poseSeconds=600,shortBreakSeconds=120,specialBreakSeconds=300,specialBreakCount=1)
     val ed=B.editor(owner,NativeEditor32.Request());verify(ed)
-    // The expanded domain reveals the missing general structural rule even
-    // in this example. Do not pass off the former topology winner as proof.
-    ck(ed.decision!!.outcome==D.Outcome.OWNER_GENERAL_RULE_REQUIRED,"owner Editor "+ed.decision)
-    val proposed=NativeRatioPolicy33.editor(owner,NativeEditor32.Request())
-    ck(proposed.status=="PROPOSED_KEEP")
-    ck(proposed.nomination!!.chosen!!.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(600,300,300))
+    // With new owner approval, compare the FULL exact candidate domain.
+    ck(ed.decision!!.outcome in listOf(D.Outcome.AUTO_PROPOSAL,D.Outcome.USER_PLACEMENT_CHOICE),"owner Editor "+ed.decision)
+    ck(ed.decision!!.options.first().payload.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(660,660))
+    ck(W.utility(300,listOf(240))==W.utility(1500,listOf(1200)))
+    ck(W.utility(300,listOf(240))<W.utility(1500,listOf(1440)))
+    ck(W.utility(300,listOf(360))==W.utility(300,listOf(240)))
+    ck(W.utility(600,listOf(480,480))>W.utility(600,listOf(600,150,150)))
     val exact=B.editor(owner.copy(totalSeconds=23*60,specialBreakCount=0),NativeEditor32.Request());verify(exact)
     ck(exact.decision!!.outcome==D.Outcome.AUTO_PROPOSAL,"unambiguous exact Editor "+exact.decision)
     val engine=ScheduleEngine()
@@ -61,9 +68,35 @@ fun main(){
             ck(limited.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED&&limited.decision!!.options.isEmpty())
             val separate=B.runtime(frame,q.copy(stabilize=true),review)
             ck(separate.decision!!.reason=="SEPARATE_EXISTING_STABILIZATION")
+            val evidence=E.preview(frame,q,review)
+            if(result.decision!!.outcome==D.Outcome.AUTO_PROPOSAL){
+                val chosen=result.decision!!.options.single().payload.choice!!
+                val clean=evidence.selected.accepted
+                val quality=clean.minOf{it.choice.point.score.single}
+                val maxScore=clean.filter{it.choice.point.score.single==quality}.maxOf{W.utility(r.poseSeconds,it.structure.regularSeconds)}
+                ck(chosen.request==q&&W.utility(r,result.decision!!.options.single().payload)==maxScore)
+                ck(chosen.required.risk.isEmpty()&&chosen.required.relations.isEmpty()&&!chosen.required.replay&&!chosen.required.reentry&&!chosen.historyReviewRequired)
+                var captured:S.Captured?=null;var writes=0
+                val port=object:T.Port{
+                    override fun capture(request:T.Request):T.Frame=timer.researchCapture(request).captured!!.also{captured=it}.frame
+                    override fun compareAndCommit(expected:T.Frame,intent:T.Intent):Boolean{
+                        ck(captured!!.frame.exact(expected)&&intent.choice.frame.exact(expected))
+                        return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                    }
+                }
+                val receipt=T.Receipt(chosen,true,chosen.required)
+                ck(V.confirm(q,receipt.copy(accepted=false),null,null,port,review).status=="CANCELLED")
+                ck(writes==0)
+                clock+=50
+                val done=V.confirm(q,receipt,null,null,port,review)
+                ck(done.status=="COMMITTED_BY_PORT","commit "+done.status)
+                ck(writes==1&&timer.recoverySnapshot().physicalDeadlineMs==snapshot.physicalDeadlineMs)
+                ck(timer.recoverySnapshot().observedFragments.take(snapshot.observedFragments.size)==snapshot.observedFragments)
+                commits++
+            }
             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
         }
     }
-    ck(native==12&&automatic>0&&ownerRule+engineering>0)
-    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice")
+    ck(native==12&&automatic>0&&commits>0&&ownerRule==0)
+    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice actual_commits=$commits consent_routes=$exceptionChoices")
 }

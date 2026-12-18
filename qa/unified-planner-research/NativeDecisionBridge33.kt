@@ -7,14 +7,15 @@ import atelier.research.nativebridge.NativeExactConsentProfiles33 as E
 import atelier.research.nativebridge.NativePlacementReference33 as P
 import atelier.research.nativebridge.SpecialDistributionDecision33 as S
 import atelier.research.nativebridge.DecisionTree33 as D
+import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.unified.ExactExposure33
 import com.ateliertime.domain.*
 
 /** Wire the general proof tree to complete exact native witness sets. Only
- * the already-approved nominal and placement criteria can produce a route.
- * The proposed ratio ranking is deliberately NOT called here. No timer
- * writes, UI, invented legal-domain coverage, or automatic consent. */
+ * the owner-approved symmetric effective-work comparison, existing ending
+ * quality and same-exposure placement/nominal proofs produce routes.
+ * No timer writes, invented legal-domain coverage, or automatic consent. */
 object NativeDecisionBridge33 {
     data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList())
     private fun scope()=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
@@ -32,53 +33,86 @@ object NativeDecisionBridge33 {
     private fun incomplete(reason:String, count:Int=0)=Result(D.Result(D.Outcome.ENGINEERING_PROOF_REQUIRED,reason),count)
     private fun noPref()=D.PreferenceProof(D.Preference.PROOF_INCOMPLETE,emptySet())
     private fun noPlace()=D.PlacementProof(D.Placement.PROOF_INCOMPLETE)
-    private fun route(candidates:List<N.Candidate>,exceptions:List<N.Candidate>,before:List<SchedulePhase>,
-        requireExceptionComparison:Boolean, reference:(N.Candidate)->P.Result):Result{
-        val all=candidates.distinctBy{it.phases}
-        val extra=exceptions.distinctBy{it.vector.input to it.phases}
-        val options=all.mapIndexed{i,c->D.Option("accepted-$i",c,D.Scope.ACCEPTED)}
-        val warnings=extra.mapIndexed{i,c->D.Option("exception-$i",c,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
-        val count=options.size+warnings.size
-        fun decide(pref:D.PreferenceProof=noPref(),place:D.PlacementProof=noPlace(),
-            ex:D.ExceptionProof=D.ExceptionProof(D.ExceptionComparison.NOT_NEEDED))=
-            Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,options,warnings,pref,place,ex),count)
-        // Only a genuinely necessary exception is routed. Finding a risky
-        // witness when an accepted true ending exists is not a reason to
-        // ask the user. Multiple meaningful options need general comparison.
-        if(requireExceptionComparison&&warnings.isNotEmpty()){
-            if(options.isEmpty()&&warnings.size==1&&warnings.single().payload.choice?.point?.topologyEvidence?.complete==true)
-                return decide(ex=D.ExceptionProof(D.ExceptionComparison.REQUIRED,setOf(warnings.single().id)))
-            return decide(ex=D.ExceptionProof(D.ExceptionComparison.RULE_UNDEFINED))
-        }
-        if(all.isEmpty())return decide()
-        val n=N.nominate(all,before,true)
-        val a=n.chosen?:return decide(pref=D.PreferenceProof(
-            if(n.reason=="NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED")D.Preference.RULE_UNDEFINED else D.Preference.PROOF_INCOMPLETE,emptySet()))
-        if(a.choice?.point?.topologyEvidence?.complete==false)return incomplete("NOMINATED_TOPOLOGY_NOT_VALIDATED",count)
-        val id=options.single{it.payload==a}.id
-        val pref=D.PreferenceProof(D.Preference.UNIQUE,setOf(id))
-        val p=reference(a)
-        val place=when(p.decision.result){
-            S.Result.NOT_APPLICABLE->D.PlacementProof(D.Placement.NOT_APPLICABLE)
-            S.Result.KEEP_NOMINAL->if(p.tiesCertified)D.PlacementProof(D.Placement.CERTIFIED_WITHIN_8PP)else noPlace()
-            S.Result.PRESENT_ALTERNATIVES->{
-                // Match every reference timeline back to a validated exact
-                // selected-mode witness (no synthetic Choice or receipt).
-                val ids=options.filter{it.id!=id&&it.payload.phases in p.timelines&&it.payload.vector.exposure==a.vector.exposure&&
-                    it.payload.choice?.point?.topologyEvidence?.complete!=false}.map{it.id}.toSet()
-                if(!p.tiesCertified||ids.isEmpty()||p.timelines.any{t->options.none{it.id in ids&&it.payload.phases==t}})noPlace()
-                else D.PlacementProof(D.Placement.CERTIFIED_ABOVE_8PP,ids)
+    private data class Certified(val preferred:List<N.Candidate>,val placement:List<N.Candidate>)
+    /** Exact score then existing nominal/identity and placement rules.
+     * A tie is certified only when the old comparison established same
+     * structure and identical placement objective; incomparable is not equal. */
+    private fun certify(rules:SessionRules,all:List<N.Candidate>,before:List<SchedulePhase>,
+        consentScope:Boolean,reference:(N.Candidate)->P.Result):Certified?{
+        if(all.isEmpty())return null
+        val best=W.best(rules,all)
+        val n=if(consentScope)N.nominateConsentScope(best,before,true)else N.nominate(best,before,true)
+        val preferred=n.chosen?.let{listOf(it)}?:if(n.reason=="EXACT_STRUCTURAL_TIE_UNRESOLVED")n.candidates else return null
+        if(preferred.any{it.choice?.point?.topologyEvidence?.complete==false})return null
+        val alternates=mutableListOf<N.Candidate>()
+        for(a in preferred){
+            val p=reference(a)
+            when(p.decision.result){
+                S.Result.NOT_APPLICABLE->Unit
+                S.Result.KEEP_NOMINAL->if(!p.tiesCertified)return null
+                S.Result.PRESENT_ALTERNATIVES->{
+                    if(!p.tiesCertified||p.timelines.isEmpty())return null
+                    for(t in p.timelines){
+                        val matches=all.filter{it.phases==t&&it.vector.exposure==a.vector.exposure&&it.choice?.point?.topologyEvidence?.complete!=false}
+                        if(matches.isEmpty())return null
+                        alternates+=matches
+                    }
+                }
+                S.Result.REVIEW_REQUIRED->return null
             }
-            S.Result.REVIEW_REQUIRED->noPlace()
         }
-        return decide(pref,place)
+        return Certified(preferred,alternates.distinctBy{it.phases}.filter{v->preferred.none{it.phases==v.phases}})
+    }
+    private fun route(rules:SessionRules,candidates:List<N.Candidate>,before:List<SchedulePhase>,
+        reference:(N.Candidate)->P.Result):Result {
+        val all=candidates.distinctBy{it.phases}
+        val options=all.mapIndexed{i,c->D.Option("accepted-$i",c,D.Scope.ACCEPTED)}
+        if(all.isEmpty())return Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,options,emptyList(),noPref(),noPlace(),D.ExceptionProof(D.ExceptionComparison.NOT_NEEDED)),0)
+        val certified=certify(rules,all,before,false,reference)?:return incomplete("EFFECTIVE_WORK_OR_PLACEMENT_PROOF_INCOMPLETE",all.size)
+        val prefIds=options.filter{it.payload in certified.preferred}.map{it.id}.toSet()
+        val pref=D.PreferenceProof(if(prefIds.size==1)D.Preference.UNIQUE else D.Preference.EQUIVALENT,prefIds)
+        val other=options.filter{it.payload in certified.placement}.map{it.id}.toSet()
+        val place=if(other.isEmpty())D.PlacementProof(D.Placement.CERTIFIED_WITHIN_8PP)else D.PlacementProof(D.Placement.CERTIFIED_ABOVE_8PP,other)
+        return Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,options,emptyList(),pref,place,D.ExceptionProof(D.ExceptionComparison.NOT_NEEDED)),all.size)
+    }
+    /** When an exception is genuinely necessary, compare within each exact
+     * consent scope and ending request. Never rank different kinds/IDs of
+     * risk by an invented weight; retain separate meaningful alternatives.
+     * A clean true ending within an alternate mode makes new risk in that
+     * same alternate unnecessary. Do not silently choose a different mode. */
+    private fun exceptionRoute(rules:SessionRules,e:E.Result,before:List<SchedulePhase>,
+        reference:(N.Candidate)->P.Result):Result{
+        val accepted=mutableListOf<N.Candidate>();val warnings=mutableListOf<N.Candidate>()
+        var count=0
+        for(end in listOf(e.selected)+e.alternate){
+            val clean=end.accepted
+            val cleanTrue=clean.any{it.choice.point.score.single==0}
+            val trueExists=end.all.any{it.choice.point.score.single==0}
+            val relevant=end.all.filter{v->v in clean||(!cleanTrue&&(!trueExists||v.choice.point.score.single==0))}
+            count+=relevant.size
+            if(relevant.any{v->v.choice.point.topologyEvidence?.complete!=true||!consentReceiptEstablished(v)})return incomplete("EXACT_EXCEPTION_RECEIPT_OR_TOPOLOGY_NOT_ESTABLISHED",count)
+            // One coherent comparison per exact scope. Distinct exact risk
+            // identities remain distinguishable even if their numeric sums match.
+            for((scope,group) in relevant.groupBy{it.scope}){
+                val isClean=group.all{it in clean}
+                val c=certify(rules,group.map(::materialize),before,!isClean,reference)
+                    ?:return incomplete("EXCEPTION_PREFERENCE_OR_PLACEMENT_PROOF_INCOMPLETE",count)
+                val out=c.preferred+c.placement
+                if(end.mode==e.requested&&isClean)accepted+=out else warnings+=out
+            }
+        }
+        if(warnings.isEmpty())return route(rules,accepted,before,reference)
+        val a=accepted.distinctBy{it.phases}.mapIndexed{i,v->D.Option("accepted-$i",v,D.Scope.ACCEPTED)}
+        val w=warnings.distinctBy{it.vector.input to it.phases}.mapIndexed{i,v->D.Option("exception-$i",v,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
+        return Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,a,w,noPref(),noPlace(),
+            D.ExceptionProof(D.ExceptionComparison.REQUIRED,(a+w).map{it.id}.toSet())),count)
     }
     fun editor(rules:SessionRules,q:NativeEditor32.Request):Result{
         val request=q.copy(policy=U.Policy.MODE)
         val p=NativeEditor32.precisePreview(rules,request,scope=scope(),topologyWinners=true,profileWinners=true)
         if(!known(p.status)&&p.status!="NO_WITNESS_IN_TIER")return incomplete(p.status)
         val all=X.editor(p).zip(p.points).map{N.Candidate(it.first,it.second.phases)}
-        return route(all,emptyList(),emptyList(),false){a->
+        return route(rules,all,emptyList()){a->
             P.certify(a.vector,rules.poseSeconds){match->
                 val ref=NativeEditor32.precisePreview(rules,request.copy(policy=U.Policy.PLACEMENT),scope=match)
                 P.Search(ref.status,X.editor(ref).zip(ref.points.map{it.phases}))
@@ -91,7 +125,7 @@ object NativeDecisionBridge33 {
         if(p.status=="UNCHANGED_APPROVED")return Result(null,0,session.phases)
         if(!known(p.status)&&p.status!="NO_WITNESS_IN_TIER")return incomplete(p.status)
         val all=X.initial(session,p).zip(p.points).map{N.Candidate(it.first,it.second.phases)}
-        return route(all,emptyList(),session.phases,false){a->
+        return route(session.rules,all,session.phases){a->
             if(session.rules.specialBreakSeconds<=session.rules.shortBreakSeconds)
                 P.Result(S.Decision(S.Result.NOT_APPLICABLE,emptyList(),"NO_ELIGIBLE_AUTOMATIC_SPECIAL"),emptyList())
             else P.certify(a.vector,session.rules.poseSeconds){match->
@@ -110,20 +144,16 @@ object NativeDecisionBridge33 {
         val trueEnding=all.any{it.vector.score.single==0}
         val needsException=!trueEnding&&
             (evidence.selected.all.size>all.size||evidence.alternate.any{it.all.isNotEmpty()})
-        val warningEvidence=evidence.selected.all.filter{it !in evidence.selected.accepted}+evidence.alternate.flatMap{it.all}
-        val warnings=warningEvidence.map(::materialize)
-        if(needsException&&warningEvidence.any{!consentReceiptEstablished(it)})
-            return incomplete("EXACT_EXCEPTION_RECEIPT_NOT_ESTABLISHED",all.size+warnings.size)
-        // Any missing topology proof in the relevant candidate set is not
-        // a hard-invalid option and cannot be silently discarded.
-        if((all+(if(needsException)warnings else emptyList())).any{it.choice?.point?.topologyEvidence?.complete!=true})
-            return incomplete("RELEVANT_TOPOLOGY_NOT_VALIDATED",all.size+warnings.size)
-        return route(all,warnings,frame.capture.phases,needsException){a->
+        val reference:(N.Candidate)->P.Result={a->
             val chosen=a.choice!!
             P.certify(a.vector,frame.capture.rules.poseSeconds){match->
-                val ref=T.scopedPreview(frame,q.copy(policy=U.Policy.PLACEMENT),review,match,chosen)
+                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen)
                 P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
             }
         }
+        if(needsException)return exceptionRoute(frame.capture.rules,evidence,frame.capture.phases,reference)
+        if(all.any{it.choice?.point?.topologyEvidence?.complete!=true})
+            return incomplete("RELEVANT_TOPOLOGY_NOT_VALIDATED",all.size)
+        return route(frame.capture.rules,all,frame.capture.phases,reference)
     }
 }
