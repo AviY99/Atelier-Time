@@ -1,0 +1,190 @@
+﻿2026-12-18T15:22:09.8558436Z Current runner version: '2.338.2'
+2026-12-18T15:22:09.8595598Z ##[group]Runner Image Provisioner
+2026-12-18T15:22:09.8597122Z Hosted Compute Agent
+2026-12-18T15:22:09.8598322Z Version: 20261111.635
+2026-12-18T15:22:09.8599416Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T15:22:09.8600840Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T15:22:09.8602274Z Worker ID: {34c9010e-3383-4928-8107-bd915bf85c6b}
+2026-12-18T15:22:09.8603705Z Region: eastus2
+2026-12-18T15:22:09.8604949Z Cloud: Azure
+2026-12-18T15:22:09.8606176Z ##[endgroup]
+2026-12-18T15:22:09.8608662Z ##[group]Operating System
+2026-12-18T15:22:09.8609811Z Ubuntu
+2026-12-18T15:22:09.8611780Z 24.04.5
+2026-12-18T15:22:09.8612836Z LTS
+2026-12-18T15:22:09.8613892Z ##[endgroup]
+2026-12-18T15:22:09.8614959Z ##[group]Runner Image
+2026-12-18T15:22:09.8616087Z Image: ubuntu-24.04
+2026-12-18T15:22:09.8617237Z Version: 20261129.29.1
+2026-12-18T15:22:09.8619501Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T15:22:09.8622872Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T15:22:09.8624785Z ##[endgroup]
+2026-12-18T15:22:09.8626997Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T15:22:09.8630644Z Contents: read
+2026-12-18T15:22:09.8632012Z Metadata: read
+2026-12-18T15:22:09.8633233Z ##[endgroup]
+2026-12-18T15:22:09.8636482Z Secret source: Actions
+2026-12-18T15:22:09.8638145Z Cache mode: write
+2026-12-18T15:22:09.8639820Z Prepare workflow directory
+2026-12-18T15:22:09.9135361Z Prepare all required actions
+2026-12-18T15:22:09.9317881Z Complete job name: native-jvm
+2026-12-18T15:22:10.0437889Z ##[group]Run git init .
+2026-12-18T15:22:10.0438834Z [36;1mgit init .[0m
+2026-12-18T15:22:10.0439669Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T15:22:10.0441785Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T15:22:10.0443472Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T15:22:10.1282977Z shell: /usr/bin/bash -e {0}
+2026-12-18T15:22:10.1284108Z env:
+2026-12-18T15:22:10.1284945Z   RESEARCH_SHA: 37fcf6256676acc9f149458f5c2e6f3a54606d0a
+2026-12-18T15:22:10.1285749Z ##[endgroup]
+2026-12-18T15:22:10.1713203Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T15:22:10.1714761Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T15:22:10.1716464Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T15:22:10.1718292Z hint: call:
+2026-12-18T15:22:10.1718910Z hint:
+2026-12-18T15:22:10.1719656Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T15:22:10.1720391Z hint:
+2026-12-18T15:22:10.1721170Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T15:22:10.1722543Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T15:22:10.1723469Z hint:
+2026-12-18T15:22:10.1724088Z hint: 	git branch -m <name>
+2026-12-18T15:22:10.1724687Z hint:
+2026-12-18T15:22:10.1807704Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T15:22:10.1809378Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T15:22:11.3234049Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T15:22:11.3236227Z  * branch            37fcf6256676acc9f149458f5c2e6f3a54606d0a -> FETCH_HEAD
+2026-12-18T15:22:11.3238796Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T15:22:11.3241190Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T15:22:11.3897973Z HEAD is now at 37fcf62 Record owner rejection of full-count preference and test effective-work evidence
+2026-12-18T15:22:11.4069237Z ##[group]Run bash qa/unified-planner-research/run_native_stage33t_gate.sh
+2026-12-18T15:22:11.4072259Z [36;1mbash qa/unified-planner-research/run_native_stage33t_gate.sh[0m
+2026-12-18T15:22:11.4118306Z shell: /usr/bin/bash -e {0}
+2026-12-18T15:22:11.4119676Z ##[endgroup]
+2026-12-18T15:22:11.4256390Z research=37fcf6256676acc9f149458f5c2e6f3a54606d0a
+2026-12-18T15:22:11.4258245Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T15:22:11.4259754Z /usr/bin/kotlinc
+2026-12-18T15:22:16.6404952Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T15:22:18.0712945Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T15:22:18.0714015Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T15:22:18.0715184Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T15:22:50.2788332Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T15:22:50.2813576Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T15:22:50.2822382Z                               ^^^^^^^^
+2026-12-18T15:22:50.2823793Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T15:22:50.2833676Z 
+2026-12-18T15:22:50.2834431Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T15:22:50.2835121Z 
+2026-12-18T15:22:50.2835511Z To suppress the warning do one of the following:
+2026-12-18T15:22:50.2862378Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T15:22:50.2892312Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T15:22:50.2894787Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T15:22:50.2922761Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T15:22:50.2936054Z 
+2026-12-18T15:22:50.2936773Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T15:22:50.2937678Z 
+2026-12-18T15:22:50.2938279Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T15:22:50.2939335Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T15:22:50.2940024Z                      ^^^^^^^
+2026-12-18T15:22:50.2940840Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-18T15:22:50.2941407Z             else->error("unreachable")
+2026-12-18T15:22:50.2942040Z             ^^^^
+2026-12-18T15:22:50.2942704Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T15:22:50.2943441Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T15:22:50.2943813Z                                                                      ^^
+2026-12-18T15:22:50.2944621Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T15:22:50.2946136Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T15:22:50.2946550Z                               ^^^^^^^^
+2026-12-18T15:22:50.2947296Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T15:22:50.2948175Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T15:22:50.2948557Z                               ^^^^^^^^
+2026-12-18T15:22:50.2949673Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T15:22:50.2950482Z 
+2026-12-18T15:22:50.2950673Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T15:22:50.2950951Z 
+2026-12-18T15:22:50.2951086Z To suppress the warning do one of the following:
+2026-12-18T15:22:50.2951740Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T15:22:50.2952259Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T15:22:50.2952720Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T15:22:50.2953161Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T15:22:50.2953421Z 
+2026-12-18T15:22:50.2953751Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T15:22:50.2954183Z 
+2026-12-18T15:22:50.2954494Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T15:22:50.2955157Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T15:22:50.2955626Z                      ^^^^^^^^
+2026-12-18T15:22:50.2956352Z qa/unified-planner-research/NativeNominalSelection33.kt:133:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T15:22:50.2957094Z             val base=n.chosen!!
+2026-12-18T15:22:50.2957321Z                              ^^
+2026-12-18T15:22:50.2958026Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T15:22:50.2958899Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T15:22:50.2959284Z                               ^^^^^^^^
+2026-12-18T15:22:50.2959715Z qa/unified-planner-research/UnifiedSearch.kt:429:27: warning: condition is always 'true'.
+2026-12-18T15:22:50.2960178Z             if(triggered&&raw!=null){
+2026-12-18T15:22:50.2960434Z                           ^^^^^^^^^
+2026-12-18T15:22:50.2961144Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T15:22:50.2962196Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T15:22:50.2962558Z                        ^^^^^^^^
+2026-12-18T15:22:50.2962991Z /tmp/tmp.lT8jbNIVWo/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T15:22:50.2963533Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T15:22:50.2963860Z                                   ^^^^^^^^^^^^^
+2026-12-18T15:22:50.2964482Z /tmp/tmp.lT8jbNIVWo/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T15:22:50.2965148Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T15:22:50.2965477Z                                                ^^
+2026-12-18T15:22:50.2966121Z /tmp/tmp.lT8jbNIVWo/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T15:22:50.2966829Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T15:22:50.2967161Z                                                              ^^
+2026-12-18T15:22:50.2967749Z /tmp/tmp.lT8jbNIVWo/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T15:22:50.2968395Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T15:22:50.2968751Z                                                                      ^^
+2026-12-18T15:22:50.3802291Z FULL_NATIVE_COMPILE_OK
+2026-12-18T15:22:56.5546782Z owner_examples preserved_8_8=Score(smooth=224/125, quadratic=32/25) fragmented_10_2m30_2m30=Score(smooth=21/16, quadratic=9/8) fragmented_10_1m30_1m30=Score(smooth=2243/2000, quadratic=209/200)
+2026-12-18T15:22:56.8310189Z effective_work editor P=600 B=120 mode=EVEN profiles=5 smooth=[[660, 660], [600, 300, 300]] square=[[660, 660]] same=false
+2026-12-18T15:22:56.8533432Z effective_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[300, 300]] same=false
+2026-12-18T15:22:56.8713242Z effective_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[300, 300]] same=false
+2026-12-18T15:22:56.9056925Z effective_work editor P=240 B=60 mode=EVEN profiles=23 smooth=[[180, 180, 180]] square=[[300, 300]] same=false
+2026-12-18T15:22:56.9172199Z effective_work editor P=240 B=60 mode=EVEN profiles=2 smooth=[[240, 240]] square=[[240, 240]] same=true
+2026-12-18T15:22:56.9496225Z effective_work editor P=240 B=60 mode=EVEN profiles=25 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+2026-12-18T15:22:56.9583667Z effective_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[160, 160, 160]] square=[[270, 270]] same=false
+2026-12-18T15:22:56.9637217Z effective_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[160, 160, 160]] square=[[270, 270]] same=false
+2026-12-18T15:22:56.9843219Z effective_work editor P=240 B=60 mode=EVEN profiles=24 smooth=[[160, 160, 160]] square=[[270, 270]] same=false
+2026-12-18T15:22:56.9930878Z effective_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[210, 210]] square=[[210, 210]] same=true
+2026-12-18T15:22:57.0243058Z effective_work editor P=240 B=60 mode=EVEN profiles=30 smooth=[[160, 160, 160]] square=[[270, 270]] same=false
+2026-12-18T15:22:57.0272521Z effective_work editor P=240 B=60 mode=EVEN profiles=1 smooth=[[240, 60]] square=[[240, 60]] same=true
+2026-12-18T15:22:57.0293151Z effective_work editor P=240 B=60 mode=REMAINDER profiles=1 smooth=[[240, 240]] square=[[240, 240]] same=true
+2026-12-18T15:22:57.0553284Z effective_work initial POSE_FIRST profiles=6 smooth=[[360, 360, 360, 180]] square=[[360, 360, 360, 180]] same=true
+2026-12-18T15:22:57.0682964Z effective_work initial BREAK_FIRST profiles=10 smooth=[[360, 360, 360, 120]] square=[[360, 360, 360, 120]] same=true
+2026-12-18T15:22:57.2183283Z effective_work actual_native P=360 B=60 action=RESTART profiles=26 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T15:22:57.2683224Z effective_work actual_native P=360 B=60 action=REPEAT_LAST profiles=8 smooth=[[360, 264, 264]] square=[[360, 264, 264]] same=true
+2026-12-18T15:22:57.3613296Z effective_work actual_native P=360 B=60 action=RESTART profiles=28 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T15:22:57.4263201Z effective_work actual_native P=360 B=60 action=REPEAT_LAST profiles=10 smooth=[[360, 294, 294]] square=[[360, 294, 294]] same=true
+2026-12-18T15:22:57.4653059Z effective_work actual_native P=360 B=180 action=RESTART profiles=16 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T15:22:57.4801658Z effective_work actual_native P=360 B=180 action=REPEAT_LAST profiles=4 smooth=[[360, 204, 204]] square=[[474, 474]] same=false
+2026-12-18T15:22:57.5113251Z effective_work actual_native P=360 B=180 action=RESTART profiles=18 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T15:22:57.5242771Z effective_work actual_native P=360 B=180 action=REPEAT_LAST profiles=6 smooth=[[360, 234, 234]] square=[[504, 504]] same=false
+2026-12-18T15:22:57.5463155Z effective_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T15:22:57.5516635Z effective_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[474, 474]] square=[[474, 474]] same=true
+2026-12-18T15:22:57.5713072Z effective_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T15:22:57.5773012Z effective_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[504, 504]] square=[[504, 504]] same=true
+2026-12-18T15:22:57.9643375Z effective_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 504, 504]] square=[[600, 600, 504, 504]] same=true
+2026-12-18T15:22:57.9853965Z effective_work actual_native P=600 B=180 action=REPEAT_LAST profiles=6 smooth=[[600, 414, 414]] square=[[804, 804]] same=false
+2026-12-18T15:22:58.0303055Z effective_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 534, 534]] square=[[600, 600, 534, 534]] same=true
+2026-12-18T15:22:58.0543014Z effective_work actual_native P=600 B=180 action=REPEAT_LAST profiles=7 smooth=[[600, 444, 444]] square=[[600, 444, 444]] same=true
+2026-12-18T15:22:58.0812961Z effective_work actual_native P=600 B=300 action=RESTART profiles=17 smooth=[[600, 536, 536, 536]] square=[[600, 600, 504, 504]] same=false
+2026-12-18T15:22:58.0934589Z effective_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 354, 354]] square=[[804, 804]] same=false
+2026-12-18T15:22:58.1353383Z effective_work actual_native P=600 B=300 action=RESTART profiles=21 smooth=[[600, 556, 556, 556]] square=[[600, 600, 534, 534]] same=false
+2026-12-18T15:22:58.1503067Z effective_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 384, 384]] square=[[834, 834]] same=false
+2026-12-18T15:22:59.2344287Z effective_work actual_native P=900 B=180 action=RESTART profiles=6 smooth=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] square=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] same=true
+2026-12-18T15:22:59.3323307Z effective_work actual_native P=900 B=180 action=RESTART profiles=5 smooth=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] square=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] same=true
+2026-12-18T15:22:59.4223170Z effective_work actual_native P=900 B=300 action=RESTART profiles=23 smooth=[[900, 796, 796, 796]] square=[[900, 900, 744, 744]] same=false
+2026-12-18T15:22:59.4494673Z effective_work actual_native P=900 B=300 action=REPEAT_LAST profiles=7 smooth=[[900, 594, 594]] square=[[1194, 1194]] same=false
+2026-12-18T15:22:59.4823080Z effective_work actual_native P=900 B=300 action=RESTART profiles=25 smooth=[[900, 856, 856, 856]] square=[[900, 900, 834, 834]] same=false
+2026-12-18T15:22:59.5003807Z effective_work actual_native P=900 B=300 action=REPEAT_LAST profiles=9 smooth=[[900, 684, 684]] square=[[900, 684, 684]] same=true
+2026-12-18T15:23:00.6857767Z effective_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] square=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] same=true
+2026-12-18T15:23:00.7763649Z effective_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] square=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] same=true
+2026-12-18T15:23:00.8553485Z effective_work actual_native P=1200 B=300 action=RESTART profiles=27 smooth=[[1200, 1056, 1056, 1056]] square=[[1200, 1200, 984, 984]] same=false
+2026-12-18T15:23:00.8753406Z effective_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 834, 834]] square=[[1200, 1200, 84, 84]] same=false
+2026-12-18T15:23:00.9113192Z effective_work actual_native P=1200 B=300 action=RESTART profiles=30 smooth=[[1200, 1136, 1136, 1136]] square=[[1200, 1200, 1104, 1104]] same=false
+2026-12-18T15:23:00.9416321Z effective_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 954, 954]] square=[[1200, 954, 954]] same=true
+2026-12-18T15:23:00.9418844Z effective_work33 assertions=7681 arithmetic_pairs=552 smooth_split_preferred=0 quadratic_split_preferred=117 curve_pair_disagreements=117 editor_requests=15 initial_requests=2 actual_native_requests=48 ready=47 no_accepted_witness=18 other=0 same_profile_preferences=19 differing_profile_preferences=28 ties=1
+2026-12-18T15:23:00.9897348Z EFFECTIVE_WORK_EVIDENCE_GATE_OK
+2026-12-18T15:23:01.0039855Z Cleaning up orphan processes
