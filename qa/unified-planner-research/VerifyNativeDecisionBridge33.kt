@@ -38,6 +38,19 @@ fun main(){
     ck(W.utility(300,listOf(240))<W.utility(1500,listOf(1440)))
     ck(W.utility(300,listOf(360))==W.utility(300,listOf(240)))
     ck(W.utility(600,listOf(480,480))>W.utility(600,listOf(600,150,150)))
+    // Revalidate and persist the actual selected exact Editor profile in
+    // the explicit in-memory transaction, not the old stratum winner.
+    val draft=NativeEditorRecovery32.Transaction(owner,true)
+    val eq=NativeEditor32.Request()
+    val selected=ed.decision!!.options.first().payload
+    val presented=draft.selectCalculated(eq,selected)
+    ck(presented!=null&&presented.phases==selected.phases)
+    ck(draft.acknowledge(presented!!,presented.required.copy(modeDeviation=!presented.required.modeDeviation))==null)
+    val receipt=draft.acknowledge(presented,presented.required)!!
+    val saved=draft.save(presented,receipt)
+    ck(saved!=null&&saved.approved.phases==selected.phases)
+    draft.edit(owner.copy(totalSeconds=owner.totalSeconds+60))
+    ck(draft.save(presented,receipt)==null&&draft.selectCalculated(eq,selected)==null)
     val exact=B.editor(owner.copy(totalSeconds=23*60,specialBreakCount=0),NativeEditor32.Request());verify(exact)
     ck(exact.decision!!.outcome==D.Outcome.AUTO_PROPOSAL,"unambiguous exact Editor "+exact.decision)
     val engine=ScheduleEngine()
@@ -145,7 +158,7 @@ fun main(){
     // absolute minute changes have different utility; preserve 25/5 and
     // mode rather than introducing a duration limit for nominal scoring.
     for(p in listOf(300,1500))for(b in listOf(60,300)){
-        val r=owner.copy(totalSeconds=2*p+(2*p/3/60)*60+3*b+180,poseSeconds=p,shortBreakSeconds=b,specialBreakSeconds=b+120)
+        val r=owner.copy(totalSeconds=3*p+2*b+60,poseSeconds=p,shortBreakSeconds=b,specialBreakSeconds=b+120,specialBreakCount=0)
         val f=engine.generate(r);val plan=if(f.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.remainder())else f
         ck(plan.canApprove);val session=engine.approve(plan,true)
         val start=1_000_000L;var clock=start

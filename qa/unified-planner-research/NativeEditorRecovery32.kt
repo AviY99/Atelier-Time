@@ -138,6 +138,28 @@ object NativeEditorRecovery32 {
             }
             return present(rules,p.phases,p.report,p.required,ending)
         }
+        /** Approved unified calculation can choose an exact duration profile
+         * different from the former per-stratum winner. Recompute complete
+         * decision and witness on the current draft before presenting it;
+         * do not trust caller-supplied phases, scores or a prior receipt.
+         * D142 Apply paths remain separate and explicit.
+         */
+        fun selectCalculated(q:NativeEditor32.Request,displayed:NativeNominalSelection33.Candidate):Presented? {
+            current=null;receipt=null
+            if(!preciseEven||extensionApplied||exactApplied!=null||q.policy!=U.Policy.MODE||displayed.choice!=null)return null
+            val calculated=NativeDecisionBridge33.editor(rules,q).decision?:return null
+            val chosen=calculated.options.singleOrNull{it.payload==displayed}?.payload?:return null
+            val exact=NativeEditor32.precisePreview(rules,q,topologyWinners=true,profileWinners=true)
+            if(exact.status!="READY")return null
+            val verified=CrossCountEvidence33.editor(exact).zip(exact.points).singleOrNull{(v,p)->
+                v==chosen.vector&&p.phases==chosen.phases}?.second?:return null
+            val ending=when(q.mode){
+                U.Mode.EVEN->FinalPoseChoice.even()
+                U.Mode.REMAINDER->FinalPoseChoice.remainder()
+                U.Mode.CUSTOM->FinalPoseChoice.custom(q.customFirstSeconds!!)
+            }
+            return present(rules,verified.phases,verified.report,verified.required,ending)
+        }
         /** D142 exact extension is an explicit exception, not general ranking.
          * Re-generate after Apply; there is still no save here. */
         fun selectAppliedExtension(budget:Long=500_000):Presented? {
