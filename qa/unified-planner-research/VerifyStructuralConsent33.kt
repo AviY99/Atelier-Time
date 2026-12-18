@@ -55,10 +55,10 @@ fun main(){
             val snapshot=timer.recoverySnapshot()
             val result=C.preview(frame,req,reviewer);requests++
             ck(timer.recoverySnapshot()==snapshot)
-            val opts=result.acceptedExact+result.acceptedDeviating+result.unrestricted
+            val opts=result.acceptedExact+result.unrestricted+result.alternateEndings.flatMap{it.accepted}
             for(o in opts){
                 val c=o.choice;val s=o.structure
-                ck(c.frame===frame&&c.request==req)
+                ck(c.frame===frame&&c.request.copy(mode=req.mode)==req)
                 ck(o.observedWorkMs==c.point.observedWorkMs&&o.futureWorkMs==c.point.futureWorkMs)
                 ck(s.regularSeconds==c.point.phases.dropWhile{it.id!=req.targetId}.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds})
                 ck(s.inputRestPerNominal==ratio(60,360))
@@ -68,14 +68,18 @@ fun main(){
                 witnessed++
             }
             if(result.route==C.Route.EXPLICIT_TRADEOFF_REVIEW)explicitTradeoffs++
-            println("structural_route action=$action mode=$mode status=${result.route} exact=${result.exactStatus}:${result.acceptedExact.size} deviation=${result.deviatingStatus}:${result.acceptedDeviating.size} unrestricted=${result.unrestrictedStatus}:${result.unrestricted.size}")
+            println("structural_route action=$action mode=$mode status=${result.route} exact=${result.exactStatus}:${result.acceptedExact.size} alternate=${result.alternateEndings.map{"${it.offeredMode}:${it.status}:${it.accepted.size}"}} unrestricted=${result.unrestrictedStatus}:${result.unrestricted.size}")
             if(action==A.Action.NEXT&&mode==U.Mode.REMAINDER){
                 ck(result.acceptedExact.isEmpty());ck(result.unrestricted.any{it.kind==C.Kind.NEW_APPROVAL_ZERO_MODE_LOSS&&it.choice.required.risk.isNotEmpty()})
                 ck(result.route==C.Route.EXPLICIT_TRADEOFF_REVIEW)
+                val alternative=result.alternateEndings.single{it.offeredMode==U.Mode.EVEN}
+                ck(alternative.originalMode==U.Mode.REMAINDER&&alternative.accepted.isNotEmpty())
+                ck(alternative.accepted.all{it.choice.request.mode==U.Mode.EVEN&&!it.endingDeviation&&it.choice.frame===frame})
+                ck(alternative.accepted.all{it.choice.request!=req&&!it.choice.historyReviewRequired})
             }
             if(action==A.Action.NEXT&&mode==U.Mode.EVEN)ck(result.acceptedExact.isNotEmpty())
-            for(o in result.acceptedDeviating+result.unrestricted.filter{it.kind==C.Kind.NEW_APPROVAL_ZERO_MODE_LOSS}){
-                println("structural_option action=$action mode=$mode type=${o.kind} fallback=${o.singleShortFallback} regular=${o.structure.regularSeconds} ending_over_rest=${o.structure.endingPerOrdinary} risk=${o.choice.required.risk} mode_loss=${o.choice.point.score.loss} actual_ms=${o.observedWorkMs} future_ms=${o.futureWorkMs}")
+            for(o in result.alternateEndings.flatMap{it.accepted}+result.unrestricted.filter{it.kind==C.Kind.NEW_APPROVAL_ZERO_MODE_LOSS}){
+                println("structural_option action=$action mode=$mode offered=${o.choice.request.mode} type=${o.kind} fallback=${o.singleShortFallback} regular=${o.structure.regularSeconds} ending_over_rest=${o.structure.endingPerOrdinary} risk=${o.choice.required.risk} mode_loss=${o.choice.point.score.loss} actual_ms=${o.observedWorkMs} future_ms=${o.futureWorkMs}")
             }
             if(action==A.Action.NEXT&&mode==U.Mode.EVEN){
                 val tiny=C.preview(frame,req.copy(budget=1),reviewer)

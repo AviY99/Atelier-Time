@@ -10,7 +10,8 @@ import atelier.research.unified.ExactExposure33
  * Research route evidence for Q3/Q4. The approved selected mode, risk,
  * relationship, actual-history, and D169 scopes cannot be silently exchanged.
  * No winner, receipt, authorization, user dialog, or timer mutation is produced.
- * Every emitted option is tied to the same actual captured frame and request.
+ * Every emitted option is tied to the same actual captured frame. An offered
+ * alternate ending has its own distinct request and requires explicit choice.
  */
 object NativeConsentAlternatives33 {
     enum class Kind { ACCEPTED_ZERO_MODE_LOSS, ACCEPTED_ENDING_DEVIATION,
@@ -20,9 +21,10 @@ object NativeConsentAlternatives33 {
     data class Option(val choice:T.Choice,val vector:X.Vector,val structure:R.Evidence,
         val kind:Kind, val endingDeviation:Boolean,val singleShortFallback:Boolean,
         val observedWorkMs:Long,val futureWorkMs:Long)
-    data class Result(val route:Route,val exactStatus:String,val deviatingStatus:String,val unrestrictedStatus:String,
-        val acceptedExact:List<Option>,val acceptedDeviating:List<Option>,val unrestricted:List<Option>)
-    private fun acceptedScope(deviation:Boolean)=ExactExposure33(emptySet(),emptySet(),emptySet(),deviation)
+    data class AlternativeEnding(val originalMode:U.Mode,val offeredMode:U.Mode,val status:String,val accepted:List<Option>)
+    data class Result(val route:Route,val exactStatus:String,val unrestrictedStatus:String,
+        val acceptedExact:List<Option>,val alternateEndings:List<AlternativeEnding>,val unrestricted:List<Option>)
+    private fun acceptedScope()=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
     private fun kind(c:T.Choice,v:X.Vector):Kind {
         if(c.historyReviewRequired||v.exposure.unverified.isNotEmpty())return Kind.RETAINED_UNVERIFIED_OR_HISTORY_REVIEW
         val warnings=c.required.risk.isNotEmpty()||c.required.relations.isNotEmpty()||c.required.replay||c.required.reentry||
@@ -43,20 +45,33 @@ object NativeConsentAlternatives33 {
         // Keep existing independent D169/BAND per-stratum stabilization intact.
         // This diagnostic cannot certify that separate selection path.
         if(request.policy!=U.Policy.MODE||request.stabilize)
-            return Result(Route.ENGINEERING_REVIEW,"SEPARATE_STABILIZATION_OR_POLICY","NOT_SEARCHED","NOT_SEARCHED",emptyList(),emptyList(),emptyList())
-        val exact=T.acceptedPreview(frame,request,review,acceptedScope(false),true)
-        val deviating=T.acceptedPreview(frame,request,review,acceptedScope(true),false)
+            return Result(Route.ENGINEERING_REVIEW,"SEPARATE_STABILIZATION_OR_POLICY","NOT_SEARCHED",emptyList(),emptyList(),emptyList())
+        val exact=T.acceptedPreview(frame,request,review,acceptedScope(),true)
         val unrestricted=T.preview(frame,request,review)
-        val x=exact.choices.map(::option);val d=deviating.choices.map(::option);val u=unrestricted.choices.map(::option)
+        val x=exact.choices.map(::option);val u=unrestricted.choices.map(::option)
         check(x.all{it.choice.frame===frame&&it.choice.request==request&&it.kind==Kind.ACCEPTED_ZERO_MODE_LOSS})
-        check(d.all{it.choice.frame===frame&&it.choice.request==request&&it.kind==Kind.ACCEPTED_ENDING_DEVIATION})
         check(u.all{it.choice.frame===frame&&it.choice.request==request})
+        // Stage33n attempt 1's exhaustive positive loss slice hit SEARCH_LIMIT.
+        // Here offer other *defined* ending modes as distinct exact requests
+        // only when the selected mode has no accepted zero-loss witness.
+        // An alternate mode request is NEVER the original request, and its
+        // selection requires an explicit mode choice; no cross-mode ranking.
+        // No invented Custom ratio, and no claim of exhaustive nonexact plans.
+        val alternatives=if(exact.status=="NO_WITNESS_IN_DOMAIN"){
+            listOf(U.Mode.EVEN,U.Mode.REMAINDER).filter{it!=request.mode}.map{mode->
+                val alternate=request.copy(mode=mode)
+                val result=T.acceptedPreview(frame,alternate,review,acceptedScope(),true)
+                val witnesses=result.choices.map(::option)
+                check(witnesses.all{it.choice.frame===frame&&it.choice.request==alternate&&it.kind==Kind.ACCEPTED_ZERO_MODE_LOSS})
+                AlternativeEnding(request.mode,mode,result.status,witnesses)
+            }
+        }else emptyList()
         val route=when{
-            !known(exact.status)||!known(deviating.status)||!known(unrestricted.status)->Route.ENGINEERING_REVIEW
+            !known(exact.status)||!known(unrestricted.status)||alternatives.any{!known(it.status)}->Route.ENGINEERING_REVIEW
             x.isNotEmpty()->Route.ACCEPTED_ZERO_LOSS_AVAILABLE
-            d.isNotEmpty()||u.isNotEmpty()->Route.EXPLICIT_TRADEOFF_REVIEW
+            alternatives.any{it.accepted.isNotEmpty()}||u.isNotEmpty()->Route.EXPLICIT_TRADEOFF_REVIEW
             else->Route.NO_WITNESS_IN_SEARCHED_DOMAIN
         }
-        return Result(route,exact.status,deviating.status,unrestricted.status,x,d,u)
+        return Result(route,exact.status,unrestricted.status,x,alternatives,u)
     }
 }
