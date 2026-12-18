@@ -22,12 +22,12 @@ fun main(){
     val reviewer=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
     // This grid is solely a research sample, NOT a limit on product inputs.
     val cases=listOf(360 to 60,360 to 180,360 to 300,600 to 60,600 to 180,600 to 300,900 to 60,900 to 180,900 to 300,1200 to 60,1200 to 180,1200 to 300)
-    for((nominal,rest) in cases)for(residual in listOf(nominal*2/3,nominal*5/6)){
+    for((nominal,rest) in cases)for(residual in listOf((nominal*2/3+30)/60*60,(nominal*5/6+30)/60*60)){
         val special=rest+120;val total=nominal*3+residual+2*rest+special+60
         val rules=SessionRules("ratio33","ratio",total,60,poseSeconds=nominal,shortBreakSeconds=rest,specialBreakSeconds=special,specialBreakCount=1)
-        val initial=engine.generate(rules);val plan=if(initial.needsFinalPoseChoice)engine.generate(rules,FinalPoseChoice.remainder())else initial
+        ck(total%60==0);val initial=engine.generate(rules);val plan=if(initial.needsFinalPoseChoice)engine.generate(rules,FinalPoseChoice.remainder())else initial
         if(!plan.canApprove||plan.phases.count{it.poseSource==PoseSource.REGULAR}<3){
-            fixtureSkips++;println("ratio_fixture_skip P=$nominal B=$rest residual=$residual reason=FROZEN_FIXTURE_NOT_APPROVABLE");continue
+            fixtureSkips++;println("ratio_fixture_skip P=$nominal B=$rest residual=$residual reason=FROZEN_FIXTURE_NOT_APPROVABLE total=$total");continue
         }
         val session=engine.approve(plan,true);val phases=session.phases;val oldOrd=ordinary(phases)
         for(action in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)){

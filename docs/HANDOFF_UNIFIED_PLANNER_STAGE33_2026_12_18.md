@@ -61,3 +61,5 @@ Stage33l PASS: 64 assertions, 4 actual native preview requests, exact source cf8
 No Stable/DEV change.
 
 Owner clarification 2026-12-18: answers to the structural questions depend on ratio between configured nominal work and ordinary rest. Owner did NOT approve the suggested universal ordering. Do not treat the earlier recommendations as approved. Stage33m sensitivity gate varies P, B, residual and actual Restart/Repeat Last with exact accepted scope; records same-structure versus additional-rest or single-shortened alternatives, exact work cost and certified Special placement. No ratio threshold/ranking introduced; diagnostic samples not product limits.
+
+Stage33m first gate PASS (298 assertions, 18 actual native preview requests, 4 extra-rest and 11 single-shortened structural pairs), but 15 fixture inputs were not whole-minute original Editor inputs. Correct manual input fixture generation only and rerun; keep full log. No change to precise internal allocation, solver or product priority.

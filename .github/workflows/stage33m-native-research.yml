@@ -1,4 +1,4 @@
-name: Stage33m session-to-ordinary-rest sensitivity JVM gate
+name: Stage33m session-to-ordinary-rest sensitivity (minute-field fixtures) JVM gate
 on:
   push:
     branches:
