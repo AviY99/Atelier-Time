@@ -163,6 +163,11 @@ object NativeDecisionBridge33 {
         // Preserve existing D169 separate stabilization path; never
         // reinterpret its per-stratum proof in this exact-profile domain.
         if(q.policy!=U.Policy.MODE||q.stabilize)return incomplete("SEPARATE_EXISTING_STABILIZATION")
+        // An independent all-legal-plans necessary-time proof, not a
+        // conclusion from an empty/limited research search.
+        val impossible=NativeHardBlockage34.prove(frame,q)
+        if(impossible!=null)return Result(D.Result(D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL,
+            impossible.reason),0)
         val evidence=E.preview(frame,q,review)
         if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status)
         val all=evidence.selected.accepted.map(::materialize)

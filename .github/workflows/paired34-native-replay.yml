@@ -28,3 +28,5 @@ jobs:
         with:
           name: native-replay-pilot
           path: paired-replay-evidence/
+
+# General independent hard-time and residual-gap proof, rerun actual pilot

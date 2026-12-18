@@ -4,6 +4,8 @@ import com.ateliertime.domain.*
 import atelier.research.nativebridge.NativeDecisionBridge33 as B
 import atelier.research.nativebridge.DecisionTree33 as D
 import atelier.research.nativebridge.NativeInitialApproval33 as I
+import atelier.research.nativebridge.NativeHardBlockage34 as H
+import atelier.research.nativebridge.NativeExactConsentProfiles33 as E
 import atelier.research.nativebridge.NativeExactProfileAuthorization33 as V
 import atelier.research.nativebridge.NativeSnapshotTransition as S
 import atelier.research.nativebridge.NativePreviewTransaction as T
@@ -42,7 +44,14 @@ internal fun makeRoute():ReplayRoute=object:ReplayRoute{
                 D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL->"PROVEN_BLOCKAGE"
                 else->"ENGINEERING_REVIEW"
             }
-            return AttemptResult(kind,decision.outcome.name+":"+decision.reason,terminal=true,options=options)
+            val proof=if(kind=="PROVEN_BLOCKAGE")H.prove(frame,q)else null
+            if(kind=="PROVEN_BLOCKAGE"){
+                check(proof!=null){"unbound blockage result"}
+                val prior=E.preview(frame,q,review)
+                check((listOf(prior.selected)+prior.alternate).all{it.all.isEmpty()}){"hard proof contradicted by exact native witness"}
+            }
+            val evidence=if(proof==null)options else listOf(obj("proof" to proof.reason,"available_ms" to proof.availableMs,"lower_bound_ms" to proof.minimumMs,"charges" to proof.charges.map{obj("id" to it.id,"ms" to it.millis,"rule" to it.rule)},"exact_gap_s" to proof.exactGapSeconds,"next_cycle_s" to proof.nextCycleSeconds))
+            return AttemptResult(kind,decision.outcome.name+":"+decision.reason,terminal=true,options=evidence)
         }
         val chosen=decision.options.single().payload.choice?:error("auto choice lacks native payload")
         check(chosen.required.risk.isEmpty()&&chosen.required.relations.isEmpty()&&!chosen.required.replay&&!chosen.required.reentry&&!chosen.historyReviewRequired)

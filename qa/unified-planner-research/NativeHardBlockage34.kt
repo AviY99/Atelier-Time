@@ -1,0 +1,96 @@
+package atelier.research.nativebridge
+
+import atelier.research.nativebridge.NativeBoundaryAdapter as A
+import atelier.research.nativebridge.NativePreviewTransaction as T
+import com.ateliertime.domain.*
+
+/** Constructive NON-feasibility certificates independent of finite search.
+ * No product rule is added: H04 fixed Summary, H06 full replay target,
+ * H07 genuine Special and fixed openings, H10 no terminal rest-only block,
+ * H14 active-final Resume unperformed suffix, Q2 no idle and 60s minimum
+ * planned work. A deliberately relaxed lower bound can only prove blockage
+ * when even the relaxation exceeds the actual available physical time.
+ * A null result is not evidence of feasibility or infeasibility. */
+object NativeHardBlockage34 {
+    data class Charge(val id:String,val millis:Long,val rule:String)
+    data class Proof(val reason:String,val availableMs:Long,val minimumMs:Long,
+        val charges:List<Charge>,val exactGapSeconds:Long?=null,val nextCycleSeconds:Long?=null) {
+        init{
+            if(exactGapSeconds==null)require(minimumMs>availableMs)
+            else require(nextCycleSeconds!=null&&exactGapSeconds>0&&exactGapSeconds<nextCycleSeconds)
+        }
+    }
+    private fun ms(d:Int)=d.toLong()*1000
+    private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
+    private fun ordinary(p:SchedulePhase)=p.kind==PhaseKind.SHORT_BREAK&&p.openingGroupId==null
+    /** Same eligible actual frame, not a caller-supplied approximate countdown. */
+    fun prove(frame:T.Frame,q:T.Request):Proof? {
+        if(q.targetId !in frame.eligible)return null
+        val s=frame.capture;val p=s.phases;val c=s.clock;val r=s.rules
+        if(p.isEmpty()||p.first().startSeconds!=0||p.zipWithNext().any{(a,b)->a.endSeconds!=b.startSeconds}||
+            p.map{it.id}.distinct().size!=p.size||p.any{it.durationSeconds<=0||it.kind==PhaseKind.POSE&&it.durationSeconds<60}||
+            p.filter{it.kind==PhaseKind.SUMMARY}.sumOf{it.durationSeconds}!=r.summarySeconds||
+            r.shortBreakSeconds<=0||c.nowMs<c.originalStartMs||c.nowMs>=c.physicalDeadlineMs||
+            !NativeIdentityPlan31.matches(s.identityLedger,p))return null
+        val current=p.indexOfFirst{c.cursorMs>=ms(it.startSeconds)&&c.cursorMs<ms(it.endSeconds)}
+        val target=p.indexOfFirst{it.id==q.targetId}
+        if(current<0||target<0)return null
+        val last=p.indexOfLast(::regular)
+        val t=p[target]
+        val eligible=when(q.action){
+            A.Action.NEXT->s.state!=A.State.STOPPED&&target==current+1&&t.kind!=PhaseKind.SUMMARY
+            A.Action.RESTART->s.state!=A.State.STOPPED&&target==current&&target<last&&t.kind in listOf(PhaseKind.POSE,PhaseKind.SHORT_BREAK)
+            A.Action.REPEAT_LAST->s.state!=A.State.STOPPED&&target<current&&target<last&&t.kind in listOf(PhaseKind.POSE,PhaseKind.SHORT_BREAK,PhaseKind.PREPARATION)
+            A.Action.RESUME->s.state!=A.State.RUNNING&&target==current
+        }
+        if(!eligible)return null
+        val remain=c.physicalDeadlineMs-c.nowMs
+        val spent=if(q.action==A.Action.RESUME)c.cursorMs-ms(t.startSeconds)else 0L
+        val targetMin=when{
+            q.action==A.Action.RESUME&&target==last&&regular(t)->maxOf(1L,60_000L-spent)
+            q.action==A.Action.RESUME->ms(t.durationSeconds)-spent
+            q.action==A.Action.NEXT&&regular(t)->60_000L
+            else->ms(t.durationSeconds)
+        }
+        if(targetMin<=0)return null
+        val charges=mutableListOf(Charge(t.id,targetMin,when(q.action){A.Action.RESUME->"REMAINING_PROTECTED_TARGET_OR_H14_MINIMUM";A.Action.NEXT->"NEXT_TARGET_MINIMUM";else->"FULL_REPLAY_TARGET"}))
+        val fixedPoseAfter=mutableListOf<Int>()
+        // Ignore optional regular and ordinary rest blocks, including the
+        // interrupted regular reentry, unless independently protected by
+        // opening/preparation or a genuine Special. This relaxes Q2/B.
+        for(i in target+1 until p.size){
+            val v=p[i]
+            val rule=when{
+                v.kind==PhaseKind.SUMMARY->"FIXED_SUMMARY"
+                v.kind==PhaseKind.SPECIAL_BREAK&&r.specialBreakSeconds>r.shortBreakSeconds->"GENUINE_SPECIAL"
+                v.kind==PhaseKind.PREPARATION||v.openingGroupId!=null||v.poseSource==PoseSource.OPENING->"FIXED_OPENING_PREPARATION"
+                else->null
+            }
+            if(rule!=null){charges+=Charge(v.id,ms(v.durationSeconds),rule);if(v.kind==PhaseKind.POSE)fixedPoseAfter+=i}
+        }
+        // A protected rest cannot be the final work-period block before
+        // Summary. If no fixed future pose was already charged, the least
+        // possible next work is 60s. Ignore other required rests: still a
+        // lower bound over every legal action plan, not just this layout.
+        if(t.kind in listOf(PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK)&&fixedPoseAfter.isEmpty())
+            charges+=Charge("required-work-after-target-rest",60_000L,"NO_TERMINAL_REST_ONLY")
+        val minimum=charges.sumOf{it.millis}
+        if(minimum>remain)return Proof("FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING",remain,minimum,charges.toList())
+        // Exact integer-second gap certificate. Only homogeneous suffixes
+        // after a FULL regular replay are covered. All future work is
+        // optional in this relaxation; if there is any, it requires at least
+        // one ordinary break and one 60s session. No transfer to Summary,
+        // idle, or extension/shortening of the replay target is authorized.
+        if(q.action !in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)||!regular(t)||
+            p.drop(target+1).any{!regular(it)&&!ordinary(it)&&it.kind!=PhaseKind.SUMMARY})return null
+        if(p.drop(target+1).any{it.openingGroupId!=null||it.poseSource==PoseSource.OPENING})return null
+        val b=A.prepare(s,q.action,q.targetId).boundary?:return null
+        val exactLeft=b.totalSeconds-t.startSeconds.toLong()-t.durationSeconds-r.summarySeconds
+        val nextCycle=r.shortBreakSeconds.toLong()+60L
+        // 0 is potentially feasible; positive gap less than a complete
+        // cycle is impossible independent of number and ending mode.
+        if(exactLeft in 1L until nextCycle)
+            return Proof("FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE",remain,minimum,charges.toList(),exactLeft,nextCycle)
+        return null
+    }
+}
