@@ -24,9 +24,9 @@ object NativeInitialFinish32 {
         source=when(p.poseSource){PoseSource.OPENING->C.Source.OPENING;PoseSource.REGULAR->C.Source.REGULAR;else->C.Source.NONE},
         genuine=p.kind==PhaseKind.SPECIAL_BREAK&&r.specialBreakSeconds>r.shortBreakSeconds,modeAdjustable=false)
     fun preview(session:ApprovedSession,q:Request):Preview=previewInternal(session,q,null)
-    internal fun scopedPreview(session:ApprovedSession,q:Request,scope:atelier.research.unified.ExactExposure33,topologyWinners:Boolean=false):Preview=
-        previewInternal(session,q,scope,topologyWinners)
-    private fun previewInternal(session:ApprovedSession,q:Request,scope:atelier.research.unified.ExactExposure33?,topologyWinners:Boolean=false):Preview {
+    internal fun scopedPreview(session:ApprovedSession,q:Request,scope:atelier.research.unified.ExactExposure33,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview=
+        previewInternal(session,q,scope,topologyWinners,profileWinners)
+    private fun previewInternal(session:ApprovedSession,q:Request,scope:atelier.research.unified.ExactExposure33?,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview {
         val r=session.rules;val before=freeze(session.phases);val signature=PresetCatalog.signature(session)
         fun result(status:String,seconds:Int?=null,correction:Int?=null,points:List<Point> = emptyList(),nodes:Long=0)=
             Preview(status,q,seconds,correction,signature,freeze(points),nodes)
@@ -110,7 +110,7 @@ object NativeInitialFinish32 {
         val denominator=if(mode==U.Mode.CUSTOM)numerator+before[pair[1]].durationSeconds else 2
         val solved=U.solve(U.Context(sec,r.poseSeconds.toLong(),mode,numerator,denominator,
             grossTotal=sec-r.summarySeconds,totalOrdinals=specials.size,runtime=true,policy=q.policy,
-            budget=q.budget-domain.steps),layouts,old,q.risk,q.structure,risk,relations,exactScope=scope,topologyWinners=topologyWinners)
+            budget=q.budget-domain.steps),layouts,old,q.risk,q.structure,risk,relations,exactScope=scope,topologyWinners=topologyWinners,profileWinners=profileWinners)
         if(solved.status!="COMPLETE")return result(solved.status,total,correction,nodes=domain.steps+solved.nodes)
         val oldById=before.associateBy{it.id}
         val points=solved.points.mapNotNull{v->v.plan?.let{plan->

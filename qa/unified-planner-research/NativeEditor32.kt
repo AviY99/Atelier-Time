@@ -88,9 +88,9 @@ object NativeEditor32 {
     fun preview(input:SessionRules,q:Request):Preview = previewInternal(input,q,false,false)
     // Research adapter entry after Stage33 owner approval. The only caller
     // authorizing exact Summary is the validated D142 Apply transaction.
-    internal fun precisePreview(input:SessionRules,q:Request,exactSummary:Boolean=false,scope:atelier.research.unified.ExactExposure33?=null,topologyWinners:Boolean=false):Preview =
-        previewInternal(input,q,true,exactSummary,scope,topologyWinners)
-    private fun previewInternal(input:SessionRules,q:Request,preciseEven:Boolean,exactSummary:Boolean,scope:atelier.research.unified.ExactExposure33?=null,topologyWinners:Boolean=false):Preview {
+    internal fun precisePreview(input:SessionRules,q:Request,exactSummary:Boolean=false,scope:atelier.research.unified.ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview =
+        previewInternal(input,q,true,exactSummary,scope,topologyWinners,profileWinners)
+    private fun previewInternal(input:SessionRules,q:Request,preciseEven:Boolean,exactSummary:Boolean,scope:atelier.research.unified.ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview {
         val r=freeze(input);val issues=inputIssuesInternal(r,q,exactSummary)
         if(issues.isNotEmpty())return Preview("DRAFT_REVIEW",r,q,emptyList(),issues)
         if(r.tailPoseExtensionSeconds>0)return Preview("D142_EXPLICIT_RESOLUTION_REQUIRED",r,q,emptyList())
@@ -151,7 +151,7 @@ object NativeEditor32 {
         val solved=U.solve(U.Context(r.totalSeconds.toLong(),r.poseSeconds.toLong(),q.mode,
             grossTotal=r.workSeconds.toLong(),totalOrdinals=r.specialBreakCount,runtime=false,policy=q.policy,
             budget=q.budget-blocks-domain.steps,editorMinuteGrid=!(preciseEven&&q.mode==U.Mode.EVEN),editorCustomFirst=q.customFirstSeconds?.toLong()),
-            layouts,emptyList(),q.risk,q.structure,exactScope=scope,topologyWinners=topologyWinners)
+            layouts,emptyList(),q.risk,q.structure,exactScope=scope,topologyWinners=topologyWinners,profileWinners=profileWinners)
         if(solved.status!="COMPLETE")return Preview(solved.status,r,q,emptyList(),nominalGap=gap,nominalCompared=comparator!=null,nodes=blocks+domain.steps+solved.nodes)
         val byId=h.phases.associateBy{it.id}
         val points=solved.points.mapNotNull{v->v.plan?.let{plan->

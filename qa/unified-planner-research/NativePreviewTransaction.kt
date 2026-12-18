@@ -70,9 +70,9 @@ object NativePreviewTransaction {
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         preferred:Choice):Preview=calculate(frame,request,review,null,scope,preferred)
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
-        topologyWinners:Boolean):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners)
+        topologyWinners:Boolean,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
@@ -91,7 +91,7 @@ object NativePreviewTransaction {
             else->null
         }
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners)
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners)
         // Do not present a truncated search as a complete choice set.
         if(r.status!="COMPLETE")return Preview(r.status,emptyList())
         return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->

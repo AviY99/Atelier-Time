@@ -69,7 +69,7 @@ object UnifiedSearch {
     }
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
-        exactScope:ExactExposure33?=null,topologyWinners:Boolean=false):Result {
+        exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Result {
         // Scope-constrained search is a fresh exact reference, not a relaxed
         // clock proof or a new risk/structure tier.
         require(exactScope==null||clockAudit==null)
@@ -77,24 +77,38 @@ object UnifiedSearch {
         // placement among equal counts. Existing stabilization remains a
         // separate per-stratum search, not a per-topology reinterpretation.
         require(!topologyWinners||clockAudit==null&&exactScope?.modeDeviation==false&&c.policy==Policy.MODE&&!c.stabilizeSingle)
+        require(!profileWinners||topologyWinners)
         require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
         require(!c.editorMinuteGrid||!c.runtime&&clockAudit==null&&!c.stabilizeSingle)
         require(c.editorCustomFirst==null||c.editorMinuteGrid&&c.mode==Mode.CUSTOM&&c.editorCustomFirst>=60&&c.editorCustomFirst%60==0L)
         require(c.seconds>=0&&c.nominal>=60&&c.den>0&&c.num in 1 until c.den&&c.grossTotal>0&&c.scoreScale>0&&(c.scoreScale!=1L||c.netBefore>=0&&c.grossBefore>=0)&&c.totalOrdinals>=0&&c.budget>0&&c.band in 0..100)
         require(domain.map{it.key}.distinct().size==domain.size)
         val oldRisk=C.exposure(before);val oldRelations=C.relations(before,c.nominal)
-        val groups=linkedMapOf<Pair<Stratum,String?>,MutableList<Topology>>()
+        // A general structural comparison must not lose a valid exact
+        // duration profile solely because another profile of the same count
+        // won the former mode/tail score. Keep the original topology key
+        // for native materialization and the full canonical mode check.
+        val groups=linkedMapOf<Triple<Stratum,String?,List<B>?>,MutableList<Topology>>()
         for(t in domain){
             require(t.phases.map{it.id}.distinct().size==t.phases.size)
             require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.adjustable()||it.lo==it.hi)})
             val ord=t.phases.mapNotNull{it.ordinal};require(ord.zipWithNext().all{(a,d)->a<d}&&ord.all{it in 1..c.totalOrdinals}&&t.phases.all{it.ordinal==null||it.kind==C.Kind.SPECIAL_BREAK})
             val w=b(c.seconds)-sum(t.phases.filter{!it.pose()}.map{it.lo})
-            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.adjustable()},w.toLong()) to if(topologyWinners)t.key else null){mutableListOf()}.add(t)
+            if(w.signum()>=0){
+                val n=t.phases.count{it.adjustable()};val stratum=Stratum(n,w.toLong())
+                if(profileWinners){
+                    val rw=w-sum(t.phases.filter{it.pose()&&!it.adjustable()}.map{it.lo})
+                    if(rw.signum()>=0)for(targets in profiles(c,n,rw.toLong()).map{it.targets}.distinct()){
+                        if(targets.all{it>=b(60)&&it<=b(c.seconds)})
+                            groups.getOrPut(Triple(stratum,t.key,targets)){mutableListOf()}.add(t)
+                    }
+                }else groups.getOrPut(Triple(stratum,if(topologyWinners)t.key else null,null)){mutableListOf()}.add(t)
+            }
         }
         var nodes=0L;var limited=false
         fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
         val points=mutableListOf<Point>()
-        for((key,topologies) in groups.entries.sortedWith(compareBy({it.key.first.count},{it.key.first.work},{it.key.second}))) {
+        for((key,topologies) in groups.entries.sortedWith(compareBy({it.key.first.count},{it.key.first.work},{it.key.second},{it.key.third?.joinToString(",")}))) {
             val stratum=key.first
             if(clockAudit!=null&&stratum!=clockAudit.selected)continue
             val scale=b(c.scoreScale);val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
@@ -307,6 +321,7 @@ object UnifiedSearch {
                         if(scopeLo.indices.any{scopeLo[it]>scopeHi[it]})continue
                     }
                     for(profile in modeProfiles){
+                        if(key.third!=null&&profile.targets!=key.third)continue
                         val low=scopeLo.toMutableList();val high=scopeHi.toMutableList()
                         if(exactScope?.modeDeviation==false){
                             if(profile.targets.any{it<b(60)||it>b(c.seconds)})continue
