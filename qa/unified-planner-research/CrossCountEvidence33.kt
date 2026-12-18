@@ -44,7 +44,7 @@ object CrossCountEvidence33 {
         val restSeconds:Long,val shortRestSeconds:Long,val specialRestSeconds:Long,
         val nominalCount:Int,val ordinarySlots:Int,val introducedRegular:Set<String>,val removedRegular:Set<String>,
         val score:U.Score,val balance:Balance,val runtime:Boolean,val exposure:Exposure,
-        val perOrdinal:Map<Int,Balance>,val automatic:Boolean)
+        val perOrdinal:Map<Int,Balance>,val automatic:Boolean,val coordinates:Coordinates)
     enum class Direction { A_LOWER, B_LOWER, EQUAL }
     data class Difference(val countA:Int,val countB:Int,val workDeltaB:Long,val restDeltaB:Long,
         val identicalExposure:Boolean,val directions:Map<String,Direction>,val axisResult:String)
@@ -83,7 +83,7 @@ object CrossCountEvidence33 {
             if(before.isEmpty())emptySet()else now-old,old-now,score,Balance(n,g,j),c.runtime,
             Exposure(report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),
                 report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),replay,reentry,score.loss.signum()!=0),
-            individual.toMap(),automatic)
+            individual.toMap(),automatic,c)
     }
     fun editor(p:NativeEditor32.Preview):List<Vector>{
         if(p.status!="READY")return emptyList()
@@ -116,6 +116,22 @@ object CrossCountEvidence33 {
             s.clock.physicalDeadlineMs-s.clock.originalStartMs-r.summarySeconds*1000L,genuine.size,scored,true)
         check(coordinates.netOffset+p.stratum.work*1000L==p.observedWorkMs+p.futureWorkMs)
         return vector(Input.Runtime(choice.frame,choice.request.action,choice.request.targetId,choice.request.mode,choice.request.num,choice.request.den),p.stratum,p.phases,p.score,p.report,r.poseSeconds,coordinates,s.phases,p.replayExcess,p.reentryRisk?.excess,automatic=r.placement.automatic)
+    }
+    /** Coordinate-only evaluation of a raw joint-solver witness before
+     * native metadata projection. Same exact capture and Special ordinals;
+     * caller must still enforce native approval/history scope and materialize
+     * a selected reference through the normal adapter. */
+    internal fun rawReference(nominal:Vector,plan:U.Plan,nominalSeconds:Int):Vector{
+        var cursor=0
+        val phases=plan.phases.map{p->
+            val end=Math.addExact(cursor,p.seconds.toInt())
+            SchedulePhase(p.id,PhaseKind.valueOf(p.kind.name),cursor,end,poseSource=when(p.source){
+                C.Source.REGULAR->PoseSource.REGULAR;C.Source.OPENING->PoseSource.OPENING;else->null
+            }).also{cursor=end}
+        }
+        return vector(nominal.input,U.Stratum(0,plan.phases.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}),
+            phases,plan.score,plan.report,nominalSeconds,nominal.coordinates,replay=nominal.exposure.replayExcess,
+            reentry=nominal.exposure.reentryExcess,automatic=nominal.automatic)
     }
     private fun direction(cmp:Int)=when{cmp<0->Direction.A_LOWER;cmp>0->Direction.B_LOWER;else->Direction.EQUAL}
     /** Caller compares only points from one exact planning input, action/mode
