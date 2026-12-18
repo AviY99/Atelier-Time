@@ -3,12 +3,12 @@ import collections,gzip,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 mode=sys.argv[2]
 variants=("D168","D169","UNIFIED")
-expected=96 if mode=="pilot" else 1000 if mode.startswith("shard-") else 4000
+expected=None if mode=="targeted" else 96 if mode=="pilot" else 1000 if mode.startswith("shard-") else 4000
 allruns={}
 for v in variants:
     with gzip.open(root/f"{v}-runs.jsonl.gz","rt") as f:
         rows=[json.loads(l) for l in f]
-    assert len(rows)==expected and len({r["script"] for r in rows})==expected
+    assert (expected is None or len(rows)==expected) and len({r["script"] for r in rows})==len(rows)
     assert all(r["variant"]==v for r in rows)
     allruns[v]={r["script"]:r for r in rows}
     outcomes=collections.Counter(r["outcome"] for r in rows)

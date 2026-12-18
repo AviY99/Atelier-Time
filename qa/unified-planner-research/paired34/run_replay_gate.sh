@@ -23,7 +23,7 @@ for version in D168 D169; do
     printf '%s %s %s\n' "$version" "$actual" "$rel" >> "$OUT/source-manifest.txt"
   done < <(find "$dir" -type f -print0)
   mapfile -t native < <(find "$dir/$NATIVE" -name '*.kt' | sort)
-  kotlinc -J-Xmx2g -jvm-target 17 -include-runtime -d "$WORK/$version.jar" "${native[@]}" "$dir/$EDITOR" "$WORK/HistoricalInputs34.kt" "$P/NativeReplay34.kt" "$P/FrozenReplayRoute34.kt"
+  kotlinc -J-Xmx2g -jvm-target 17 -include-runtime -d "$WORK/$version.jar" "${native[@]}" "$dir/$EDITOR" "$WORK/HistoricalInputs34.kt" "$P/NativeReplay34.kt" "$P/TargetedInputs34.kt" "$P/FrozenReplayRoute34.kt"
   java -Xmx768m -cp "$WORK/$version.jar" atelier.research.paired34.HistoricalInputs34Kt "$WORK/$version-input.jsonl"
   test "$(sha256sum "$WORK/$version-input.jsonl" | cut -d' ' -f1)" = 6a7cb670c3e16793075ae543c9e70f579b51f11016dd3d50f3cd433bb1a673d2
   java -Xmx768m -cp "$WORK/$version.jar" atelier.research.paired34.NativeReplay34Kt "$version" "$OUT" "$MODE"
@@ -45,7 +45,7 @@ for p in (w/'frozen').glob('*.kt'):
 PY
 python3 "$R/build_timer_owner31d.py" "$WORK/normalized" "$WORK/owner"
 mapfile -t sources < <(find "$R" -maxdepth 1 -name '*.kt' ! -name 'Verify*.kt' -print | sort)
-kotlinc -J-Xmx2g -jvm-target 17 "$WORK"/owner/*.kt "${sources[@]}" "$WORK/D168/$EDITOR" "$WORK/HistoricalInputs34.kt" "$P/NativeReplay34.kt" "$P/UnifiedReplayRoute34.kt" -include-runtime -d "$WORK/UNIFIED.jar"
+kotlinc -J-Xmx2g -jvm-target 17 "$WORK"/owner/*.kt "${sources[@]}" "$WORK/D168/$EDITOR" "$WORK/HistoricalInputs34.kt" "$P/NativeReplay34.kt" "$P/TargetedInputs34.kt" "$P/UnifiedReplayRoute34.kt" -include-runtime -d "$WORK/UNIFIED.jar"
 java -Xmx768m -cp "$WORK/UNIFIED.jar" atelier.research.paired34.HistoricalInputs34Kt "$WORK/UNIFIED-input.jsonl"
 test "$(sha256sum "$WORK/UNIFIED-input.jsonl" | cut -d' ' -f1)" = 6a7cb670c3e16793075ae543c9e70f579b51f11016dd3d50f3cd433bb1a673d2
 java -Xmx768m -cp "$WORK/UNIFIED.jar" atelier.research.paired34.NativeReplay34Kt UNIFIED "$OUT" "$MODE"

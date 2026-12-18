@@ -19,21 +19,22 @@ internal interface ReplayRoute {
     fun start(timer:MonotonicSessionTimer,session:ApprovedSession)
     fun attempt(timer:MonotonicSessionTimer,op:Opportunity,target:SchedulePhase?):AttemptResult
 }
-private fun fixture(ex:String):ApprovedSession {
+private class FixtureUnavailable(message:String):IllegalStateException(message)
+private fun fixture(ex:String,specials:Int=1,manual:Boolean=false):ApprovedSession {
     val short=ex in listOf("C","D")
     val editor=if(short) EditorInput(name="Short Class "+ex,totalMinutes="90",summaryMinutes="10",poseMinutes="14",normalBreakMinutes="5",
-        specialBreakMinutes="10",specialCount="1",opening=if(ex=="D") listOf(OpeningDraft(1,"4","1","5")) else emptyList(),
-        cycleStart=CycleStart.BREAK_FIRST,automaticPlacement=true,manualOrdinals="3")
+        specialBreakMinutes="10",specialCount=specials.toString(),opening=if(ex=="D") listOf(OpeningDraft(1,"4","1","5")) else emptyList(),
+        cycleStart=CycleStart.BREAK_FIRST,automaticPlacement=!manual,manualOrdinals="3")
     else EditorInput(name=if(ex=="A") "Drawing QA" else "Sculpture QA",totalMinutes="180",summaryMinutes="15",poseMinutes="25",normalBreakMinutes="5",
-        specialBreakMinutes="15",specialCount="1",opening=if(ex=="A") listOf(OpeningDraft(1,"4","1","0"),OpeningDraft(2,"4","4","5")) else emptyList(),
-        cycleStart=if(ex=="A") CycleStart.BREAK_FIRST else CycleStart.POSE_FIRST,automaticPlacement=true,manualOrdinals="3")
+        specialBreakMinutes="15",specialCount=specials.toString(),opening=if(ex=="A") listOf(OpeningDraft(1,"4","1","0"),OpeningDraft(2,"4","4","5")) else emptyList(),
+        cycleStart=if(ex=="A") CycleStart.BREAK_FIRST else CycleStart.POSE_FIRST,automaticPlacement=!manual,manualOrdinals="3")
     val engine=ScheduleEngine()
     val candidate=engine.generate(editor.toRules(),FinalPoseChoice.even())
-    check(candidate.canApprove){"historical fixture invalid: "+candidate.issues}
+    if(!candidate.canApprove)throw FixtureUnavailable("native fixture not approvable: "+candidate.issues)
     val s=engine.approve(candidate,acknowledgeWarnings=true)
     val pair=s.phases.filter{it.kind==PhaseKind.POSE&&it.poseSource==PoseSource.REGULAR}.takeLast(2).map{it.durationSeconds}
-    check(pair==when(ex){"A"->listOf(1020,1020);"B"->listOf(900,900);"C"->listOf(780,840);else->listOf(660,690)}){"historical fixture pair "+ex+" "+pair}
-    if(short)check(s.phases.single{it.kind==PhaseKind.SPECIAL_BREAK}.startSeconds==if(ex=="C")2280 else 2550)
+    if(specials==1&&!manual)check(pair==when(ex){"A"->listOf(1020,1020);"B"->listOf(900,900);"C"->listOf(780,840);else->listOf(660,690)}){"historical fixture pair "+ex+" "+pair}
+    if(short&&specials==1&&!manual)check(s.phases.single{it.kind==PhaseKind.SPECIAL_BREAK}.startSeconds==if(ex=="C")2280 else 2550)
     return s
 }
 private fun phase(p:SchedulePhase?)=p?.let{obj("id" to it.id,"kind" to it.kind.name,"start" to it.startSeconds,"end" to it.endSeconds,"duration" to it.durationSeconds,"source" to it.poseSource?.name,"group" to it.openingGroupId,"ordinal" to it.breakOrdinal,"number" to it.poseNumber)}
@@ -73,6 +74,14 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
     private var terminal:String?=null
     private var terminalReason:String?=null
     private var fault:String?=null
+    private var lastEntered:String?=null
+    private val seenSpecial=mutableSetOf<String>()
+    private fun entered(){
+        val p=timer.view().phase
+        if(p!=null&&p.id!=lastEntered&&p.kind==PhaseKind.SPECIAL_BREAK)ck(seenSpecial.add(p.id),"special_reentered")
+        lastEntered=p?.id
+        ck(seenSpecial.size<=session.rules.specialBreakCount,"too_many_special_entries")
+    }
     private var recoveries=0
     private data class Queued(val serial:Int,val op:Opportunity)
     private val queue=PriorityQueue<Queued>(compareBy<Queued>{it.op.at}.thenBy{it.serial})
@@ -93,6 +102,9 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
         if(c.snap!=null)ck(c.snap.physicalDeadlineMs==end,"physical_deadline")
         if(c.view.status==TimerStatus.RUNNING)ck(abs(p.last().endSeconds*1000L-c.cursor-(end-now))<1000L,"physical_budget")
         ck(PresetCatalog.signature(session)==signature&&session.phases==saved,"saved_session_changed")
+        if(script.manual)ck(p.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id}==saved.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.id},"manual_special_moved")
+        val i=p.indexOfFirst{it.id==c.view.phase?.id}
+        if(i>=0)ck(p.drop(i+1).none{it.kind==PhaseKind.SPECIAL_BREAK&&it.id in seenSpecial},"consumed_special_returned")
     }
     private fun advance(at:Long){
         val to=minOf(at,end)
@@ -112,7 +124,7 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
             val tick=timer.update()
             ck(timer.activePhasesSnapshot()==old,"natural_tick_replanned")
             if(tick.view.phase?.id!=oldPhase?.id||tick.view.status==TimerStatus.FINISHED){
-                boundaries++;emit("boundary",obj("from" to phase(oldPhase),"to" to phase(tick.view.phase),"cue" to tick.cue?.name))
+                entered();boundaries++;emit("boundary",obj("from" to phase(oldPhase),"to" to phase(tick.view.phase),"cue" to tick.cue?.name))
             }
             if(tick.view.status==TimerStatus.FINISHED)ck(abs(end-now)<1000,"early_finish")
             else if(now==end)timer.finishAtDeadline()
@@ -140,7 +152,7 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
                 if(op.action!="NEXT")ck(a.view.phase?.durationSeconds==target.durationSeconds,"full_attempt_changed")
             }
             if(op.action=="RESUME"){val done=b.phases.takeWhile{it.endSeconds*1000L<=b.cursor};ck(a.phases.take(done.size)==done,"resume_completed_prefix")}
-            invariants(a)
+            entered();invariants(a)
         }else ck(b.snap==a.snap&&b.view==a.view&&b.timeline==a.timeline&&b.phases==a.phases,"noncommit_mutated")
         emit("action",obj("input" to op.data(),"target" to phase(target),"status" to r.status,"reason" to r.reason,"warning" to r.warning,"options" to r.options,
             "before" to b.data(),"after" to a.data()))
@@ -159,7 +171,7 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
     fun run(){
         try{
             route.start(timer,session)
-            invariants(capture());emit("initial",obj("signature" to signature,"approved" to saved.map(::phase),"state" to capture().data()))
+            entered();invariants(capture());emit("initial",obj("signature" to signature,"approved" to saved.map(::phase),"state" to capture().data()))
             script.opportunities.forEach{queue.add(Queued(serial++,it))}
             while(queue.isNotEmpty()&&terminal==null){
                 val op=queue.remove().op
@@ -181,6 +193,7 @@ fun main(args:Array<String>){
     require(args.size==3){"variant output pilot|full|shard-0..3"}
     val variant=args[0];val out=File(args[1]);out.mkdirs()
     val indices=when{
+        args[2]=="targeted"->emptyList()
         args[2]=="pilot"->(0..7).toList()+(600..607).toList()+(900..907).toList()
         args[2]=="full"->(0 until 1000).toList()
         args[2].startsWith("shard-")->{val n=args[2].removePrefix("shard-").toInt();require(n in 0..3);(n*250 until (n+1)*250).toList()}
@@ -191,9 +204,17 @@ fun main(args:Array<String>){
     writer(variant+"-events.jsonl.gz").use{events->writer(variant+"-runs.jsonl.gz").use{runs->
         for(ex in listOf("A","B","C","D")){
             val session=fixture(ex)
-            for(i in indices){
-                val s=if(ex in listOf("A","B"))randomScriptLong(ex,i)else randomScriptShort(ex,i)
-                Runner(variant,s,session,makeRoute(),events,runs).run();count++
+            val scripts=if(args[2]=="targeted"){
+                if(ex in listOf("A","B"))targetedLong(ex,session)else targetedShort(ex,session)
+            }else indices.map{i->if(ex in listOf("A","B"))randomScriptLong(ex,i)else randomScriptShort(ex,i)}
+            for(s in scripts){
+                val approved=if(s.specials==1&&!s.manual)session else try{fixture(ex,s.specials,s.manual)}catch(e:Exception){
+                    runs.record(obj("variant" to variant,"script" to s.id,"example" to s.example,"profile" to s.profile,"seed" to s.seed,
+                        "outcome" to if(e is FixtureUnavailable)"FIXTURE_NOT_EXECUTED" else "HARNESS_FAULT","reason" to e.message,"last_ms" to 0,"boundaries" to 0,"action_counts" to emptyMap<String,Int>(),
+                        "recoveries" to 0,"violations" to emptyList<String>(),"fault" to if(e is FixtureUnavailable)null else e.stackTraceToString(),"final" to null,"remaining_queued" to s.opportunities.size,"input" to s.opportunities.map{it.data()}))
+                    count++;continue
+                }
+                Runner(variant,s,approved,makeRoute(),events,runs).run();count++
             }
             events.flush();runs.flush();println("native_replay_progress "+variant+" "+ex+" runs="+count)
         }
