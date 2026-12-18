@@ -96,3 +96,5 @@ Source bbdd58d9f9603e8045b26df61ce001f3a76f14d8; run 50318926206 job 15521627835
 
 ## Native decision bridge and combined gate pending
 Connect complete exact profile evidence to approved nominal nomination and same-exposure placement proofs, with explicit unresolved general comparison, exact reference timeline matching, no automatic risk/history/mode exception or incomplete-domain product blockage. Proposed ratio key NOT called. Editor, initial finish and native runtime previews; D169/BAND remain separate. Focused and full integrated regression pending on same revision, no Stable/DEV changes.
+
+Focused first gate compiled but verified missing approved comparison on full exact Editor domain rather than former nominal topology winner. Preserve failed fixture and log; verify genuine owner-rule state, proposed comparator separately, unambiguous exact nominal fixture; require exact receipt coverage for exception candidate. Corrected gate pending. No rule activated.

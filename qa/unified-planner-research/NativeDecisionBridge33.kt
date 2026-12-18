@@ -19,7 +19,16 @@ object NativeDecisionBridge33 {
     data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList())
     private fun scope()=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
     private fun known(s:String)=s=="READY"||s=="NO_WITNESS_IN_DOMAIN"
-    private fun accepted(v:E.Candidate)=v.choice.let{N.Candidate(X.runtime(it),it.point.phases,it)}
+    private fun materialize(v:E.Candidate)=v.choice.let{N.Candidate(X.runtime(it),it.point.phases,it)}
+    // A retained unverified warning is not implicitly covered by a
+    // receipt for a different warning. Keep it an engineering validation
+    // state unless the exact requirements can actually authorize it.
+    private fun consentReceiptEstablished(v:E.Candidate):Boolean {
+        val e=v.scope.exposure;val r=v.scope.required
+        return e.unverified.isEmpty()&&e.increased.all{r.risk[it.id]==it.after}&&
+            e.relations.all{it.relation in r.relations}&&(e.replayExcess==0L||r.replay)&&
+            ((e.reentryExcess?:0L)==0L||r.reentry)
+    }
     private fun incomplete(reason:String, count:Int=0)=Result(D.Result(D.Outcome.ENGINEERING_PROOF_REQUIRED,reason),count)
     private fun noPref()=D.PreferenceProof(D.Preference.PROOF_INCOMPLETE,emptySet())
     private fun noPlace()=D.PlacementProof(D.Placement.PROOF_INCOMPLETE)
@@ -97,11 +106,14 @@ object NativeDecisionBridge33 {
         if(q.policy!=U.Policy.MODE||q.stabilize)return incomplete("SEPARATE_EXISTING_STABILIZATION")
         val evidence=E.preview(frame,q,review)
         if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status)
-        val all=evidence.selected.accepted.map(::accepted)
+        val all=evidence.selected.accepted.map(::materialize)
         val trueEnding=all.any{it.vector.score.single==0}
         val needsException=!trueEnding&&
             (evidence.selected.all.size>all.size||evidence.alternate.any{it.all.isNotEmpty()})
-        val warnings=(evidence.selected.all.filter{it !in evidence.selected.accepted}+evidence.alternate.flatMap{it.all}).map(::accepted)
+        val warningEvidence=evidence.selected.all.filter{it !in evidence.selected.accepted}+evidence.alternate.flatMap{it.all}
+        val warnings=warningEvidence.map(::materialize)
+        if(needsException&&warningEvidence.any{!consentReceiptEstablished(it)})
+            return incomplete("EXACT_EXCEPTION_RECEIPT_NOT_ESTABLISHED",all.size+warnings.size)
         // Any missing topology proof in the relevant candidate set is not
         // a hard-invalid option and cannot be silently discarded.
         if((all+(if(needsException)warnings else emptyList())).any{it.choice?.point?.topologyEvidence?.complete!=true})

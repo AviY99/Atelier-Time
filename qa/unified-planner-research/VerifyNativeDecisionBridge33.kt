@@ -25,8 +25,14 @@ fun main(){
     }
     val owner=SessionRules("tree","tree",28*60,60,poseSeconds=600,shortBreakSeconds=120,specialBreakSeconds=300,specialBreakCount=1)
     val ed=B.editor(owner,NativeEditor32.Request());verify(ed)
-    ck(ed.decision!!.outcome==D.Outcome.AUTO_PROPOSAL,"owner Editor "+ed.decision)
-    ck(ed.decision!!.options.single().payload.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(600,300,300))
+    // The expanded domain reveals the missing general structural rule even
+    // in this example. Do not pass off the former topology winner as proof.
+    ck(ed.decision!!.outcome==D.Outcome.OWNER_GENERAL_RULE_REQUIRED,"owner Editor "+ed.decision)
+    val proposed=NativeRatioPolicy33.editor(owner,NativeEditor32.Request())
+    ck(proposed.status=="PROPOSED_KEEP")
+    ck(proposed.nomination!!.chosen!!.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(600,300,300))
+    val exact=B.editor(owner.copy(totalSeconds=23*60,specialBreakCount=0),NativeEditor32.Request());verify(exact)
+    ck(exact.decision!!.outcome==D.Outcome.AUTO_PROPOSAL,"unambiguous exact Editor "+exact.decision)
     val engine=ScheduleEngine()
     val rules=owner.copy(poseSeconds=360,shortBreakSeconds=60,specialBreakSeconds=180)
     for(startMode in CycleStart.entries){
