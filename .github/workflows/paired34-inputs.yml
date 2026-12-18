@@ -1,0 +1,29 @@
+name: Historical paired input reconstruction
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/paired34-inputs.yml'
+permissions:
+  contents: read
+jobs:
+  historical-inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout research and exact historical scripts
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 4493165746058181a3eb0a284c3237c02a37ca1a e5ec06a7a7ecfaf471f96ff85dedc49dc688a0fb
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Reconstruct and verify 4000 historical input scripts
+        run: bash qa/unified-planner-research/paired34/run_input_gate.sh
+      - name: Preserve full historical input manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: historical-paired-input-manifest
+          path: paired-input-evidence/
