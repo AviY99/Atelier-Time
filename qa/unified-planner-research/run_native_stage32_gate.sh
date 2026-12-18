@@ -47,6 +47,9 @@ echo "EDITOR_MINUTE_GRID_GATE_OK"
 kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyNativeEditor32.kt" -d "$WORK/nativeeditor32.jar"
 java -Xmx768m -cp "$WORK/nativeeditor32.jar:$WORK/timer31.jar" atelier.research.nativebridge.VerifyNativeEditor32Kt
 echo "NATIVE_EDITOR_GATE_OK"
+kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyNativeInitialFinish32.kt" -d "$WORK/initialfinish32.jar"
+java -Xmx768m -cp "$WORK/initialfinish32.jar:$WORK/timer31.jar" atelier.research.nativebridge.VerifyNativeInitialFinish32Kt
+echo "INITIAL_FINISH_GATE_OK"
 # Existing regressions from the exact previously verified Stage30 archive.
 git show refs/remotes/origin/qa-research-archives:archives/Atelier-Time-Research-Archives-Stages05-30.zip > "$WORK/archives.zip"
 python3 - "$WORK" <<'PY'
