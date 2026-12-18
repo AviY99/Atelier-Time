@@ -8,6 +8,16 @@
         check(status == TimerStatus.READY)
         researchIdentityState = atelier.research.nativebridge.NativeIdentityOwner31.pending()
     }
+    /** Exact saved initial approval, under the same owner monitor as start.
+     * Normal legacy starts remain unchanged and do not invent scope. */
+    @Synchronized internal fun researchStartApproved(receipt:atelier.research.nativebridge.NativeInitialApproval33.Receipt):TimerView? {
+        if(status!=TimerStatus.READY)return null
+        val initial=atelier.research.nativebridge.NativeInitialApproval33.scope(session,receipt)?:return null
+        val view=start()
+        researchScope=atelier.research.nativebridge.NativeOwnerLifecycle.retain(session.rules,session.phases,activePhases,initial)
+        researchRevision=atelier.research.nativebridge.NativeOwnerLifecycle.nextRevision()
+        return view
+    }
     @Synchronized internal fun researchIdentitySnapshot() = researchIdentityState
     private fun researchIdentityHistory(snapshot:ClassTimerSnapshot) =
         snapshot.observedFragments.mapNotNull{ f -> f.kind?.let { f.id to it } }

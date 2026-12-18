@@ -13,7 +13,7 @@ import atelier.research.unified.UnifiedSearch as U
 import com.ateliertime.domain.*
 
 fun main(){
-    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0;var commits=0;var exceptionChoices=0;var exceptionCommit=0;var riskCommit=0;var scaleRequests=0
+    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0;var commits=0;var exceptionChoices=0;var exceptionCommit=0;var riskCommit=0;var scaleRequests=0;var scopeStarts=0
     fun ck(ok:Boolean,msg:String=""){checks++;check(ok){msg}}
     fun verify(r:B.Result){
         val d=r.decision?:error("unexpected unchanged")
@@ -49,6 +49,12 @@ fun main(){
     val receipt=draft.acknowledge(presented,presented.required)!!
     val saved=draft.save(presented,receipt)
     ck(saved!=null&&saved.approved.phases==selected.phases)
+    val exactStart=NativeInitialApproval33.saved(saved!!)!!
+    val newTimer=MonotonicSessionTimer(saved.approved){1_000_000L}
+    newTimer.researchEnableIdentityTracking()
+    ck(newTimer.researchStartApproved(exactStart)!=null)
+    ck(newTimer.researchScopeSnapshot()==exactStart.scope)
+    ck(NativeInitialApproval33.saved(saved.copy(signature="wrong"))==null)
     draft.edit(owner.copy(totalSeconds=owner.totalSeconds+60))
     ck(draft.save(presented,receipt)==null&&draft.selectCalculated(eq,selected)==null)
     val exact=B.editor(owner.copy(totalSeconds=23*60,specialBreakCount=0),NativeEditor32.Request());verify(exact)
@@ -162,7 +168,25 @@ fun main(){
         val f=engine.generate(r);val plan=if(f.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.remainder())else f
         ck(plan.canApprove);val session=engine.approve(plan,true)
         val start=1_000_000L;var clock=start
-        val timer=MonotonicSessionTimer(session){clock};timer.researchEnableIdentityTracking();timer.start();clock=start+11_345;timer.update()
+        // Explicit approved frozen legacy revision, just as the original
+        // app saves/opens it. Carry only its proven exact consent at start.
+        var stored=PresetCollection()
+        val store=object:PresetStore{override fun read()=stored;override fun write(value:PresetCollection){stored=value}}
+        val catalog=PresetCatalog(store,newId={"approved-scale-$p-$b"})
+        val record=catalog.save(session,"approved-scale")
+        val reopened=NativeEditorRecovery32.openLegacy(store,record.id)
+        val approval=NativeInitialApproval33.legacy(store,record.id)!!
+        ck(NativeInitialApproval33.legacy(store,"missing")==null)
+        ck(NativeInitialApproval33.scope(reopened.session,approval)!=null)
+        val other=engine.approve(engine.generate(r.copy(id="other-scale")),true)
+        val wrong=MonotonicSessionTimer(other){clock};wrong.researchEnableIdentityTracking()
+        ck(wrong.researchStartApproved(approval)==null)
+        val timer=MonotonicSessionTimer(reopened.session){clock};timer.researchEnableIdentityTracking()
+        ck(timer.researchStartApproved(approval)!=null)
+        ck(timer.researchScopeSnapshot()==approval.scope)
+        ck(timer.researchStartApproved(approval)==null)
+        clock=start+11_345;timer.update()
+        ck(timer.researchScopeSnapshot()==approval.scope);scopeStarts++
         val review=T.Review{v->T.Additional(v.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(v.reentryRisk?.excess?:0)>0)}
         for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER)){
             val q=T.Request(A.Action.RESTART,session.phases.first().id,mode,U.Risk.ANY,budget=500000)
@@ -173,9 +197,17 @@ fun main(){
                 val v=result.decision!!.options.single().payload.choice!!
                 ck(v.request==q&&!v.historyReviewRequired&&v.required.risk.isEmpty()&&v.required.relations.isEmpty()&&!v.required.reentry&&!v.required.replay)
             }
+            if(result.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED){
+                val evidence=E.preview(frame,q,review)
+                val groups=(listOf(evidence.selected)+evidence.alternate).flatMap{it.all}
+                println("scale_engineering_status="+evidence.status+" scope="+frame.scope+
+                    " unverified="+groups.count{it.scope.exposure.unverified.isNotEmpty()}+
+                    " missing_topology="+groups.count{it.choice.point.topologyEvidence?.complete!=true}+
+                    " first="+groups.firstOrNull{it.scope.exposure.unverified.isNotEmpty()}?.scope)
+            }
             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
         }
     }
-    ck(native==12&&automatic>0&&commits>0&&ownerRule==0&&exceptionCommit>0&&riskCommit>0&&scaleRequests==8)
-    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice actual_commits=$commits consent_routes=$exceptionChoices exact_mode_commits=$exceptionCommit risk_commits=$riskCommit scale_requests=$scaleRequests")
+    ck(native==12&&automatic>0&&commits>0&&ownerRule==0&&exceptionCommit>0&&riskCommit>0&&scaleRequests==8&&scopeStarts==4)
+    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice actual_commits=$commits consent_routes=$exceptionChoices exact_mode_commits=$exceptionCommit risk_commits=$riskCommit scale_requests=$scaleRequests exact_approved_starts=$scopeStarts")
 }
