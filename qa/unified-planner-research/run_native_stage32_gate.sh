@@ -13,7 +13,7 @@ kotlinc -version
 java -version
 NATIVE=android-native/app/src/main/java/com/ateliertime/domain
 mkdir -p "$WORK/frozen" "$WORK/normalized"
-for file in Models ScheduleEngine PlanRestRisk RuntimeTimeline ConstraintFuturePlanner FinalPairCompensation SpecialBreakRebalancer MonotonicSessionTimer; do
+for file in Models ScheduleEngine Presets RunEndTimePlanner PlanRestRisk RuntimeTimeline ConstraintFuturePlanner FinalPairCompensation SpecialBreakRebalancer MonotonicSessionTimer; do
   git show "$STABLE:$NATIVE/$file.kt" > "$WORK/frozen/$file.kt"
   test "$(git hash-object "$WORK/frozen/$file.kt")" = "$(git rev-parse "$STABLE:$NATIVE/$file.kt")"
 done
@@ -44,6 +44,9 @@ echo "FINAL_MERGE_AND_LEDGER_GATE_OK"
 kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyEditorGrid32.kt" -d "$WORK/editor32.jar"
 java -Xmx768m -cp "$WORK/editor32.jar:$WORK/timer31.jar" atelier.research.unified.VerifyEditorGrid32Kt
 echo "EDITOR_MINUTE_GRID_GATE_OK"
+kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/VerifyNativeEditor32.kt" -d "$WORK/nativeeditor32.jar"
+java -Xmx768m -cp "$WORK/nativeeditor32.jar:$WORK/timer31.jar" atelier.research.nativebridge.VerifyNativeEditor32Kt
+echo "NATIVE_EDITOR_GATE_OK"
 # Existing regressions from the exact previously verified Stage30 archive.
 git show refs/remotes/origin/qa-research-archives:archives/Atelier-Time-Research-Archives-Stages05-30.zip > "$WORK/archives.zip"
 python3 - "$WORK" <<'PY'
