@@ -69,28 +69,33 @@ object UnifiedSearch {
     }
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
-        exactScope:ExactExposure33?=null):Result {
+        exactScope:ExactExposure33?=null,topologyWinners:Boolean=false):Result {
         // Scope-constrained search is a fresh exact reference, not a relaxed
         // clock proof or a new risk/structure tier.
-        require(exactScope==null||clockAudit==null&&c.policy==Policy.PLACEMENT&&!c.stabilizeSingle)
+        require(exactScope==null||clockAudit==null)
+        // Nomination needs a witness for every topology, not merely the best
+        // placement among equal counts. Existing stabilization remains a
+        // separate per-stratum search, not a per-topology reinterpretation.
+        require(!topologyWinners||clockAudit==null&&exactScope?.modeDeviation==false&&c.policy==Policy.MODE&&!c.stabilizeSingle)
         require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
         require(!c.editorMinuteGrid||!c.runtime&&clockAudit==null&&!c.stabilizeSingle)
         require(c.editorCustomFirst==null||c.editorMinuteGrid&&c.mode==Mode.CUSTOM&&c.editorCustomFirst>=60&&c.editorCustomFirst%60==0L)
         require(c.seconds>=0&&c.nominal>=60&&c.den>0&&c.num in 1 until c.den&&c.grossTotal>0&&c.scoreScale>0&&(c.scoreScale!=1L||c.netBefore>=0&&c.grossBefore>=0)&&c.totalOrdinals>=0&&c.budget>0&&c.band in 0..100)
         require(domain.map{it.key}.distinct().size==domain.size)
         val oldRisk=C.exposure(before);val oldRelations=C.relations(before,c.nominal)
-        val groups=linkedMapOf<Stratum,MutableList<Topology>>()
+        val groups=linkedMapOf<Pair<Stratum,String?>,MutableList<Topology>>()
         for(t in domain){
             require(t.phases.map{it.id}.distinct().size==t.phases.size)
             require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.adjustable()||it.lo==it.hi)})
             val ord=t.phases.mapNotNull{it.ordinal};require(ord.zipWithNext().all{(a,d)->a<d}&&ord.all{it in 1..c.totalOrdinals}&&t.phases.all{it.ordinal==null||it.kind==C.Kind.SPECIAL_BREAK})
             val w=b(c.seconds)-sum(t.phases.filter{!it.pose()}.map{it.lo})
-            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.adjustable()},w.toLong())){mutableListOf()}.add(t)
+            if(w.signum()>=0)groups.getOrPut(Stratum(t.phases.count{it.adjustable()},w.toLong()) to if(topologyWinners)t.key else null){mutableListOf()}.add(t)
         }
         var nodes=0L;var limited=false
         fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
         val points=mutableListOf<Point>()
-        for((stratum,topologies) in groups.entries.sortedWith(compareBy({it.key.count},{it.key.work}))){
+        for((key,topologies) in groups.entries.sortedWith(compareBy({it.key.first.count},{it.key.first.work},{it.key.second}))) {
+            val stratum=key.first
             if(clockAudit!=null&&stratum!=clockAudit.selected)continue
             val scale=b(c.scoreScale);val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
             val nd=tw*f;val gd=tg*f;val jd=tw*tg*f
@@ -163,7 +168,7 @@ object UnifiedSearch {
                         id to minOf(baseCaps[id]?:0L,exactScope.cap(id,oldRisk,approvedRisk))
                     }
                     if(exactScope!=null&&!exactScope.requiredIds.all{ id->p.any{it.id==id} })continue
-                    val caps=if(stable==null)scopedCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
+                    val caps=if(stable==null)scopedCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(scopedCaps[id]?:0L,reference[id]?:0L)}}
                     val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
                     val scored=p.indices.filter{p[it].ordinal!=null}
                     fun score(profile:Profile,lo:List<Long>,hi:List<Long>):Score{

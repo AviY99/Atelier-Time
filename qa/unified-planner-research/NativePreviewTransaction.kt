@@ -69,21 +69,29 @@ object NativePreviewTransaction {
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         preferred:Choice):Preview=calculate(frame,request,review,null,scope,preferred)
+    internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
+        topologyWinners:Boolean):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
         require(preferred==null||preferred.frame===frame&&preferred.request.copy(policy=request.policy,stabilize=request.stabilize)==request)
-        val extra:((N.Point)->Boolean)?=preferred?.let { old ->
-            { p ->
+        val extra:((N.Point)->Boolean)?=when{
+            preferred!=null->{p->
                 val need=requirements(p,review);val c=Choice(request,frame,b,p,need)
-                need==old.required&&p.replayExcess==old.point.replayExcess&&
-                    p.reentryRisk?.excess==old.point.reentryRisk?.excess&&c.historyReviewRequired==old.historyReviewRequired
+                need==preferred.required&&p.replayExcess==preferred.point.replayExcess&&
+                    p.reentryRisk?.excess==preferred.point.reentryRisk?.excess&&c.historyReviewRequired==preferred.historyReviewRequired
             }
+            acceptedOnly->{p->
+                val need=requirements(p,review);val c=Choice(request,frame,b,p,need)
+                need.risk.isEmpty()&&need.relations.isEmpty()&&!need.replay&&!need.reentry&&
+                    p.replayExcess==0L&&(p.reentryRisk?.excess?:0L)==0L&&!c.historyReviewRequired
+            }
+            else->null
         }
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra)
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners)
         // Do not present a truncated search as a complete choice set.
         if(r.status!="COMPLETE")return Preview(r.status,emptyList())
         return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->

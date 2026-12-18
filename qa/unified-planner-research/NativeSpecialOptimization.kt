@@ -19,7 +19,7 @@ object NativeSpecialOptimization {
     fun solve(b:A.Boundary,mode:U.Mode,risk:U.Risk,structure:U.Structure=U.Structure.ANY,
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
-              exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null):Result {
+              exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false):Result {
         require(budget>0)
         val s=b.capture;val p=s.phases;val r=s.rules
         val current=p.indexOfFirst{s.clock.cursorMs>=it.startSeconds*1000L&&s.clock.cursorMs<it.endSeconds*1000L}
@@ -140,7 +140,7 @@ object NativeSpecialOptimization {
                 plan.phases.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds})
             additionalScope(materialize(stratum,plan))
         }
-        val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit,match)
+        val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit,match,topologyWinners)
         val points=solved.points.mapNotNull{pt->pt.plan?.let{materialize(pt.stratum,it)}}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
     }
