@@ -1,0 +1,194 @@
+﻿2026-12-18T19:44:47.4242735Z Current runner version: '2.338.2'
+2026-12-18T19:44:47.4265496Z ##[group]Runner Image Provisioner
+2026-12-18T19:44:47.4266585Z Hosted Compute Agent
+2026-12-18T19:44:47.4267168Z Version: 20261111.635
+2026-12-18T19:44:47.4267759Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T19:44:47.4268418Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T19:44:47.4269083Z Worker ID: {0146dc61-3784-4516-b271-e18ec6a0dc2f}
+2026-12-18T19:44:47.4269709Z Region: westus2
+2026-12-18T19:44:47.4270199Z Cloud: Azure
+2026-12-18T19:44:47.4270715Z ##[endgroup]
+2026-12-18T19:44:47.4272160Z ##[group]Operating System
+2026-12-18T19:44:47.4272808Z Ubuntu
+2026-12-18T19:44:47.4273288Z 24.04.5
+2026-12-18T19:44:47.4273752Z LTS
+2026-12-18T19:44:47.4274254Z ##[endgroup]
+2026-12-18T19:44:47.4274755Z ##[group]Runner Image
+2026-12-18T19:44:47.4275305Z Image: ubuntu-24.04
+2026-12-18T19:44:47.4276153Z Version: 20261129.29.1
+2026-12-18T19:44:47.4277335Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T19:44:47.4278695Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T19:44:47.4279891Z ##[endgroup]
+2026-12-18T19:44:47.4280927Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T19:44:47.4283013Z Contents: read
+2026-12-18T19:44:47.4283578Z Metadata: read
+2026-12-18T19:44:47.4284124Z ##[endgroup]
+2026-12-18T19:44:47.4286710Z Secret source: Actions
+2026-12-18T19:44:47.4287542Z Cache mode: write
+2026-12-18T19:44:47.4288202Z Prepare workflow directory
+2026-12-18T19:44:47.4599461Z Prepare all required actions
+2026-12-18T19:44:47.4669924Z Getting action download info
+2026-12-18T19:44:47.9248035Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-18T19:44:48.1931507Z Complete job name: workload (3)
+2026-12-18T19:44:48.2671135Z ##[group]Run git init .
+2026-12-18T19:44:48.2671866Z [36;1mgit init .[0m
+2026-12-18T19:44:48.2672770Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T19:44:48.2674037Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd[0m
+2026-12-18T19:44:48.2675128Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T19:44:48.2704955Z shell: /usr/bin/bash -e {0}
+2026-12-18T19:44:48.2706241Z env:
+2026-12-18T19:44:48.2706912Z   RESEARCH_SHA: f049be551bce558844d429bc1354d353b8350896
+2026-12-18T19:44:48.2707786Z ##[endgroup]
+2026-12-18T19:44:48.2986798Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T19:44:48.2988019Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T19:44:48.2989204Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T19:44:48.2990180Z hint: call:
+2026-12-18T19:44:48.2990823Z hint:
+2026-12-18T19:44:48.2991506Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T19:44:48.2992240Z hint:
+2026-12-18T19:44:48.2992936Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T19:44:48.2994096Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T19:44:48.2995009Z hint:
+2026-12-18T19:44:48.2995568Z hint: 	git branch -m <name>
+2026-12-18T19:44:48.2996521Z hint:
+2026-12-18T19:44:48.2997278Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T19:44:48.2998551Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T19:44:49.1053067Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T19:44:49.1054513Z  * branch            f049be551bce558844d429bc1354d353b8350896 -> FETCH_HEAD
+2026-12-18T19:44:49.1055386Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T19:44:49.1609225Z HEAD is now at f049be5 Close corrected full native comparison; activate 3/6/9/12 hour practical workload gate
+2026-12-18T19:44:49.1745109Z ##[group]Run set -o pipefail
+2026-12-18T19:44:49.1746315Z [36;1mset -o pipefail[0m
+2026-12-18T19:44:49.1746881Z [36;1mmkdir -p workload35-evidence[0m
+2026-12-18T19:44:49.1747873Z [36;1mbash qa/unified-planner-research/run_native_workload35.sh 3 2>&1 | tee workload35-evidence/workload.log[0m
+2026-12-18T19:44:49.1773383Z shell: /usr/bin/bash -e {0}
+2026-12-18T19:44:49.1774030Z ##[endgroup]
+2026-12-18T19:44:49.1878532Z research=f049be551bce558844d429bc1354d353b8350896
+2026-12-18T19:44:49.1879576Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T19:44:49.1880200Z /usr/bin/kotlinc
+2026-12-18T19:44:51.8613497Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T19:44:53.3842648Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T19:44:53.3843627Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T19:44:53.3844748Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T19:45:23.6083391Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T19:45:23.6147412Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T19:45:23.6148968Z                               ^^^^^^^^
+2026-12-18T19:45:23.6169263Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T19:45:23.6170859Z 
+2026-12-18T19:45:23.6171492Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T19:45:23.6172275Z 
+2026-12-18T19:45:23.6172788Z To suppress the warning do one of the following:
+2026-12-18T19:45:23.6174029Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T19:45:23.6175391Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T19:45:23.6176860Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T19:45:23.6178122Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T19:45:23.6178911Z 
+2026-12-18T19:45:23.6179814Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T19:45:23.6180883Z 
+2026-12-18T19:45:23.6181860Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T19:45:23.6183311Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T19:45:23.6184398Z                      ^^^^^^^
+2026-12-18T19:45:23.6185664Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-18T19:45:23.6187230Z             else->error("unreachable")
+2026-12-18T19:45:23.6187988Z             ^^^^
+2026-12-18T19:45:23.6189447Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T19:45:23.6191119Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T19:45:23.6192216Z                                                                      ^^
+2026-12-18T19:45:23.6194159Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T19:45:23.6197123Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T19:45:23.6198506Z                               ^^^^^^^^
+2026-12-18T19:45:23.6200519Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T19:45:23.6202519Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T19:45:23.6204308Z                               ^^^^^^^^
+2026-12-18T19:45:23.6206163Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T19:45:23.6207911Z 
+2026-12-18T19:45:23.6209256Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T19:45:23.6209887Z 
+2026-12-18T19:45:23.6210191Z To suppress the warning do one of the following:
+2026-12-18T19:45:23.6211616Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T19:45:23.6318252Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T19:45:23.6319105Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T19:45:23.6319822Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T19:45:23.6320302Z 
+2026-12-18T19:45:23.6321065Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T19:45:23.6321997Z 
+2026-12-18T19:45:23.6322784Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T19:45:23.6323867Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T19:45:23.6324645Z                      ^^^^^^^^
+2026-12-18T19:45:23.6326024Z qa/unified-planner-research/NativeNominalSelection33.kt:139:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T19:45:23.6327277Z             val base=n.chosen!!
+2026-12-18T19:45:23.6327692Z                              ^^
+2026-12-18T19:45:23.6328969Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T19:45:23.6330507Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T19:45:23.6331230Z                               ^^^^^^^^
+2026-12-18T19:45:23.6332059Z qa/unified-planner-research/UnifiedSearch.kt:429:27: warning: condition is always 'true'.
+2026-12-18T19:45:23.6332883Z             if(triggered&&raw!=null){
+2026-12-18T19:45:23.6333394Z                           ^^^^^^^^^
+2026-12-18T19:45:23.6334606Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T19:45:23.6336346Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T19:45:23.6337022Z                        ^^^^^^^^
+2026-12-18T19:45:23.6337837Z /tmp/tmp.XEevs0jLz1/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T19:45:23.6338843Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T19:45:23.6339437Z                                   ^^^^^^^^^^^^^
+2026-12-18T19:45:23.6340651Z /tmp/tmp.XEevs0jLz1/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T19:45:23.6342106Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T19:45:23.6342705Z                                                ^^
+2026-12-18T19:45:23.6343828Z /tmp/tmp.XEevs0jLz1/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T19:45:23.6345018Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T19:45:23.6345636Z                                                              ^^
+2026-12-18T19:45:23.6346961Z /tmp/tmp.XEevs0jLz1/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T19:45:23.6348119Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T19:45:23.6349015Z                                                                      ^^
+2026-12-18T19:45:23.6774414Z FULL_NATIVE_COMPILE_OK
+2026-12-18T19:45:28.9418508Z qa/unified-planner-research/VerifyWorkload35.kt:67:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T19:45:28.9420703Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-18T19:45:28.9421837Z                                                              ^^
+2026-12-18T19:45:29.0717650Z fixture_not_executed hours=3 manual=false issues=[ScheduleIssue(severity=ERROR, code=unneeded_final_choice, message=Final-pose adjustment is only available for a shortened pose., offsetSeconds=null)]
+2026-12-18T19:45:29.0807810Z 	Command being timed: "java -Xmx768m -cp /tmp/tmp.XEevs0jLz1/VerifyWorkload35.jar:/tmp/tmp.XEevs0jLz1/timer31.jar atelier.research.nativebridge.VerifyWorkload35Kt 3"
+2026-12-18T19:45:29.0809485Z 	User time (seconds): 0.08
+2026-12-18T19:45:29.0819637Z 	System time (seconds): 0.01
+2026-12-18T19:45:29.0821164Z 	Percent of CPU this job got: 123%
+2026-12-18T19:45:29.0822535Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.08
+2026-12-18T19:45:29.0823122Z 	Average shared text size (kbytes): 0
+2026-12-18T19:45:29.0823669Z 	Average unshared data size (kbytes): 0
+2026-12-18T19:45:29.0823948Z 	Average stack size (kbytes): 0
+2026-12-18T19:45:29.0824195Z 	Average total size (kbytes): 0
+2026-12-18T19:45:29.0824509Z 	Maximum resident set size (kbytes): 45132
+2026-12-18T19:45:29.0824803Z 	Average resident set size (kbytes): 0
+2026-12-18T19:45:29.0825253Z 	Major (requiring I/O) page faults: 0
+2026-12-18T19:45:29.0825585Z 	Minor (reclaiming a frame) page faults: 6650
+2026-12-18T19:45:29.0826140Z 	Voluntary context switches: 193
+2026-12-18T19:45:29.0826461Z 	Involuntary context switches: 29
+2026-12-18T19:45:29.0826932Z 	Swaps: 0
+2026-12-18T19:45:29.0827246Z 	File system inputs: 0
+2026-12-18T19:45:29.0827524Z 	File system outputs: 64
+2026-12-18T19:45:29.0827759Z 	Socket messages sent: 0
+2026-12-18T19:45:29.0828139Z 	Socket messages received: 0
+2026-12-18T19:45:29.0828515Z 	Signals delivered: 0
+2026-12-18T19:45:29.0828929Z 	Page size (bytes): 4096
+2026-12-18T19:45:29.0829294Z 	Exit status: 0
+2026-12-18T19:45:29.0943069Z ##[group]Run actions/upload-artifact@v4
+2026-12-18T19:45:29.0943413Z with:
+2026-12-18T19:45:29.0943637Z   name: native-workload-3h
+2026-12-18T19:45:29.0943922Z   path: workload35-evidence/
+2026-12-18T19:45:29.0944204Z   if-no-files-found: warn
+2026-12-18T19:45:29.0944437Z   compression-level: 6
+2026-12-18T19:45:29.0944651Z   overwrite: false
+2026-12-18T19:45:29.0944871Z   include-hidden-files: false
+2026-12-18T19:45:29.0945106Z ##[endgroup]
+2026-12-18T19:45:29.3915010Z (node:2365) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-18T19:45:29.3916008Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-18T19:45:29.3991876Z With the provided path, there will be 1 file uploaded
+2026-12-18T19:45:29.4002303Z Artifact name is valid!
+2026-12-18T19:45:29.4002747Z Root directory input is valid!
+2026-12-18T19:45:29.7635106Z Beginning upload of artifact content to blob storage
+2026-12-18T19:45:29.7853281Z (node:2365) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-18T19:45:30.0569105Z Uploaded bytes 2143
+2026-12-18T19:45:30.1374222Z Finished uploading artifact content to blob storage!
+2026-12-18T19:45:30.1375431Z SHA256 digest of uploaded artifact zip is 3e965675deb3ddf99c97785043ddfe28a0476068510fbe49c1d035bfa46485bf
+2026-12-18T19:45:30.1376815Z Finalizing artifact upload
+2026-12-18T19:45:30.5213109Z Artifact native-workload-3h.zip successfully finalized. Artifact ID 17262075588
+2026-12-18T19:45:30.5214329Z Artifact native-workload-3h has been successfully uploaded! Final size is 2143 bytes. Artifact ID is 17262075588
+2026-12-18T19:45:30.5220986Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50374579048/artifacts/17262075588
+2026-12-18T19:45:30.5395707Z Cleaning up orphan processes
+2026-12-18T19:45:30.5706586Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

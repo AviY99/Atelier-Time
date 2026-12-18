@@ -1,0 +1,55 @@
+{
+  "source": "f049be551bce558844d429bc1354d353b8350896",
+  "stable": "07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd",
+  "run": 50374579048,
+  "zip_verification": "local SHA256 equals GitHub digest, CRC verified, inspected workload.log",
+  "artifacts": [
+    {
+      "id": 17262261103,
+      "name": "native-workload-12h.zip",
+      "size": 2640,
+      "digest": "sha256:6e4ad25f37bcd0f37c7df5ec8bd424b0788b1d291390c9e0be7048e566f8b46e"
+    },
+    {
+      "id": 17262075588,
+      "name": "native-workload-3h.zip",
+      "size": 2143,
+      "digest": "sha256:3e965675deb3ddf99c97785043ddfe28a0476068510fbe49c1d035bfa46485bf"
+    },
+    {
+      "id": 17261068325,
+      "name": "native-workload-9h.zip",
+      "size": 2631,
+      "digest": "sha256:35ee409c719bf89961d6676b666359c06c03cc6d9c709423c062d304268e3572"
+    },
+    {
+      "id": 17260394254,
+      "name": "native-workload-6h.zip",
+      "size": 2659,
+      "digest": "sha256:e38eb4596db190331d037e86cd18560a94dd707e91d74981b24151d596ca92d3"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 155410018232,
+      "name": "workload (3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155410018737,
+      "name": "workload (6)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155410018811,
+      "name": "workload (12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155410019365,
+      "name": "workload (9)",
+      "conclusion": "success"
+    }
+  ],
+  "status": "INCOMPLETE: 3h not executed; 16 engineering cases, 3 stale proposals; 48 actual requests, 331 checks. Not Android."
+}
