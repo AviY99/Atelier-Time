@@ -3,7 +3,7 @@ import collections,gzip,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 mode=sys.argv[2]
 variants=("D168","D169","UNIFIED")
-expected=None if mode=="targeted" else 96 if mode=="pilot" else 1000 if mode.startswith("shard-") else 4000
+expected=22 if mode=="review" else None if mode=="targeted" else 96 if mode=="pilot" else 1000 if mode.startswith("shard-") else 4000
 allruns={}
 for v in variants:
     with gzip.open(root/f"{v}-runs.jsonl.gz","rt") as f:

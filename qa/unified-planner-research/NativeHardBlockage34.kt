@@ -74,6 +74,22 @@ object NativeHardBlockage34 {
         // lower bound over every legal action plan, not just this layout.
         if(t.kind in listOf(PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK)&&fixedPoseAfter.isEmpty())
             charges+=Charge("required-work-after-target-rest",60_000L,"NO_TERMINAL_REST_ONLY")
+        // A protected regular target is followed by alternating rest/work slots.
+        // Each still-required genuine Special must be followed by >=60s work.
+        // Resume retains the actual Special ordinal, hence all intervening
+        // ordinary slots before the last required Special are also necessary.
+        val future=p.drop(target+1)
+        val homogeneous=future.all{regular(it)||ordinary(it)||it.kind==PhaseKind.SUMMARY||
+            it.kind==PhaseKind.SPECIAL_BREAK&&it.durationSeconds==r.specialBreakSeconds&&r.specialBreakSeconds>r.shortBreakSeconds}
+        if(homogeneous&&regular(t)&&target==current&&q.action in listOf(A.Action.RESUME,A.Action.RESTART)){
+            val specials=future.filter{it.kind==PhaseKind.SPECIAL_BREAK}
+            if(specials.isNotEmpty()){
+                val requiredOrdinary=if(q.action==A.Action.RESUME)
+                    future.takeWhile{it.id!=specials.last().id}.count(::ordinary) else 0
+                if(requiredOrdinary>0)charges+=Charge("required-ordinary-before-fixed-special",requiredOrdinary.toLong()*ms(r.shortBreakSeconds),"RESUME_FIXED_SPECIAL_ORDINAL")
+                charges+=Charge("required-work-after-required-slots",(specials.size.toLong()+requiredOrdinary)*60_000L,"ALTERNATING_REQUIRED_REST_WORK")
+            }
+        }
         val minimum=charges.sumOf{it.millis}
         if(minimum>remain)return Proof("FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING",remain,minimum,charges.toList())
         // Exact integer-second gap certificate. Only homogeneous suffixes
@@ -81,7 +97,8 @@ object NativeHardBlockage34 {
         // optional in this relaxation; if there is any, it requires at least
         // one ordinary break and one 60s session. No transfer to Summary,
         // idle, or extension/shortening of the replay target is authorized.
-        if(q.action !in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)||!regular(t)||
+        val protectedResume=q.action==A.Action.RESUME&&target==current&&target<last
+        if((q.action !in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)&&!protectedResume)||!regular(t)||
             p.drop(target+1).any{!regular(it)&&!ordinary(it)&&it.kind!=PhaseKind.SUMMARY})return null
         if(p.drop(target+1).any{it.openingGroupId!=null||it.poseSource==PoseSource.OPENING})return null
         val b=A.prepare(s,q.action,q.targetId).boundary?:return null
@@ -90,7 +107,7 @@ object NativeHardBlockage34 {
         // 0 is potentially feasible; positive gap less than a complete
         // cycle is impossible independent of number and ending mode.
         if(exactLeft in 1L until nextCycle)
-            return Proof("FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE",remain,minimum,charges.toList(),exactLeft,nextCycle)
+            return Proof(if(protectedResume)"PROTECTED_RESUME_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE" else "FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE",remain,minimum,charges.toList(),exactLeft,nextCycle)
         return null
     }
 }

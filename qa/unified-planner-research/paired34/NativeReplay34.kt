@@ -193,6 +193,7 @@ fun main(args:Array<String>){
     require(args.size==3){"variant output pilot|full|shard-0..3"}
     val variant=args[0];val out=File(args[1]);out.mkdirs()
     val indices=when{
+        args[2]=="review"->(0 until 1000).toList()
         args[2]=="targeted"->emptyList()
         args[2]=="pilot"->(0..7).toList()+(600..607).toList()+(900..907).toList()
         args[2]=="full"->(0 until 1000).toList()
@@ -207,7 +208,9 @@ fun main(args:Array<String>){
             val scripts=if(args[2]=="targeted"){
                 if(ex in listOf("A","B"))targetedLong(ex,session)else targetedShort(ex,session)
             }else indices.map{i->if(ex in listOf("A","B"))randomScriptLong(ex,i)else randomScriptShort(ex,i)}
-            for(s in scripts){
+            val filterIds=setOf("A-0110","C-0124","C-0203","C-0226","C-0245","D-0203","D-0226","A-0390","C-0314","D-0314","A-0636","A-0693","A-0730","C-0623","D-0593","D-0653","A-0811","C-0914","D-0914","D-0940","D-0995","D-target-pause-2400")
+            val selected=if(args[2]=="review") (scripts+(if(ex in listOf("A","B"))targetedLong(ex,session)else targetedShort(ex,session))).filter{it.id in filterIds} else scripts
+            for(s in selected){
                 val approved=if(s.specials==1&&!s.manual)session else try{fixture(ex,s.specials,s.manual)}catch(e:Exception){
                     runs.record(obj("variant" to variant,"script" to s.id,"example" to s.example,"profile" to s.profile,"seed" to s.seed,
                         "outcome" to if(e is FixtureUnavailable)"FIXTURE_NOT_EXECUTED" else "HARNESS_FAULT","reason" to e.message,"last_ms" to 0,"boundaries" to 0,"action_counts" to emptyMap<String,Int>(),

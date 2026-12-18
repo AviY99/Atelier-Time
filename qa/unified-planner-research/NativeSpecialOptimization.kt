@@ -31,7 +31,16 @@ object NativeSpecialOptimization {
         if(last<0||(!activeFinal&&last<=lock)||p.drop(last+1).any{it.kind!=PhaseKind.SUMMARY})return Result("OUTSIDE_ALTERNATING_DOMAIN",emptyList(),0,0)
         var first=last
         while(first-2>lock&&regular(p[first-2])&&rest(p[first-1],r))first-=2
-        val leading=!activeFinal&&r.placement.automatic&&b.action!=A.Action.RESUME&&first>=2&&
+        // With an already protected regular phase ending exactly at the
+        // pre-Summary deadline, Q2 allows deleting the entirely unobserved
+        // ordinary suffix (zero additional rest/work cycles). No phase is
+        // resized and no Special, opening, or preparation can be deleted.
+        val terminalZero=!activeFinal&&target==current&&regular(p[current])&&
+            b.action in listOf(A.Action.RESUME,A.Action.RESTART)&&
+            b.totalSeconds==p[current].endSeconds.toLong()+r.summarySeconds&&
+            p.drop(current+1).all{regular(it)||it.kind==PhaseKind.SUMMARY||
+                it.kind==PhaseKind.SHORT_BREAK&&rest(it,r)}&&first==current+2
+        val leading=terminalZero||!activeFinal&&r.placement.automatic&&b.action!=A.Action.RESUME&&first>=2&&
             first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1],r)
         if(leading)first--
         val head=p.take(first);val foot=p.drop(last+1);val template=p.subList(first,last+1)
@@ -51,7 +60,9 @@ object NativeSpecialOptimization {
         val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-special")
             ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
         fun id(k:String,i:Int)=namespace.id(k,i)
-        val baseDomain=if(activeFinal){
+        val baseDomain=if(terminalZero){
+            D.Domain("COMPLETE",listOf(U.Topology("protected-terminal-zero",head.map(::fixed)+foot.map(::fixed))),1)
+        }else if(activeFinal){
             val d=b.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
             val bound=b.bounds.single{it.id==p[current].id}
             val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
@@ -81,7 +92,7 @@ object NativeSpecialOptimization {
             domain=D.Domain("COMPLETE",baseDomain.topologies+more.topologies,baseDomain.steps+more.steps)
         }
         // At least one regular remains in this suffix; preserve reentry/Next target.
-        val layouts=domain.topologies.filter{t->activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
+        val layouts=domain.topologies.filter{t->terminalZero||activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
             var ordinary=0
             t.copy(phases=t.phases.mapIndexed{i,v->if(i>=head.size&&i<t.phases.size-foot.size&&v.kind==C.Kind.SHORT_BREAK){
                 ordinary++;v.copy(id=originalOrdinary.getOrNull(ordinary-1)?.id?:id("rest",ordinary))
