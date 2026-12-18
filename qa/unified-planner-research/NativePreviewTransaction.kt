@@ -67,12 +67,23 @@ object NativePreviewTransaction {
         risk=list(p.report.risk),structure=list(p.report.structure),removed=set(p.report.removed)))
     fun preview(frame:Frame,request:Request,review:Review):Preview = calculate(frame,request,review,null)
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
-    private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?):Preview {
+    internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
+        preferred:Choice):Preview=calculate(frame,request,review,null,scope,preferred)
+    private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
+        require(preferred==null||preferred.frame===frame&&preferred.request.copy(policy=request.policy,stabilize=request.stabilize)==request)
+        val extra:((N.Point)->Boolean)?=preferred?.let { old ->
+            { p ->
+                val need=requirements(p,review);val c=Choice(request,frame,b,p,need)
+                need==old.required&&p.replayExcess==old.point.replayExcess&&
+                    p.reentryRisk?.excess==old.point.reentryRisk?.excess&&c.historyReviewRequired==old.historyReviewRequired
+            }
+        }
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit)
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra)
         // Do not present a truncated search as a complete choice set.
         if(r.status!="COMPLETE")return Preview(r.status,emptyList())
         return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->

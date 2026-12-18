@@ -4,14 +4,15 @@ import atelier.research.nativebridge.CrossCountEvidence33 as X
 import atelier.research.nativebridge.SpecialDistributionDecision33 as D
 import atelier.research.nativebridge.NativePreviewTransaction as T
 import atelier.research.unified.UnifiedSearch as U
+import atelier.research.unified.ExactExposure33
 import com.ateliertime.domain.*
 
 /** Build the decision-4 placement reference from a complete joint search,
  * not from a selected arbitrary local layout. Existing placement objective:
  * Editor gross; runtime net then joint. No new scalar weights, safety tier
  * or count ranking. Caller names the structurally preferred exact candidate.
- * If the global placement winner is not comparable, do not claim that a
- * different emitted witness is the exact optimum in the restricted scope. */
+ * Complete reference search now runs INSIDE the exact scope. Generic assess
+ * still refuses an unrestricted global winner with noncomparable exposure. */
 object NativePlacementReference33 {
     data class Result(val decision:D.Decision,val references:List<X.Vector>)
     private fun review(reason:String)=Result(D.Decision(D.Result.REVIEW_REQUIRED,emptyList(),reason),emptyList())
@@ -40,11 +41,15 @@ object NativePlacementReference33 {
         val exactAxes=decisions.flatMap{it.axes}.distinct()
         return Result(D.Decision(result,exactAxes,decisions.first().reason),comparable)
     }
+    private fun scope(v:X.Vector)=ExactExposure33(v.exposure.increased,v.exposure.unverified,v.exposure.relations,v.exposure.modeDeviation)
+    private fun notApplicable(v:X.Vector)=!v.automatic||v.perOrdinal.isEmpty()
+    private fun noSpecial()=Result(D.Decision(D.Result.NOT_APPLICABLE,emptyList(),"NO_ELIGIBLE_AUTOMATIC_SPECIAL"),emptyList())
     fun editor(r:SessionRules,q:NativeEditor32.Request,nominalStratum:U.Stratum):Result {
         val preferred=NativeEditor33.preview(r,q.copy(policy=U.Policy.MODE))
         if(preferred.status!="READY")return review(preferred.status)
         val candidate=X.editor(preferred).singleOrNull{it.stratum==nominalStratum}?:return review("NO_NOMINAL_CANDIDATE")
-        val placement=NativeEditor33.preview(r,q.copy(policy=U.Policy.PLACEMENT))
+        if(notApplicable(candidate))return noSpecial()
+        val placement=NativeEditor32.precisePreview(r,q.copy(policy=U.Policy.PLACEMENT),scope=scope(candidate))
         return assess(candidate,X.editor(placement),placement.status=="READY")
     }
     fun initial(session:ApprovedSession,q:NativeInitialFinish32.Request,nominalStratum:U.Stratum):Result {
@@ -55,7 +60,8 @@ object NativePlacementReference33 {
         // promote them to eligible automatic recentering.
         if(session.rules.specialBreakSeconds<=session.rules.shortBreakSeconds)
             return Result(D.Decision(D.Result.NOT_APPLICABLE,emptyList(),"NO_ELIGIBLE_AUTOMATIC_SPECIAL"),emptyList())
-        val placement=NativeInitialFinish32.preview(session,q.copy(policy=U.Policy.PLACEMENT))
+        if(notApplicable(candidate))return noSpecial()
+        val placement=NativeInitialFinish32.scopedPreview(session,q.copy(policy=U.Policy.PLACEMENT),scope(candidate))
         return assess(candidate,X.initial(session,placement),placement.status=="READY")
     }
     fun runtime(frame:T.Frame,q:T.Request,reviewer:T.Review,nominalStratum:U.Stratum):Result {
@@ -64,7 +70,9 @@ object NativePlacementReference33 {
         val preferred=T.preview(frame,q,reviewer)
         if(preferred.status!="READY")return review(preferred.status)
         val candidate=preferred.choices.singleOrNull{it.point.stratum==nominalStratum}?:return review("NO_NOMINAL_CANDIDATE")
-        val placement=T.preview(frame,q.copy(policy=U.Policy.PLACEMENT,stabilize=false),reviewer)
-        return assess(X.runtime(candidate),placement.choices.map(X::runtime),placement.status=="READY")
+        val v=X.runtime(candidate)
+        if(notApplicable(v))return noSpecial()
+        val placement=T.scopedPreview(frame,q.copy(policy=U.Policy.PLACEMENT,stabilize=false),reviewer,scope(v),candidate)
+        return assess(v,placement.choices.map(X::runtime),placement.status=="READY")
     }
 }

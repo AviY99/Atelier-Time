@@ -68,7 +68,11 @@ object UnifiedSearch {
         }
     }
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
-        approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null):Result {
+        approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
+        exactScope:ExactExposure33?=null):Result {
+        // Scope-constrained search is a fresh exact reference, not a relaxed
+        // clock proof or a new risk/structure tier.
+        require(exactScope==null||clockAudit==null&&c.policy==Policy.PLACEMENT&&!c.stabilizeSingle)
         require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
         require(!c.editorMinuteGrid||!c.runtime&&clockAudit==null&&!c.stabilizeSingle)
         require(c.editorCustomFirst==null||c.editorMinuteGrid&&c.mode==Mode.CUSTOM&&c.editorCustomFirst>=60&&c.editorCustomFirst%60==0L)
@@ -154,7 +158,12 @@ object UnifiedSearch {
                     fun gridCeil(v:Long,residue:Long)=v+Math.floorMod(residue-v,60L)
                     fun offGrid(d:List<Long>)=grid.keys.firstOrNull{i->Math.floorMod(d[i]-grid.getValue(i),60L)!=0L}
                     val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
-                    val caps=if(stable==null)baseCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
+                    val scopedCaps=if(exactScope==null)baseCaps else poses.associate { i ->
+                        val id=p[i].id
+                        id to minOf(baseCaps[id]?:0L,exactScope.cap(id,oldRisk,approvedRisk))
+                    }
+                    if(exactScope!=null&&!exactScope.requiredIds.all{ id->p.any{it.id==id} })continue
+                    val caps=if(stable==null)scopedCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
                     val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
                     val scored=p.indices.filter{p[it].ordinal!=null}
                     fun score(profile:Profile,lo:List<Long>,hi:List<Long>):Score{
@@ -212,7 +221,7 @@ object UnifiedSearch {
                     val modeWeight=primaryWeight*((if(c.runtime)nv else gv)+B.ONE)
                     val plWeight=(sv+B.ONE)*(W*B.TWO+B.ONE)
                     val plPrimary=plWeight*(jv+B.ONE)
-                    val independent=!c.editorMinuteGrid&&scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
+                    val independent=exactScope==null&&!c.editorMinuteGrid&&scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
                     fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
                         if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
                         // Proven variation bounds: preserve mode tuple first, then
@@ -228,7 +237,7 @@ object UnifiedSearch {
                             val terms=mutableListOf(PrefixFlow.Term(f*scale,b(c.netBefore)*f-tw*ord,jointW*tg+if(c.runtime)primaryW else z),
                                 PrefixFlow.Term(f*B.TWO*scale,(off*B.TWO+b(p[i].lo)*scale)*f-tg*ord,jointW*tw+if(!c.runtime)primaryW else z))
                             if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(scale,off-b(c.forecast),shiftW);terms.toList()}
-                        return PrefixFlow.solve(p,lo,hi,stratum.work,caps,prefix,pc,sc,tie,sign)?.durations
+                        return PrefixFlow.solve(p,lo,hi,stratum.work,caps,prefix,pc,sc,tie,sign,exactScope?.requiredRisk?:emptyMap())?.durations
                     }
                     // Optimal integral network-flow face projects to an integer interval.
                     fun lexical(a:Long,h:Long):Long{
@@ -282,8 +291,26 @@ object UnifiedSearch {
                         }
                         return rs
                     }
-                    for(profile in profiles(c,regular.size,rw.toLong())){
-                        val stack=ArrayDeque<Box>();stack.add(Box(p.map{it.lo},p.map{minOf(it.hi,c.seconds)}))
+                    val modeProfiles=profiles(c,regular.size,rw.toLong())
+                    // Exact changed relation amounts fix their endpoint durations.
+                    // Any inconsistency makes only this topology incomparable.
+                    val scopeLo=p.map{it.lo}.toMutableList();val scopeHi=p.map{minOf(it.hi,c.seconds)}.toMutableList()
+                    if(exactScope!=null){
+                        for(i in p.indices)exactScope.duration(p[i].id)?.let{d->
+                            scopeLo[i]=maxOf(scopeLo[i],d);scopeHi[i]=minOf(scopeHi[i],d)
+                        }
+                        if(scopeLo.indices.any{scopeLo[it]>scopeHi[it]})continue
+                    }
+                    for(profile in modeProfiles){
+                        val low=scopeLo.toMutableList();val high=scopeHi.toMutableList()
+                        if(exactScope?.modeDeviation==false){
+                            if(profile.targets.any{it<b(60)||it>b(c.seconds)})continue
+                            for((j,i) in regular.withIndex()){
+                                val d=profile.targets[j].toLong();low[i]=maxOf(low[i],d);high[i]=minOf(high[i],d)
+                            }
+                            if(low.indices.any{low[it]>high[it]})continue
+                        }
+                        val stack=ArrayDeque<Box>();stack.add(Box(low,high))
                         while(stack.isNotEmpty()){
                             if(!step())return null
                             val box=stack.removeLast();val lo=box.lo.toMutableList();val hi=box.hi.toMutableList()
@@ -316,9 +343,21 @@ object UnifiedSearch {
                                 return true
                             }
                             if(splitGrid(d))continue
+                            fun candidate(v:List<Long>)=p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)}
+                            fun scopePermits(v:List<Long>):Boolean{
+                                val match=exactScope?:return true
+                                val phases=candidate(v)
+                                val s=score(profile,v,v)
+                                // A different profile cannot label an exactly
+                                // honored ending as a mode deviation. Canonical
+                                // mode tuple is placement-independent for a fixed timeline.
+                                val mode=modeProfiles.map{score(it,v,v)}.minWithOrNull(compareBy({it.loss},{it.single},{it.tail}))!!
+                                if(listOf(s.loss,s.single,s.tail)!=listOf(mode.loss,mode.single,mode.tail))return false
+                                return match.matches(Plan(t.key,phases,s,C.compare(before,phases,c.nominal,approvedRisk,approvedRelations)))
+                            }
                             fun permitted(v:List<Long>):Boolean{
-                                val rs=C.relations(p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)},c.nominal)
-                                return projected(profile,v)&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
+                                val rs=C.relations(candidate(v),c.nominal)
+                                return projected(profile,v)&&scopePermits(v)&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
                             }
                             var closed=false
                             if(permitted(d)){
@@ -331,7 +370,7 @@ object UnifiedSearch {
                             val ok=when(structure){Structure.CLEAN->relations.isEmpty();Structure.RETAINED->relations.values.all{oldRelations[it.key]==it};Structure.ANY->true}
                             if(ok){val s=score(profile,d,d);val old=best
                                 val lex=poses.joinToString(","){d[it].toString()};val oldLex=old?.phases?.filter{it.kind==C.Kind.POSE}?.joinToString(","){it.seconds.toString()}
-                                if(projected(profile,d)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
+                                if(projected(profile,d)&&scopePermits(d)&&(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology)))best=Plan(t.key,candidate,s,C.compare(before,candidate,c.nominal,approvedRisk,approvedRelations))
                             }
                             if(closed)continue
                             if(!projected(profile,d)){

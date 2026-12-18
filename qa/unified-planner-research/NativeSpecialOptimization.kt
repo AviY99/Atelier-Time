@@ -18,7 +18,8 @@ object NativeSpecialOptimization {
         (p.kind==PhaseKind.SPECIAL_BREAK||p.kind==PhaseKind.SHORT_BREAK&&p.durationSeconds==r.shortBreakSeconds)
     fun solve(b:A.Boundary,mode:U.Mode,risk:U.Risk,structure:U.Structure=U.Structure.ANY,
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
-              approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null):Result {
+              approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
+              exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null):Result {
         require(budget>0)
         val s=b.capture;val p=s.phases;val r=s.rules
         val current=p.indexOfFirst{s.clock.cursorMs>=it.startSeconds*1000L&&s.clock.cursorMs<it.endSeconds*1000L}
@@ -100,8 +101,8 @@ object NativeSpecialOptimization {
             replacements.any{it.id==prior.id&&it.allowedSlots==null}
         val context=U.Context(b.totalSeconds,r.poseSeconds.toLong(),mode,num,den,observed-virtualWork,grossOffset,grossTotal,genuine.size,
             forecast,true,policy,budget=budget-domain.steps,stabilizeSingle=eligible,scoreScale=1000)
-        val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit)
-        val oldById=p.associateBy{it.id};val points=solved.points.mapNotNull{pt->pt.plan?.let{plan->
+        val oldById=p.associateBy{it.id}
+        fun materialize(stratum:U.Stratum,plan:U.Plan):Point {
             var start=0;var restSlot=0
             val phases=plan.phases.mapIndexed{i,v->
                 val end=Math.addExact(start,v.seconds.toInt());val orig=oldById[v.id]
@@ -129,8 +130,18 @@ object NativeSpecialOptimization {
             // Unsupported topology is a research diagnostic, not a new rejection or ranking.
             val projected=NativeTopologyPreview31.prepare(r,p,phases,NativeTopology31.Action.valueOf(b.action.name),
                 p[current].id,b.targetId,s.clock.cursorMs,b.totalSeconds.toInt(),s.identityLedger)
-            Point(pt.stratum,projected.phases,plan.score,plan.report,observed,future,b.replayExcess,reentry,projected.evidence)
-        }}
+            return Point(stratum,projected.phases,plan.score,plan.report,observed,future,b.replayExcess,reentry,projected.evidence)
+        }
+        require(additionalScope==null||exactScope!=null)
+        val byKey=layouts.associateBy{it.key}
+        val match=if(additionalScope==null)exactScope else exactScope!!.andAlso { plan ->
+            val layout=byKey.getValue(plan.topology)
+            val stratum=U.Stratum(layout.phases.count{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.modeAdjustable},
+                plan.phases.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds})
+            additionalScope(materialize(stratum,plan))
+        }
+        val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit,match)
+        val points=solved.points.mapNotNull{pt->pt.plan?.let{materialize(pt.stratum,it)}}
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
     }
 }

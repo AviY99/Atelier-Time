@@ -15,7 +15,7 @@ internal object PrefixFlow {
     fun solve(p:List<UnifiedSearch.Phase>,lo:List<Long>,hi:List<Long>,work:Long,caps:Map<String,Long>,
               prefix:Map<Int,LongRange>,poseCosts:Map<Int,List<Term>>,prefixCosts:Map<Int,List<Term>>,
               // secondary numeric tie on one duration; primary scale is applied by caller
-              tie:Int=-1,sign:Int=0):Result? {
+              tie:Int=-1,sign:Int=0,requiredExposure:Map<String,Long> = emptyMap()):Result? {
         val poses=p.indices.filter{p[it].kind==C.Kind.POSE};val n=poses.size
         if(n==0)return if(work==0L)Result(lo,Z)else null
         val before=IntArray(p.size+1);for(i in p.indices)before[i+1]=before[i]+if(p[i].kind==C.Kind.POSE)1 else 0
@@ -50,7 +50,14 @@ internal object PrefixFlow {
         val refs=Array(n){emptyList<Ref>()}
         for(j in poses.indices){val i=poses[j];if(lo[i]>minOf(hi[i],work))return null;refs[j]=arcs(g+j,q+j,lo[i],minOf(hi[i],work),poseCosts[i]?:emptyList(),if(i==tie)sign else 0)
             val next=poses.getOrNull(j+1);val reset=next==null||(i+1 until next).any{p[it].kind in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK)&&p[it].lo>=300}
-            val upper=minOf(work,1500L+minOf(Long.MAX_VALUE-1500,caps[p[i].id]?:0L));add(q+j,if(reset)sink else q+j+1,upper,Z)
+            val upper=minOf(work,1500L+minOf(Long.MAX_VALUE-1500,caps[p[i].id]?:0L))
+            val wanted=requiredExposure[p[i].id]
+            if(wanted==null)add(q+j,if(reset)sink else q+j+1,upper,Z)
+            else {
+                if(wanted<=0||wanted>Long.MAX_VALUE-1500)return null
+                val lower=1500L+wanted;if(lower>upper)return null
+                arcs(q+j,if(reset)sink else q+j+1,lower,upper,emptyList())
+            }
         }
         var left=work;var total=Z
         while(left>0){
