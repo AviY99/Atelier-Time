@@ -46,7 +46,8 @@ object NativePreviewTransaction {
     }
     data class Preview(val status:String,val choices:List<Choice>)
     data class Receipt(val choice:Choice,val accepted:Boolean,val acknowledged:Requirements)
-    data class Intent(val choice:Choice,val nextScope:Scope)
+    data class Intent(val choice:Choice,val nextScope:Scope,
+        val historyPermit:NativeReviewAuthorization33.HistoryPermit?=null)
     interface Port {
         /** Action-specific eligibility and actual observations must be supplied by native owner. */
         fun capture(request:Request):Frame

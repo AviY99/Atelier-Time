@@ -55,7 +55,8 @@ object NativeSnapshotTransition {
     /** Pure update for the exact freshly sampled native checkpoint; no optimistic write yet. */
     fun apply(expected:Captured,live:ClassTimerSnapshot,now:Long,revision:Long,scope:T.Scope,intent:T.Intent,liveLedger:NativeIdentityLedger31.Ledger?=null):Apply {
         val c=intent.choice;val req=c.request;val f=expected.frame
-        if(c.historyReviewRequired)return Apply("HISTORY_REVIEW_REQUIRED")
+        if(c.historyReviewRequired&&intent.historyPermit?.matches(c)!=true)return Apply("HISTORY_REVIEW_REQUIRED")
+        if(intent.historyPermit!=null&&!intent.historyPermit.matches(c))return Apply("HISTORY_REVIEW_REQUIRED")
         if(live!=expected.snapshot||revision!=f.capture.revision||now!=f.capture.clock.nowMs||scope!=f.scope||liveLedger!=f.capture.identityLedger)return Apply("STALE_SNAPSHOT")
         val fresh=capture(f.capture.rules,expected.originalRegularCount,live,now,revision,scope,req,liveLedger).captured?:return Apply("OUTSIDE_CAPTURE_DOMAIN")
         if(!f.exact(fresh.frame)||!f.exact(c.frame)||req.targetId !in f.eligible)return Apply("STALE_SNAPSHOT")
