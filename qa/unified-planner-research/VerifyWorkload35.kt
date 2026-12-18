@@ -23,15 +23,18 @@ fun main(args:Array<String>){
         cycleStart=if(hours%6==0)CycleStart.BREAK_FIRST else CycleStart.POSE_FIRST,preparationSeconds=10)
     var checks=0;var cases=0;var chosen=0;var proof=0;var choices=0;var engineering=0;var stale=0;var unavailable=0
     fun ck(v:Boolean,msg:String){checks++;check(v){msg}}
-    fun approve(r:SessionRules):ApprovedSession?{
-        val c=engine.generate(r,FinalPoseChoice.even())
-        if(!c.canApprove){println("fixture_not_executed hours=$hours manual=${!r.placement.automatic} issues=${c.issues}");return null}
+    fun approve(r:SessionRules):ApprovedSession{
+        // Match the frozen Editor sequence: only choose an ending if one
+        // is actually required. An invalid fixture must fail the gate.
+        val generated=engine.generate(r)
+        val c=if(generated.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.even())else generated
+        ck(c.canApprove,"invalid workload fixture hours=$hours manual=${!r.placement.automatic} issues=${c.issues}")
         return engine.approve(c,true)
     }
-    val auto=approve(seed)?:return
+    val auto=approve(seed)
     val manual=approve(seed.copy(id="workload-$hours-manual",placement=SpecialBreakPlacement.manual(auto.phases.filter{it.kind==PhaseKind.SPECIAL_BREAK}.map{it.breakOrdinal!!})))
     val review=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
-    for(session in listOfNotNull(auto,manual))for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER))for(action in A.Action.entries){
+    for(session in listOf(auto,manual))for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER))for(action in A.Action.entries){
         val p=session.phases;val last=p.indexOfLast{it.poseSource==PoseSource.REGULAR}
         val regular=p.indices.filter{p[it].poseSource==PoseSource.REGULAR&&it<last&&(action!=A.Action.REPEAT_LAST||it>0&&p[it-1].kind==PhaseKind.SHORT_BREAK)}
         if(regular.isEmpty()){unavailable++;continue}
@@ -89,7 +92,8 @@ fun main(args:Array<String>){
             else->{engineering++;ck(d.options.isEmpty(),"uncertified options")}
         }
         ck(session.phases==p,"saved Class mutated")
-        println("workload hours=$hours manual=${!session.rules.placement.automatic} specials=$specialCount mode=$mode action=$action phase_count=${p.size} search=${result.searched} outcome=${d.outcome} reason=${d.reason} preview_us=$micros confirm_us=$confirmUs confirmation=$confirmation")
+        println("workload hours=$hours manual=${!session.rules.placement.automatic} specials=$specialCount mode=$mode action=$action phase_count=${p.size} search=${result.searched} outcome=${d.outcome} reason=${d.reason} preview_us=$micros confirm_us=$confirmUs confirmation=$confirmation diagnostic=${result.detail?:"NONE"}")
     }
+    ck(cases==16&&unavailable==0,"incomplete workload coverage: cases=$cases unavailable=$unavailable")
     println("workload35 hours=$hours native_requests=$cases checks=$checks auto_commits=$chosen choices=$choices proven_blockage=$proof engineering=$engineering stale=$stale unavailable=$unavailable")
 }

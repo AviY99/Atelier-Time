@@ -17,7 +17,7 @@ import com.ateliertime.domain.*
  * quality and same-exposure placement/nominal proofs produce routes.
  * No timer writes, invented legal-domain coverage, or automatic consent. */
 object NativeDecisionBridge33 {
-    data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList())
+    data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList(),val detail:String?=null)
     private fun scope()=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
     private fun known(s:String)=s=="READY"||s=="NO_WITNESS_IN_DOMAIN"
     private fun materialize(v:E.Candidate)=v.choice.let{N.Candidate(X.runtime(it),it.point.phases,it)}
@@ -169,7 +169,9 @@ object NativeDecisionBridge33 {
         if(impossible!=null)return Result(D.Result(D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL,
             impossible.reason),0)
         val evidence=E.preview(frame,q,review)
-        if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status)
+        if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status).copy(
+            detail="selected:${evidence.selected.mode}:${evidence.selected.status}"+
+                evidence.alternate.joinToString(""){",alternate:${it.mode}:${it.status}"})
         val all=evidence.selected.accepted.map(::materialize)
         val trueEnding=all.any{it.vector.score.single==0}
         val needsException=!trueEnding&&

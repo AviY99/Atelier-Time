@@ -5,6 +5,8 @@ on:
       - qa/unified-planner-research-2026-12-15
     paths:
       - '.github/workflows/stage35-native-workload.yml'
+      - 'qa/unified-planner-research/VerifyWorkload35.kt'
+      - 'qa/unified-planner-research/NativeDecisionBridge33.kt'
 permissions:
   contents: read
 jobs:
