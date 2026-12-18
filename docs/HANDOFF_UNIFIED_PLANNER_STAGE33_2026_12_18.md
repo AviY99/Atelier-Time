@@ -90,3 +90,6 @@ Source b666b68c90947dff3ee08c181aed2585991c622b; native run 50317689043 job 1552
 
 ## Pending gate: full exact ending consent scope evidence (33r)
 Enumerate canonical zero-mode-loss profiles across every topology in unrestricted exact scope search. Keep exact risk/relationship/history requirements, alternate request binding, no automatic selection, no preference approved. Independent formula oracle and native six-action/mode tests pending. Research only.
+
+## Exact ending consent scope evidence verified
+Source bbdd58d9f9603e8045b26df61ce001f3a76f14d8; run 50318926206 job 155216278352 PASS: 6241 assertions, 194 independent exact profile oracle cases/213 witnesses, 6 actual native requests and one separately defined alternate mode search. 59 accepted/323 additional review witnesses across 300 groups, no writes. Accepted search equivalence and old zero-loss witnesses retained. Archive 86a777e84dcdfa948ebd715839f23b2677f38fac, SHA256 0f712c20a4aaa584f3e14e4a49daae6e7c15c8d61d6f1bba35d9106023108308, 24629 bytes. Complete within supplied exact profiles, not full product legal domain. Next integrate genuine decision proofs; no unapproved ratio rule activated. Stable unchanged.
