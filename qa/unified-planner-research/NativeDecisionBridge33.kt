@@ -75,6 +75,29 @@ object NativeDecisionBridge33 {
         val place=if(other.isEmpty())D.PlacementProof(D.Placement.CERTIFIED_WITHIN_8PP)else D.PlacementProof(D.Placement.CERTIFIED_ABOVE_8PP,other)
         return Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,options,emptyList(),pref,place,D.ExceptionProof(D.ExceptionComparison.NOT_NEEDED)),all.size)
     }
+    /** Remove only proved dominance within the same requested ending.
+     * Distinct exception types or IDs are not assigned a scalar cost.
+     * A candidate cannot dominate if any approved placement axis, identity
+     * retention, ending quality, or exact consent fact is worse. */
+    internal fun dominatesException(rules:SessionRules,a:N.Candidate,b:N.Candidate,before:List<SchedulePhase>):Boolean {
+        val ca=a.choice?:return false;val cb=b.choice?:return false
+        val x=a.vector;val y=b.vector
+        if(ca.request!=cb.request||ca.frame!==cb.frame||x.coordinates.scored!=y.coordinates.scored||
+            x.automatic!=y.automatic||x.perOrdinal.keys!=y.perOrdinal.keys)return false
+        val sa=E.Scope(x.exposure,ca.required,ca.historyReviewRequired)
+        val sb=E.Scope(y.exposure,cb.required,cb.historyReviewRequired)
+        if(!E.noGreaterScope(sa,sb)||x.score.single>y.score.single)return false
+        val ua=W.utility(rules,a);val ub=W.utility(rules,b)
+        if(ua<ub)return false
+        fun noMore(l:X.Balance,r:X.Balance)=l.net<=r.net&&l.gross<=r.gross&&l.joint<=r.joint
+        if(!noMore(x.balance,y.balance)||x.perOrdinal.any{(id,v)->!noMore(v,y.perOrdinal.getValue(id))})return false
+        fun ordinary(p:List<SchedulePhase>)=p.filter{it.kind==PhaseKind.SHORT_BREAK&&it.openingGroupId==null}.map{it.id}.toSet()
+        val old=ordinary(before);val ax=ordinary(a.phases);val by=ordinary(b.phases)
+        if(!y.introducedRegular.containsAll(x.introducedRegular)||!y.removedRegular.containsAll(x.removedRegular)||
+            !(by-old).containsAll(ax-old)||!(old-by).containsAll(old-ax))return false
+        return !E.noGreaterScope(sb,sa)||x.score.single<y.score.single||ua>ub||x.balance!=y.balance||x.perOrdinal!=y.perOrdinal||
+            x.introducedRegular!=y.introducedRegular||x.removedRegular!=y.removedRegular||(ax-old)!=(by-old)||(old-ax)!=(old-by)
+    }
     /** When an exception is genuinely necessary, compare within each exact
      * consent scope and ending request. Never rank different kinds/IDs of
      * risk by an invented weight; retain separate meaningful alternatives.
@@ -101,9 +124,11 @@ object NativeDecisionBridge33 {
                 if(end.mode==e.requested&&isClean)accepted+=out else warnings+=out
             }
         }
-        if(warnings.isEmpty())return route(rules,accepted,before,reference)
+        val all=accepted+warnings
+        val meaningful=warnings.distinctBy{it.vector.input to it.phases}.filter{v->all.none{a->a!==v&&dominatesException(rules,a,v,before)}}
+        if(meaningful.isEmpty())return route(rules,accepted,before,reference)
         val a=accepted.distinctBy{it.phases}.mapIndexed{i,v->D.Option("accepted-$i",v,D.Scope.ACCEPTED)}
-        val w=warnings.distinctBy{it.vector.input to it.phases}.mapIndexed{i,v->D.Option("exception-$i",v,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
+        val w=meaningful.mapIndexed{i,v->D.Option("exception-$i",v,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
         return Result(D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,a,w,noPref(),noPlace(),
             D.ExceptionProof(D.ExceptionComparison.REQUIRED,(a+w).map{it.id}.toSet())),count)
     }

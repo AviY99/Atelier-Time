@@ -13,7 +13,7 @@ import atelier.research.unified.UnifiedSearch as U
 import com.ateliertime.domain.*
 
 fun main(){
-    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0;var commits=0;var exceptionChoices=0
+    var checks=0;var automatic=0;var ownerRule=0;var engineering=0;var choice=0;var native=0;var commits=0;var exceptionChoices=0;var exceptionCommit=0;var riskCommit=0;var scaleRequests=0
     fun ck(ok:Boolean,msg:String=""){checks++;check(ok){msg}}
     fun verify(r:B.Result){
         val d=r.decision?:error("unexpected unchanged")
@@ -94,9 +94,75 @@ fun main(){
                 ck(timer.recoverySnapshot().observedFragments.take(snapshot.observedFragments.size)==snapshot.observedFragments)
                 commits++
             }
+            if(result.decision!!.outcome==D.Outcome.USER_CONSENT_OR_MODE_CHOICE){
+                val opts=result.decision!!.options
+                ck(opts.all{v->opts.none{a->a!=v&&v.scope==D.Scope.EXPLICIT_APPROVAL_REQUIRED&&B.dominatesException(r,a.payload,v.payload,frame.capture.phases)}})
+                val alt=opts.firstOrNull{v->v.payload.choice!!.request.mode!=q.mode&&v.payload.choice!!.required.risk.isEmpty()}
+                ck(alt!=null,"clean alternate mode missing")
+                val chosen=alt!!.payload.choice!!
+                var captured:S.Captured?=null;var writes=0
+                val port=object:T.Port{
+                    override fun capture(request:T.Request):T.Frame=timer.researchCapture(request).captured!!.also{captured=it}.frame
+                    override fun compareAndCommit(expected:T.Frame,intent:T.Intent):Boolean{
+                        ck(captured!!.frame.exact(expected)&&intent.choice.frame.exact(expected))
+                        return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                    }
+                }
+                val receipt=T.Receipt(chosen,true,chosen.required)
+                ck(V.confirm(q,receipt,null,null,port,review).status=="EXPLICIT_MODE_CHOICE_REQUIRED"&&writes==0)
+                val ack=V.ModeAcknowledgement.acknowledge(q,chosen,true)!!
+                clock+=50
+                ck(V.confirm(q,receipt,ack,null,port,review).status=="COMMITTED_BY_PORT"&&writes==1)
+                ck(timer.recoverySnapshot().physicalDeadlineMs==snapshot.physicalDeadlineMs)
+                exceptionCommit++
+                // Independent actual timer, same requested ending, choose a
+                // validated warning-bearing alternative from the decision tree.
+                var clock2=start
+                val riskTimer=MonotonicSessionTimer(session){clock2};riskTimer.researchEnableIdentityTracking();riskTimer.start()
+                for(v in p.take(current)){clock2=start+v.endSeconds*1000L;riskTimer.update()}
+                clock2=start+p[current].startSeconds*1000L+11_345;riskTimer.update()
+                val rf=riskTimer.researchCapture(q).captured!!.frame
+                val rd=B.runtime(rf,q,review).decision!!
+                val risky=rd.options.first{it.payload.choice!!.request==q&&it.payload.choice!!.required.risk.isNotEmpty()}.payload.choice!!
+                var cap2:S.Captured?=null;var writes2=0
+                val port2=object:T.Port{
+                    override fun capture(request:T.Request):T.Frame=riskTimer.researchCapture(request).captured!!.also{cap2=it}.frame
+                    override fun compareAndCommit(expected:T.Frame,intent:T.Intent):Boolean{
+                        ck(cap2!!.frame.exact(expected)&&intent.choice.frame.exact(expected))
+                        return (riskTimer.researchCommit(cap2!!,intent)!=null).also{if(it)writes2++}
+                    }
+                }
+                val rr=T.Receipt(risky,true,risky.required)
+                ck(V.confirm(q,rr.copy(acknowledged=risky.required.copy(risk=emptyMap())),null,null,port2,review).status=="ACKNOWLEDGEMENT_MISMATCH"&&writes2==0)
+                clock2+=50
+                ck(V.confirm(q,rr,null,null,port2,review).status=="COMMITTED_BY_PORT"&&writes2==1)
+                riskCommit++
+            }
             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
         }
     }
-    ck(native==12&&automatic>0&&commits>0&&ownerRule==0)
-    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice actual_commits=$commits consent_routes=$exceptionChoices")
+    // Actual native 5- and 25-minute Editor nominal durations. Same
+    // absolute minute changes have different utility; preserve 25/5 and
+    // mode rather than introducing a duration limit for nominal scoring.
+    for(p in listOf(300,1500))for(b in listOf(60,300)){
+        val r=owner.copy(totalSeconds=2*p+(2*p/3/60)*60+3*b+180,poseSeconds=p,shortBreakSeconds=b,specialBreakSeconds=b+120)
+        val f=engine.generate(r);val plan=if(f.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.remainder())else f
+        ck(plan.canApprove);val session=engine.approve(plan,true)
+        val start=1_000_000L;var clock=start
+        val timer=MonotonicSessionTimer(session){clock};timer.researchEnableIdentityTracking();timer.start();clock=start+11_345;timer.update()
+        val review=T.Review{v->T.Additional(v.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(v.reentryRisk?.excess?:0)>0)}
+        for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER)){
+            val q=T.Request(A.Action.RESTART,session.phases.first().id,mode,U.Risk.ANY,budget=500000)
+            val frame=timer.researchCapture(q).captured!!.frame;val snapshot=timer.recoverySnapshot()
+            val result=B.runtime(frame,q,review);verify(result);scaleRequests++
+            ck(timer.recoverySnapshot()==snapshot)
+            if(result.decision!!.outcome==D.Outcome.AUTO_PROPOSAL){
+                val v=result.decision!!.options.single().payload.choice!!
+                ck(v.request==q&&!v.historyReviewRequired&&v.required.risk.isEmpty()&&v.required.relations.isEmpty()&&!v.required.reentry&&!v.required.replay)
+            }
+            println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+        }
+    }
+    ck(native==12&&automatic>0&&commits>0&&ownerRule==0&&exceptionCommit>0&&riskCommit>0&&scaleRequests==8)
+    println("native_decision_bridge33 assertions=$checks actual_native_requests=$native automatic=$automatic owner_general_rule=$ownerRule engineering_review=$engineering explicit_choice=$choice actual_commits=$commits consent_routes=$exceptionChoices exact_mode_commits=$exceptionCommit risk_commits=$riskCommit scale_requests=$scaleRequests")
 }

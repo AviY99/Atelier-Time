@@ -3,7 +3,6 @@ package atelier.research.nativebridge
 import atelier.research.nativebridge.NativePreviewTransaction as T
 import atelier.research.nativebridge.CrossCountEvidence33 as X
 import atelier.research.nativebridge.NativeStructuralRatio33 as R
-import atelier.research.nativebridge.NativeRatioPolicy33 as G
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.consent.ScopedConsent as C
 
@@ -12,7 +11,7 @@ import atelier.research.consent.ScopedConsent as C
  * candidate is authorized, discarded, or promoted using this evidence. */
 object NativeExactConsentProfiles33{
     data class Scope(val exposure:X.Exposure,val required:T.Requirements,val historyReview:Boolean)
-    data class Candidate(val choice:T.Choice,val scope:Scope,val structure:R.Evidence,val proposedKey:G.Key)
+    data class Candidate(val choice:T.Choice,val scope:Scope,val structure:R.Evidence)
     data class Group(val scope:Scope,val candidates:List<Candidate>)
     data class Ending(val mode:U.Mode,val status:String,val groups:List<Group>){
         val all get()=groups.flatMap{it.candidates}
@@ -28,7 +27,7 @@ object NativeExactConsentProfiles33{
         val v=p.choices.map{c->
             check(c.frame===frame&&c.request==q&&c.point.score.loss.signum()==0)
             val x=X.runtime(c);val s=R.runtime(c)
-            Candidate(c,Scope(x.exposure,c.required,c.historyReviewRequired),s,G.key(s,x.score.single))
+            Candidate(c,Scope(x.exposure,c.required,c.historyReviewRequired),s)
         }
         return Ending(q.mode,p.status,v.groupBy{it.scope}.map{Group(it.key,it.value)})
     }
