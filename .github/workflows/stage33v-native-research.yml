@@ -34,3 +34,5 @@ jobs:
 # Exact saved initial consent scope and actual native owner start
 
 # Verified exact start bypasses legacy zero-correction reflow
+
+# Canonical positive risk exposure only, like owner retain

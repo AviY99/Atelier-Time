@@ -15,7 +15,7 @@ object NativeInitialApproval33 {
         if(signature!=PresetCatalog.signature(session))return null
         val p=NativeEditor32.consent(session.rules,session.phases)
         return Receipt(NativeOwnerLifecycle.key(session),signature,
-            T.Scope(C.exposure(p),C.relations(p,session.rules.poseSeconds.toLong()).values.toSet()).frozen())
+            T.Scope(C.exposure(p).filterValues{it>0},C.relations(p,session.rules.poseSeconds.toLong()).values.toSet()).frozen())
     }
     /** Use the existing exact legacy catalog validation and approved revision. */
     fun legacy(store:PresetStore,id:String):Receipt? {
