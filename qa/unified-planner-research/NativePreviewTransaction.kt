@@ -70,14 +70,25 @@ object NativePreviewTransaction {
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         preferred:Choice,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,preferred,
         topologyWinners=profileWinners,profileWinners=profileWinners)
+    // Separate material refresh entry; the placement reference path still
+    // requires the identical original capture, never a new clock sample.
+    internal fun revalidateScopedProfile(frame:Frame,request:Request,review:Review,
+        scope:atelier.research.unified.ExactExposure33,preferred:Choice):Preview {
+        val old=preferred.frame
+        if(preferred.request!=request||!old.sameState(frame)||old.capture.history!=frame.capture.history||
+            frame.capture.clock.nowMs<old.capture.clock.nowMs||frame.capture.clock.cursorMs<old.capture.clock.cursorMs)
+            return Preview("PROPOSAL_CHANGED",emptyList())
+        return calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,materialRefresh=true)
+    }
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         topologyWinners:Boolean,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
-        require(preferred==null||preferred.frame===frame&&preferred.request.copy(policy=request.policy,stabilize=request.stabilize)==request)
+        require(preferred==null||(preferred.frame===frame||materialRefresh&&preferred.frame.sameState(frame))&&
+            preferred.request.copy(policy=request.policy,stabilize=request.stabilize)==request)
         val extra:((N.Point)->Boolean)?=when{
             preferred!=null->{p->
                 val need=requirements(p,review);val c=Choice(request,frame,b,p,need)

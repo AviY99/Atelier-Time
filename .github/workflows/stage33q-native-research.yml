@@ -1,4 +1,4 @@
-name: Selected exact profile atomic authorization
+name: Selected exact profile atomic authorization (separate material refresh)
 on:
   push:
     branches:

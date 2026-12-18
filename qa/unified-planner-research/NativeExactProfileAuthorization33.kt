@@ -45,7 +45,7 @@ object NativeExactProfileAuthorization33 {
         // This scope restriction is revalidation of a specific displayed
         // proposal, not a restriction on what the planner may offer.
         val scope=ExactExposure33(e.increased,e.unverified,e.relations,false)
-        val fresh=T.scopedPreview(live,old.request,review,scope,old,profileWinners=true)
+        val fresh=T.revalidateScopedProfile(live,old.request,review,scope,old)
         if(fresh.status!="READY")return T.Outcome(fresh.status,fresh)
         val material=fresh.choices.filter{V.sameMaterial(old,it)}.distinctBy{it.point to it.required}
         val selected=material.singleOrNull()?:return T.Outcome("PROPOSAL_CHANGED",fresh)
