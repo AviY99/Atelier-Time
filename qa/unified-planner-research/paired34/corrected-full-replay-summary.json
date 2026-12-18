@@ -1,0 +1,476 @@
+{
+  "scripts_per_variant": 4000,
+  "actual_runs": 12000,
+  "independent_manifest_checks": 84000,
+  "common_finished": 2228,
+  "variants": {
+    "D168": {
+      "outcomes": {
+        "FINISHED": 4000
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        }
+      ],
+      "action_counts": {
+        "ACCEPTED": 12018,
+        "REJECTED": 8835,
+        "UNAVAILABLE": 2234,
+        "NOT_APPLICABLE": 1015,
+        "DECLINED": 297
+      },
+      "accepted_by_action": {
+        "REPEAT": 983,
+        "NEXT": 4437,
+        "RESTART": 1344,
+        "PAUSE": 3470,
+        "RESUME": 1784
+      },
+      "reasons": {},
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2228,
+        "mean": 5184.219,
+        "median": 3390.0,
+        "min": 1231,
+        "max": 8672
+      }
+    },
+    "D169": {
+      "outcomes": {
+        "FINISHED": 4000
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        }
+      ],
+      "action_counts": {
+        "ACCEPTED": 12016,
+        "REJECTED": 8834,
+        "UNAVAILABLE": 2235,
+        "NOT_APPLICABLE": 1015,
+        "DECLINED": 298
+      },
+      "accepted_by_action": {
+        "REPEAT": 982,
+        "NEXT": 4437,
+        "RESTART": 1344,
+        "PAUSE": 3470,
+        "RESUME": 1783
+      },
+      "reasons": {},
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2228,
+        "mean": 5184.219,
+        "median": 3390.0,
+        "min": 1231,
+        "max": 8672
+      }
+    },
+    "UNIFIED": {
+      "outcomes": {
+        "USER_CHOICE_REQUIRED": 987,
+        "FINISHED": 2228,
+        "PROVEN_BLOCKAGE": 785
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 10
+        },
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 31
+        },
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 59
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 85
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 70
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 145
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 395
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 35
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 170
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 19
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 33
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 48
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 84
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 82
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 134
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 418
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 41
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 141
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 18
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 63
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 19
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 119
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 123
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 58
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 482
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 62
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 56
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 16
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 59
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 25
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 116
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 122
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 62
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 466
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 64
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 70
+        }
+      ],
+      "action_counts": {
+        "USER_CHOICE_REQUIRED": 987,
+        "ACCEPTED": 8094,
+        "UNAVAILABLE": 2994,
+        "PROVEN_BLOCKAGE": 785,
+        "NOT_APPLICABLE": 515
+      },
+      "accepted_by_action": {
+        "NEXT": 3017,
+        "PAUSE": 2487,
+        "RESUME": 1258,
+        "RESTART": 742,
+        "REPEAT": 590
+      },
+      "reasons": {
+        "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION": 530,
+        "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF": 457,
+        "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING": 648,
+        "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:PROTECTED_RESUME_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 17,
+        "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 120
+      },
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2228,
+        "mean": 5164.084,
+        "median": 3300.0,
+        "min": 1721,
+        "max": 8672
+      }
+    }
+  },
+  "hard_blockage_proofs": {
+    "FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING": 648,
+    "PROTECTED_RESUME_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 17,
+    "FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 120
+  },
+  "independent_proof_checks": 4243,
+  "engineering_details": []
+}

@@ -1,0 +1,38 @@
+name: Practical multiple-Special native workload and moving clock
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/stage35-native-workload.yml'
+permissions:
+  contents: read
+jobs:
+  workload:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        hours: [3, 6, 9, 12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact research and frozen native inputs
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute workload on actual native owner
+        run: |
+          set -o pipefail
+          mkdir -p workload35-evidence
+          bash qa/unified-planner-research/run_native_workload35.sh ${{ matrix.hours }} 2>&1 | tee workload35-evidence/workload.log
+      - name: Preserve complete raw workload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-workload-${{ matrix.hours }}h
+          path: workload35-evidence/
