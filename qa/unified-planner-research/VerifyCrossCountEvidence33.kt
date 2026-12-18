@@ -68,7 +68,8 @@ fun main(){
                 poseSeconds=480,shortBreakSeconds=120,specialBreakSeconds=300,specialBreakCount=specials)
             val initial=engine.generate(r)
             val c=if(initial.needsFinalPoseChoice)engine.generate(r,FinalPoseChoice.even())else initial
-            if(c.canApprove&&c.phases.count{it.poseSource==PoseSource.REGULAR}>=3)return engine.approve(c,true)
+            if(c.canApprove&&c.phases.count{it.poseSource==PoseSource.REGULAR}>=3&&
+                c.phases.zipWithNext().any{(a,d)->a.kind==PhaseKind.SHORT_BREAK&&d.poseSource==PoseSource.REGULAR})return engine.approve(c,true)
         };error("no fixture")
     }
     val now=100_000L
