@@ -1,0 +1,135 @@
+independent_actual_replay_checks 578 outcomes_at_prior_stop {'PROVEN_BLOCKAGE': 20, 'ACCEPTED': 2} final_outcomes {'PROVEN_BLOCKAGE': 20, 'FINISHED': 2}
+[
+  {
+    "id": "A-0110",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "A-0390",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "A-0636",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "A-0693",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "A-0730",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "A-0811",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0124",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0203",
+    "from": "ENGINEERING_REVIEW",
+    "to": "ACCEPTED",
+    "final": "FINISHED"
+  },
+  {
+    "id": "C-0226",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0245",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0314",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0623",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "C-0914",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0203",
+    "from": "ENGINEERING_REVIEW",
+    "to": "ACCEPTED",
+    "final": "FINISHED"
+  },
+  {
+    "id": "D-0226",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0314",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0593",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0653",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0914",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0940",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-0995",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  },
+  {
+    "id": "D-target-pause-2400",
+    "from": "ENGINEERING_REVIEW",
+    "to": "PROVEN_BLOCKAGE",
+    "final": "PROVEN_BLOCKAGE"
+  }
+]

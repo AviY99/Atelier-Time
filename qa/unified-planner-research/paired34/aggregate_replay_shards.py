@@ -46,11 +46,22 @@ for v in variants:
                 assert pr["available_ms"]==available and pr["lower_bound_ms"]==sum(x["ms"] for x in pr["charges"])
                 assert all(x["ms"]>0 for x in pr["charges"]) and b==e["after"]
                 proof_checks+=4
-                if pr["exact_gap_s"] is None:assert pr["lower_bound_ms"]>available;proof_checks+=1
+                if pr["exact_gap_s"] is None:
+                    assert pr["lower_bound_ms"]>available;proof_checks+=1
+                    if any(x['rule']=='ALTERNATING_REQUIRED_REST_WORK' for x in pr['charges']):
+                        phases=b['phases'];target_index=next(i for i,p in enumerate(phases) if p['id']==t['id']);future=phases[target_index+1:]
+                        specials=[p for p in future if p['kind']=='SPECIAL_BREAK'];assert specials
+                        preceding=phases[:target_index+1];prior=max((p['ordinal'] or 0 for p in preceding),default=0)
+                        slots=specials[-1]['ordinal']-prior if e['input']['action']=='RESUME' else len(specials)
+                        assert slots>=len(specials)>0
+                        assert next(x['ms'] for x in pr['charges'] if x['rule']=='ALTERNATING_REQUIRED_REST_WORK')==slots*60000
+                        assert sum(x['ms'] for x in pr['charges'] if x['rule']=='RESUME_FIXED_SPECIAL_ORDINAL')==(slots-len(specials))*300000
+                        proof_checks+=4
                 else:
-                    ex=e["script"][0];assert t["source"]=="REGULAR" and e["input"]["action"] in ("RESTART","REPEAT")
+                    ex=e["script"][0];assert t["source"]=="REGULAR" and e["input"]["action"] in ("RESTART","REPEAT","RESUME")
                     original=10800 if ex in "AB" else 5400;summary_s=900 if ex in "AB" else 600
-                    total=original-math.ceil((b["clock_ms"]-t["start"]*1000)/1000)
+                    cursor=b["cursor_ms"] if e["input"]["action"]=="RESUME" else t["start"]*1000
+                    total=original-math.ceil((b["clock_ms"]-cursor)/1000)
                     residue=total-t["start"]-t["duration"]-summary_s
                     assert residue==pr["exact_gap_s"] and 0<residue<pr["next_cycle_s"]==360
                     proof_checks+=3
