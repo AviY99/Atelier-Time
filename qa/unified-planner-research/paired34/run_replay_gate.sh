@@ -49,4 +49,7 @@ kotlinc -J-Xmx2g -jvm-target 17 "$WORK"/owner/*.kt "${sources[@]}" "$WORK/D168/$
 java -Xmx768m -cp "$WORK/UNIFIED.jar" atelier.research.paired34.HistoricalInputs34Kt "$WORK/UNIFIED-input.jsonl"
 test "$(sha256sum "$WORK/UNIFIED-input.jsonl" | cut -d' ' -f1)" = 6a7cb670c3e16793075ae543c9e70f579b51f11016dd3d50f3cd433bb1a673d2
 java -Xmx768m -cp "$WORK/UNIFIED.jar" atelier.research.paired34.NativeReplay34Kt UNIFIED "$OUT" "$MODE"
-python3 "$P/analyze_native_replay.py" "$OUT" "$MODE" | tee "$OUT/summary.txt"
+status=0
+python3 "$P/analyze_native_replay.py" "$OUT" "$MODE" | tee "$OUT/summary.txt" || status=$?
+python3 "$P/compare_native_replay.py" "$OUT" | tee "$OUT/paired-summary.txt"
+exit "$status"

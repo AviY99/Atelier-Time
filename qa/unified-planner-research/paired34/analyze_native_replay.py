@@ -3,7 +3,7 @@ import collections,gzip,json,pathlib,sys
 root=pathlib.Path(sys.argv[1])
 mode=sys.argv[2]
 variants=("D168","D169","UNIFIED")
-expected=96 if mode=="pilot" else 4000
+expected=96 if mode=="pilot" else 1000 if mode.startswith("shard-") else 4000
 allruns={}
 for v in variants:
     with gzip.open(root/f"{v}-runs.jsonl.gz","rt") as f:
@@ -29,7 +29,7 @@ for i in ids:
     vs=[allruns[v][i] for v in variants]
     assert all(r["input"]==vs[0]["input"] and r["seed"]==vs[0]["seed"] for r in vs)
 both_complete=[i for i in ids if all(allruns[v][i]["outcome"]=="FINISHED" for v in variants)]
-print("native_replay_paired scripts=",len(ids),"all_three_finished=",len(both_complete),sep="")
+print(f"native_replay_paired scripts={len(ids)} all_three_finished={len(both_complete)}")
 print("Actual native runs under identical input opportunities. A stopped choice or engineering state is not a completed timer or a product blockage.")
 faultsum=sum(bool(r["fault"]) for v in variants for r in allruns[v].values())
 violationsum=sum(len(r["violations"]) for v in variants for r in allruns[v].values())

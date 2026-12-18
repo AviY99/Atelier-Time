@@ -178,9 +178,14 @@ private class Runner(val variant:String,val script:Script,val session:ApprovedSe
     }
 }
 fun main(args:Array<String>){
-    require(args.size==3){"variant output pilot|full"}
+    require(args.size==3){"variant output pilot|full|shard-0..3"}
     val variant=args[0];val out=File(args[1]);out.mkdirs()
-    val indices=if(args[2]=="pilot")(0..7).toList()+(600..607).toList()+(900..907).toList()else{require(args[2]=="full");(0 until 1000).toList()}
+    val indices=when{
+        args[2]=="pilot"->(0..7).toList()+(600..607).toList()+(900..907).toList()
+        args[2]=="full"->(0 until 1000).toList()
+        args[2].startsWith("shard-")->{val n=args[2].removePrefix("shard-").toInt();require(n in 0..3);(n*250 until (n+1)*250).toList()}
+        else->error("unknown run mode")
+    }
     fun writer(name:String)=PrintWriter(GZIPOutputStream(File(out,name).outputStream()).bufferedWriter(Charsets.UTF_8))
     var count=0
     writer(variant+"-events.jsonl.gz").use{events->writer(variant+"-runs.jsonl.gz").use{runs->

@@ -1,0 +1,35 @@
+name: Historical 4000-script paired actual native replay
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/paired34-full-replay.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - name: Checkout exact research and native versions
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd c2be91e4ef0e39fd2b32e2aeb1c6b94e2305d886
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute actual native paired shard
+        run: bash qa/unified-planner-research/paired34/run_replay_gate.sh shard-${{ matrix.shard }}
+      - name: Preserve full native replay records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-replay-shard-${{ matrix.shard }}
+          path: paired-replay-evidence/
