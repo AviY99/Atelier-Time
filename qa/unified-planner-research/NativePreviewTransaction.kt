@@ -66,6 +66,10 @@ object NativePreviewTransaction {
     private fun frozen(p:N.Point)=p.copy(phases=list(p.phases),report=p.report.copy(
         risk=list(p.report.risk),structure=list(p.report.structure),removed=set(p.report.removed)))
     fun preview(frame:Frame,request:Request,review:Review):Preview = calculate(frame,request,review,null)
+    /** Complete canonical zero-mode-loss duration profiles, all exposure
+     * scopes. This is a research witness domain, not an approval or ranking. */
+    internal fun exactProfiles(frame:Frame,request:Request,review:Review):Preview =
+        calculate(frame,request,review,null,topologyWinners=true,profileWinners=true)
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         preferred:Choice,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,preferred,

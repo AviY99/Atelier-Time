@@ -76,7 +76,8 @@ object UnifiedSearch {
         // Nomination needs a witness for every topology, not merely the best
         // placement among equal counts. Existing stabilization remains a
         // separate per-stratum search, not a per-topology reinterpretation.
-        require(!topologyWinners||clockAudit==null&&exactScope?.modeDeviation==false&&c.policy==Policy.MODE&&!c.stabilizeSingle)
+        require(!topologyWinners||clockAudit==null&&
+            (exactScope?.modeDeviation==false||profileWinners&&exactScope==null)&&c.policy==Policy.MODE&&!c.stabilizeSingle)
         require(!profileWinners||topologyWinners)
         require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
         require(!c.editorMinuteGrid||!c.runtime&&clockAudit==null&&!c.stabilizeSingle)
@@ -323,7 +324,7 @@ object UnifiedSearch {
                     for(profile in modeProfiles){
                         if(key.third!=null&&profile.targets!=key.third)continue
                         val low=scopeLo.toMutableList();val high=scopeHi.toMutableList()
-                        if(exactScope?.modeDeviation==false){
+                        if(profileWinners||exactScope?.modeDeviation==false){
                             if(profile.targets.any{it<b(60)||it>b(c.seconds)})continue
                             for((j,i) in regular.withIndex()){
                                 val d=profile.targets[j].toLong();low[i]=maxOf(low[i],d);high[i]=minOf(high[i],d)
@@ -365,7 +366,8 @@ object UnifiedSearch {
                             if(splitGrid(d))continue
                             fun candidate(v:List<Long>)=p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)}
                             fun scopePermits(v:List<Long>):Boolean{
-                                val match=exactScope?:return true
+                                val match=exactScope
+                                if(match==null&&!profileWinners)return true
                                 val phases=candidate(v)
                                 val s=score(profile,v,v)
                                 // A different profile cannot label an exactly
@@ -373,7 +375,7 @@ object UnifiedSearch {
                                 // mode tuple is placement-independent for a fixed timeline.
                                 val mode=modeProfiles.map{score(it,v,v)}.minWithOrNull(compareBy({it.loss},{it.single},{it.tail}))!!
                                 if(listOf(s.loss,s.single,s.tail)!=listOf(mode.loss,mode.single,mode.tail))return false
-                                return match.matches(Plan(t.key,phases,s,C.compare(before,phases,c.nominal,approvedRisk,approvedRelations)))
+                                return match?.matches(Plan(t.key,phases,s,C.compare(before,phases,c.nominal,approvedRisk,approvedRelations)))?:true
                             }
                             fun permitted(v:List<Long>):Boolean{
                                 val rs=C.relations(candidate(v),c.nominal)

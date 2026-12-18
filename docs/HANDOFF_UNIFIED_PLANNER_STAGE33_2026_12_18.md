@@ -87,3 +87,6 @@ Exact profile authorization first gate 50317374801 compiled but hit deliberate s
 
 ## Exact selected profile authorization (33q) verified
 Source b666b68c90947dff3ee08c181aed2585991c622b; native run 50317689043 job 155212004019 PASS: 52 assertions, 4 actual timer commits (3 outside old per-stratum winner), 1 stale rejection/no write; exact mode/risk receipts, history prefix and deadline preserved. Archive 766a3994bfddd1389b0c6115c805e8fdd8fbc8f6, SHA256 2061e32da17e74b8f59a15c984979efbd556d1b15cde5940ed9d1bf556a09c43, 23141 bytes. First failed attempt retained. Next: complete exact consent-scope witnesses, then general decision integration. No new ratio preference activated; owner requests decisions in plain Hebrew with visual examples only when essential or at end. Stable unchanged.
+
+## Pending gate: full exact ending consent scope evidence (33r)
+Enumerate canonical zero-mode-loss profiles across every topology in unrestricted exact scope search. Keep exact risk/relationship/history requirements, alternate request binding, no automatic selection, no preference approved. Independent formula oracle and native six-action/mode tests pending. Research only.
