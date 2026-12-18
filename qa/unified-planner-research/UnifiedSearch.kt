@@ -20,7 +20,11 @@ object UnifiedSearch {
         // Adapter must establish automatic, genuine, strictly future and action eligibility.
         val stabilizeSingle:Boolean=false,
         // Durations stay in seconds; affine scoring coordinates may be milliseconds.
-        val scoreScale:Long=1)
+        val scoreScale:Long=1,
+        // Editor: each adjustable pose except the last lies on whole minutes;
+        // the final pose carries the exact residue from fixed preparation.
+        val editorMinuteGrid:Boolean=false,
+        val editorCustomFirst:Long?=null)
     data class Stratum(val count:Int,val work:Long)
     data class Score(val loss:B,val single:Int,val tail:Int,val net:B,val gross:B,val joint:B,val shift:B)
     data class Plan(val topology:String,val phases:List<C.Phase>,val score:Score,val report:C.Report)
@@ -52,8 +56,12 @@ object UnifiedSearch {
         val ks=when(c.mode){Mode.EVEN->(0 until n).toList();Mode.CUSTOM->listOf(maxOf(0,n-2));Mode.REMAINDER->listOf(n-1)}
         return ks.map{k->val t=n-k;val rem=b(w)-b(c.nominal)*b(k.toLong());val m=b(t.toLong())
             val tail=when(c.mode){
-                Mode.EVEN->{val q=floor(rem,m);val r=(rem-q*m).toInt();List(t){j->q+if(j>=t-r)B.ONE else z}}
-                Mode.CUSTOM->if(t==1)listOf(rem)else{val first=floor(rem*b(c.num)+b(c.den/2),b(c.den));listOf(first,rem-first)}
+                Mode.EVEN->if(c.editorMinuteGrid){
+                    val minute=b(60);val q=floor(rem,m*minute)*minute
+                    val residue=rem-q*m;val extra=(residue/minute).toInt();val seconds=residue%minute
+                    List(t){j->q+(if(j>=t-extra)minute else z)+(if(j==t-1)seconds else z)}
+                }else{val q=floor(rem,m);val r=(rem-q*m).toInt();List(t){j->q+if(j>=t-r)B.ONE else z}}
+                Mode.CUSTOM->if(t==1)listOf(rem)else{val first=c.editorCustomFirst?.let(::b)?:floor(rem*b(c.num)+b(c.den/2),b(c.den));listOf(first,rem-first)}
                 Mode.REMAINDER->listOf(rem)
             }
             Profile(List(k){b(c.nominal)}+tail,if(c.mode==Mode.EVEN&&n>1&&t==1&&rem!=b(c.nominal))1 else 0,if(tail.all{it==b(c.nominal)})0 else t)
@@ -62,6 +70,8 @@ object UnifiedSearch {
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null):Result {
         require(clockAudit==null||c.scoreScale==1000L&&c.runtime)
+        require(!c.editorMinuteGrid||!c.runtime&&clockAudit==null&&!c.stabilizeSingle)
+        require(c.editorCustomFirst==null||c.editorMinuteGrid&&c.mode==Mode.CUSTOM&&c.editorCustomFirst>=60&&c.editorCustomFirst%60==0L)
         require(c.seconds>=0&&c.nominal>=60&&c.den>0&&c.num in 1 until c.den&&c.grossTotal>0&&c.scoreScale>0&&(c.scoreScale!=1L||c.netBefore>=0&&c.grossBefore>=0)&&c.totalOrdinals>=0&&c.budget>0&&c.band in 0..100)
         require(domain.map{it.key}.distinct().size==domain.size)
         val oldRisk=C.exposure(before);val oldRelations=C.relations(before,c.nominal)
@@ -135,6 +145,14 @@ object UnifiedSearch {
                 for(t in topologies){
                     val p=t.phases;val regular=p.indices.filter{p[it].adjustable()};val poses=p.indices.filter{p[it].pose()}
                     val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.adjustable()}.map{it.lo});if(rw.signum()<0)continue
+                    // Exact congruences are enforced inside optimization, not
+                    // via rounding the selected witness. PrefixFlow remains a
+                    // relaxation with a proven lower bound. A non-grid winner
+                    // partitions the box at its adjacent grid values.
+                    val grid=if(c.editorMinuteGrid)regular.associateWith{i->if(i==regular.last())rw.mod(b(60)).toLong() else 0L}else emptyMap()
+                    fun gridFloor(v:Long,residue:Long)=v-Math.floorMod(v-residue,60L)
+                    fun gridCeil(v:Long,residue:Long)=v+Math.floorMod(residue-v,60L)
+                    fun offGrid(d:List<Long>)=grid.keys.firstOrNull{i->Math.floorMod(d[i]-grid.getValue(i),60L)!=0L}
                     val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
                     val caps=if(stable==null)baseCaps else {val reference=C.exposure(stable.raw.phases);poses.associate{val id=p[it].id;id to minOf(baseCaps[id]?:0L,reference[id]?:0L)}}
                     val offsets=mutableListOf<B>();var rest=z;for(x in p){offsets+=rest;if(!x.pose())rest+=b(x.lo)}
@@ -194,7 +212,7 @@ object UnifiedSearch {
                     val modeWeight=primaryWeight*((if(c.runtime)nv else gv)+B.ONE)
                     val plWeight=(sv+B.ONE)*(W*B.TWO+B.ONE)
                     val plPrimary=plWeight*(jv+B.ONE)
-                    val independent=scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
+                    val independent=!c.editorMinuteGrid&&scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
                     fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
                         if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
                         // Proven variation bounds: preserve mode tuple first, then
@@ -273,6 +291,8 @@ object UnifiedSearch {
                             val lsum=sum(lo);val hsum=sum(hi);val total=b(c.seconds)
                             if(total<lsum||total>hsum)continue
                             for(i in poses){val l=maxOf(b(lo[i]),total-hsum+b(hi[i]));val h=minOf(b(hi[i]),total-lsum+b(lo[i]));lo[i]=l.toLong();hi[i]=h.toLong()}
+                            for((i,residue) in grid){lo[i]=gridCeil(lo[i],residue);hi[i]=gridFloor(hi[i],residue)}
+                            if(lo.indices.any{lo[it]>hi[it]}||total<sum(lo)||total>sum(hi))continue
                             if(structure!=Structure.ANY){
                                 var impossible=false
                                 for(i in p.indices.filter{p[it].regular()})if(hi[i]<c.nominal)for(j in i+1 until p.size){
@@ -288,6 +308,14 @@ object UnifiedSearch {
                             var d=flow(profile,lo,hi,prefix)?:continue
                             val exact=score(profile,d,d)
                             if(best?.let{cmp(exact,it.score)>0}==true)continue
+                            fun splitGrid(v:List<Long>):Boolean{
+                                val i=offGrid(v)?:return false
+                                val residue=grid.getValue(i);val left=gridFloor(v[i],residue);val right=gridCeil(v[i],residue)
+                                if(right<=hi[i])stack.add(Box(lo.toMutableList().also{it[i]=right},hi,prefix))
+                                if(left>=lo[i])stack.add(Box(lo,hi.toMutableList().also{it[i]=left},prefix))
+                                return true
+                            }
+                            if(splitGrid(d))continue
                             fun permitted(v:List<Long>):Boolean{
                                 val rs=C.relations(p.indices.map{i->C.Phase(p[i].id,p[i].kind,v[i],p[i].source,p[i].genuine)},c.nominal)
                                 return projected(profile,v)&&when(structure){Structure.CLEAN->rs.isEmpty();Structure.RETAINED->rs.values.all{oldRelations[it.key]==it};Structure.ANY->true}
@@ -295,6 +323,7 @@ object UnifiedSearch {
                             var closed=false
                             if(permitted(d)){
                                 d=canonical(profile,lo,hi,prefix,d)
+                                if(splitGrid(d))continue
                                 closed=permitted(d)
                             }
                             val candidate=p.indices.map{i->C.Phase(p[i].id,p[i].kind,d[i],p[i].source,p[i].genuine)}
@@ -351,3 +380,4 @@ object UnifiedSearch {
         return Result("COMPLETE",points,nodes)
     }
 }
+
