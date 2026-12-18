@@ -1,0 +1,178 @@
+[
+  {
+    "script": "A-0110",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 120,
+    "physical_remaining_ms": 1372000,
+    "target_end_s": 8580,
+    "summary_s": 900
+  },
+  {
+    "script": "C-0124",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 300,
+    "physical_remaining_ms": 1405644,
+    "target_end_s": 3660,
+    "summary_s": 600
+  },
+  {
+    "script": "C-0203",
+    "classification": "EXACT_ZERO",
+    "gap_s": 0,
+    "physical_remaining_ms": 1218774,
+    "target_end_s": 3780,
+    "summary_s": 600
+  },
+  {
+    "script": "C-0226",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 300,
+    "physical_remaining_ms": 1244246,
+    "target_end_s": 4380,
+    "summary_s": 600
+  },
+  {
+    "script": "C-0245",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 310,
+    "physical_remaining_ms": 1168910,
+    "target_end_s": 3660,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0203",
+    "classification": "EXACT_ZERO",
+    "gap_s": 0,
+    "physical_remaining_ms": 1218774,
+    "target_end_s": 4050,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0226",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 300,
+    "physical_remaining_ms": 1244246,
+    "target_end_s": 4650,
+    "summary_s": 600
+  },
+  {
+    "script": "A-0390",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 120,
+    "physical_remaining_ms": 1358000,
+    "target_end_s": 8580,
+    "summary_s": 900
+  },
+  {
+    "script": "C-0314",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 180,
+    "physical_remaining_ms": 985582,
+    "target_end_s": 3360,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0314",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 180,
+    "physical_remaining_ms": 985582,
+    "target_end_s": 3630,
+    "summary_s": 600
+  },
+  {
+    "script": "A-0636",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 150,
+    "physical_remaining_ms": 2005397,
+    "target_end_s": 8610,
+    "summary_s": 900
+  },
+  {
+    "script": "A-0693",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 332,
+    "physical_remaining_ms": 1525681,
+    "target_end_s": 8265,
+    "summary_s": 900
+  },
+  {
+    "script": "A-0730",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 174,
+    "physical_remaining_ms": 1298624,
+    "target_end_s": 8206,
+    "summary_s": 900
+  },
+  {
+    "script": "C-0623",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 356,
+    "physical_remaining_ms": 1683412,
+    "target_end_s": 3660,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0593",
+    "classification": "REQUIRED_SPECIAL_TIME",
+    "available_ms": 2100000,
+    "lower_ms": 2130000,
+    "mandatory_slots": 2,
+    "required_specials": 1
+  },
+  {
+    "script": "D-0653",
+    "classification": "REQUIRED_SPECIAL_TIME",
+    "available_ms": 2086848,
+    "lower_ms": 2100000,
+    "mandatory_slots": 1,
+    "required_specials": 1
+  },
+  {
+    "script": "A-0811",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 164,
+    "physical_remaining_ms": 1648296,
+    "target_end_s": 10015,
+    "summary_s": 900
+  },
+  {
+    "script": "C-0914",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 338,
+    "physical_remaining_ms": 1091060,
+    "target_end_s": 5257,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0914",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 338,
+    "physical_remaining_ms": 1091060,
+    "target_end_s": 5527,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0940",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 282,
+    "physical_remaining_ms": 1351684,
+    "target_end_s": 3810,
+    "summary_s": 600
+  },
+  {
+    "script": "D-0995",
+    "classification": "POSITIVE_NO_CYCLE",
+    "gap_s": 243,
+    "physical_remaining_ms": 1480482,
+    "target_end_s": 3807,
+    "summary_s": 600
+  },
+  {
+    "script": "D-target-pause-2400",
+    "classification": "REQUIRED_SPECIAL_TIME",
+    "available_ms": 2400000,
+    "lower_ms": 2430000,
+    "mandatory_slots": 2,
+    "required_specials": 1
+  }
+]
