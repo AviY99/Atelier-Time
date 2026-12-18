@@ -1,0 +1,37 @@
+{
+  "file": "shard-1.zip",
+  "size": 2465088,
+  "sha256": "f02a774f18409e1f441380a5f02922d1e1b2048de70dd2ccf65cb984585fbeab",
+  "parts": [
+    {
+      "file": "shard-1.zip.part00",
+      "size": 600000,
+      "sha256": "523e8319ad6ee7fe5be852b26bdc56c0666b1ddc59c9ca65fa28a999b655405e",
+      "git_sha": "87b5787c5b0573c2a0c7cffa8c58a3c54a15a918"
+    },
+    {
+      "file": "shard-1.zip.part01",
+      "size": 600000,
+      "sha256": "9a3e8e7410ac40c2a750a32df5ce1e8eed5171a7bd6407805e4a22bdf2740088",
+      "git_sha": "b26c9830d66d72e66e1eef9bb9a516c21ce70221"
+    },
+    {
+      "file": "shard-1.zip.part02",
+      "size": 600000,
+      "sha256": "c2bdf6b512faa7cfd69c8668489eab4299159d35e52164b34966a574aca12790",
+      "git_sha": "f3148aa5d33bb0aae6fac847477afc027bfb8783"
+    },
+    {
+      "file": "shard-1.zip.part03",
+      "size": 600000,
+      "sha256": "05ea8c1886f6f272e87ec6222c63b43735d76ec527370cd627e34bfb68389646",
+      "git_sha": "4d807f7474a55994bc6cfdc1d75b9efee983b95c"
+    },
+    {
+      "file": "shard-1.zip.part04",
+      "size": 65088,
+      "sha256": "c254d935052945138a5453d4e3dca64dc6fbb1e9675e2479c650e1eeba69ce88",
+      "git_sha": "d4d0afd82eeb974a214ec6e76ad32dc8f8cb1e0b"
+    }
+  ]
+}
