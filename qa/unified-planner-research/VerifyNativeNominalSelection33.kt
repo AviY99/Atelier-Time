@@ -2,6 +2,7 @@ package atelier.research.nativebridge
 
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.unified.ExactExposure33
+import atelier.research.consent.ScopedConsent as C
 import atelier.research.nativebridge.NativeNominalSelection33 as S
 import atelier.research.nativebridge.CrossCountEvidence33 as X
 import atelier.research.nativebridge.NativePreviewTransaction as T
@@ -35,7 +36,19 @@ fun main(){
     ck(poses(a.phases)==listOf(600,300,300),"owner example ${poses(a.phases)}")
     ck(a.vector.nominalCount==1&&a.vector.ordinarySlots==1)
     val domain=NativeEditor32.precisePreview(r,q,scope=scope(),topologyWinners=true)
-    ck(domain.status=="READY"&&domain.points.size>domain.points.map{it.stratum}.distinct().size)
+    ck(domain.status=="READY")
+    // The actual owner example may have only one clean slot topology per
+    // count. Construct two synthetic allowed placements with same stratum.
+    val pa=U.Phase("a",C.Kind.POSE,60,240,C.Source.REGULAR)
+    val pb=U.Phase("b",C.Kind.POSE,60,240,C.Source.REGULAR)
+    val sp=U.Phase("s",C.Kind.SPECIAL_BREAK,60,genuine=true,ordinal=1)
+    val layouts=listOf(U.Topology("middle",listOf(pa,sp,pb)),U.Topology("leading",listOf(sp,pa,pb)))
+    val context=U.Context(300,60,U.Mode.REMAINDER,grossTotal=300,totalOrdinals=1,runtime=false,budget=10000)
+    val one=U.solve(context,layouts,emptyList(),U.Risk.SAFE,U.Structure.CLEAN,exactScope=scope())
+    val two=U.solve(context,layouts,emptyList(),U.Risk.SAFE,U.Structure.CLEAN,exactScope=scope(),topologyWinners=true)
+    ck(one.status=="COMPLETE"&&one.points.count{it.plan!=null}==1)
+    ck(two.status=="COMPLETE"&&two.points.mapNotNull{it.plan?.topology}.toSet()==setOf("middle","leading"))
+    ck(two.points.map{it.stratum}.distinct().size==1)
     val all=X.editor(domain).zip(domain.points).map{(v,p)->S.Candidate(v,p.phases)}
     ck(all.maxOf{it.vector.nominalCount}==a.vector.nominalCount)
     ck(all.any{poses(it.phases)==listOf(660,660)})
@@ -64,7 +77,7 @@ fun main(){
         val v=S.editor(small,if(mode==U.Mode.CUSTOM)q.copy(mode=mode,customFirstSeconds=180)else q.copy(mode=mode))
         editorRequests++;assess(v)
     }
-    val limited=S.editor(r,q.copy(budget=1));ck(limited.status=="REVIEW_REQUIRED"&&limited.nomination.chosen==null&&limited.nomination.reason=="SEARCH_LIMIT")
+    val limited=S.editor(r,q.copy(budget=1));ck(limited.status=="REVIEW_REQUIRED"&&limited.nomination.chosen==null&&limited.nomination.reason=="SEARCH_LIMIT");assess(limited)
     val engine=ScheduleEngine()
     val session=(28..40).firstNotNullOfOrNull{i->
         val rules=small.copy(totalSeconds=i*60,poseSeconds=360);val p=engine.generate(rules)
