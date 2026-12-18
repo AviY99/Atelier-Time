@@ -1,0 +1,190 @@
+﻿2026-12-18T14:33:42.6034026Z Current runner version: '2.338.2'
+2026-12-18T14:33:42.6050652Z ##[group]Runner Image Provisioner
+2026-12-18T14:33:42.6051259Z Hosted Compute Agent
+2026-12-18T14:33:42.6051744Z Version: 20261111.635
+2026-12-18T14:33:42.6052186Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T14:33:42.6053066Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T14:33:42.6053562Z Worker ID: {053004ae-2c3c-4c90-bdf6-f4a3e102c644}
+2026-12-18T14:33:42.6054053Z Region: us-west-2
+2026-12-18T14:33:42.6054486Z Cloud: AWS
+2026-12-18T14:33:42.6054860Z ##[endgroup]
+2026-12-18T14:33:42.6055920Z ##[group]Operating System
+2026-12-18T14:33:42.6056368Z Ubuntu
+2026-12-18T14:33:42.6056739Z 24.04.5
+2026-12-18T14:33:42.6057128Z LTS
+2026-12-18T14:33:42.6057490Z ##[endgroup]
+2026-12-18T14:33:42.6057905Z ##[group]Runner Image
+2026-12-18T14:33:42.6058331Z Image: ubuntu-24.04
+2026-12-18T14:33:42.6058727Z Version: 20261129.29.1
+2026-12-18T14:33:42.6059649Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T14:33:42.6060743Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T14:33:42.6061575Z ##[endgroup]
+2026-12-18T14:33:42.6062533Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T14:33:42.6064319Z Contents: read
+2026-12-18T14:33:42.6064721Z Metadata: read
+2026-12-18T14:33:42.6065125Z ##[endgroup]
+2026-12-18T14:33:42.6066609Z Secret source: Actions
+2026-12-18T14:33:42.6067471Z Cache mode: write
+2026-12-18T14:33:42.6067955Z Prepare workflow directory
+2026-12-18T14:33:42.6290533Z Prepare all required actions
+2026-12-18T14:33:42.6369601Z Complete job name: native-jvm
+2026-12-18T14:33:42.7215879Z ##[group]Run git init .
+2026-12-18T14:33:42.7216571Z [36;1mgit init .[0m
+2026-12-18T14:33:42.7217331Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T14:33:42.7219148Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T14:33:42.7220737Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T14:33:44.1034573Z shell: /usr/bin/bash -e {0}
+2026-12-18T14:33:44.1035595Z env:
+2026-12-18T14:33:44.1036464Z   RESEARCH_SHA: e983e8876162caef6adcfbc65f58941980b6ef3a
+2026-12-18T14:33:44.1037457Z ##[endgroup]
+2026-12-18T14:33:44.3013166Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T14:33:44.3015134Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T14:33:44.3017222Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T14:33:44.3019057Z hint: call:
+2026-12-18T14:33:44.3020022Z hint:
+2026-12-18T14:33:44.3021280Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T14:33:44.3022919Z hint:
+2026-12-18T14:33:44.3024146Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T14:33:44.3026010Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T14:33:44.3027580Z hint:
+2026-12-18T14:33:44.3028544Z hint: 	git branch -m <name>
+2026-12-18T14:33:44.3029621Z hint:
+2026-12-18T14:33:44.3030959Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T14:33:44.3033283Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T14:33:45.8892838Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T14:33:45.8893919Z  * branch            e983e8876162caef6adcfbc65f58941980b6ef3a -> FETCH_HEAD
+2026-12-18T14:33:45.8894604Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T14:33:45.8895221Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T14:33:45.9340024Z HEAD is now at e983e88 Test general ratio-aware candidate comparison against complete exact topology profiles
+2026-12-18T14:33:45.9442089Z ##[group]Run bash qa/unified-planner-research/run_native_stage33p_gate.sh
+2026-12-18T14:33:45.9443002Z [36;1mbash qa/unified-planner-research/run_native_stage33p_gate.sh[0m
+2026-12-18T14:33:45.9470824Z shell: /usr/bin/bash -e {0}
+2026-12-18T14:33:45.9471195Z ##[endgroup]
+2026-12-18T14:33:45.9556167Z research=e983e8876162caef6adcfbc65f58941980b6ef3a
+2026-12-18T14:33:45.9556731Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T14:33:45.9557243Z /usr/bin/kotlinc
+2026-12-18T14:33:48.2670410Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T14:33:48.9524096Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T14:33:48.9533783Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T14:33:48.9534541Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T14:34:10.8435308Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:34:10.8453503Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:34:10.8464381Z                               ^^^^^^^^
+2026-12-18T14:34:10.8465943Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T14:34:10.8466746Z 
+2026-12-18T14:34:10.8467212Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T14:34:10.8467667Z 
+2026-12-18T14:34:10.8467948Z To suppress the warning do one of the following:
+2026-12-18T14:34:10.8468569Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T14:34:10.8469517Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T14:34:10.8470225Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T14:34:10.8470961Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T14:34:10.8471358Z 
+2026-12-18T14:34:10.8471905Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T14:34:10.8472831Z 
+2026-12-18T14:34:10.8473323Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T14:34:10.8474367Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T14:34:10.8475054Z                      ^^^^^^^
+2026-12-18T14:34:10.8475812Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-18T14:34:10.8476557Z             else->error("unreachable")
+2026-12-18T14:34:10.8477052Z             ^^^^
+2026-12-18T14:34:10.8477968Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:34:10.8479097Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T14:34:10.8479797Z                                                                      ^^
+2026-12-18T14:34:10.8480918Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:34:10.8483034Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:34:10.8483735Z                               ^^^^^^^^
+2026-12-18T14:34:10.8484714Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:34:10.8485970Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:34:10.8486672Z                               ^^^^^^^^
+2026-12-18T14:34:10.8488238Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T14:34:10.8489576Z 
+2026-12-18T14:34:10.8489978Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T14:34:10.8490382Z 
+2026-12-18T14:34:10.8490680Z To suppress the warning do one of the following:
+2026-12-18T14:34:10.8491329Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T14:34:10.8492131Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T14:34:10.8493141Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T14:34:10.8493806Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T14:34:10.8494226Z 
+2026-12-18T14:34:10.8494727Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T14:34:10.8495332Z 
+2026-12-18T14:34:10.8495843Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T14:34:10.8496741Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T14:34:10.8497371Z                      ^^^^^^^^
+2026-12-18T14:34:10.8498305Z qa/unified-planner-research/NativeNominalSelection33.kt:133:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T14:34:10.8499299Z             val base=n.chosen!!
+2026-12-18T14:34:10.8499773Z                              ^^
+2026-12-18T14:34:10.8500780Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:34:10.8502221Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:34:10.8503138Z                               ^^^^^^^^
+2026-12-18T14:34:10.8503812Z qa/unified-planner-research/UnifiedSearch.kt:427:27: warning: condition is always 'true'.
+2026-12-18T14:34:10.8504653Z             if(triggered&&raw!=null){
+2026-12-18T14:34:10.8505124Z                           ^^^^^^^^^
+2026-12-18T14:34:10.8506117Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:34:10.8507289Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:34:10.8507891Z                        ^^^^^^^^
+2026-12-18T14:34:10.8508643Z /tmp/tmp.PIkM1qosl2/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T14:34:10.8509405Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T14:34:10.8510145Z                                   ^^^^^^^^^^^^^
+2026-12-18T14:34:10.8511080Z /tmp/tmp.PIkM1qosl2/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:34:10.8511935Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T14:34:10.8512746Z                                                ^^
+2026-12-18T14:34:10.8513729Z /tmp/tmp.PIkM1qosl2/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T14:34:10.8514683Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T14:34:10.8515256Z                                                              ^^
+2026-12-18T14:34:10.8516106Z /tmp/tmp.PIkM1qosl2/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:34:10.8517077Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T14:34:10.8517724Z                                                                      ^^
+2026-12-18T14:34:10.8957437Z FULL_NATIVE_COMPILE_OK
+2026-12-18T14:34:16.4327815Z general_ratio P=360 B=60 action=RESTART status=PROPOSED_KEEP profiles=26 best=3 selected=[360, 360, 360, 84, 84]
+2026-12-18T14:34:16.5128429Z general_ratio P=360 B=60 action=REPEAT_LAST status=PROPOSED_KEEP profiles=8 best=1 selected=[360, 360, 264, 264]
+2026-12-18T14:34:16.6564047Z general_ratio P=360 B=60 action=RESTART status=PROPOSED_KEEP profiles=28 best=3 selected=[360, 360, 360, 114, 114]
+2026-12-18T14:34:16.7685360Z general_ratio P=360 B=60 action=REPEAT_LAST status=PROPOSED_KEEP profiles=10 best=2 selected=[360, 360, 360, 84, 84]
+2026-12-18T14:34:16.8164135Z general_ratio P=360 B=180 action=RESTART status=PROPOSED_KEEP profiles=16 best=2 selected=[360, 360, 294, 294]
+2026-12-18T14:34:16.8403975Z general_ratio P=360 B=180 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=4 best=1 selected=[360, 360, 204, 204]
+2026-12-18T14:34:16.9034971Z general_ratio P=360 B=180 action=RESTART status=PROPOSED_KEEP profiles=18 best=2 selected=[360, 360, 324, 324]
+2026-12-18T14:34:16.9354103Z general_ratio P=360 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=6 best=1 selected=[360, 360, 234, 234]
+2026-12-18T14:34:16.9775201Z general_ratio P=360 B=300 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=14 best=2 selected=[360, 624, 624]
+2026-12-18T14:34:16.9904743Z general_ratio P=360 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=3 best=1 selected=[360, 474, 474]
+2026-12-18T14:34:17.0300265Z general_ratio P=360 B=300 action=RESTART status=PROPOSED_KEEP profiles=14 best=2 selected=[360, 360, 324, 324]
+2026-12-18T14:34:17.0401363Z general_ratio P=360 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=3 best=1 selected=[360, 504, 504]
+2026-12-18T14:34:17.1355196Z general_ratio P=600 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:17.1917635Z general_ratio P=600 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:17.2663148Z general_ratio P=600 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:17.3341959Z general_ratio P=600 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:17.4002829Z general_ratio P=600 B=180 action=RESTART status=PROPOSED_KEEP profiles=17 best=1 selected=[600, 600, 504, 504]
+2026-12-18T14:34:17.4318747Z general_ratio P=600 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=6 best=1 selected=[600, 600, 414, 414]
+2026-12-18T14:34:17.4915831Z general_ratio P=600 B=180 action=RESTART status=PROPOSED_KEEP profiles=17 best=1 selected=[600, 600, 534, 534]
+2026-12-18T14:34:17.5252588Z general_ratio P=600 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=7 best=1 selected=[600, 600, 444, 444]
+2026-12-18T14:34:17.5567956Z general_ratio P=600 B=300 action=RESTART status=PROPOSED_KEEP profiles=17 best=2 selected=[600, 600, 504, 504]
+2026-12-18T14:34:17.5804758Z general_ratio P=600 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[600, 600, 354, 354]
+2026-12-18T14:34:17.6324356Z general_ratio P=600 B=300 action=RESTART status=PROPOSED_KEEP profiles=21 best=2 selected=[600, 600, 534, 534]
+2026-12-18T14:34:17.6504402Z general_ratio P=600 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[600, 600, 384, 384]
+2026-12-18T14:34:17.8305743Z general_ratio P=900 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:17.9682828Z general_ratio P=900 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:18.1388440Z general_ratio P=900 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:18.2824100Z general_ratio P=900 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:18.3489298Z general_ratio P=900 B=180 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[900, 186, 186, 186, 186, 186, 186, 186, 186]
+2026-12-18T14:34:18.3739860Z general_ratio P=900 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:18.4494153Z general_ratio P=900 B=180 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=5 best=1 selected=[900, 165, 165, 165, 165, 165, 165, 166, 166, 166]
+2026-12-18T14:34:18.4800071Z general_ratio P=900 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:18.5233164Z general_ratio P=900 B=300 action=RESTART status=PROPOSED_KEEP profiles=23 best=2 selected=[900, 900, 744, 744]
+2026-12-18T14:34:18.5475060Z general_ratio P=900 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=7 best=1 selected=[900, 900, 594, 594]
+2026-12-18T14:34:18.5931880Z general_ratio P=900 B=300 action=RESTART status=PROPOSED_KEEP profiles=25 best=2 selected=[900, 900, 834, 834]
+2026-12-18T14:34:18.6233654Z general_ratio P=900 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[900, 900, 684, 684]
+2026-12-18T14:34:18.8864572Z general_ratio P=1200 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:19.2714035Z general_ratio P=1200 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:19.7526376Z general_ratio P=1200 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:20.1441299Z general_ratio P=1200 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:20.2940766Z general_ratio P=1200 B=180 action=RESTART status=PROPOSED_KEEP profiles=3 best=1 selected=[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]
+2026-12-18T14:34:20.3531463Z general_ratio P=1200 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:20.5416476Z general_ratio P=1200 B=180 action=RESTART status=PROPOSED_KEEP profiles=3 best=1 selected=[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]
+2026-12-18T14:34:20.6148458Z general_ratio P=1200 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+2026-12-18T14:34:20.7183430Z general_ratio P=1200 B=300 action=RESTART status=PROPOSED_KEEP profiles=27 best=2 selected=[1200, 1200, 984, 984]
+2026-12-18T14:34:20.7886007Z general_ratio P=1200 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[1200, 1200, 834, 834]
+2026-12-18T14:34:20.8924756Z general_ratio P=1200 B=300 action=RESTART status=PROPOSED_KEEP profiles=30 best=3 selected=[1200, 1200, 1200, 354, 354]
+2026-12-18T14:34:20.9808108Z general_ratio P=1200 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[1200, 1200, 954, 954]
+2026-12-18T14:34:20.9811304Z general_ratio33 assertions=2390 exact_profile_oracle_cases=98 exact_profile_witnesses=181 topology_profile_expansions=61 arithmetic_pairs=552 split_preferred=382 preserved_preferred=170 equal=0 editor_requests=15 initial_requests=2 actual_native_requests=48 ready=47 no_accepted_witness=18 other_status=0 proposed_chosen=47 placement_choice=11 remaining_review=0
+2026-12-18T14:34:21.2802179Z GENERAL_RATIO_POLICY_RESEARCH_GATE_OK
+2026-12-18T14:34:21.2902273Z Cleaning up orphan processes
