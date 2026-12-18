@@ -16,6 +16,11 @@ wrappers=[
 for p in src.glob('*.kt'):
     s=p.read_text()
     if p.name=='MonotonicSessionTimer.kt':
+        # Only the new verified exact start bypasses the legacy reflow.
+        # All original comparator invocations still execute the same branch.
+        old='val revised = if (initialCorrectionSeconds == 0)'
+        assert s.count(old)==1
+        s=s.replace(old,'val revised = if (researchExactInitial && initialCorrectionSeconds == 0) null\n        else if (initialCorrectionSeconds == 0)',1)
         extra=[]
         for name,args,call,typ,options in wrappers:
             original='fun '+name+'(';assert s.count('\n'+original)==1,name

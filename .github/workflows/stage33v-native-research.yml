@@ -32,3 +32,5 @@ jobs:
 # Valid exact nominal scale fixtures and exact Editor selection revalidation
 
 # Exact saved initial consent scope and actual native owner start
+
+# Verified exact start bypasses legacy zero-correction reflow

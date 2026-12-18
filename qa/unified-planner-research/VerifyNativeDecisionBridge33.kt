@@ -53,7 +53,8 @@ fun main(){
     val newTimer=MonotonicSessionTimer(saved.approved){1_000_000L}
     newTimer.researchEnableIdentityTracking()
     ck(newTimer.researchStartApproved(exactStart)!=null)
-    ck(newTimer.researchScopeSnapshot()==exactStart.scope)
+    ck(newTimer.recoverySnapshot().activePhases==saved.approved.phases,"exact Editor phases changed during start")
+    ck(newTimer.researchScopeSnapshot()==exactStart.scope,"exact Editor scope changed during start")
     ck(NativeInitialApproval33.saved(saved.copy(signature="wrong"))==null)
     draft.edit(owner.copy(totalSeconds=owner.totalSeconds+60))
     ck(draft.save(presented,receipt)==null&&draft.selectCalculated(eq,selected)==null)
@@ -183,7 +184,8 @@ fun main(){
         ck(wrong.researchStartApproved(approval)==null)
         val timer=MonotonicSessionTimer(reopened.session){clock};timer.researchEnableIdentityTracking()
         ck(timer.researchStartApproved(approval)!=null)
-        ck(timer.researchScopeSnapshot()==approval.scope)
+        ck(timer.recoverySnapshot().activePhases==reopened.session.phases)
+        ck(timer.researchScopeSnapshot()==approval.scope,"initial legacy scope mismatch")
         ck(timer.researchStartApproved(approval)==null)
         clock=start+11_345;timer.update()
         ck(timer.researchScopeSnapshot()==approval.scope);scopeStarts++
