@@ -1,0 +1,26 @@
+name: Stage33c research Editor precision JVM gate
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/stage33c-native-research.yml'
+permissions:
+  contents: read
+jobs:
+  native-jvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact research commit and frozen inputs
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Compile and execute native JVM verification
+        run: bash qa/unified-planner-research/run_native_stage33c_gate.sh
+
+

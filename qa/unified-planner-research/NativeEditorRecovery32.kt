@@ -23,8 +23,8 @@ object NativeEditorRecovery32 {
         return Legacy(session,PresetCatalog.signature(session),C.compare(p,p,session.rules.poseSeconds.toLong(),
             C.exposure(p),C.relations(p,session.rules.poseSeconds.toLong()).values.toSet()))
     }
-    private fun option(choice:Choice,r:SessionRules,budget:Long):Option {
-        val trial=NativeEditor32.nominal(r,budget)
+    private fun option(choice:Choice,r:SessionRules,budget:Long,exact:Boolean=false):Option {
+        val trial=if(exact)NativeEditor32.exactNominal(r,budget)else NativeEditor32.nominal(r,budget)
         if(trial==null||trial.hasBlockingIssues)
             return Option(choice,r,emptyList(),null,null,if(trial==null)"SEARCH_LIMIT" else "NOMINAL_TEMPLATE_UNAVAILABLE")
         val audit=NativeTopology31.audit(if(r.specialBreakCount==0)r.copy(placement=SpecialBreakPlacement())else r,trial.phases)
@@ -59,6 +59,21 @@ object NativeEditorRecovery32 {
           else Option(Choice.SUMMARY,r,emptyList(),null,null,"NOMINAL_TEMPLATE_UNAVAILABLE")
         return Review(r,gap,recommendation,listOf(editor,extended,summary),"REVIEW")
     }
+
+    /** An exact non-minute residual is derived only from the verified nominal
+     * D142 gap on a valid minute-field draft. Do not offer arbitrary seconds
+     * or infer feasibility of the unified domain from this template. */
+    internal fun reviewExact(r:SessionRules,budget:Long):Review {
+        val old=review(r,budget)
+        if(old.status!="NON_MINUTE_RESIDUAL_REVIEW")return old
+        val residual=old.gap!!.remainingSeconds
+        val extended=option(Choice.FINAL_SESSION,r.copy(tailPoseExtensionSeconds=residual),budget,true)
+        val newSummary=r.summarySeconds.toLong()+residual
+        val summary=if(newSummary<r.totalSeconds)
+            option(Choice.SUMMARY,r.copy(summarySeconds=newSummary.toInt()),budget,true)
+            else Option(Choice.SUMMARY,r,emptyList(),null,null,"NOMINAL_TEMPLATE_UNAVAILABLE")
+        return old.copy(options=listOf(old.options.first(),extended,summary),status="EXACT_RESIDUAL_REVIEW")
+    }
     /** Fresh scope on an explicitly selected plan. No product selection policy
      * imposed: the caller must identify the exact displayed point and scope.
      * This revision is research data, not a write to the legacy PresetStore. */
@@ -79,26 +94,28 @@ object NativeEditorRecovery32 {
     /** An explicit in-memory Editor transaction. Apply/Edit/reset invalidates
      * all previous receipts, including a same-value edit; Save must use the
      * current full preview and separate explicit acknowledgement. */
-    class Transaction(input:SessionRules) {
+    class Transaction(input:SessionRules,private val preciseEven:Boolean=false) {
         private fun frozen(r:SessionRules)=r.copy(openingGroups=java.util.Collections.unmodifiableList(ArrayList(r.openingGroups)),
             placement=r.placement.copy(breakOrdinals=java.util.Collections.unmodifiableList(ArrayList(r.placement.breakOrdinals))))
         var rules=frozen(input);private set
         private var current:Presented?=null
         private var receipt:Receipt?=null
         private var extensionApplied=false
+        private var exactApplied:Choice?=null
         class Presented internal constructor(val rules:SessionRules,val phases:List<SchedulePhase>,
             val report:C.Report,val required:NativeEditor32.Requirements,val ending:FinalPoseChoice?)
         class Receipt internal constructor(internal val point:Presented)
-        fun edit(next:SessionRules){rules=frozen(next);current=null;receipt=null;extensionApplied=false}
-        fun inspect(budget:Long=500_000)=review(rules,budget)
+        fun edit(next:SessionRules){rules=frozen(next);current=null;receipt=null;extensionApplied=false;exactApplied=null}
+        fun inspect(budget:Long=500_000)=if(preciseEven)reviewExact(rules,budget)else review(rules,budget)
         fun apply(choice:Choice,budget:Long=500_000):Boolean {
             val review=inspect(budget);val option=review.options.singleOrNull{it.choice==choice}?:return false
             if(option.status !in listOf("READY","FRESH_ENDING_REQUIRED"))return false
             edit(option.rules)
             extensionApplied=choice==Choice.FINAL_SESSION
+            if(review.status=="EXACT_RESIDUAL_REVIEW"&&choice!=Choice.EDITOR)exactApplied=choice
             return true
         }
-        fun preview(q:NativeEditor32.Request)=NativeEditor32.preview(rules,q)
+        fun preview(q:NativeEditor32.Request)=if(preciseEven)NativeEditor32.precisePreview(rules,q,exactApplied==Choice.SUMMARY)else NativeEditor32.preview(rules,q)
         private fun present(r:SessionRules,p:List<SchedulePhase>,report:C.Report,required:NativeEditor32.Requirements,
             ending:FinalPoseChoice?):Presented {
             val safePhases=java.util.Collections.unmodifiableList(ArrayList(p))
@@ -126,9 +143,20 @@ object NativeEditorRecovery32 {
         fun selectAppliedExtension(budget:Long=500_000):Presented? {
             current=null;receipt=null
             if(!extensionApplied||rules.tailPoseExtensionSeconds<=0)return null
-            val v=option(Choice.FINAL_SESSION,rules,budget)
+            val exact=exactApplied==Choice.FINAL_SESSION
+            val v=option(Choice.FINAL_SESSION,rules,budget,exact)
             if(v.status!="READY")return null
-            val native=NativeEditor32.nominal(rules,budget)?:return null
+            val native=(if(exact)NativeEditor32.exactNominal(rules,budget)else NativeEditor32.nominal(rules,budget))?:return null
+            return present(rules,v.phases,v.report!!,v.required!!,native.selectedChoice)
+        }
+        /** Explicit exact Summary D142 template; no fresh ending is silently
+         * chosen. A valid applied summary may instead enter joint preview. */
+        fun selectAppliedExactSummary(budget:Long=500_000):Presented? {
+            current=null;receipt=null
+            if(exactApplied!=Choice.SUMMARY)return null
+            val v=option(Choice.SUMMARY,rules,budget,true)
+            if(v.status!="READY")return null
+            val native=NativeEditor32.exactNominal(rules,budget)?:return null
             return present(rules,v.phases,v.report!!,v.required!!,native.selectedChoice)
         }
         fun acknowledge(point:Presented,accepted:NativeEditor32.Requirements):Receipt? {

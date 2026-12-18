@@ -22,13 +22,14 @@ object NativeEditor32 {
     private fun freeze(r:SessionRules)=r.copy(openingGroups=frozen(r.openingGroups),placement=r.placement.copy(breakOrdinals=frozen(r.placement.breakOrdinals)))
     /** H01/H09 and existing Editor text adapter. Legacy untouched records
      * use exact frozen reproduction, not this fresh-approval validation. */
-    fun inputIssues(r:SessionRules,q:Request):List<String>{
+    fun inputIssues(r:SessionRules,q:Request):List<String> = inputIssuesInternal(r,q,false)
+    private fun inputIssuesInternal(r:SessionRules,q:Request,exactSummary:Boolean):List<String>{
         val out=mutableListOf<String>()
         fun ck(ok:Boolean,code:String){if(!ok)out+=code}
         ck(r.totalSeconds>0&&r.summarySeconds in 0 until r.totalSeconds,"TIME_BUDGET")
         ck(r.poseSeconds>=60&&r.shortBreakSeconds>0&&r.specialBreakSeconds>0&&r.specialBreakCount>=0,"DURATIONS")
         ck(r.tailPoseExtensionSeconds>=0&&r.tailPoseExtensionSeconds%60==0,"TAIL_EXTENSION_PRECISION")
-        ck((listOf(r.totalSeconds,r.summarySeconds,r.poseSeconds,r.shortBreakSeconds,r.specialBreakSeconds)+
+        ck((listOf(r.totalSeconds,r.poseSeconds,r.shortBreakSeconds,r.specialBreakSeconds)+(if(exactSummary)emptyList()else listOf(r.summarySeconds))+
             r.openingGroups.flatMap{listOfNotNull(it.poseSeconds,it.breakAfterSeconds)}).all{it%60==0},"MINUTE_PRECISION")
         ck(r.openingGroups.all{it.count>0&&it.poseSeconds>=60&&(it.breakAfterSeconds?:0)>=0},"OPENING_GROUP")
         // Do not guess missing historical group rest values on explicit reapproval.
@@ -67,19 +68,30 @@ object NativeEditor32 {
     }
     // The old diagnostic DP stores ordinal vectors at each slot. Bound its
     // conservative work separately; absence is not evidence of no gap.
-    internal fun nominal(r:SessionRules,budget:Long):ScheduleCandidate? {
+    internal fun nominalBudget(r:SessionRules,budget:Long):Boolean {
         val count=r.specialBreakCount.toLong()
         val slots=(r.workSeconds.toLong()+count*(r.shortBreakSeconds.toLong()-r.specialBreakSeconds)).coerceAtLeast(0)/60+1
-        if(slots>budget)return null
-        if(r.placement.automatic&&count>0&&count>budget/slots/count)return null
-        return ScheduleEngine().generate(r)
+        if(slots>budget)return false
+        if(r.placement.automatic&&count>0&&count>budget/slots/count)return false
+        return true
+    }
+    internal fun nominal(r:SessionRules,budget:Long):ScheduleCandidate? =
+        if(nominalBudget(r,budget))ScheduleEngine().generate(r)else null
+    internal fun exactNominal(r:SessionRules,budget:Long):ScheduleCandidate? {
+        if(!nominalBudget(r,budget))return null
+        return ExactD142Template33().generate(r)
     }
     fun consent(r:SessionRules,p:List<SchedulePhase>)=NativeBoundaryAdapter.consentPhases(r,p)
     fun requirements(report:C.Report,modeDeviation:Boolean)=Requirements(
         Collections.unmodifiableMap(report.risk.filter{it.state=="NEW_OR_INCREASED"||it.state=="RETAINED_UNVERIFIED"}.associate{it.id to it.after}),
         Collections.unmodifiableSet(report.structure.filter{it.state!="UNCHANGED_APPROVED"}.map{it.relation}.toSet()),modeDeviation)
-    fun preview(input:SessionRules,q:Request):Preview {
-        val r=freeze(input);val issues=inputIssues(r,q)
+    fun preview(input:SessionRules,q:Request):Preview = previewInternal(input,q,false,false)
+    // Research adapter entry after Stage33 owner approval. The only caller
+    // authorizing exact Summary is the validated D142 Apply transaction.
+    internal fun precisePreview(input:SessionRules,q:Request,exactSummary:Boolean=false):Preview =
+        previewInternal(input,q,true,exactSummary)
+    private fun previewInternal(input:SessionRules,q:Request,preciseEven:Boolean,exactSummary:Boolean):Preview {
+        val r=freeze(input);val issues=inputIssuesInternal(r,q,exactSummary)
         if(issues.isNotEmpty())return Preview("DRAFT_REVIEW",r,q,emptyList(),issues)
         if(r.tailPoseExtensionSeconds>0)return Preview("D142_EXPLICIT_RESOLUTION_REQUIRED",r,q,emptyList())
         // Exact budget checks before allocating fixed blocks. Distinguish a
@@ -102,7 +114,7 @@ object NativeEditor32 {
         val minCount=maxOf(1L,r.specialBreakCount+1L-lead)
         // D142 metadata is the *native nominal pattern's* typed gap, not
         // proof that the new count/slot space has no lawful witness.
-        val comparator=nominal(r,q.budget-blocks)
+        val comparator=if(exactSummary) null else nominal(r,q.budget-blocks)
         val gap=comparator?.tailBreakRemainder
         if(maxCount<minCount||r.specialBreakCount.toLong()>maxCount-1+lead)
             return Preview("NO_WITNESS_IN_DOMAIN",r,q,emptyList(),nominalGap=gap,nominalCompared=comparator!=null)
@@ -138,7 +150,7 @@ object NativeEditor32 {
         if(layouts.isEmpty())return Preview("NO_WITNESS_IN_DOMAIN",r,q,emptyList(),nominalGap=gap,nominalCompared=comparator!=null,nodes=blocks+domain.steps)
         val solved=U.solve(U.Context(r.totalSeconds.toLong(),r.poseSeconds.toLong(),q.mode,
             grossTotal=r.workSeconds.toLong(),totalOrdinals=r.specialBreakCount,runtime=false,policy=q.policy,
-            budget=q.budget-blocks-domain.steps,editorMinuteGrid=true,editorCustomFirst=q.customFirstSeconds?.toLong()),
+            budget=q.budget-blocks-domain.steps,editorMinuteGrid=!(preciseEven&&q.mode==U.Mode.EVEN),editorCustomFirst=q.customFirstSeconds?.toLong()),
             layouts,emptyList(),q.risk,q.structure)
         if(solved.status!="COMPLETE")return Preview(solved.status,r,q,emptyList(),nominalGap=gap,nominalCompared=comparator!=null,nodes=blocks+domain.steps+solved.nodes)
         val byId=h.phases.associateBy{it.id}
