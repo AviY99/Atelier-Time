@@ -52,3 +52,5 @@ Stage33j TARGETED PASS: 696 assertions, 111 nominal selector + 561 exact scope +
 Stage33k: record actual native Next/Restart/Repeat Last nondominated witness timelines, nominal counts, prior ordinary/regular identity edits, mode quality, and exact certified 8pp placement evidence for each candidate; separately run combined 31–33 integrated native regressions on same exact research revision. Pending. No new preference assumed; no Stable or DEV.
 
 Stage33k diagnostic PASSED; evidence and full log saved; combined gate pending. Owner clarification requested; no new priority enacted.
+
+Stage33l diagnostic pending: enumerate all exact accepted Next topology winners and unrestricted per-stratum alternatives, record required risk/relations, selected-mode loss and nominal/identity evidence. No new priority or feasibility assertion. No Stable/DEV change.
