@@ -1,3 +1,6 @@
+# REJECTED by owner — DO NOT ACTIVATE THIS HISTORICAL PROPOSAL
+See OWNER_EFFECTIVE_WORK_DIRECTION.md. Preserved below for traceability, not an approved policy.
+
 # Owner decision pending — general comparison of lesson structures, not a product rule
 Status: PROPOSAL ONLY; never activate without explicit owner approval. Preserve all existing hard invariants, exact ending, actual full history and 25/5, D169, 8pp Special placement and consent. No new absolute cutoff or legal restriction.
 Given complete comparable candidates of the same accepted exposure and selected ending, first separate a true selected ending from a single-short fallback. For each remaining planned regular session d, calculate positive shortage max(0,min(P,B)-d), where P is the actual Editor nominal session and B its ordinary rest. Compare total shortage/P; prefer smaller. Then prefer more full nominal sessions; then less ordinary rest time/count. Existing identity/topology and certified Special placement rules follow; equivalence must be demonstrated, not assumed. No solution is banned by the comparison.
