@@ -1,0 +1,30 @@
+name: Stage35 exact exposure partition mathematical oracle
+on:
+  push:
+    branches:
+      - qa/stage35-exposure-partition-2026-12-19
+    paths:
+      - '.github/workflows/stage35-exposure-partition.yml'
+permissions:
+  contents: read
+jobs:
+  partition:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exact Kotlin partition and original ScopedConsent
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          echo "research=$(git rev-parse HEAD)" | tee evidence/oracle.log
+          kotlinc -version 2>&1 | tee -a evidence/oracle.log
+          R=qa/unified-planner-research
+          kotlinc "$R/ScopedConsent.kt" "$R/SlotExposurePartition35.kt" "$R/VerifySlotExposurePartition35.kt" -include-runtime -d /tmp/partition.jar 2>&1 | tee -a evidence/oracle.log
+          java -Xmx768m -jar /tmp/partition.jar 2>&1 | tee -a evidence/oracle.log
+      - name: Preserve original log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-exposure-partition-oracle
+          path: evidence/
