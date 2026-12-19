@@ -197,6 +197,25 @@ object NativeDecisionBridge33 {
         return if(answer.decision?.outcome in listOf(D.Outcome.AUTO_PROPOSAL,D.Outcome.USER_EQUIVALENT_CHOICE,D.Outcome.USER_PLACEMENT_CHOICE))answer else null
     }
     fun runtime(frame:T.Frame,q:T.Request,review:T.Review):Result{
+        // Explicit research route only. A common actual replay obligation
+        // is not an automatic acceptance. The compact candidate set answers
+        // the stated improvement query, not an unrestricted consent frontier.
+        if(java.lang.Boolean.getBoolean("atelier.research.replayDecisionResearch35")){
+            val started=Stage35SearchTiming.mark()
+            val proof=ReplayDecision35.prove(frame,q,review)
+            if(proof!=null){
+                val candidates=(proof.baseline+proof.improvements.mapNotNull{it.witness}).distinctBy{it.phases}
+                check(candidates.isNotEmpty()&&candidates.all{it.choice!!.required.replay})
+                val choices=candidates.mapIndexed{i,c->D.Option("replay-query-$i",c,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
+                val decision=D.decide(D.Search.COMPLETE,D.LegalCoverage.RESEARCH_DOMAIN_ONLY,emptyList(),choices,
+                    noPref(),noPlace(),D.ExceptionProof(D.ExceptionComparison.REQUIRED,choices.map{it.id}.toSet()))
+                val detail="FIXED_REPLAY_DIRECT_QUERY_ONLY:baseline="+proof.baseline.size+
+                    ",improved="+proof.improvements.count{it.witness!=null}+",noImprovement="+proof.improvements.count{it.witness==null}+
+                    ",fullConsentFrontier=false"
+                Stage35SearchTiming.record("replay_direct_query_route","action=${q.action},mode=${q.mode}","COMPLETE_QUERY",started,candidates.size.toLong(),candidates.size)
+                return Result(decision,candidates.size,detail=detail)
+            }
+        }
         if(atelier.research.unified.CleanDomain35.enabled||atelier.research.unified.CleanDomain35.verify){
             val start=Stage35SearchTiming.mark()
             val fast=cleanRuntime(frame,q,review)
@@ -289,3 +308,4 @@ object NativeDecisionBridge33 {
         return route(frame.capture.rules,all,frame.capture.phases,reference)
     }
 }
+

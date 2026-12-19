@@ -1,0 +1,33 @@
+name: Stage35 integrated fixed replay decision research
+on:
+  push:
+    branches:
+      - qa/stage35-replay-decision-integration-2026-12-19
+    paths:
+      - '.github/workflows/stage35-replay-decision-integration.yml'
+permissions:
+  contents: read
+jobs:
+  workload:
+    strategy:
+      fail-fast: false
+      matrix:
+        hours: [3, 6, 9, 10, 12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native research full workload with exact replay query
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_replay_workload35.sh ${{ matrix.hours }} 2>&1 | tee evidence/workload.log
+      - name: Preserve log and actual preview evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-replay-decision-${{ matrix.hours }}h
+          path: |
+            evidence/
+            workload35-evidence/
