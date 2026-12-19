@@ -42,9 +42,19 @@ object NativeFinalMerge31 {
         require(originalWork.takeLast(2).map{it.id}==listOf(c.survivorId,c.removedPoseId))
         require(c.restKind==PhaseKind.SPECIAL_BREAK&&c.restSeconds<=request.ordinary&&nominal>=60)
         require(request.specials.count{it.id==c.restId}==1)
-        val raw=D.generate(request.copy(specials=request.specials.filter{it.id!=c.restId},exactCount=null))
-        if(raw.status!="COMPLETE")return raw
         val earlier=originalWork.dropLast(2)
+        // The identity of the first survivor is a function of count alone.
+        // Existing target/reentry preservation already rejects every other
+        // count after layout generation. Validate it before generation.
+        val countCheck=if(java.lang.Boolean.getBoolean("atelier.research.terminalArithmetic35")&&
+            requiredFirstId!=null&&request.fixedWork.isEmpty()&&request.fixedRest.isEmpty()){
+            {n:Int,w:Long->
+                val first=if(n==1)c.survivorId else earlier.firstOrNull()?.id?:request.workId(1)
+                first==requiredFirstId&&(request.exactCountFeasible?.invoke(n,w)!=false)
+            }
+        }else request.exactCountFeasible
+        val raw=D.generate(request.copy(specials=request.specials.filter{it.id!=c.restId},exactCount=null,exactCountFeasible=countCheck))
+        if(raw.status!="COMPLETE")return raw
         val result=mutableListOf<U.Topology>()
         for(t in raw.topologies){
             val positions=t.phases.indices.filter{t.phases[it].modeAdjustable&&t.phases[it].source==C.Source.REGULAR}

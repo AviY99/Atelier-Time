@@ -176,9 +176,17 @@ object NativeSpecialOptimization {
                 else->null
             }
             val traceMerge=Stage35SearchTiming.mark()
+            // This bound is exact only for the existing canonical exact
+            // profile query. The terminal survivor already has hi=P in
+            // NativeFinalMerge31; avoid materializing a count that cannot
+            // satisfy that original bound. All nonzero-loss paths unchanged.
+            val terminalCount:((Int,Long)->Boolean)?=if(countFeasible!=null&&
+                java.lang.Boolean.getBoolean("atelier.research.terminalArithmetic35")){
+                {n,w->atelier.research.unified.CleanDomain35.exactTerminalCount(n,w,mode,r.poseSeconds.toLong(),num,den)}
+            }else null
             val more=NativeFinalMerge31.alternatives(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),
                 replacements,emptyMap(),emptyMap(),{i->id("pose",i)},{i->id("slot",i)},
-                budget-baseDomain.steps,leading),merge,originalWork,r.poseSeconds,requiredFirst)
+                budget-baseDomain.steps,leading,exactCountFeasible=terminalCount),merge,originalWork,r.poseSeconds,requiredFirst)
             Stage35SearchTiming.record("merge_domain",traceKind,more.status,traceMerge,more.steps,more.topologies.size)
             if(more.status!="COMPLETE")return Result(more.status,emptyList(),baseDomain.topologies.size+more.topologies.size,baseDomain.steps+more.steps)
             domain=D.Domain("COMPLETE",baseDomain.topologies+more.topologies,baseDomain.steps+more.steps)

@@ -49,6 +49,17 @@ internal object CleanDomain35 {
         val (k,ds)=tail(n,w,p,mode,num,den)
         return (k==0||p<=w)&&ds.all{it>=min&&it<=w}
     }
+    /** Exact necessary/sufficient canonical duration feasibility when
+     * the existing lawful terminal merge caps its survivor at nominal P.
+     * No new cap; not used for general nonzero-loss profiles. */
+    fun exactTerminalCount(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long):Boolean{
+        require(n>0&&nominal>=60&&work>=0&&den>0&&num in 1 until den)
+        val w=b(work);val p=b(nominal);val count=b(n.toLong())
+        if(w<min*count)return false
+        if(mode==UnifiedSearch.Mode.EVEN)return w<=p*count
+        val(k,ds)=tail(n,w,p,mode,num,den)
+        return (k==0||p<=w)&&ds.all{it>=min&&it<=w}&&ds.last()<=p
+    }
     internal fun exactCountVector(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long):Boolean =
         UnifiedSearch.zeroLossTargets(n,work,mode,nominal,num,den).any{v->
             v.all{it>=min&&it<=b(work)}
