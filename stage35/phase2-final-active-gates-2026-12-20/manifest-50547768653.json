@@ -1,0 +1,21 @@
+{
+  "source": "3ba73282870f6d75c1f2f04a5ce7ba139f303b12",
+  "artifacts": [
+    {
+      "run": 50547768653,
+      "id": 17334370974,
+      "name": "phase2-final-gates-active-optimized",
+      "bytes": 12719,
+      "sha256": "402c55b1a06d7e22f28e69fd50850a92fa11dd67e4397f06eba707af4da8b728"
+    }
+  ],
+  "jobs": [
+    {
+      "run": 50547768653,
+      "id": 155969740729,
+      "name": "native-regression (active-optimized)",
+      "conclusion": "success"
+    }
+  ],
+  "result": "Final active Optimize completed successfully, original log ends APPROVED_EFFECTIVE_WORK_INTEGRATION_GATE_OK. All three broad jobs complete."
+}
