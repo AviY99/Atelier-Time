@@ -10,6 +10,7 @@ import atelier.research.nativebridge.SpecialDistributionDecision33 as SD
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.unified.SymbolicScopeCatalog35 as S
 import atelier.research.unified.ExactScopedNomination35 as Q
+import atelier.research.unified.ReceiptIndex35 as I
 import atelier.research.unified.OrderedPlacementBounds35 as D
 import atelier.research.unified.OrderedPlacementFamily35 as F
 import atelier.research.unified.ReceiptCoverage35 as R
@@ -38,8 +39,17 @@ internal object ReplayDecision35 {
      * native solver. No automatic use in the existing decision route. */
     data class ScopeSelection(val mode:Int?,val nominations:ImprovementFamily?,val references:ImprovementFamily?,
         val structuralTradeoff:Boolean,val referenceKeep:B,val referencePresent:B)
-    class ScopeQuery internal constructor(private val query:(T.Choice,Boolean)->ScopeSelection){
+    data class IndexedScope(val representative:T.Choice,val selection:ScopeSelection)
+    class ScopeQuery internal constructor(private val query:(T.Choice,Boolean)->ScopeSelection,
+        private val count:()->B,private val representative:(B)->T.Choice){
+        val scopes:B get()=count()
         fun select(anchor:T.Choice,preserve:Boolean=false)=query(anchor,preserve)
+        /** Address a distinct exact receipt without a pre-existing native
+         * candidate or enumeration. The representative is not a nomination. */
+        fun at(rank:B,preserve:Boolean=false):IndexedScope{
+            val anchor=representative(rank)
+            return IndexedScope(anchor,query(anchor,preserve))
+        }
     }
     private data class Structure(val nominal:Int,val single:Int,val edits:Edits)
     fun proveScopes(frame:T.Frame,q:T.Request,review:T.Review):ScopeQuery?=
@@ -95,10 +105,21 @@ internal object ReplayDecision35 {
             val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
             val profiles=mutableListOf<S.Profile<Fixed>>()
             val durations=mutableListOf<List<Long>>()
-            val replay=T.compactReplayProof35(frame,q,review)?:return null
-            if(replay.choices.isEmpty()||replay.choices.none{it.point.score.single==0})return null
-            val coords=X.runtime(replay.choices.first()).coordinates
-            ck(coords.scored.keys==sp.map{it.id}.toSet(),"scored ordinals")
+            // Scope discovery does not require an existing clean witness.
+            // Use the same exact frozen-clock coordinates as X.runtime and
+            // validate against the original projector for each materialized path.
+            val replay=if(scopeOnly)null else (T.compactReplayProof35(frame,q,review)?:return null)
+            if(replay!=null&&(replay.choices.isEmpty()||replay.choices.none{it.point.score.single==0}))return null
+            val coords=if(replay!=null)X.runtime(replay.choices.first()).coordinates else {
+                val genuine=p.filter{it.kind==PhaseKind.SPECIAL_BREAK&&rules.specialBreakSeconds>rules.shortBreakSeconds}
+                val scored=genuine.mapIndexedNotNull{i,v->if(p.indexOf(v)>current)v.id to i+1 else null}.toMap()
+                val virtual=p.filter{it.kind==PhaseKind.POSE}.sumOf{(minOf(it.endSeconds*1000L,boundary.targetCursorMs)-it.startSeconds*1000L).coerceAtLeast(0L)}
+                val observed=NativeHistoryEvidence.assess(cap.history).observedWork*1000L
+                val gross=cap.clock.physicalDeadlineMs-cap.clock.originalStartMs-rules.summarySeconds*1000L
+                if(gross<=0)return null
+                X.Coordinates(1000,observed-virtual,cap.clock.nowMs-cap.clock.originalStartMs-boundary.targetCursorMs,gross,genuine.size,scored,true)
+            }
+            if(coords.scored.keys!=sp.map{it.id}.toSet())return null
             val scale=b(coords.scale);val ordFactor=b(coords.ordinalCount+1L);val grossTotal=b(coords.grossLength)*B.TWO
             val headWork=ch.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}
             val headTime=ch.sumOf{it.seconds}
@@ -200,7 +221,7 @@ internal object ReplayDecision35 {
                 ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
                 val choice=T.Choice(q,frame,boundary,point,T.requirements(point,review))
                 val v=X.runtime(choice)
-                ck(choice.required.replay&&!choice.historyReviewRequired&&v.score.single==d.profile.single,"projected scope")
+                ck(choice.required.replay&&!choice.historyReviewRequired&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
                 val c=N.Candidate(v,point.phases,choice)
                 val u=W.utility(rules,c)
                 ck(u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den==d.profile.utility,"projected utility")
@@ -224,7 +245,8 @@ internal object ReplayDecision35 {
                         d.costs,d.nd,d.gd,sp.map{v->List(n){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}})
                 }
                 val byProfile=data.associateBy{it.profile.id}
-                val query=ScopeQuery{anchor,preserve->
+                val index=I(profiles,sp.size)
+                val select:(T.Choice,Boolean)->ScopeSelection={anchor,preserve->
                     require(anchor.frame===frame&&anchor.request==q&&anchor.point.score.loss.signum()==0)
                     val scope=Q.Scope(fixed(anchor.point.report),sp.map{v->
                         anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
@@ -255,15 +277,25 @@ internal object ReplayDecision35 {
                     val (keep,present)=Q.materiality(found,anchorSlots,scope,sel.reference)
                     ScopeSelection(sel.mode,material(sel.nomination),material(sel.reference),sel.structuralTradeoff,keep,present)
                 }
+                val query=ScopeQuery(select,{index.count}){rank->
+                    val entry=index.at(rank)
+                    val anchor=project(byProfile.getValue(entry.representativeId),entry.slots).choice!!
+                    ck(fixed(anchor.point.report)==entry.scope.fixed&&sp.map{v->
+                        anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
+                            .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
+                    }==entry.scope.tokens,"indexed native scope equality")
+                    anchor
+                }
                 return Proof(emptyList(),emptyList(),query)
             }
-            val clean=replay.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
+            val replayProof=replay!!
+            val clean=replayProof.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
             ck(clean.any{it.vector.score.single==0},"true selected mode")
             val pref=N.nominateConsentScope(W.best(rules,clean),p,true)
             val nominees=pref.chosen?.let{listOf(it)}?:if(pref.reason=="EXACT_STRUCTURAL_TIE_UNRESOLVED")pref.candidates else return null
             val out=mutableListOf<N.Candidate>()
             for(n in nominees){
-                val ref=replay.reference(n.choice!!)
+                val ref=replayProof.reference(n.choice!!)
                 if(!ref.tiesCertified||ref.decision.result !in listOf(SD.Result.KEEP_NOMINAL,SD.Result.PRESENT_ALTERNATIVES))return null
                 out+=n
                 if(ref.decision.result==SD.Result.PRESENT_ALTERNATIVES)for(t in ref.timelines)out+=clean.filter{it.phases==t&&it.vector.exposure==n.vector.exposure}
