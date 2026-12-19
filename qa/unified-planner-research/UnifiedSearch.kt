@@ -51,9 +51,20 @@ object UnifiedSearch {
     internal data class Profile(val targets:List<B>,val single:Int,val tail:Int)
     private data class Box(val lo:List<Long>,val hi:List<Long>,val prefix:Map<Int,LongRange> = emptyMap())
     private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
-    private fun profiles(c:Context,n:Int,w:Long):List<Profile>{
+    private fun profiles(c:Context,n:Int,w:Long,exactMin:Boolean=false):List<Profile>{
         if(n==0)return listOf(Profile(emptyList(),0,0))
-        val ks=when(c.mode){Mode.EVEN->(0 until n).toList();Mode.CUSTOM->listOf(maxOf(0,n-2));Mode.REMAINDER->listOf(n-1)}
+        val ks=when(c.mode){
+            Mode.EVEN->{
+                // In an EXACT runtime profile with prefix k at nominal P,
+                // the remaining n-k durations have total w-k*P.
+                // Thus k(P-60) <= w-60n iff the balanced tail is >=60.
+                // Do not eliminate target profiles in nonzero-loss search.
+                val limit=if(exactMin)feasibleEvenPrefixLimit(n,w,c.nominal)else n-1
+                (0..limit).toList()
+            }
+            Mode.CUSTOM->listOf(maxOf(0,n-2))
+            Mode.REMAINDER->listOf(n-1)
+        }
         return ks.map{k->val t=n-k;val rem=b(w)-b(c.nominal)*b(k.toLong());val m=b(t.toLong())
             val tail=when(c.mode){
                 Mode.EVEN->if(c.editorMinuteGrid){
@@ -66,6 +77,13 @@ object UnifiedSearch {
             }
             Profile(List(k){b(c.nominal)}+tail,if(c.mode==Mode.EVEN&&n>1&&t==1&&rem!=b(c.nominal))1 else 0,if(tail.all{it==b(c.nominal)})0 else t)
         }
+    }
+    internal fun feasibleEvenPrefixLimit(n:Int,w:Long,nominal:Long):Int{
+        require(n>0&&nominal>=60)
+        val slack=b(w)-b(60)*b(n.toLong())
+        if(slack.signum()<0)return -1
+        if(nominal==60L)return n-1
+        return (slack/b(nominal-60)).min(b(n.toLong()-1)).intValueExact()
     }
     /** Pure exact canonical profile targets for runtime alternating domain
      * compression; same function as search, no new ending formula. */
@@ -100,7 +118,15 @@ object UnifiedSearch {
         // Share only pure arithmetic for this immutable search context.
         val profileCache=mutableMapOf<Pair<Int,Long>,List<Profile>>()
         val tupleCache=mutableMapOf<Pair<Int,Long>,Map<List<B>,Profile>>()
-        fun canonicalProfiles(n:Int,w:Long)=profileCache.getOrPut(n to w){profiles(c,n,w)}
+        // Only the pre-existing direct, exact runtime path may use the
+        // arithmetic prefix bound and vector index. All nonzero-loss,
+        // Editor, clock/band/stabilization routes stay unchanged.
+        val directExact=directProfiles&&c.runtime&&!c.editorMinuteGrid&&!c.stabilizeSingle&&clockAudit==null&&c.policy!=Policy.BAND&&
+            (profileWinners||exactScope?.modeDeviation==false)
+        val fixedArithmetic=directExact&&java.lang.Boolean.getBoolean("atelier.research.fixedProfileArithmetic35")
+        val byTargetsCache=mutableMapOf<Pair<Int,Long>,Map<List<B>,List<Profile>>>()
+        fun canonicalProfiles(n:Int,w:Long)=profileCache.getOrPut(n to w){profiles(c,n,w,exactMin=fixedArithmetic)}
+        fun byTargets(n:Int,w:Long)=byTargetsCache.getOrPut(n to w){canonicalProfiles(n,w).groupBy{it.targets}}
         for(t in domain){
             require(t.phases.map{it.id}.distinct().size==t.phases.size)
             require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.adjustable()||it.lo==it.hi)})
@@ -126,8 +152,7 @@ object UnifiedSearch {
         // With no band/clock/stabilization there is no interval to optimize.
         // Check the same singleton network, scope, canonical tuple and
         // comparator directly; preserve group ordering and search charges.
-        if(directProfiles&&c.runtime&&!c.editorMinuteGrid&&!c.stabilizeSingle&&clockAudit==null&&c.policy!=Policy.BAND&&
-            (profileWinners||exactScope?.modeDeviation==false)){
+        if(directExact){
             for((key,topologies) in ordered){
                 val stratum=key.first;val scale=b(c.scoreScale)
                 val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0)
@@ -150,7 +175,7 @@ object UnifiedSearch {
                     // profiles with exactly these durations; all other
                     // profiles have strictly positive loss.
                     val canonical=tupleCache.getOrPut(regular.size to rw.toLong()){
-                        allProfiles.groupBy{it.targets}.mapValues{(_,same)->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
+                        (if(fixedArithmetic)byTargets(regular.size,rw.toLong())else allProfiles.groupBy{it.targets}).mapValues{(_,same)->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
                     }
                     val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
                     val caps=if(exactScope==null)baseCaps else poses.associate{i->
@@ -160,7 +185,13 @@ object UnifiedSearch {
                     val low=p.map{maxOf(it.lo,exactScope?.duration(it.id)?:it.lo)}
                     val high=p.map{minOf(it.hi,c.seconds,exactScope?.duration(it.id)?:c.seconds)}
                     if(low.indices.any{low[it]>high[it]})continue
-                    for(profile in allProfiles){
+                    // An already fixed exact vector is an index key, not
+                    // a new search over unrelated nominal-prefix profiles.
+                    // Keep all duplicate tuples in original order to retain
+                    // the old exact score, tie behaviour and node charges.
+                    val selectedProfiles=if(fixedArithmetic&&key.third!=null)
+                        byTargets(regular.size,rw.toLong())[key.third].orEmpty() else allProfiles
+                    for(profile in selectedProfiles){
                         if(key.third!=null&&profile.targets!=key.third)continue
                         if(profile.targets.any{it<b(60)||it>b(c.seconds)})continue
                         val d=low.toMutableList()
