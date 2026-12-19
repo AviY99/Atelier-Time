@@ -1,0 +1,61 @@
+{
+  "source": "212b5c262bd6f1f09655766982a6bc64579702c8",
+  "run": 50547013832,
+  "artifacts": [
+    {
+      "name": "phase2-active-replay-shard-1",
+      "id": 17333154601,
+      "bytes": 1536264,
+      "sha256": "cd6f3dff5f71c6aa62e3293f7385c55c06e746d39abefc2df350962b59ff1400",
+      "parts": 5,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-active-replay-shard-0",
+      "id": 17332669336,
+      "bytes": 1548465,
+      "sha256": "effc2a254505941470554b2011a7ca5cd68e6bb4a54014cdbe661ea611b05858",
+      "parts": 5,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-active-replay-shard-2",
+      "id": 17333174226,
+      "bytes": 2569451,
+      "sha256": "1854917bc28118a0ac0f32a58e87a711dc45f9283924bb2c4e146cd88554c2eb",
+      "parts": 8,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-active-replay-shard-3",
+      "id": 17333402172,
+      "bytes": 3834826,
+      "sha256": "cdbf7ec2d2101687a01f809035078743fc71de6f8765e47a06f4cb88407d11be",
+      "parts": 11,
+      "part_bytes": 350000
+    }
+  ],
+  "jobs": [
+    {
+      "id": 155967363529,
+      "name": "replay (1)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 155967363807,
+      "name": "replay (2)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 155967363870,
+      "name": "replay (3)",
+      "conclusion": "failure"
+    },
+    {
+      "id": 155967363890,
+      "name": "replay (0)",
+      "conclusion": "failure"
+    }
+  ],
+  "result": "FAIL: 8000 trajectories, 135101 event records, 53 assertion faults (4 Optimize, 49 Preserve), 0 reported invariant violations. Same assertion: ReplayDecision35 materialized a strict path violating additional-receipt condition. Existing guard retained; direct mathematical extra-receipt predicate repair launched."
+}
