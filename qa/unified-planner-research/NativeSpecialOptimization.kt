@@ -162,12 +162,25 @@ object NativeSpecialOptimization {
         }
         require(additionalScope==null||exactScope!=null)
         val byKey=layouts.associateBy{it.key}
+        // Request-local materialization reuse for singleton exact clean
+        // profiles. The review predicate is still invoked every time.
+        // Materialization depends on raw plan and this immutable capture.
+        val memo=if(cleanPrune&&profileWinners&&exactScope!=null&&exactScope.modeDeviation==false&&
+            java.lang.Boolean.getBoolean("atelier.research.cleanMaterialMemo"))mutableMapOf<U.Plan,Point>()else null
+        var lastPlan:U.Plan?=null;var lastPoint:Point?=null
+        fun checkedMaterialize(stratum:U.Stratum,plan:U.Plan):Point{
+            if(memo==null)return materialize(stratum,plan)
+            return memo[plan]?:if(lastPlan==plan)lastPoint!! else materialize(stratum,plan).also{lastPlan=plan;lastPoint=it}
+        }
         val match=if(additionalScope==null)exactScope else exactScope!!.andAlso { plan ->
             val layout=byKey.getValue(plan.topology)
             val stratum=U.Stratum(layout.phases.count{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.modeAdjustable},
                 plan.phases.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds})
             val traceCallback=Stage35SearchTiming.mark()
-            try { additionalScope(materialize(stratum,plan)) } finally {
+            try {
+                val point=checkedMaterialize(stratum,plan)
+                additionalScope(point).also{if(it)memo?.put(plan,point)}
+            } finally {
                 Stage35SearchTiming.record("scope_callback",traceKind,"RETURNED",traceCallback,0,0)
             }
         }
@@ -177,10 +190,12 @@ object NativeSpecialOptimization {
         val traceMaterial=Stage35SearchTiming.mark()
         val raw=if(exactWitnesses!=null&&solved.status=="COMPLETE")mutableListOf<Pair<U.Plan,Point>>()else null
         val points=solved.points.mapNotNull{pt->pt.plan?.let{plan->
-            materialize(pt.stratum,plan).also{raw?.add(plan to it)}
+            checkedMaterialize(pt.stratum,plan).also{raw?.add(plan to it)}
         }}
         if(raw!=null){
-            check(profileWinners&&topologyWinners&&exactScope==null&&policy==U.Policy.MODE&&!stabilize&&clockAudit==null)
+            check(profileWinners&&topologyWinners&&(exactScope==null||cleanPrune&&!exactScope.modeDeviation&&
+                exactScope.key.increased.isEmpty()&&exactScope.key.unverified.isEmpty()&&exactScope.key.relations.isEmpty())&&
+                policy==U.Policy.MODE&&!stabilize&&clockAudit==null)
             exactWitnesses!!(raw)
         }
         Stage35SearchTiming.record("returned_materialization",traceKind,solved.status,traceMaterial,points.size.toLong(),layouts.size)

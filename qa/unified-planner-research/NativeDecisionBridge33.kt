@@ -167,18 +167,23 @@ object NativeDecisionBridge33 {
     private fun cleanRuntime(frame:T.Frame,q:T.Request,review:T.Review):Result?{
         if(q.policy!=U.Policy.MODE||q.stabilize||!frame.capture.rules.placement.automatic||
             frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||NativeHardBlockage34.prove(frame,q)!=null)return null
-        val p=T.acceptedPreview(frame,q,review,scope(),topologyWinners=true,profileWinners=true,cleanPrune=true)
-        if(p.status!="READY"||p.choices.none{it.point.score.single==0})return null
+        val batch=if(PlacementBatch35.cleanEnabled||PlacementBatch35.cleanVerify)PlacementBatch35(frame,review,true)else null
+        val p=T.acceptedPreview(frame,q,review,scope(),topologyWinners=true,profileWinners=true,cleanPrune=true,batch=batch)
+        if(p.status!="READY"||p.choices.none{it.point.score.single==0}){
+            Stage35SearchTiming.record("clean_first","action=${q.action},mode=${q.mode}",if(p.status=="READY")"SINGLE_ONLY" else p.status,Stage35SearchTiming.mark(),p.choices.size.toLong(),p.choices.size)
+            return null
+        }
         val all=p.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
         if(all.any{it.choice?.point?.topologyEvidence?.complete!=true})return null
         val answer=route(frame.capture.rules,all,frame.capture.phases){a->
             val chosen=a.choice!!
             P.certify(a.vector,frame.capture.rules.poseSeconds){match->
-                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,cleanPrune=true)
+                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,batch=batch,cleanPrune=true)
                 P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
             }
         }
         if(answer.decision?.outcome in listOf(D.Outcome.AUTO_PROPOSAL,D.Outcome.USER_EQUIVALENT_CHOICE,D.Outcome.USER_PLACEMENT_CHOICE))return answer
+        Stage35SearchTiming.record("clean_first","action=${q.action},mode=${q.mode}","PLACEMENT_OR_STRUCTURE_"+answer.decision?.reason,Stage35SearchTiming.mark(),p.choices.size.toLong(),p.choices.size)
         return null
     }
     fun runtime(frame:T.Frame,q:T.Request,review:T.Review):Result{

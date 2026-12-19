@@ -15,7 +15,7 @@ import com.ateliertime.domain.*
  * clock is advanced by the measured computation time before revalidation.
  * This is not Android-device UI/audio/background responsiveness evidence. */
 fun main(args:Array<String>){
-    val hours=args.single().toInt();require(hours in listOf(3,6,9,12))
+    val hours=args.single().toInt();require(hours in listOf(3,6,9,10,12))
     val specialCount=hours/3+1 // test input only: not a product restriction
     val engine=ScheduleEngine();val seed=SessionRules("workload-$hours","Workload $hours",hours*3600,900,
         openingGroups=if(hours%6==0)listOf(OpeningPoseGroup("opening",4,60,300))else emptyList(),

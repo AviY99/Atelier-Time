@@ -21,23 +21,36 @@ import atelier.research.consent.ScopedConsent as C
  * Default off; verify mode executes the original search as an independent
  * shadow oracle. Incomplete domains are never installed in this pool.
  */
-internal class PlacementBatch35(private val frame:T.Frame,private val review:T.Review) {
+internal class PlacementBatch35(private val frame:T.Frame,private val review:T.Review,private val acceptedOnly:Boolean=false) {
     companion object {
         val enabled=java.lang.Boolean.getBoolean("atelier.research.placementBatch")
         val verify=java.lang.Boolean.getBoolean("atelier.research.placementBatchVerify")
+        val cleanEnabled=java.lang.Boolean.getBoolean("atelier.research.cleanPlacementBatch")
+        val cleanVerify=java.lang.Boolean.getBoolean("atelier.research.cleanPlacementBatchVerify")
     }
     data class Witness(val raw:U.Plan,val native:N.Point)
     private val pools=mutableMapOf<T.Request,Map<ExactExposure33.Key,List<Witness>>>()
-    fun install(f:T.Frame,q:T.Request,r:T.Review,values:List<Witness>){
+    fun install(f:T.Frame,q:T.Request,r:T.Review,values:List<Witness>,acceptedCoverage:Boolean=false){
+        require(acceptedCoverage==acceptedOnly)
         require(f===frame&&r===review&&q.policy==U.Policy.MODE&&!q.stabilize)
         check(values.all{it.raw.score.loss.signum()==0&&it.native.score==it.raw.score})
+        if(acceptedOnly)check(values.all{cleanKey(ExactExposure33.key(it.raw))})
         check(q !in pools)
         pools[q]=values.groupBy{ExactExposure33.key(it.raw)}
     }
     /** Null means no applicable complete pool: retain original route. */
     fun select(f:T.Frame,q:T.Request,r:T.Review,scope:ExactExposure33,
-        additional:((N.Point)->Boolean)?):List<N.Point>? {
+        additional:((N.Point)->Boolean)?,preferred:T.Choice?=null):List<N.Point>? {
         if(f!==frame||r!==review||q.policy!=U.Policy.PLACEMENT||q.stabilize||scope.modeDeviation)return null
+        // An accepted-only pool is complete ONLY for references whose exact
+        // native requirements imply the original acceptedOnly predicate.
+        // No use for other exposure/receipt scopes, even in the same frame.
+        if(acceptedOnly){
+            val c=preferred?:return null
+            if(!cleanKey(scope.key)||c.frame!==frame||c.request!=q.copy(policy=U.Policy.MODE)||
+                c.required.risk.isNotEmpty()||c.required.relations.isNotEmpty()||c.required.replay||c.required.reentry||
+                c.point.replayExcess!=0L||(c.point.reentryRisk?.excess?:0L)!=0L||c.historyReviewRequired||additional==null)return null
+        }
         val index=pools[q.copy(policy=U.Policy.MODE)]?:return null
         val start=Stage35SearchTiming.mark()
         val candidates=index[scope.key]?:emptyList()
@@ -48,9 +61,12 @@ internal class PlacementBatch35(private val frame:T.Frame,private val review:T.R
             if(old==null||compare(w.raw,old.raw)<0)best[w.native.stratum]=w
         }
         val points=best.entries.sortedWith(compareBy({it.key.count},{it.key.work})).map{it.value.native}
-        Stage35SearchTiming.record("batch_placement","action=${q.action},mode=${q.mode}",if(points.isEmpty())"EMPTY" else "COMPLETE",start,candidates.size.toLong(),points.size)
+        Stage35SearchTiming.record(if(acceptedOnly)"clean_batch_placement" else "batch_placement","action=${q.action},mode=${q.mode}",if(points.isEmpty())"EMPTY" else "COMPLETE",start,candidates.size.toLong(),points.size)
         return points
     }
+    private fun cleanKey(k:ExactExposure33.Key)=!k.modeDeviation&&k.increased.isEmpty()&&k.unverified.isEmpty()&&k.relations.isEmpty()
+    fun shadowRequired()=if(acceptedOnly)cleanVerify else verify
+    fun isAcceptedOnly()=acceptedOnly
     // Exact runtime placement comparator in UnifiedSearch.search, where
     // scoreScale/common denominators are identical within one stratum.
     private fun compare(a:U.Plan,b:U.Plan):Int{
