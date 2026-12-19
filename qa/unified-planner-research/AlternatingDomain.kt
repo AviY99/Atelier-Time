@@ -13,7 +13,8 @@ object AlternatingDomain {
         val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false,val exactCount:Int?=null,
         // Optional mathematical necessary condition, only for a separately
         // proven exact clean scope. Null result rules out this count.
-        val cleanSlotLimit:((Int,Long)->Int?)?=null)
+        val cleanSlotLimit:((Int,Long)->Int?)?=null,
+        val exactCountFeasible:((Int,Long)->Boolean)?=null)
     data class Domain(val status:String,val topologies:List<U.Topology>,val steps:Long)
     private fun b(v:Long)=B.valueOf(v)
     fun generate(r:Request):Domain{
@@ -40,6 +41,10 @@ object AlternatingDomain {
             val n=count.toInt();val work=remain-b(n-1L+lead)*b(r.ordinary)-premium
             val minima=r.fixedWork.values.fold(b(60L*n)){a,p->a+b(p.lo-60)}
             if(work<minima||work>b(r.seconds)){count++;continue}
+            if(r.exactCountFeasible!=null){
+                check(r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())
+                if(!r.exactCountFeasible.invoke(n,work.toLong())){count++;continue}
+            }
             val cleanLimit=if(r.cleanSlotLimit!=null){
                 check(r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())
                 val v=r.cleanSlotLimit(n,work.toLong())

@@ -14,6 +14,14 @@ import java.math.BigInteger
 internal object CleanDomain35 {
     val enabled=java.lang.Boolean.getBoolean("atelier.research.cleanDomain")
     val verify=java.lang.Boolean.getBoolean("atelier.research.cleanDomainVerify")
+    val exactCountEnabled=java.lang.Boolean.getBoolean("atelier.research.exactProfileCounts")
+    // Necessary and sufficient for a canonical target vector to fit the
+    // *unconstrained durations* of this alternating suffix. No risk,
+    // history, placement, or consent pruning: those tests still occur.
+    fun exactCount(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long):Boolean =
+        UnifiedSearch.zeroLossTargets(n,work,mode,nominal,num,den).any{v->
+            v.all{it>=BigInteger.valueOf(60)&&it<=BigInteger.valueOf(work)}
+        }
     fun slotLimit(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long):Int? {
         val result=UnifiedSearch.zeroLossTargets(n,work,mode,nominal,num,den)
         val max=BigInteger.valueOf(1500)

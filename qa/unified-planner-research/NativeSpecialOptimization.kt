@@ -72,6 +72,13 @@ object NativeSpecialOptimization {
             exactScope.key.increased.isEmpty()&&exactScope.key.unverified.isEmpty()&&exactScope.key.relations.isEmpty()&&
             approvedRisk.isEmpty()&&approvedRelations.isEmpty()&&!stabilize&&clockAudit==null&&policy!=U.Policy.BAND)
             { n,w->atelier.research.unified.CleanDomain35.slotLimit(n,w,mode,r.poseSeconds.toLong(),num,den) }else null
+        // Exact zero-loss profile routes need only counts with at least
+        // one canonical duration vector in the existing phase bounds.
+        // This also applies to the all-exposure path: no exception type
+        // is excluded, only counts with zero exact profile witnesses.
+        val countFeasible:((Int,Long)->Boolean)?=if(atelier.research.unified.CleanDomain35.exactCountEnabled&&
+            (profileWinners||exactScope?.modeDeviation==false)&&!stabilize&&clockAudit==null&&policy!=U.Policy.BAND)
+            {n,w->atelier.research.unified.CleanDomain35.exactCount(n,w,mode,r.poseSeconds.toLong(),num,den)}else null
         val baseDomain=if(terminalZero){
             D.Domain("COMPLETE",listOf(U.Topology("protected-terminal-zero",head.map(::fixed)+foot.map(::fixed))),1)
         }else if(activeFinal){
@@ -80,7 +87,7 @@ object NativeSpecialOptimization {
             val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
             D.Domain("COMPLETE",layouts,1)
         }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading,cleanSlotLimit=cleanLimit))
+            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading,cleanSlotLimit=cleanLimit,exactCountFeasible=countFeasible))
         Stage35SearchTiming.record(if(cleanLimit!=null)"clean_base_domain" else "base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
         if(baseDomain.status!="COMPLETE")return Result(baseDomain.status,emptyList(),baseDomain.topologies.size,baseDomain.steps)
         // The standard family already contains every ordinary shrink count.
