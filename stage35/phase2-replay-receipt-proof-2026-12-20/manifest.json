@@ -1,0 +1,147 @@
+{
+  "source": "67d3e7ffac5beec45294cdac7bb517493029b385",
+  "runs": [
+    50547372565,
+    50547372553
+  ],
+  "artifacts": [
+    {
+      "name": "phase2-replay-receipt-workload-3h",
+      "id": 17333223069,
+      "run": 50547372565,
+      "bytes": 110853,
+      "sha256": "17ea3f52661838941c0aade0744ed3bc6084cb487d82d8132d9c91a602923fea",
+      "parts": 1,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-workload-6h",
+      "id": 17333617491,
+      "run": 50547372565,
+      "bytes": 601373,
+      "sha256": "d363600be6bdb5d1ae33d34427f8ec7284f41e8389db9140105b8b2752b5730c",
+      "parts": 2,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-proof-shard-1",
+      "id": 17333139327,
+      "run": 50547372553,
+      "bytes": 1530487,
+      "sha256": "e1958f84c650e0c17392d49e6783d00f19c9139b7773293630093112faa87c64",
+      "parts": 5,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-proof-shard-2",
+      "id": 17333726839,
+      "run": 50547372553,
+      "bytes": 2561077,
+      "sha256": "17137e239eee67dbc2ba7a121152e421ef19667325c929fce1b7fa87ebc271b1",
+      "parts": 8,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-proof-shard-0",
+      "id": 17333561918,
+      "run": 50547372553,
+      "bytes": 1542590,
+      "sha256": "8af0e5989377b555042853fe0bc0d41065383c2469e44eaa55aa00740699e71c",
+      "parts": 5,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-workload-9h",
+      "id": 17333647253,
+      "run": 50547372565,
+      "bytes": 2118081,
+      "sha256": "fa7bd9686145d3a5db72db703a81221cd0edf9c6ab74aab6388bcee055764ae8",
+      "parts": 7,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-workload-10h",
+      "id": 17333487263,
+      "run": 50547372565,
+      "bytes": 2347347,
+      "sha256": "ecc0c02d2e9b45fdfd87b2fab7dd90b54402cc7be9c8c25080bfd3dd22e16220",
+      "parts": 7,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-workload-12h",
+      "id": 17334065174,
+      "run": 50547372565,
+      "bytes": 5880352,
+      "sha256": "1b24de46af786ee608439e98a1ac91f48536f61f4e3676585c657fabdad66a03",
+      "parts": 17,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-replay-receipt-proof-shard-3",
+      "id": 17333189926,
+      "run": 50547372553,
+      "bytes": 3830810,
+      "sha256": "5bb3db827809d7f35d9e148111d108ab345f583055fcb10a3defd89a5b7d1f4f",
+      "parts": 11,
+      "part_bytes": 350000
+    }
+  ],
+  "jobs": [
+    {
+      "run": 50547372565,
+      "id": 155968489488,
+      "name": "workload (9)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372565,
+      "id": 155968489607,
+      "name": "workload (12)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372565,
+      "id": 155968489713,
+      "name": "workload (10)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372565,
+      "id": 155968489746,
+      "name": "workload (3)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372565,
+      "id": 155968489794,
+      "name": "workload (6)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372553,
+      "id": 155968489521,
+      "name": "replay (2)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372553,
+      "id": 155968489780,
+      "name": "replay (3)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372553,
+      "id": 155968489802,
+      "name": "replay (1)",
+      "conclusion": "success"
+    },
+    {
+      "run": 50547372553,
+      "id": 155968489945,
+      "name": "replay (0)",
+      "conclusion": "success"
+    }
+  ],
+  "result": "All nine jobs succeeded; see independent active replay and semantic workload comparison files and original logs. Additional-consent condition retained in projected native assertion. Research only, no product approval."
+}

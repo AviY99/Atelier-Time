@@ -1,0 +1,28 @@
+{
+  "optimized": {
+    "metrics": {
+      "paths": 4000,
+      "exact_trajectory": 4000,
+      "old_actions": 10731,
+      "new_actions": 10731,
+      "same_prior": 10731,
+      "same_status_and_after": 10731,
+      "changed_ordered_option_payload": 142
+    },
+    "trajectory_outcome_changes": {},
+    "same_prior_action_status_changes": {}
+  },
+  "preserve": {
+    "metrics": {
+      "paths": 4000,
+      "exact_trajectory": 4000,
+      "old_actions": 10649,
+      "new_actions": 10649,
+      "same_prior": 10649,
+      "same_status_and_after": 10649,
+      "changed_ordered_option_payload": 142
+    },
+    "trajectory_outcome_changes": {},
+    "same_prior_action_status_changes": {}
+  }
+}

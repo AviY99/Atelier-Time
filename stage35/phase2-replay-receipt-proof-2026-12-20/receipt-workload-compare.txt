@@ -1,0 +1,5 @@
+3 h: 48 exact 36 ordered 48 set 48 detail 48
+6 h: 48 exact 36 ordered 48 set 48 detail 48
+9 h: 48 exact 38 ordered 48 set 48 detail 48
+10 h: 48 exact 38 ordered 48 set 48 detail 48
+12 h: 48 exact 42 ordered 48 set 48 detail 48
