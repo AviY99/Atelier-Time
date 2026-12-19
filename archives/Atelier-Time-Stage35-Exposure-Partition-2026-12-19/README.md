@@ -1,0 +1,2 @@
+# Stage35 isolated exact exposure partition proof
+PASS: Kotlin mathematical oracle, 6,056 cases, 80,656 exhaustive paths, 34,972 exact groups, 5,900 tied groups, 232,656 assertions, zero mismatch. Source 9115782d2b1fa86470d852fbc27b4691a30d6dd7, run 50506553632, job 155841304440. Actual ScopedConsent canonical report sets tested, not timer/Android evidence, not integrated. Original artifact SHA256 and ZIP CRC independently verified. No product rule or limit changed.
