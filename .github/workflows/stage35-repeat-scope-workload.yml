@@ -1,0 +1,36 @@
+name: Stage35 qualifying Repeat Last full native workload
+on:
+  push:
+    branches:
+      - qa/stage35-fixed-replay-repeat-2026-12-19
+    paths:
+      - '.github/workflows/stage35-repeat-scope-workload.yml'
+permissions:
+  contents: read
+jobs:
+  workload:
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        hours: [3, 6, 9, 10, 12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Full actual native workload, exact Repeat Last flag
+        env:
+          PLACEMENT_BATCH: 'true'
+          CLEAN_BATCH_SHADOW: 'false'
+          STRUCTURAL_SHADOW: 'false'
+        run: |
+          set -o pipefail
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          mkdir -p workload35-evidence
+          bash qa/unified-planner-research/run_repeat_scope_workload35.sh ${{ matrix.hours }} 2>&1 | tee workload35-evidence/workload.log
+      - name: Preserve full original workload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repeat-scope-${{ matrix.hours }}h
+          path: workload35-evidence/
