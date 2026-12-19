@@ -1,0 +1,112 @@
+{
+  "artifact": {
+    "id": 17303798159,
+    "name": "placement-batch-12h-shadow-false",
+    "size_in_bytes": 1940139,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303798159",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303798159/zip",
+    "expired": false,
+    "created_at": "2026-12-19T10:06:37Z",
+    "expires_at": "2027-03-19T10:05:33Z",
+    "updated_at": "2026-12-19T10:06:37Z",
+    "digest": "sha256:b79784fed66305f4b94dd31f12d812b562efbce9f5a5ecde435bb4d5f52c3369",
+    "workflow_run": {
+      "id": 50474207131,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-placement-batch-2026-12-19",
+      "head_sha": "07e25af1638ff3ff3c5a80d0a5ae4c72e34059c8"
+    }
+  },
+  "job_id": 155741840401,
+  "sha256_verified": true,
+  "crc_verified": true,
+  "parts": [
+    {
+      "name": "original.zip.part-000",
+      "size": 120000,
+      "sha256": "883774e6dc4df6f105a515e213ffc075b784ae8d1ffbecac2015576ed701e115"
+    },
+    {
+      "name": "original.zip.part-001",
+      "size": 120000,
+      "sha256": "da1bbe8427e45f0423fc57bb9a32eedb2c4cc224e6c30dc62dde97daf7a0b3ff"
+    },
+    {
+      "name": "original.zip.part-002",
+      "size": 120000,
+      "sha256": "a37aff6d66f28f4332d7fb8a144860346ab1c31247050b58f7a5bf53e8be8e4c"
+    },
+    {
+      "name": "original.zip.part-003",
+      "size": 120000,
+      "sha256": "25fb855c9d722cbf1b21719b917c0a40a90388bcfef5c917b615feba56c66232"
+    },
+    {
+      "name": "original.zip.part-004",
+      "size": 120000,
+      "sha256": "deaa939bd378035106fe2651310535ce734a676e684e114538b44640015b4f8e"
+    },
+    {
+      "name": "original.zip.part-005",
+      "size": 120000,
+      "sha256": "33c4c526951468685aaac2c4b7680ab12f27d76cb3b24e17b2f847fe7f5f22ea"
+    },
+    {
+      "name": "original.zip.part-006",
+      "size": 120000,
+      "sha256": "e1864a286a88beba3d07b60db61b5314352327912feeb964b211e667e8d4deff"
+    },
+    {
+      "name": "original.zip.part-007",
+      "size": 120000,
+      "sha256": "32b4b4ffe1f6612a55fd6679eb10b65d07a1eace260c466fe57a13dd0c904b75"
+    },
+    {
+      "name": "original.zip.part-008",
+      "size": 120000,
+      "sha256": "4aeb853bc8e812e621a260b7877b734d6c5ca2349314fcffaeac53e4a81564bc"
+    },
+    {
+      "name": "original.zip.part-009",
+      "size": 120000,
+      "sha256": "0b1c2fe328bbbcd5dfdcfbe6dc224f366d019b946414a2ce36d3daf2c3239d19"
+    },
+    {
+      "name": "original.zip.part-010",
+      "size": 120000,
+      "sha256": "06b4fda0162f398fb052734feeb217a1bd9d6cef455ccbb7669cd6bcacd83e2f"
+    },
+    {
+      "name": "original.zip.part-011",
+      "size": 120000,
+      "sha256": "de5bcf14784935f13c9436cdce27dbc989241db399adc036923a36c6e29885a2"
+    },
+    {
+      "name": "original.zip.part-012",
+      "size": 120000,
+      "sha256": "4eb04754673bffd2b85e045f45c1db0cab82b7271e8654db5214a8fc42f25b03"
+    },
+    {
+      "name": "original.zip.part-013",
+      "size": 120000,
+      "sha256": "eb6edcda97a7b1ad761e907bc66003d9eff8e2b9f37cbde2e6337f2a1514aea0"
+    },
+    {
+      "name": "original.zip.part-014",
+      "size": 120000,
+      "sha256": "189f734f9794212be0c30777c76bb77fb0f2dd59da823c1a6e587fbe9f9992e4"
+    },
+    {
+      "name": "original.zip.part-015",
+      "size": 120000,
+      "sha256": "a013caeafae895af7064f8daa731b697977293e81e6debf69d377573119e114c"
+    },
+    {
+      "name": "original.zip.part-016",
+      "size": 20139,
+      "sha256": "658873f3dd0edd9abc03ef647ff1496d620e75cba52699f2a8b573a82971c2cd"
+    }
+  ],
+  "reconstruct": "cat original.zip.part-* > original.zip; verify artifact digest before unzip"
+}
