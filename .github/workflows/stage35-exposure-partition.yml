@@ -10,7 +10,7 @@ permissions:
 jobs:
   partition:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Compile exact Kotlin partition and original ScopedConsent
@@ -22,6 +22,11 @@ jobs:
           R=qa/unified-planner-research
           kotlinc "$R/ScopedConsent.kt" "$R/SlotExposurePartition35.kt" "$R/VerifySlotExposurePartition35.kt" -include-runtime -d /tmp/partition.jar 2>&1 | tee -a evidence/oracle.log
           java -Xmx768m -jar /tmp/partition.jar 2>&1 | tee -a evidence/oracle.log
+      - name: Verify actual frozen native capture boundaries and count exact profile partitions
+        run: |
+          set -o pipefail
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_native_exposure_boundary35.sh 2>&1 | tee evidence/native-capture.log
       - name: Preserve original log
         if: always()
         uses: actions/upload-artifact@v4

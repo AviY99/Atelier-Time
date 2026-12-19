@@ -23,6 +23,29 @@ internal object SlotExposurePartition35 {
         return Group(a.count+b.count,best,
             (if(a.cost==best)a.ties else emptySet())+(if(b.cost==best)b.ties else emptySet()))
     }
+
+    data class Counts(val paths:B,val partitions:B)
+    /** Count complete per-profile scope signatures without allocating witnesses.
+     * All ordered genuine replacements movable over every slot.
+     * Slots sharing the same short-prefix length form a contiguous bucket.
+     * A signature chooses 0..capacity replacements from each bucket. */
+    fun unrestrictedCounts(durations:List<Long>,nominal:Long,firstSlot:Int,specialCount:Int):Counts{
+        require(nominal>=60&&durations.isNotEmpty()&&durations.all{it>=60}&&firstSlot in 0..1&&specialCount>=0)
+        val slots=durations.size-firstSlot
+        if(specialCount>slots)return Counts(B.ZERO,B.ZERO)
+        var paths=B.ONE
+        for(i in 1..specialCount)paths=paths*B.valueOf((slots-i+1).toLong())/B.valueOf(i.toLong())
+        val prefix=IntArray(durations.size+1)
+        durations.forEachIndexed{i,d->prefix[i+1]=prefix[i]+if(d<nominal)1 else 0}
+        val capacities=(firstSlot until durations.size).groupingBy{prefix[it]}.eachCount().values
+        var dp=Array(specialCount+1){if(it==0)B.ONE else B.ZERO}
+        for(cap in capacities){
+            val next=Array(specialCount+1){B.ZERO}
+            for(i in 0..specialCount)for(k in 0..minOf(cap,specialCount-i))next[i+k]+=dp[i]
+            dp=next
+        }
+        return Counts(paths,dp[specialCount])
+    }
     /** Slot j is after j regulars. Slots are strictly increasing. Special i
      * has an independent allowed mask and additive exact placement cost.
      * Retain every tied minimum per full signature. Count ALL paths exactly.

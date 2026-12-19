@@ -62,6 +62,11 @@ fun main(){
         enumerate(emptyList())
         val actual=P.solve(d,nominal,first,allowed,::cost)
         ck(actual.keys==exact.keys)
+        if(restrict==0){
+            val counted=P.unrestrictedCounts(d,nominal,first,m)
+            ck(counted.paths==B.valueOf(exact.values.sumOf{it.size.toLong()}))
+            ck(counted.partitions==B.valueOf(exact.size.toLong()))
+        }
         for((sig,all) in exact){
             groups++;val v=actual.getValue(sig);val best=all.minOf{it.second}
             val expected=all.filter{it.second==best}.map{it.first}.toSet()
