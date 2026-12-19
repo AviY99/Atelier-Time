@@ -86,6 +86,23 @@ object NativePreviewTransaction {
     }
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         topologyWinners:Boolean,profileWinners:Boolean=false,cleanPrune:Boolean=false,batch:PlacementBatch35?=null):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners,cleanPrune=cleanPrune,batch=batch)
+    internal fun compactCleanProof(frame:Frame,request:Request,review:Review):CompactCleanProof35?{
+        if(request.targetId !in frame.eligible||frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||
+            request.policy!=U.Policy.MODE||request.stabilize)return null
+        val b=A.prepare(frame.capture,request.action,request.targetId).boundary?:return null
+        val scope=atelier.research.unified.ExactExposure33(emptySet(),emptySet(),emptySet(),false)
+        fun choice(p:N.Point):Choice{val f=frozen(p);return Choice(request,frame,b,f,requirements(f,review))}
+        fun accepted(p:N.Point):Boolean{val c=choice(p);val need=c.required
+            return need.risk.isEmpty()&&need.relations.isEmpty()&&!need.replay&&!need.reentry&&
+                p.replayExcess==0L&&p.reentryRisk==null&&!c.historyReviewRequired
+        }
+        var witnesses:List<Pair<U.Plan,N.Point>>?=null
+        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,exactScope=scope,additionalScope=::accepted,
+            topologyWinners=true,profileWinners=true,exactWitnesses={witnesses=it},cleanPrune=true,compactClean=true)
+        if(r.status!="COMPLETE"||witnesses==null)return null
+        return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+    }
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
         scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())

@@ -48,7 +48,7 @@ object UnifiedSearch {
     private fun Phase.adjustable()=regular()&&modeAdjustable
     private enum class StableRank { JOINT, SHIFT }
     private data class Stabilizing(val raw:Plan,val rank:StableRank,val bestJoint:Plan?=null)
-    private data class Profile(val targets:List<B>,val single:Int,val tail:Int)
+    internal data class Profile(val targets:List<B>,val single:Int,val tail:Int)
     private data class Box(val lo:List<Long>,val hi:List<Long>,val prefix:Map<Int,LongRange> = emptyMap())
     private fun floor(a:B,d:B):B { val q=a.divideAndRemainder(d);return if(q[1].signum()<0)q[0]-B.ONE else q[0] }
     private fun profiles(c:Context,n:Int,w:Long):List<Profile>{
@@ -71,6 +71,8 @@ object UnifiedSearch {
      * compression; same function as search, no new ending formula. */
     internal fun zeroLossTargets(n:Int,w:Long,mode:Mode,nominal:Long,num:Long,den:Long):List<List<B>> =
         profiles(Context(w,nominal,mode,num,den),n,w).map{it.targets}.distinct()
+    internal fun exactProfiles(c:Context,n:Int,w:Long):List<Profile> =
+        profiles(c,n,w).groupBy{it.targets}.values.map{same->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
         exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,

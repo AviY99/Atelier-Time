@@ -186,12 +186,37 @@ object NativeDecisionBridge33 {
         Stage35SearchTiming.record("clean_first","action=${q.action},mode=${q.mode}","PLACEMENT_OR_STRUCTURE_"+answer.decision?.reason,Stage35SearchTiming.mark(),p.choices.size.toLong(),p.choices.size)
         return null
     }
+    private fun compactRuntime(frame:T.Frame,q:T.Request,review:T.Review):Result?{
+        if(NativeHardBlockage34.prove(frame,q)!=null)return null
+        val start=Stage35SearchTiming.mark()
+        val proof=T.compactCleanProof(frame,q,review)?:return null
+        if(proof.choices.none{it.point.score.single==0})return null
+        val all=proof.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
+        val answer=route(frame.capture.rules,all,frame.capture.phases){a->proof.reference(a.choice!!)}
+        Stage35SearchTiming.record("compact_clean_route","action=${q.action},mode=${q.mode}",answer.decision?.outcome.toString(),start,all.size.toLong(),all.size)
+        return if(answer.decision?.outcome in listOf(D.Outcome.AUTO_PROPOSAL,D.Outcome.USER_EQUIVALENT_CHOICE,D.Outcome.USER_PLACEMENT_CHOICE))answer else null
+    }
     fun runtime(frame:T.Frame,q:T.Request,review:T.Review):Result{
         if(atelier.research.unified.CleanDomain35.enabled||atelier.research.unified.CleanDomain35.verify){
             val start=Stage35SearchTiming.mark()
             val fast=cleanRuntime(frame,q,review)
             Stage35SearchTiming.record("clean_route","action=${q.action},mode=${q.mode}",if(fast==null)"FALLBACK" else "COMPLETE",start,0,0)
             if(fast!=null){
+                if(atelier.research.unified.CleanSlotDP35.verify){
+                    val compact=compactRuntime(frame,q,review)
+                    if(compact!=null){
+                        val a=fast.decision!!;val d=compact.decision!!
+                        // Candidate indices/search counters refer to different
+                        // proof representations. Compare exact visible options,
+                        // including native point, scope and receipt, as a set.
+                        fun key(x:D.Option<N.Candidate>)=listOf(x.scope,x.payload.phases,x.payload.choice?.point,
+                            x.payload.choice?.request,x.payload.choice?.required,x.payload.choice?.historyReviewRequired)
+                        check(a.outcome==d.outcome&&a.reason==d.reason&&a.options.map(::key).toSet()==d.options.map(::key).toSet()){
+                            "compact native decision mismatch: old=${a.outcome} new=${d.outcome}"
+                        }
+                        Stage35SearchTiming.record("compact_clean_shadow","action=${q.action},mode=${q.mode}","IDENTICAL",Stage35SearchTiming.mark(),1,d.options.size)
+                    }
+                }
                 if(atelier.research.unified.CleanDomain35.verify){
                     val old=runtimeOriginal(frame,q,review)
                     val a=old.decision;val d=fast.decision!!
@@ -211,6 +236,10 @@ object NativeDecisionBridge33 {
                 }
                 return fast
             }
+        }
+        if(atelier.research.unified.CleanSlotDP35.enabled){
+            val compact=compactRuntime(frame,q,review)
+            if(compact!=null)return compact
         }
         return runtimeOriginal(frame,q,review)
     }
