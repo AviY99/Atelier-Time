@@ -130,7 +130,7 @@ object NativeSpecialOptimization {
             val m=materialTopology
             if(compactClean||!profileWinners||!topologyWinners||exactScope==null||exactScope.modeDeviation||
                 policy!=U.Policy.MODE||stabilize||clockAudit!=null||terminalZero||activeFinal||
-                b.action !in listOf(A.Action.NEXT,A.Action.RESTART)||target>=first||
+                b.action !in listOf(A.Action.NEXT,A.Action.RESTART,A.Action.RESUME)||target>=first||
                 r.specialBreakSeconds<=r.shortBreakSeconds||s.identityLedger?.collapses?.isNotEmpty()==true||
                 m.size<=head.size+foot.size||m.take(first)!=head||m.last().endSeconds.toLong()!=b.totalSeconds)
                 return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,0)

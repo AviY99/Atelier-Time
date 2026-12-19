@@ -21,7 +21,6 @@ for p in (w/'frozen').glob('*.kt'):
 PY
 python3 "$R/build_timer_owner31d.py" "$WORK/normalized" "$WORK/owner"
 mapfile -t sources < <(find "$R" -maxdepth 1 -name '*.kt' ! -name 'Verify*.kt' -print | sort)
-kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" "$R/VerifyReceiptIndex35.kt" "$R/VerifyIndexedNativeScopes35.kt" -include-runtime -d "$WORK/focused.jar"
-java -Xmx512m -cp "$WORK/focused.jar" atelier.research.unified.VerifyReceiptIndex35Kt
-java -Xmx768m -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyIndexedNativeScopes35Kt
-java -Xmx768m -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyIndexedNativeScopes35Kt
+kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" "$R/VerifyFixedNativeScopes35.kt" -include-runtime -d "$WORK/focused.jar"
+java -Xmx768m -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyFixedNativeScopes35Kt
+java -Xmx768m -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyFixedNativeScopes35Kt

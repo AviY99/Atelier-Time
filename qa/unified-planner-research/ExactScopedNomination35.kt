@@ -92,6 +92,8 @@ internal object ExactScopedNomination35 {
         return xs.filter{compare(it,a)==0}
     }
     fun <K,L,E> select(input:List<Input<K,L,E>>,scope:Scope<K>,preserve:Boolean,
+        dominates:(E,E)->Boolean):Selection<K,L,E> = select(input,scope,preserve,true,dominates)
+    fun <K,L,E> select(input:List<Input<K,L,E>>,scope:Scope<K>,preserve:Boolean,placement:Boolean,
         dominates:(E,E)->Boolean):Selection<K,L,E>{
         require(scope.tokens.isNotEmpty())
         val raw=input.mapNotNull{x->
@@ -123,8 +125,8 @@ internal object ExactScopedNomination35 {
         }
         val frontier=preferred.filter{b->preferred.none{a->dominates(a.input.structure,b.input.structure)}}
         val tradeoff=frontier.map{it.input.structure}.distinct().size>1
-        val nominated=if(tradeoff)frontier else best(frontier.map{it.copy(optimal=true)})
-        return Selection(mode,nominated,best(raw.map{it.first}),tradeoff)
+        val nominated=if(tradeoff||!placement)frontier else best(frontier.map{it.copy(optimal=true)})
+        return Selection(mode,nominated,if(placement)best(raw.map{it.first})else emptyList(),tradeoff)
     }
     /** Exact 8pp opposite-side test for the existing materiality decision.
      * Aggregate deviation is fixed within each equal-cost reference family;

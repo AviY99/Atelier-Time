@@ -38,7 +38,7 @@ internal object ReplayDecision35 {
      * native family. Each returned candidate is projected by the original
      * native solver. No automatic use in the existing decision route. */
     data class ScopeSelection(val mode:Int?,val nominations:ImprovementFamily?,val references:ImprovementFamily?,
-        val structuralTradeoff:Boolean,val referenceKeep:B,val referencePresent:B)
+        val structuralTradeoff:Boolean,val referenceKeep:B,val referencePresent:B,val placementApplicable:Boolean=true)
     data class IndexedScope(val representative:T.Choice,val selection:ScopeSelection)
     class ScopeQuery internal constructor(private val query:(T.Choice,Boolean)->ScopeSelection,
         private val count:()->B,private val representative:(B)->T.Choice){
@@ -65,11 +65,12 @@ internal object ReplayDecision35 {
         val nd:B,val gd:B)
 
     fun prove(frame:T.Frame,q:T.Request,review:T.Review,scopeOnly:Boolean=false):Proof?{
-        if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
+        if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT,A.Action.RESUME)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
             q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible||
             frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty())return null
         val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
+        val fixedPlacement=scopeOnly&&(!rules.placement.automatic||q.action==A.Action.RESUME)
         val boundary=A.prepare(cap,q.action,q.targetId).boundary?:return null
         val current=p.indexOfFirst{cap.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
         val target=p.indexOfFirst{it.id==q.targetId}
@@ -77,13 +78,13 @@ internal object ReplayDecision35 {
         if(current<0||target<0||last<=current||
             (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||boundary.replayExcess<=0))||
             (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
-            !rules.placement.automatic||rules.shortBreakSeconds<300||rules.specialBreakSeconds<=rules.shortBreakSeconds||
+            (!fixedPlacement&&(!rules.placement.automatic||rules.shortBreakSeconds<300))||rules.specialBreakSeconds<=rules.shortBreakSeconds||
             cap.identityLedger?.collapses?.isNotEmpty()==true)return null
         fun ck(v:Boolean,m:String){check(v){"replay direct proof: "+m}}
             fun rest(v:SchedulePhase)=v.openingGroupId==null&&(v.kind==PhaseKind.SPECIAL_BREAK||ordinary(v)&&v.durationSeconds==rules.shortBreakSeconds)
             var first=last
             while(first-2>current&&regular(p[first-2])&&rest(p[first-1]))first-=2
-            val leading=rules.placement.automatic&&first>=2&&first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
+            val leading=rules.placement.automatic&&q.action!=A.Action.RESUME&&first>=2&&first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
             if(leading)first--
             val head=p.take(first);val foot=p.drop(last+1);val tail=p.subList(first,last+1)
             val sp=tail.filter{it.kind==PhaseKind.SPECIAL_BREAK}
@@ -91,7 +92,7 @@ internal object ReplayDecision35 {
             val ch=A.consentPhases(rules,head);val cf=A.consentPhases(rules,foot)
             val special=A.consentPhases(rules,sp)
             if(!(first>maxOf(current,target)&&(scopeOnly||leading)&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
-                rules.shortBreakSeconds>=300&&rules.specialBreakSeconds>rules.shortBreakSeconds&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
+                (fixedPlacement||rules.shortBreakSeconds>=300)&&rules.specialBreakSeconds>rules.shortBreakSeconds&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
                 special.all{it.genuine}&&cap.identityLedger?.collapses?.isNotEmpty()!=true&&
                 NativeTopology31.audit(rules,p,p.last().endSeconds).matches))return null
             if(!tail.withIndex().all{(i,v)->if(i%2==(if(leading)1 else 0))regular(v) else rest(v)})return null
@@ -101,10 +102,14 @@ internal object ReplayDecision35 {
             val premium=sp.sumOf{it.durationSeconds.toLong()-rules.shortBreakSeconds}
             val lead=if(leading)1 else 0
             val max=(remaining+rules.shortBreakSeconds*(1L-lead)-premium)/(60L+rules.shortBreakSeconds)
-            val min=maxOf(1L,sp.size+1L-lead)
+            // Fixed sites are known arithmetically, including non-qualifying ordinary rests.
+            // Their zero-based addresses are independent of the adjustable count.
+            val fixedSlots=if(fixedPlacement)tail.withIndex().filter{it.value.kind==PhaseKind.SPECIAL_BREAK}.map{it.index/2}else null
+            val min=maxOf(1L,sp.size+1L-lead,if(fixedSlots==null)1L else fixedSlots.last()+2L-lead)
             val context=U.Context(boundary.totalSeconds,rules.poseSeconds.toLong(),mode,q.num,q.den)
             val headShort=ch.filter{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<rules.poseSeconds}.map{S.Token(it.id,it.seconds)}
             val fw=head.drop(target).filter(::regular).map{it.durationSeconds}
+            val partialResume=q.action==A.Action.RESUME&&regular(p[target])&&boundary.targetCursorMs>p[target].startSeconds*1000L
             val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
             val profiles=mutableListOf<S.Profile<Fixed>>()
             val durations=mutableListOf<List<Long>>()
@@ -144,8 +149,8 @@ internal object ReplayDecision35 {
                             }
                         }+cf
                     }
-                    val firstSlots=(0 until sp.size).toList()
-                    val lastSlots=(slotCount-sp.size until slotCount).toList()
+                    val firstSlots=fixedSlots?:(0 until sp.size).toList()
+                    val lastSlots=fixedSlots?:(slotCount-sp.size until slotCount).toList()
                     val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
                     val d=C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
                     val f=fixed(a);ck(f==fixed(d),"fixed risk/B invariant")
@@ -243,20 +248,27 @@ internal object ReplayDecision35 {
                 val headNominal=head.count{regular(it)&&it.durationSeconds==rules.poseSeconds}
                 val table=data.map{d->
                     val n=d.ds.size
-                    val prefix=(fw+d.ds.map{it.toInt()}).takeWhile{it==rules.poseSeconds}.size
-                    Q.Input(d.profile,List(sp.size){List(d.profile.slots.size){true}},n,prefix,
+                    val future=fw+d.ds.map{it.toInt()}
+                    val prefix=(if(partialResume)future.drop(1)else future).takeWhile{it==rules.poseSeconds}.size
+                    Q.Input(d.profile,List(sp.size){i->List(d.profile.slots.size){j->fixedSlots==null||fixedSlots[i]==j}},n,prefix,
                         Structure(headNominal+d.ds.count{it==rules.poseSeconds.toLong()},d.profile.single,d.edits),
                         d.costs,d.nd,d.gd,sp.map{v->List(d.profile.slots.size){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}})
                 }
                 val byProfile=data.associateBy{it.profile.id}
-                val index=I(profiles,sp.size)
+                // Fixed placement: one path per feasible canonical duration profile.
+                // Group only the exact receipt keys, retaining all same-receipt profiles
+                // in `table`; there is no enumeration of unused placement slots.
+                val index=if(fixedSlots==null)I(profiles,sp.size)else null
+                val fixedEntries=if(fixedSlots==null)emptyList()else profiles.map{profile->
+                    I.Entry(Q.Scope(profile.fixed,fixedSlots.map{profile.slots[it].toSet()}),profile.id,fixedSlots)
+                }.distinctBy{it.scope}
                 val select:(T.Choice,Boolean)->ScopeSelection={anchor,preserve->
                     require(anchor.frame===frame&&anchor.request==q&&anchor.point.score.loss.signum()==0)
                     val scope=Q.Scope(fixed(anchor.point.report),sp.map{v->
                         anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
                             .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
                     })
-                    val sel=Q.select(table,scope,preserve){a,d->
+                    val sel=Q.select(table,scope,preserve,rules.placement.automatic){a,d->
                         a.nominal>=d.nominal&&a.single<=d.single&&a.edits.noMore(d.edits)&&a!=d
                     }
                     val anchorScope=X.runtime(anchor).exposure
@@ -279,10 +291,10 @@ internal object ReplayDecision35 {
                         ?:error("queried native anchor profile absent")
                     ck(found.profile.fixed==scope.fixed&&anchorSlots.indices.all{scope.tokens[it]==found.profile.slots[anchorSlots[it]].toSet()},"anchor scope membership")
                     val (keep,present)=Q.materiality(found,anchorSlots,scope,sel.reference)
-                    ScopeSelection(sel.mode,material(sel.nomination),material(sel.reference),sel.structuralTradeoff,keep,present)
+                    ScopeSelection(sel.mode,material(sel.nomination),material(sel.reference),sel.structuralTradeoff,keep,present,rules.placement.automatic)
                 }
-                val query=ScopeQuery(select,{index.count}){rank->
-                    val entry=index.at(rank)
+                val query=ScopeQuery(select,{index?.count?:b(fixedEntries.size.toLong())}){rank->
+                    val entry=index?.at(rank)?:fixedEntries[rank.intValueExact()]
                     val anchor=project(byProfile.getValue(entry.representativeId),entry.slots).choice!!
                     ck(fixed(anchor.point.report)==entry.scope.fixed&&sp.map{v->
                         anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
