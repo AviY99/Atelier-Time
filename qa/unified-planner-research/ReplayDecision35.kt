@@ -76,7 +76,7 @@ internal object ReplayDecision35 {
         val target=p.indexOfFirst{it.id==q.targetId}
         val last=p.indexOfLast(::regular)
         if(current<0||target<0||last<=current||
-            (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||boundary.replayExcess<=0))||
+            (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||(!scopeOnly&&boundary.replayExcess<=0)))||
             (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
             (!fixedPlacement&&(!rules.placement.automatic||rules.shortBreakSeconds<300))||rules.specialBreakSeconds<=rules.shortBreakSeconds||
             cap.identityLedger?.collapses?.isNotEmpty()==true)return null

@@ -42,6 +42,8 @@ private fun verifyFixed(short:Int,manual:Boolean,action:A.Action){
         val target=if(action==A.Action.NEXT)current+1 else current
         val q=T.Request(action,p[target].id,mode,U.Risk.ANY,num=2,den=3,budget=500000)
         val frame=timer.researchCapture(q).captured!!.frame
+        val b=A.prepare(frame.capture,q.action,q.targetId)
+        println("FIXED_CAPTURE action=$action short=$short manual=$manual state=${frame.capture.state} bound=${b.status} replay=${b.boundary?.replayExcess} history=${NativeHistoryEvidence.assess(frame.capture.history)} audit=${NativeTopology31.audit(frame.capture.rules,frame.capture.phases,frame.capture.phases.last().endSeconds)} scope=${frame.scope} phases=${frame.capture.phases.map{Triple(it.kind,it.durationSeconds,it.breakOrdinal)}}")
         val query=ReplayDecision35.proveScopes(frame,q,review)?:error("fixed native scope guard action=$action short=$short manual=$manual mode=$mode")
         val full=T.exactProfiles(frame,q,review)
         check(full.status=="READY"){"original exact profiles ${full.status}"}

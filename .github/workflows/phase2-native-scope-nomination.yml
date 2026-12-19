@@ -28,3 +28,5 @@ jobs:
 # Verify the documented bucket order and include the new fixed-target NEXT domain.
 
 # Focused fixed-slot native receipt and Resume proof, both strategies.
+
+# Verify scope-only restart also with zero actual replay excess.
