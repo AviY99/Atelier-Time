@@ -1,0 +1,3 @@
+# Final combined source original regression
+
+Run 50543442493 job 155956226988, source ca942180a8020174f55ca83d88141d41cc3ae758. Artifact 17332616008, 12516 bytes, SHA256 37351135ec862d913d267cabba67983fe1be6bb65e08f76619ff66e5ceb5f980. Original ZIP downloaded locally, verified SHA256 and CRC. All expected regression gates through APPROVED_EFFECTIVE_WORK_INTEGRATION_GATE_OK reported success. Frozen Kotlin/JVM, not Android. Original regression is run in optimized mode with fixedFlow/placementBatch enabled; the newest opt-in compact replay/clean/preserve flags are not enabled in this historical suite. Earlier diagnostic suites deliberately produce engineering review/unresolved cases; passing those tests is not proof of completeness for every legal input.
