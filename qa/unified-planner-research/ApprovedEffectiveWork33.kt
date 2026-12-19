@@ -104,8 +104,12 @@ object PreservePrefixExperiment {
         layout:(T)->K,prefix:(T)->Int,utility:(T)->S):List<T>{
         if(optimized.isEmpty())return emptyList()
         val keys=optimized.map(layout).distinct()
+        // Exact grouped quotient of repeated filtering. groupBy preserves
+        // each original cohort's encounter order; the outer optimized keys
+        // retain their original order. No rank, tie or legal rule changes.
+        val groups=all.groupBy(layout)
         return keys.flatMap{k->
-            val group=all.filter{layout(it)==k}
+            val group=groups[k].orEmpty()
             require(group.isNotEmpty())
             val maxPrefix=group.maxOf(prefix)
             val pref=group.filter{prefix(it)==maxPrefix}
