@@ -31,3 +31,5 @@ jobs:
           path: |
             evidence/
             workload35-evidence/
+
+# Exact selected material refresh retains additional relation receipt.

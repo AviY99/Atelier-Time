@@ -84,7 +84,11 @@ object NativePreviewTransaction {
             return Preview("PROPOSAL_CHANGED",emptyList())
         if(java.lang.Boolean.getBoolean("atelier.research.materialTopologyRefresh")&&
             request.action in listOf(A.Action.NEXT,A.Action.RESTART)&&!scope.modeDeviation&&
-            scope.key.increased.isEmpty()&&scope.key.unverified.isEmpty()&&scope.key.relations.isEmpty()&&
+            scope.key.increased.isEmpty()&&scope.key.unverified.isEmpty()&&
+            (scope.key.relations.isEmpty()||
+                java.lang.Boolean.getBoolean("atelier.research.replayDecisionResearch35")&&request.action==A.Action.RESTART&&
+                review===constantScopeReview35&&preferred.required.replay&&preferred.required.risk.isEmpty()&&
+                preferred.required.relations.isNotEmpty()&&!preferred.historyReviewRequired)&&
             frame.scope.risk.isEmpty()&&frame.scope.relations.isEmpty()){
             val start=Stage35SearchTiming.mark()
             val fast=calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,
@@ -247,5 +251,6 @@ object NativePreviewTransaction {
         return Outcome(if(port.compareAndCommit(live,intent))"COMMITTED_BY_PORT" else "CONCURRENT_CHANGE")
     }
 }
+
 
 
