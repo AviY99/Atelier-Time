@@ -9,6 +9,7 @@ import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
 import atelier.research.nativebridge.SpecialDistributionDecision33 as SD
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.unified.SymbolicScopeCatalog35 as S
+import atelier.research.unified.ExactScopedNomination35 as Q
 import atelier.research.unified.OrderedPlacementBounds35 as D
 import atelier.research.unified.OrderedPlacementFamily35 as F
 import atelier.research.unified.ReceiptCoverage35 as R
@@ -31,7 +32,18 @@ internal object ReplayDecision35 {
     class ImprovementFamily(val count:B,private val materialize:(B)->N.Candidate){
         fun at(rank:B):N.Candidate{require(rank.signum()>=0&&rank<count);return materialize(rank)}
     }
-    data class Proof(val baseline:List<N.Candidate>,val improvements:List<Improvement>)
+    data class Proof(val baseline:List<N.Candidate>,val improvements:List<Improvement>,val scopes:ScopeQuery?=null)
+    /** On-demand complete nomination of ONE exact receipt in the guarded
+     * native family. Each returned candidate is projected by the original
+     * native solver. No automatic use in the existing decision route. */
+    data class ScopeSelection(val mode:Int?,val nominations:ImprovementFamily?,val references:ImprovementFamily?,
+        val structuralTradeoff:Boolean,val referenceKeep:B,val referencePresent:B)
+    class ScopeQuery internal constructor(private val query:(T.Choice,Boolean)->ScopeSelection){
+        fun select(anchor:T.Choice,preserve:Boolean=false)=query(anchor,preserve)
+    }
+    private data class Structure(val nominal:Int,val single:Int,val edits:Edits)
+    fun proveScopes(frame:T.Frame,q:T.Request,review:T.Review):ScopeQuery?=
+        prove(frame,q,review,scopeOnly=true)?.scopes
     private fun b(x:Long)=B.valueOf(x)
     private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
     private fun ordinary(p:SchedulePhase)=p.kind==PhaseKind.SHORT_BREAK&&p.openingGroupId==null
@@ -42,7 +54,7 @@ internal object ReplayDecision35 {
     private data class Data(val profile:S.Profile<Fixed>,val ds:List<Long>,val edits:Edits,val costs:List<List<D.Cost>>,
         val nd:B,val gd:B)
 
-    fun prove(frame:T.Frame,q:T.Request,review:T.Review):Proof?{
+    fun prove(frame:T.Frame,q:T.Request,review:T.Review,scopeOnly:Boolean=false):Proof?{
         if(review!==T.constantScopeReview35||q.action!=A.Action.RESTART||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
             q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible||
@@ -131,12 +143,12 @@ internal object ReplayDecision35 {
                 oldRel[key]==C.Relation(key,tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
             }
             val relevant=if(profiles.any{it.single==0})profiles.filter{it.single==0}else profiles
-            if(!R.allVerified(relevant,sp.size,::badFixed,::badA))return null
+            if(!scopeOnly&&!R.allVerified(relevant,sp.size,::badFixed,::badA))return null
             // Complete normalized placement extrema over every raw
             // profile. No choice or rank between different consent scopes.
             val beforeReg=p.filter(::regular).map{it.id}.toSet();val beforeOrd=p.filter(::ordinary).map{it.id}.toSet()
             val headReg=head.filter(::regular).map{it.id};val headOrd=head.filter(::ordinary).map{it.id}
-            val data=relevant.map{profile->
+            val data=(if(scopeOnly)profiles else relevant).map{profile->
                 val ds=durations[profile.id];val n=ds.size
                 val prefix=LongArray(n+1);ds.forEachIndexed{i,v->prefix[i+1]=prefix[i]+v}
                 val premiumBefore=LongArray(sp.size+1);sp.forEachIndexed{i,v->premiumBefore[i+1]=premiumBefore[i]+v.durationSeconds-rules.shortBreakSeconds}
@@ -200,6 +212,50 @@ internal object ReplayDecision35 {
                 }
                 
                 c
+            }
+            if(scopeOnly){
+                val headSlots=head.count{it.openingGroupId==null&&it.kind in listOf(PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK)}
+                val headNominal=head.count{regular(it)&&it.durationSeconds==rules.poseSeconds}
+                val table=data.map{d->
+                    val n=d.ds.size
+                    val prefix=(fw+d.ds.map{it.toInt()}).takeWhile{it==rules.poseSeconds}.size
+                    Q.Input(d.profile,List(sp.size){List(n){true}},n,prefix,
+                        Structure(headNominal+d.ds.count{it==rules.poseSeconds.toLong()},d.profile.single,d.edits),
+                        d.costs,d.nd,d.gd,sp.map{v->List(n){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}})
+                }
+                val byProfile=data.associateBy{it.profile.id}
+                val query=ScopeQuery{anchor,preserve->
+                    require(anchor.frame===frame&&anchor.request==q&&anchor.point.score.loss.signum()==0)
+                    val scope=Q.Scope(fixed(anchor.point.report),sp.map{v->
+                        anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
+                            .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
+                    })
+                    val sel=Q.select(table,scope,preserve){a,d->
+                        a.nominal>=d.nominal&&a.single<=d.single&&a.edits.noMore(d.edits)&&a!=d
+                    }
+                    val anchorScope=X.runtime(anchor).exposure
+                    fun material(slices:List<Q.Slice<Fixed,Int,Structure>>):ImprovementFamily?{
+                        val count=slices.fold(B.ZERO){a,x->a+x.count}
+                        if(count.signum()==0)return null
+                        return ImprovementFamily(count){rank->
+                            var i=rank
+                            val slice=slices.first{if(i<it.count)true else {i-=it.count;false}}
+                            val candidate=project(byProfile.getValue(slice.input.profile.id),slice.at(i))
+                            ck(candidate.vector.exposure==anchorScope&&candidate.choice!!.required==anchor.required&&
+                                candidate.choice.historyReviewRequired==anchor.historyReviewRequired,"exact queried native receipt")
+                            ck(candidate.vector.nominalCount==slice.input.structure.nominal&&candidate.vector.score.single==slice.input.structure.single,"exact queried structure")
+                            candidate
+                        }
+                    }
+                    val anchorSlots=sp.map{v->anchor.point.phases.single{it.id==v.id}.breakOrdinal!!-headSlots-1}
+                    val anchorDs=anchor.point.phases.drop(first).filter(::regular).map{it.durationSeconds.toLong()}
+                    val found=table.singleOrNull{byProfile.getValue(it.profile.id).ds==anchorDs}
+                        ?:error("queried native anchor profile absent")
+                    ck(found.profile.fixed==scope.fixed&&anchorSlots.indices.all{scope.tokens[it]==found.profile.slots[anchorSlots[it]].toSet()},"anchor scope membership")
+                    val (keep,present)=Q.materiality(found,anchorSlots,scope,sel.reference)
+                    ScopeSelection(sel.mode,material(sel.nomination),material(sel.reference),sel.structuralTradeoff,keep,present)
+                }
+                return Proof(emptyList(),emptyList(),query)
             }
             val clean=replay.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
             ck(clean.any{it.vector.score.single==0},"true selected mode")

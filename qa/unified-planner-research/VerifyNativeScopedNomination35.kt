@@ -1,0 +1,68 @@
+package atelier.research.nativebridge
+import atelier.research.nativebridge.NativeBoundaryAdapter as A
+import atelier.research.nativebridge.NativePreviewTransaction as T
+import atelier.research.nativebridge.NativeNominalSelection33 as N
+import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
+import atelier.research.nativebridge.CrossCountEvidence33 as X
+import atelier.research.nativebridge.NativePlacementReference33 as P
+import atelier.research.nativebridge.SpecialDistributionDecision33 as D
+import atelier.research.unified.UnifiedSearch as U
+import com.ateliertime.domain.*
+import java.math.BigInteger as B
+
+fun main(){
+    val preserve=W.preservePrefixResearch
+    val engine=ScheduleEngine()
+    val rules=SessionRules("scoped-native","Scoped native",3*3600,900,poseSeconds=1500,shortBreakSeconds=300,
+        specialBreakSeconds=900,specialBreakCount=2,cycleStart=CycleStart.POSE_FIRST,preparationSeconds=10)
+    val initial=engine.generate(rules)
+    val generated=if(initial.needsFinalPoseChoice)engine.generate(rules,FinalPoseChoice.even())else initial
+    check(generated.canApprove)
+    val session=engine.approve(generated,true);val p=session.phases
+    var stored=PresetCollection();val store=object:PresetStore{override fun read()=stored;override fun write(value:PresetCollection){stored=value}}
+    val record=PresetCatalog(store,newId={session.rules.id}).save(session,session.rules.name)
+    val approval=NativeInitialApproval33.legacy(store,record.id)!!
+    val start=1_000_000L;var now=start
+    val timer=MonotonicSessionTimer(session){now};timer.researchEnableIdentityTracking()
+    check(timer.researchStartApproved(approval)!=null)
+    val current=p.indexOfFirst{it.kind==PhaseKind.POSE&&it.poseSource==PoseSource.REGULAR}
+    for(v in p.take(current)){now=start+v.endSeconds*1000L;timer.update()}
+    now=start+p[current].startSeconds*1000L+11_345;timer.update()
+    val snapshot=timer.recoverySnapshot()
+    val review=T.constantScopeReview35
+    var scopes=0;var projections=0;var raw=0
+    for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER)){
+        val q=T.Request(A.Action.RESTART,p[current].id,mode,U.Risk.ANY,budget=500000)
+        val frame=timer.researchCapture(q).captured!!.frame
+        val query=ReplayDecision35.proveScopes(frame,q,review)?:error("native scope guard $mode")
+        val full=T.exactProfiles(frame,q,review)
+        check(full.status=="READY"){"original exact profiles ${full.status}"}
+        val groups=full.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}.groupBy{
+            Triple(it.vector.exposure,it.choice!!.required,it.choice.historyReviewRequired)
+        }.values
+        raw+=full.choices.size
+        val picks=listOfNotNull(groups.firstOrNull{it.first().choice!!.required.risk.isEmpty()&&it.first().choice!!.required.relations.isEmpty()},
+            groups.firstOrNull{it.first().choice!!.required.risk.isEmpty()&&it.first().choice!!.required.relations.isNotEmpty()},
+            groups.firstOrNull{it.first().choice!!.required.risk.isNotEmpty()}).distinct()
+        check(picks.isNotEmpty())
+        for(group in picks){
+            val anchor=group.first();val got=query.select(anchor.choice!!,preserve)
+            val expected=N.nominateConsentScope(W.best(rules,group),p,true)
+            val nom=expected.chosen?.let{listOf(it)}?:expected.candidates
+            val best=group.minWithOrNull(Comparator{a,d->P.comparePlacement(a.vector,d.vector)})!!
+            val refs=group.filter{P.comparePlacement(it.vector,best.vector)==0}.distinctBy{it.phases}
+            val ng=got.nominations?:error("empty nomination")
+            val rg=got.references?:error("empty reference")
+            check(ng.count==B.valueOf(nom.size.toLong())&&rg.count==B.valueOf(refs.size.toLong())){"counts $mode expected=${nom.size}/${refs.size} got=${ng.count}/${rg.count}"}
+            val a=(0 until ng.count.intValueExact()).map{ng.at(B.valueOf(it.toLong())).phases}.toSet()
+            val d=(0 until rg.count.intValueExact()).map{rg.at(B.valueOf(it.toLong())).phases}.toSet()
+            check(a==nom.map{it.phases}.toSet()&&d==refs.map{it.phases}.toSet()){"native exact witness mismatch $mode"}
+            val present=refs.count{D.assess(anchor.vector,it.vector,true).result==D.Result.PRESENT_ALTERNATIVES}
+            check(got.referencePresent==B.valueOf(present.toLong())&&got.referenceKeep==B.valueOf((refs.size-present).toLong()))
+            projections+=a.size+d.size;scopes++
+        }
+        check(timer.recoverySnapshot()==snapshot)
+        println("SCOPED_NATIVE_MODE mode=$mode preserve=$preserve raw=${full.choices.size} scope_groups=${groups.size} tested=${picks.size}")
+    }
+    println("SCOPED_NATIVE_NOMINATION_OK preserve=$preserve raw=$raw queried_scopes=$scopes projections=$projections")
+}
