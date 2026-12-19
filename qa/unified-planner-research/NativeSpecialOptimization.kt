@@ -20,7 +20,7 @@ object NativeSpecialOptimization {
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
               exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
-              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false,materialTopology:List<SchedulePhase>?=null):Result {
+              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false,materialTopology:List<SchedulePhase>?=null,compactReplayOnly:Boolean=false):Result {
         require(budget>0)
         val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
         val traceTotal=Stage35SearchTiming.mark()
@@ -79,6 +79,21 @@ object NativeSpecialOptimization {
         val countFeasible:((Int,Long)->Boolean)?=if(atelier.research.unified.CleanDomain35.exactCountEnabled&&
             (profileWinners||exactScope?.modeDeviation==false)&&!stabilize&&clockAudit==null&&policy!=U.Policy.BAND)
             {n,w->atelier.research.unified.CleanDomain35.exactCount(n,w,mode,r.poseSeconds.toLong(),num,den)}else null
+        // Narrow new Repeat Last slice: the actual selected target is the
+        // full qualifying ordinary rest immediately before the reentry
+        // regular, and all mutable regulars start at that reentry. Future
+        // slot choices cannot change the reset before this reentry. Exact
+        // candidate duration/exposure and native projected identity still
+        // checked by the caller and projector. No change to replay semantics.
+        val compactRepeat=java.lang.Boolean.getBoolean("atelier.research.compactRepeatLast35")&&
+            b.action==A.Action.REPEAT_LAST&&target+1==current&&first==current&&!leading&&regular(p[current])&&
+            p[target].kind==PhaseKind.SHORT_BREAK&&rest(p[target],r)&&p[target].durationSeconds>=300
+        // Explicit diagnostic-only request: a fixed observed replay warning
+        // is invariant across future slots. Never use it as an accepted
+        // proof or suppress its required replay/history acknowledgement.
+        val compactReplay=compactReplayOnly&&b.action==A.Action.RESTART&&target==current&&regular(p[target])&&b.replayExcess>0L
+        if(compactReplayOnly&&(!compactClean||!compactReplay))
+            return Result("COMPACT_REPLAY_UNSUPPORTED",emptyList(),0,0)
         // Strong sufficient native guard: every legal compact candidate
         // has the same protected/target metadata and ordered identities.
         // NEXT/RESTART have no reentry; target is wholly fixed, no historical
@@ -86,8 +101,8 @@ object NativeSpecialOptimization {
         // and a native audit establishes the alternating family. A failed
         // guard is not a product rejection and never narrows the old route.
         if(compactClean&&(!cleanPrune||cleanLimit==null||!profileWinners||!topologyWinners||
-            policy!=U.Policy.MODE||b.action !in listOf(A.Action.NEXT,A.Action.RESTART)||
-            !r.placement.automatic||terminalZero||activeFinal||target>=first||b.replayExcess!=0L||
+            policy!=U.Policy.MODE||(b.action !in listOf(A.Action.NEXT,A.Action.RESTART)&&!compactRepeat)||
+            !r.placement.automatic||terminalZero||activeFinal||target>=first||(b.replayExcess!=0L&&!compactReplay)||
             s.identityLedger?.collapses?.isNotEmpty()==true||
             !NativeTopology31.audit(r,p,p.last().endSeconds).matches||
             replacements.isEmpty()||replacements.any{!it.genuine||it.ordinal==null||it.seconds!=r.specialBreakSeconds.toLong()}||
@@ -272,4 +287,5 @@ object NativeSpecialOptimization {
         }
     }
 }
+
 

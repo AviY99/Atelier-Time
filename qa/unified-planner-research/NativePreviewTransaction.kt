@@ -108,20 +108,36 @@ object NativePreviewTransaction {
     }
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         topologyWinners:Boolean,profileWinners:Boolean=false,cleanPrune:Boolean=false,batch:PlacementBatch35?=null):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners,cleanPrune=cleanPrune,batch=batch)
-    internal fun compactCleanProof(frame:Frame,request:Request,review:Review):CompactCleanProof35?{
+    internal fun compactCleanProof(frame:Frame,request:Request,review:Review):CompactCleanProof35?=
+        compactFixedScope35(frame,request,review,false)
+    /** Isolated research evidence ONLY. This returns a potentially consentable
+     * fixed replay cohort, never an accepted/automatic route. */
+    internal fun compactReplayProof35(frame:Frame,request:Request,review:Review):CompactCleanProof35?=
+        compactFixedScope35(frame,request,review,true)
+    private fun compactFixedScope35(frame:Frame,request:Request,review:Review,replayOnly:Boolean):CompactCleanProof35?{
         if(request.targetId !in frame.eligible||frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||
             request.policy!=U.Policy.MODE||request.stabilize)return null
         val b=A.prepare(frame.capture,request.action,request.targetId).boundary?:return null
         val scope=atelier.research.unified.ExactExposure33(emptySet(),emptySet(),emptySet(),false)
+        if(replayOnly&&(request.action!=A.Action.RESTART||b.replayExcess<=0L))return null
+        val current=frame.capture.phases.single{frame.capture.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
+        val target=frame.capture.phases.single{it.id==request.targetId}
+        if(replayOnly&&(current!=target||target.kind!=com.ateliertime.domain.PhaseKind.POSE))return null
+        val expectedHistory=replayOnly&&NativeHistoryEvidence.assess(frame.capture.history).unresolvedGap
         fun choice(p:N.Point):Choice{val f=frozen(p);return Choice(request,frame,b,f,requirements(f,review))}
         fun accepted(p:N.Point):Boolean{val c=choice(p);val need=c.required
-            return need.risk.isEmpty()&&need.relations.isEmpty()&&!need.replay&&!need.reentry&&
-                p.replayExcess==0L&&p.reentryRisk==null&&!c.historyReviewRequired
+            if(need.risk.isNotEmpty()||need.relations.isNotEmpty()||need.reentry||need.replay!=replayOnly||
+                p.replayExcess!=(if(replayOnly)b.replayExcess else 0L)||c.historyReviewRequired!=expectedHistory)return false
+            if(request.action!=A.Action.REPEAT_LAST)return p.reentryRisk==null
+            if(replayOnly||!java.lang.Boolean.getBoolean("atelier.research.compactRepeatLast35"))return false
+            val reentry=p.phases.singleOrNull{it.id==current.id}?:return false
+            val risk=p.reentryRisk?:return false
+            return risk.beforeReentry==0L&&risk.afterReentry==reentry.durationSeconds.toLong()&&risk.excess==0L
         }
         var witnesses:List<Pair<U.Plan,N.Point>>?=null
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
             request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,exactScope=scope,additionalScope=::accepted,
-            topologyWinners=true,profileWinners=true,exactWitnesses={witnesses=it},cleanPrune=true,compactClean=true)
+            topologyWinners=true,profileWinners=true,exactWitnesses={witnesses=it},cleanPrune=true,compactClean=true,compactReplayOnly=replayOnly)
         if(r.status!="COMPLETE"||witnesses==null)return null
         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
     }
@@ -206,3 +222,4 @@ object NativePreviewTransaction {
         return Outcome(if(port.compareAndCommit(live,intent))"COMMITTED_BY_PORT" else "CONCURRENT_CHANGE")
     }
 }
+
