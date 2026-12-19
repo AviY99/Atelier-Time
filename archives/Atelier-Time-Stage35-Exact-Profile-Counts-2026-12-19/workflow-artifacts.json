@@ -1,0 +1,97 @@
+[
+  {
+    "id": 17315155356,
+    "name": "exact-counts-6h-shadow-false",
+    "size_in_bytes": 193896,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315155356",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315155356/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:42:42Z",
+    "expires_at": "2027-03-19T14:41:24Z",
+    "updated_at": "2026-12-19T14:42:42Z",
+    "digest": "sha256:70c17d3dce978cc4bab2b0da1628dd05c21e55eea7e6d73720ae89c6f80ca55b",
+    "workflow_run": {
+      "id": 50500262597,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-exact-counts-2026-12-19",
+      "head_sha": "50561ee21f4e920697f6864255c203554988aa96"
+    }
+  },
+  {
+    "id": 17314851748,
+    "name": "exact-counts-12h-shadow-false",
+    "size_in_bytes": 1945600,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314851748",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314851748/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:42:44Z",
+    "expires_at": "2027-03-19T14:41:24Z",
+    "updated_at": "2026-12-19T14:42:44Z",
+    "digest": "sha256:b1927b442dea2f25517c700f076d2745c591de1e2ab8e80b55f18482292da77f",
+    "workflow_run": {
+      "id": 50500262597,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-exact-counts-2026-12-19",
+      "head_sha": "50561ee21f4e920697f6864255c203554988aa96"
+    }
+  },
+  {
+    "id": 17314811322,
+    "name": "exact-counts-10h-shadow-false",
+    "size_in_bytes": 764411,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314811322",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314811322/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:42:43Z",
+    "expires_at": "2027-03-19T14:41:24Z",
+    "updated_at": "2026-12-19T14:42:43Z",
+    "digest": "sha256:1864b03cb63de58b7cdb1675432a9690b20f32fac506eb30583046d87859469f",
+    "workflow_run": {
+      "id": 50500262597,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-exact-counts-2026-12-19",
+      "head_sha": "50561ee21f4e920697f6864255c203554988aa96"
+    }
+  },
+  {
+    "id": 17314517600,
+    "name": "exact-counts-3h-shadow-false",
+    "size_in_bytes": 199119,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314517600",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314517600/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:42:30Z",
+    "expires_at": "2027-03-19T14:41:24Z",
+    "updated_at": "2026-12-19T14:42:30Z",
+    "digest": "sha256:e376c84f9f5ad33bc98785c0257ad5a80cd2d40d56a39578de743a5fcb115f0b",
+    "workflow_run": {
+      "id": 50500262597,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-exact-counts-2026-12-19",
+      "head_sha": "50561ee21f4e920697f6864255c203554988aa96"
+    }
+  },
+  {
+    "id": 17314303923,
+    "name": "exact-counts-9h-shadow-false",
+    "size_in_bytes": 692444,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314303923",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314303923/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:42:48Z",
+    "expires_at": "2027-03-19T14:41:24Z",
+    "updated_at": "2026-12-19T14:42:48Z",
+    "digest": "sha256:fd57a2cfb37a8d96db969b0752a9ceac253c8959663e186e1b5eeaec8bb9f077",
+    "workflow_run": {
+      "id": 50500262597,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-exact-counts-2026-12-19",
+      "head_sha": "50561ee21f4e920697f6864255c203554988aa96"
+    }
+  }
+]
