@@ -1,0 +1,37 @@
+{
+  "artifact": {
+    "id": 17303719364,
+    "name": "clean-domain-6h",
+    "size_in_bytes": 193944,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303719364",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303719364/zip",
+    "expired": false,
+    "created_at": "2026-12-19T10:14:27Z",
+    "expires_at": "2027-03-19T10:13:01Z",
+    "updated_at": "2026-12-19T10:14:27Z",
+    "digest": "sha256:f0cf41771c07db50897967e0c54d209a2e1136b1e9ba300ac11a6c57b6b15098",
+    "workflow_run": {
+      "id": 50474912374,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-domain-2026-12-19",
+      "head_sha": "6729f7d0e3486802f2b912a9372e2b9ed49ee623"
+    }
+  },
+  "job_id": 155744040859,
+  "sha256_verified": true,
+  "crc_verified": true,
+  "parts": [
+    {
+      "name": "original.zip.part-000",
+      "size": 120000,
+      "sha256": "0b9dd06d98437912419c3972181006c1b1427f9e1e865c7eeb04dc7d9f90bc72"
+    },
+    {
+      "name": "original.zip.part-001",
+      "size": 73944,
+      "sha256": "93fb0e900e20e6d301658e1d1f6d7613b22f9a83956c1e55509419a8a4bb7cdd"
+    }
+  ],
+  "reconstruct": "cat original.zip.part-* > original.zip; verify artifact digest before unzip"
+}
