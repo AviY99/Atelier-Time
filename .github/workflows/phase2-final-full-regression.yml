@@ -1,0 +1,39 @@
+name: Phase2 full native regression against final mathematical source
+on:
+  push:
+    branches:
+      - qa/phase2-final-regression-2026-12-19
+    paths:
+      - '.github/workflows/phase2-final-full-regression.yml'
+permissions:
+  contents: read
+jobs:
+  native-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact research and frozen native inputs plus verified Stage30 archive
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          for attempt in 1 2 3 4; do
+            if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd +refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt*5))
+          done
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute original regression gate with optimization enabled
+        run: |
+          set -o pipefail
+          mkdir -p stage35-regression-evidence
+          bash qa/unified-planner-research/run_phase2_full_regression.sh 2>&1 | tee stage35-regression-evidence/regression.log
+      - name: Preserve all native gate logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-final-native-regression
+          path: stage35-regression-evidence/
+
+# Direct JVM properties; never inject JAVA_TOOL_OPTIONS into child process output.
