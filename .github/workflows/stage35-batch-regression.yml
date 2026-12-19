@@ -1,0 +1,39 @@
+name: Stage35 full native regression with exact optimization
+on:
+  push:
+    branches:
+      - qa/stage35-batch-regression-2026-12-19
+    paths:
+      - '.github/workflows/stage35-batch-regression.yml'
+permissions:
+  contents: read
+jobs:
+  native-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact research and frozen native inputs plus verified Stage30 archive
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          for attempt in 1 2 3 4; do
+            if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd +refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt*5))
+          done
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute original regression gate with optimization enabled
+        env:
+          JAVA_TOOL_OPTIONS: "-Datelier.research.fixedFlow=true -Datelier.research.placementBatch=true -Datelier.research.planning=optimized"
+        run: |
+          set -o pipefail
+          mkdir -p stage35-regression-evidence
+          bash qa/unified-planner-research/run_native_stage33v_integrated_gate.sh 2>&1 | tee stage35-regression-evidence/regression.log
+      - name: Preserve all native gate logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-batch-native-regression
+          path: stage35-regression-evidence/
