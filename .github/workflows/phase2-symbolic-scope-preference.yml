@@ -1,0 +1,31 @@
+name: Exact same-scope utility cohort focused oracle
+on:
+  push:
+    branches: [qa/phase2-symbolic-scope-preference-2026-12-20]
+    paths: ['.github/workflows/phase2-symbolic-scope-preference.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile only compact family and exact same-scope query
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          {
+            R=qa/unified-planner-research
+            WORK=$(mktemp -d)
+            trap 'rm -rf "$WORK"' EXIT
+            echo "source=$(git rev-parse HEAD)"
+            kotlinc "$R/SymbolicScopeCatalog35.kt" "$R/OrderedDominanceFamily35.kt" "$R/ExactScopePreference35.kt" "$R/VerifyExactScopePreference35.kt" -include-runtime -d "$WORK/scope.jar"
+            java -Xmx512m -cp "$WORK/scope.jar" atelier.research.unified.VerifyExactScopePreference35Kt
+          } 2>&1 | tee evidence/scope-preference.log
+      - name: Preserve focused log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-symbolic-scope-preference
+          path: evidence/
