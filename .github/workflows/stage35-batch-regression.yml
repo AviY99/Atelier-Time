@@ -25,15 +25,15 @@ jobs:
           done
           git checkout --detach "$RESEARCH_SHA"
       - name: Execute original regression gate with optimization enabled
-        env:
-          JAVA_TOOL_OPTIONS: "-Datelier.research.fixedFlow=true -Datelier.research.placementBatch=true -Datelier.research.planning=optimized"
         run: |
           set -o pipefail
           mkdir -p stage35-regression-evidence
-          bash qa/unified-planner-research/run_native_stage33v_integrated_gate.sh 2>&1 | tee stage35-regression-evidence/regression.log
+          bash qa/unified-planner-research/run_stage35_batch_regression.sh 2>&1 | tee stage35-regression-evidence/regression.log
       - name: Preserve all native gate logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stage35-batch-native-regression
           path: stage35-regression-evidence/
+
+# Direct JVM properties; never inject JAVA_TOOL_OPTIONS into child process output.
