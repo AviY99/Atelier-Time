@@ -67,10 +67,10 @@ internal object ReplayDecision35 {
     fun prove(frame:T.Frame,q:T.Request,review:T.Review,scopeOnly:Boolean=false):Proof?{
         if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT,A.Action.RESUME)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
-            q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible||
-            frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty())return null
+            q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible)return null
         val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
         val fixedPlacement=scopeOnly&&(!rules.placement.automatic||q.action==A.Action.RESUME)
+        if(!fixedPlacement&&(frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()))return null
         val boundary=A.prepare(cap,q.action,q.targetId).boundary?:return null
         val current=p.indexOfFirst{cap.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
         val target=p.indexOfFirst{it.id==q.targetId}
@@ -131,14 +131,20 @@ internal object ReplayDecision35 {
             val scale=b(coords.scale);val ordFactor=b(coords.ordinalCount+1L);val grossTotal=b(coords.grossLength)*B.TWO
             val headWork=ch.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}
             val headTime=ch.sumOf{it.seconds}
-            fun fixed(report:C.Report)=Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet())
+            // In a known-slot family the whole consent receipt is profile-local.
+            // Approved retained evidence is not an exception scope; leave it in
+            // the original report, but omit it from the exact exposure key.
+            fun fixed(report:C.Report)=if(fixedPlacement)Fixed(
+                report.risk.filter{it.state!="RETAINED_APPROVED"}.toSet(),
+                report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet())
+            else Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet())
             for(nl in min..max){
                 val n=nl.toInt();val slotCount=n-1+lead;val work=remaining-slotCount.toLong()*rules.shortBreakSeconds-premium
                 for(prof in U.exactProfiles(context,n,work)){
                     if(prof.targets.any{it<b(60)||it>b(work)})continue
                     val ds=prof.targets.map{it.longValueExact()};ck(ds.sum()==work,"budget")
                     val tokens=ds.mapIndexed{i,d->S.Token(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),d)}
-                    val slots=(0 until slotCount).map{j->headShort+tokens.take(j+1-lead).filter{it.seconds<rules.poseSeconds}}
+                    val slots=(0 until slotCount).map{j->if(fixedPlacement)emptyList()else headShort+tokens.take(j+1-lead).filter{it.seconds<rules.poseSeconds}}
                     fun timeline(chosen:List<Int>):List<C.Phase>{
                         val map=chosen.withIndex().associate{it.value to special[it.index]}
                         var ordinary=0
@@ -151,10 +157,10 @@ internal object ReplayDecision35 {
                     }
                     val firstSlots=fixedSlots?:(0 until sp.size).toList()
                     val lastSlots=fixedSlots?:(slotCount-sp.size until slotCount).toList()
-                    val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
-                    val d=C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
+                    val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
+                    val d=if(fixedPlacement)a else C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
                     val f=fixed(a);ck(f==fixed(d),"fixed risk/B invariant")
-                    for((report,chosen) in listOf(a to firstSlots,d to lastSlots)){
+                    if(!fixedPlacement)for((report,chosen) in listOf(a to firstSlots,d to lastSlots)){
                         val expected=chosen.flatMapIndexed{i,j->slots[j].map{tok->
                             C.Relation(C.Key('A',tok.id,special[i].id),tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
                         }}.toSet()
@@ -214,9 +220,9 @@ internal object ReplayDecision35 {
             val projectedCache=mutableMapOf<Pair<Int,List<Int>>,N.Candidate>()
             fun project(d:Data,slots:List<Int>):N.Candidate=projectedCache.getOrPut(d.profile.id to slots){
                 val raw=cphases(d,slots)
-                val report=C.compare(old,raw,rules.poseSeconds.toLong(),emptyMap(),emptySet())
+                val report=C.compare(old,raw,rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
                 val exact=ExactExposure33(report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),
-                    report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),report.structure.toSet(),false)
+                    report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),false)
                 val oldById=p.associateBy{it.id};var cursor=0
                 val timeline=raw.map{v->
                     val end=cursor+v.seconds.toInt()
@@ -224,7 +230,7 @@ internal object ReplayDecision35 {
                     ph.copy(startSeconds=cursor,endSeconds=end).also{cursor=end}
                 }
                 val solved=NativeSpecialOptimization.solve(boundary,mode,U.Risk.ANY,U.Structure.ANY,U.Policy.MODE,
-                    num=q.num,den=q.den,budget=q.budget,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
+                    num=q.num,den=q.den,budget=q.budget,approvedRisk=frame.scope.risk,approvedRelations=frame.scope.relations,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
                 ck(solved.status=="COMPLETE","targeted native projection "+solved.status)
                 val point=solved.points.singleOrNull{A.consentPhases(rules,it.phases)==raw}?:error("exact projected profile absent")
                 ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
@@ -265,7 +271,7 @@ internal object ReplayDecision35 {
                 val select:(T.Choice,Boolean)->ScopeSelection={anchor,preserve->
                     require(anchor.frame===frame&&anchor.request==q&&anchor.point.score.loss.signum()==0)
                     val scope=Q.Scope(fixed(anchor.point.report),sp.map{v->
-                        anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
+                        if(fixedPlacement)emptySet()else anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
                             .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
                     })
                     val sel=Q.select(table,scope,preserve,rules.placement.automatic){a,d->
@@ -297,7 +303,7 @@ internal object ReplayDecision35 {
                     val entry=index?.at(rank)?:fixedEntries[rank.intValueExact()]
                     val anchor=project(byProfile.getValue(entry.representativeId),entry.slots).choice!!
                     ck(fixed(anchor.point.report)==entry.scope.fixed&&sp.map{v->
-                        anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
+                        if(fixedPlacement)emptySet()else anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
                             .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
                     }==entry.scope.tokens,"indexed native scope equality")
                     anchor
