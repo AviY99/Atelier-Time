@@ -17,7 +17,20 @@ import com.ateliertime.domain.*
  * quality and same-exposure placement/nominal proofs produce routes.
  * No timer writes, invented legal-domain coverage, or automatic consent. */
 object NativeDecisionBridge33 {
-    data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList(),val detail:String?=null)
+    /** A mathematical choice family; a consumer must show/access every
+     * indexed member on request, never silently pick index zero. Each member
+     * is projected and independently receipt-validated only when requested. */
+    class CompactConsentChoices(val id:String,val count:java.math.BigInteger,
+        private val materialize:(java.math.BigInteger)->N.Candidate){
+        init{require(count>java.math.BigInteger.ONE)}
+        fun at(rank:java.math.BigInteger):D.Option<N.Candidate>{
+            require(rank.signum()>=0&&rank<count)
+            val c=materialize(rank);check(c.choice!!.required.replay)
+            return D.Option("$id-$rank",c,D.Scope.EXPLICIT_APPROVAL_REQUIRED)
+        }
+    }
+    data class Result(val decision:D.Result<N.Candidate>?,val searched:Int,val unchanged:List<SchedulePhase> = emptyList(),val detail:String?=null,
+        val compactChoices:List<CompactConsentChoices> = emptyList())
     private fun scope()=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
     private fun known(s:String)=s=="READY"||s=="NO_WITNESS_IN_DOMAIN"
     private fun materialize(v:E.Candidate)=v.choice.let{N.Candidate(X.runtime(it),it.point.phases,it)}
@@ -204,6 +217,13 @@ object NativeDecisionBridge33 {
             val started=Stage35SearchTiming.mark()
             val proof=ReplayDecision35.prove(frame,q,review)
             if(proof!=null){
+                // A tie is a compact consent family, not a new search or
+                // an automatic choice. A future UI must honor compactChoices.
+                val compact=proof.improvements.mapIndexedNotNull{i,v->
+                    v.family?.takeIf{it.count>java.math.BigInteger.ONE}?.let{f->
+                        CompactConsentChoices("replay-family-$i",f.count,f::at)
+                    }
+                }
                 val candidates=(proof.baseline+proof.improvements.mapNotNull{it.witness}).distinctBy{it.phases}
                 check(candidates.isNotEmpty()&&candidates.all{it.choice!!.required.replay})
                 val choices=candidates.mapIndexed{i,c->D.Option("replay-query-$i",c,D.Scope.EXPLICIT_APPROVAL_REQUIRED)}
@@ -213,7 +233,9 @@ object NativeDecisionBridge33 {
                     ",improved="+proof.improvements.count{it.witness!=null}+",noImprovement="+proof.improvements.count{it.witness==null}+
                     ",fullConsentFrontier=false"
                 Stage35SearchTiming.record("replay_direct_query_route","action=${q.action},mode=${q.mode}","COMPLETE_QUERY",started,candidates.size.toLong(),candidates.size)
-                return Result(decision,candidates.size,detail=detail)
+                return if(compact.isEmpty())Result(decision,candidates.size,detail=detail)
+                else Result(decision.copy(reason="CERTIFIED_COMPACT_CONSENT_FAMILY"),candidates.size,
+                    detail=detail+",compactChoices="+compact.joinToString(","){it.count.toString()},compactChoices=compact)
             }
         }
         if(atelier.research.unified.CleanDomain35.enabled||atelier.research.unified.CleanDomain35.verify){

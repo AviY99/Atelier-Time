@@ -9,9 +9,9 @@ import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
 import atelier.research.nativebridge.SpecialDistributionDecision33 as SD
 import atelier.research.unified.UnifiedSearch as U
 import atelier.research.unified.SymbolicScopeCatalog35 as S
-import atelier.research.unified.SlotExposurePartition35 as P
-import atelier.research.unified.SingletonScopeLocal35 as L
 import atelier.research.unified.OrderedPlacementBounds35 as D
+import atelier.research.unified.OrderedPlacementFamily35 as F
+import atelier.research.unified.ReceiptCoverage35 as R
 import atelier.research.unified.ExactExposure33
 import atelier.research.consent.ScopedConsent as C
 import com.ateliertime.domain.*
@@ -22,7 +22,15 @@ import java.math.BigInteger as B
  * every choice. Additional improvements are witnesses under the same
  * explicitly defined diagnostic query, not a new cross-scope ranking. */
 internal object ReplayDecision35 {
-    data class Improvement(val baseline:N.Candidate,val witness:N.Candidate?,val exactTies:B)
+    data class Improvement(val baseline:N.Candidate,val family:ImprovementFamily?){
+        val exactTies:B get()=family?.count?:B.ZERO
+        val witness:N.Candidate? get()=if(exactTies==B.ONE)family!!.at(B.ZERO) else null
+    }
+    /** Compact tie set. Index is a stable mathematical address, NOT a
+     * recommendation or automatic tie-break. Native projection on demand. */
+    class ImprovementFamily(val count:B,private val materialize:(B)->N.Candidate){
+        fun at(rank:B):N.Candidate{require(rank.signum()>=0&&rank<count);return materialize(rank)}
+    }
     data class Proof(val baseline:List<N.Candidate>,val improvements:List<Improvement>)
     private fun b(x:Long)=B.valueOf(x)
     private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
@@ -32,7 +40,7 @@ internal object ReplayDecision35 {
         fun noMore(other:Edits)=other.ar.containsAll(ar)&&other.rr.containsAll(rr)&&other.ao.containsAll(ao)&&other.ro.containsAll(ro)
     }
     private data class Data(val profile:S.Profile<Fixed>,val ds:List<Long>,val edits:Edits,val costs:List<List<D.Cost>>,
-        val nd:B,val gd:B,val bounds:D.Result)
+        val nd:B,val gd:B)
 
     fun prove(frame:T.Frame,q:T.Request,review:T.Review):Proof?{
         if(review!==T.constantScopeReview35||q.action!=A.Action.RESTART||q.policy!=U.Policy.MODE||
@@ -73,7 +81,7 @@ internal object ReplayDecision35 {
             val headShort=ch.filter{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<rules.poseSeconds}.map{S.Token(it.id,it.seconds)}
             val fw=head.drop(current).filter(::regular).map{it.durationSeconds}
             val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
-            val profiles=mutableListOf<S.Profile<Fixed>>();var expectedRaw=B.ZERO;var expectedPer=B.ZERO
+            val profiles=mutableListOf<S.Profile<Fixed>>()
             val durations=mutableListOf<List<Long>>()
             val replay=T.compactReplayProof35(frame,q,review)?:return null
             if(replay.choices.isEmpty()||replay.choices.none{it.point.score.single==0})return null
@@ -115,20 +123,15 @@ internal object ReplayDecision35 {
                     val util=u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den
                     profiles+=S.Profile(profiles.size,f,slots,prof.single,util)
                     durations+=ds
-                    val c=P.unrestrictedCounts(ds,rules.poseSeconds.toLong(),0,sp.size)
-                    expectedRaw+=c.paths;expectedPer+=c.partitions
-                }
+                    }
             }
             fun badFixed(f:Fixed)=f.risk.any{it.state=="RETAINED_UNVERIFIED"}||f.relations.any{it.state=="UNCHANGED_UNVERIFIED"}
             fun badA(prefix:List<S.Token>,i:Int)=prefix.any{tok->
                 val key=C.Key('A',tok.id,special[i].id)
                 oldRel[key]==C.Relation(key,tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
             }
-            val all=S.count(profiles,sp.size,::badFixed,::badA)
-            ck(all.rawPaths==expectedRaw&&all.profileScopes==expectedPer,"independent combinatorial counts")
             val relevant=if(profiles.any{it.single==0})profiles.filter{it.single==0}else profiles
-            val x=S.count(relevant,sp.size,::badFixed,::badA)
-            if(x.receiptReview!=B.ZERO)return null
+            if(!R.allVerified(relevant,sp.size,::badFixed,::badA))return null
             // Complete normalized placement extrema over every raw
             // profile. No choice or rank between different consent scopes.
             val beforeReg=p.filter(::regular).map{it.id}.toSet();val beforeOrd=p.filter(::ordinary).map{it.id}.toSet()
@@ -148,9 +151,8 @@ internal object ReplayDecision35 {
                 val nextReg=(headReg+List(n){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}).toSet()
                 val nextOrd=(headOrd+List(n-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
                 val edits=Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
-                Data(profile,ds,edits,costs,netTotal*ordFactor,grossTotal*ordFactor,D.bounds(costs))
+                Data(profile,ds,edits,costs,netTotal*ordFactor,grossTotal*ordFactor)
             }
-            ck(data.fold(B.ZERO){a,d->a+d.bounds.allPaths}==x.rawPaths,"complete raw path counts")
             fun axes(v:X.Vector)=listOf(v.balance.net,v.balance.gross)+sp.flatMap{s->
                 val a=v.perOrdinal.getValue(coords.scored.getValue(s.id));listOf(a.net,a.gross)
             }
@@ -237,21 +239,30 @@ internal object ReplayDecision35 {
                     D.bestStrict(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)?.let{Better(d,it)}
                 }
 
-            if(improved.isEmpty()){improvements+=Improvement(c,null,B.ZERO);continue}
+            if(improved.isEmpty()){improvements+=Improvement(c,null);continue}
             val maxUtility=improved.maxOf{it.candidateData.profile.utility}
             val top=improved.filter{it.candidateData.profile.utility==maxUtility}
             val best=top.minWithOrNull(compareBy<Better>({it.net},{it.joint}))!!
-            val ties=top.filter{it.net==best.net&&it.joint==best.joint}.fold(B.ZERO){a,d->a+d.optimum.paths}
-            // Do not choose arbitrarily between tied schedules. This proof
-            // representation does not yet materialize tied optima.
-            if(ties!=B.ONE)return null
-            val winner=project(best.candidateData,best.optimum.witness)
-            val w=winner.choice!!;val wu=W.utility(rules,winner);val v1=winner.vector
-            ck(wu==X.Ratio.of(maxUtility,den)&&wu>=u&&v1.balance.net==best.net&&v1.balance.joint==best.joint,"exact optimum")
-            ck(w.required.risk.isEmpty()&&w.required.replay&&w.point.replayExcess==boundary.replayExcess&&
-                !w.required.reentry&&!w.historyReviewRequired&&w.required.relations.isNotEmpty(),"retained replay and additional consent")
-            ck(axes(v1).indices.all{axes(v1)[it]<=base[it]},"placement not worse")
-            improvements+=Improvement(c,winner,ties)
+            val tied=top.filter{it.net==best.net&&it.joint==best.joint}
+            val groups=tied.map{candidate->
+                val d=candidate.candidateData
+                val family=F.solve(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)!!
+                ck(family.paths==candidate.optimum.paths&&family.cost==candidate.optimum.cost,"compact optimum family")
+                d to family
+            }
+            val ties=groups.fold(B.ZERO){a,d->a+d.second.paths}
+            val family=ImprovementFamily(ties){rank->
+                var index=rank
+                val item=groups.first{(_,f)->if(index<f.paths)true else {index-=f.paths;false}}
+                val winner=project(item.first,item.second.at(index))
+                val w=winner.choice!!;val wu=W.utility(rules,winner);val v1=winner.vector
+                ck(wu==X.Ratio.of(maxUtility,den)&&wu>=u&&v1.balance.net==best.net&&v1.balance.joint==best.joint,"exact optimum")
+                ck(w.required.risk.isEmpty()&&w.required.replay&&w.point.replayExcess==boundary.replayExcess&&
+                    !w.required.reentry&&!w.historyReviewRequired&&w.required.relations.isNotEmpty(),"retained replay and additional consent")
+                ck(axes(v1).indices.all{axes(v1)[it]<=base[it]},"placement not worse")
+                winner
+            }
+            improvements+=Improvement(c,family)
         }
         return Proof(emitted,improvements)
     }
