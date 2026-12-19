@@ -72,8 +72,8 @@ object NativePreviewTransaction {
         calculate(frame,request,review,null,topologyWinners=true,profileWinners=true,batch=batch)
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
-        preferred:Choice,profileWinners:Boolean=false,batch:PlacementBatch35?=null):Preview=calculate(frame,request,review,null,scope,preferred,
-        topologyWinners=profileWinners,profileWinners=profileWinners,batch=batch)
+        preferred:Choice,profileWinners:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false):Preview=calculate(frame,request,review,null,scope,preferred,
+        topologyWinners=profileWinners,profileWinners=profileWinners,batch=batch,cleanPrune=cleanPrune)
     // Separate material refresh entry; the placement reference path still
     // requires the identical original capture, never a new clock sample.
     internal fun revalidateScopedProfile(frame:Frame,request:Request,review:Review,
@@ -85,9 +85,9 @@ object NativePreviewTransaction {
         return calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,materialRefresh=true)
     }
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
-        topologyWinners:Boolean,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners)
+        topologyWinners:Boolean,profileWinners:Boolean=false,cleanPrune:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners,cleanPrune=cleanPrune)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
@@ -116,7 +116,7 @@ object NativePreviewTransaction {
         val collect:((List<Pair<U.Plan,N.Point>>)->Unit)?=if(batch!=null&&scope==null&&profileWinners&&topologyWinners)
             { values->batch.install(frame,request,review,values.map{PlacementBatch35.Witness(it.first,it.second)}) } else null
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners,collect)
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners,collect,cleanPrune)
         // Do not present a truncated search as a complete choice set.
         val original=if(r.status!="COMPLETE")Preview(r.status,emptyList())else ready(r.points)
         if(reused!=null){

@@ -159,7 +159,57 @@ object NativeDecisionBridge33 {
             }
         }
     }
+    /** A clean true-ending witness makes exception exploration unnecessary
+     * under the EXISTING decision tree. This opt-in attempts the complete
+     * accepted scope using necessary domain conditions first. No clean true
+     * witness, incomplete proof, or failed placement certificate => original
+     * exact all-exposure route (never auto-promote a fallback). */
+    private fun cleanRuntime(frame:T.Frame,q:T.Request,review:T.Review):Result?{
+        if(q.policy!=U.Policy.MODE||q.stabilize||!frame.capture.rules.placement.automatic||
+            frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||NativeHardBlockage34.prove(frame,q)!=null)return null
+        val p=T.acceptedPreview(frame,q,review,scope(),topologyWinners=true,profileWinners=true,cleanPrune=true)
+        if(p.status!="READY"||p.choices.none{it.point.score.single==0})return null
+        val all=p.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
+        if(all.any{it.choice?.point?.topologyEvidence?.complete!=true})return null
+        val answer=route(frame.capture.rules,all,frame.capture.phases){a->
+            val chosen=a.choice!!
+            P.certify(a.vector,frame.capture.rules.poseSeconds){match->
+                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,cleanPrune=true)
+                P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
+            }
+        }
+        if(answer.decision?.outcome in listOf(D.Outcome.AUTO_PROPOSAL,D.Outcome.USER_EQUIVALENT_CHOICE,D.Outcome.USER_PLACEMENT_CHOICE))return answer
+        return null
+    }
     fun runtime(frame:T.Frame,q:T.Request,review:T.Review):Result{
+        if(atelier.research.unified.CleanDomain35.enabled||atelier.research.unified.CleanDomain35.verify){
+            val start=Stage35SearchTiming.mark()
+            val fast=cleanRuntime(frame,q,review)
+            Stage35SearchTiming.record("clean_route","action=${q.action},mode=${q.mode}",if(fast==null)"FALLBACK" else "COMPLETE",start,0,0)
+            if(fast!=null){
+                if(atelier.research.unified.CleanDomain35.verify){
+                    val old=runtimeOriginal(frame,q,review)
+                    val a=old.decision;val d=fast.decision!!
+                    if(a?.outcome!=D.Outcome.ENGINEERING_PROOF_REQUIRED){
+                        check(a!=null&&a.outcome==d.outcome&&a.reason==d.reason&&old.searched==fast.searched&&a.options.size==d.options.size&&
+                            a.options.zip(d.options).all{(x,y)->val l=x.payload.choice;val r=y.payload.choice
+                                x.id==y.id&&x.scope==y.scope&&x.payload.phases==y.payload.phases&&l?.point==r?.point&&
+                                    l?.request==r?.request&&l?.required==r?.required&&l?.historyReviewRequired==r?.historyReviewRequired}){
+                            "clean-first decision mismatch: old=${a?.outcome} fast=${d.outcome}"
+                        }
+                        Stage35SearchTiming.record("clean_shadow","action=${q.action},mode=${q.mode}","IDENTICAL",Stage35SearchTiming.mark(),1,d.options.size)
+                    }else{
+                        // The legacy limit is NOT an equality proof. Log the
+                        // independently completed clean-route result distinctly.
+                        Stage35SearchTiming.record("clean_shadow","action=${q.action},mode=${q.mode}","LEGACY_INCOMPLETE",Stage35SearchTiming.mark(),1,d.options.size)
+                    }
+                }
+                return fast
+            }
+        }
+        return runtimeOriginal(frame,q,review)
+    }
+    private fun runtimeOriginal(frame:T.Frame,q:T.Request,review:T.Review):Result{
         // Preserve existing D169 separate stabilization path; never
         // reinterpret its per-stratum proof in this exact-profile domain.
         if(q.policy!=U.Policy.MODE||q.stabilize)return incomplete("SEPARATE_EXISTING_STABILIZATION")

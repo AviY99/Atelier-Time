@@ -67,6 +67,10 @@ object UnifiedSearch {
             Profile(List(k){b(c.nominal)}+tail,if(c.mode==Mode.EVEN&&n>1&&t==1&&rem!=b(c.nominal))1 else 0,if(tail.all{it==b(c.nominal)})0 else t)
         }
     }
+    /** Pure exact canonical profile targets for runtime alternating domain
+     * compression; same function as search, no new ending formula. */
+    internal fun zeroLossTargets(n:Int,w:Long,mode:Mode,nominal:Long,num:Long,den:Long):List<List<B>> =
+        profiles(Context(w,nominal,mode,num,den),n,w).map{it.targets}.distinct()
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
         exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Result {

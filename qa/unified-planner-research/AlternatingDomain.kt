@@ -10,7 +10,10 @@ object AlternatingDomain {
     data class Special(val id:String,val seconds:Long,val genuine:Boolean,val ordinal:Int?=null,val allowedSlots:Set<Int>?=null)
     data class Request(val seconds:Long,val ordinary:Long,val prefix:List<U.Phase>,val suffix:List<U.Phase>,
         val specials:List<Special>,val fixedWork:Map<Int,U.Phase>,val fixedRest:Map<Int,U.Phase>,
-        val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false,val exactCount:Int?=null)
+        val workId:(Int)->String,val restId:(Int)->String,val budget:Long,val leadingRest:Boolean=false,val exactCount:Int?=null,
+        // Optional mathematical necessary condition, only for a separately
+        // proven exact clean scope. Null result rules out this count.
+        val cleanSlotLimit:((Int,Long)->Int?)?=null)
     data class Domain(val status:String,val topologies:List<U.Topology>,val steps:Long)
     private fun b(v:Long)=B.valueOf(v)
     fun generate(r:Request):Domain{
@@ -37,6 +40,12 @@ object AlternatingDomain {
             val n=count.toInt();val work=remain-b(n-1L+lead)*b(r.ordinary)-premium
             val minima=r.fixedWork.values.fold(b(60L*n)){a,p->a+b(p.lo-60)}
             if(work<minima||work>b(r.seconds)){count++;continue}
+            val cleanLimit=if(r.cleanSlotLimit!=null){
+                check(r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())
+                val v=r.cleanSlotLimit(n,work.toLong())
+                if(v==null){count++;continue}
+                v
+            }else n-1
             val slots=IntArray(r.specials.size);val next=IntArray(slots.size+1){firstSlot};var depth=0
             while(depth>=0){
                 if(!step())return limited()
@@ -53,7 +62,8 @@ object AlternatingDomain {
                     phases+=r.suffix;require(phases.map{it.id}.distinct().size==phases.size)
                     out+=U.Topology(n.toString()+":"+slots.joinToString(","),phases);depth--;continue
                 }
-                val allowed=r.specials[depth].allowedSlots;val last=n-(slots.size-depth);var s=next[depth]
+                val allowed=r.specials[depth].allowedSlots
+                val last=minOf(n-(slots.size-depth),if(r.specials[depth].genuine)cleanLimit else n-1);var s=next[depth]
                 while(s<=last&&(s in r.fixedRest||allowed!=null&&s !in allowed)){if(!step())return limited();s++}
                 if(s>last){depth--;continue}
                 slots[depth]=s;next[depth]=s+1;depth++;next[depth]=s+1

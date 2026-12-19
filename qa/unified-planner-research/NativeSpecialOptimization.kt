@@ -20,7 +20,7 @@ object NativeSpecialOptimization {
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
               exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
-              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null):Result {
+              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false):Result {
         require(budget>0)
         val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
         val traceTotal=Stage35SearchTiming.mark()
@@ -65,6 +65,13 @@ object NativeSpecialOptimization {
             ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
         fun id(k:String,i:Int)=namespace.id(k,i)
         val traceDomain=Stage35SearchTiming.mark()
+        // Empty prior approvals + exact zero-loss empty exposure: proven
+        // necessary conditions only. Every non-clean/merge/active-final
+        // domain keeps its existing independent generation.
+        val cleanLimit:((Int,Long)->Int?)?=if(cleanPrune&&exactScope!=null&&!exactScope.modeDeviation&&
+            exactScope.key.increased.isEmpty()&&exactScope.key.unverified.isEmpty()&&exactScope.key.relations.isEmpty()&&
+            approvedRisk.isEmpty()&&approvedRelations.isEmpty()&&!stabilize&&clockAudit==null&&policy!=U.Policy.BAND)
+            { n,w->atelier.research.unified.CleanDomain35.slotLimit(n,w,mode,r.poseSeconds.toLong(),num,den) }else null
         val baseDomain=if(terminalZero){
             D.Domain("COMPLETE",listOf(U.Topology("protected-terminal-zero",head.map(::fixed)+foot.map(::fixed))),1)
         }else if(activeFinal){
@@ -73,8 +80,8 @@ object NativeSpecialOptimization {
             val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
             D.Domain("COMPLETE",layouts,1)
         }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading))
-        Stage35SearchTiming.record("base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
+            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading,cleanSlotLimit=cleanLimit))
+        Stage35SearchTiming.record(if(cleanLimit!=null)"clean_base_domain" else "base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
         if(baseDomain.status!="COMPLETE")return Result(baseDomain.status,emptyList(),baseDomain.topologies.size,baseDomain.steps)
         // The standard family already contains every ordinary shrink count.
         // A nongenuine terminal replacement needs its own joint topology;
