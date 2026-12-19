@@ -141,6 +141,31 @@ object NativePreviewTransaction {
         if(r.status!="COMPLETE"||witnesses==null)return null
         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
     }
+    /** Fixed original workload report-only review. No arbitrary callback
+     * can be substituted for this diagnostic: a review depending on actual
+     * slot positions would invalidate the same-scope proof. NOT routed. */
+    internal val constantScopeReview35=Review{p->Additional(
+        p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),
+        (p.reentryRisk?.excess?:0)>0)}
+    internal fun compactConstantProof35(frame:Frame,request:Request):CompactConstantScope35?{
+        if(request.targetId !in frame.eligible||request.action!=A.Action.RESTART||
+            frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||request.policy!=U.Policy.MODE||
+            request.stabilize||request.risk!=U.Risk.ANY||request.structure!=U.Structure.ANY)return null
+        val b=A.prepare(frame.capture,request.action,request.targetId).boundary?:return null
+        if(b.replayExcess<=0L)return null
+        var witnesses:List<Pair<U.Plan,N.Point>>?=null
+        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,
+            topologyWinners=true,profileWinners=true,exactWitnesses={witnesses=it},compactClean=true,compactAllConstant=true)
+        if(r.status!="COMPLETE"||witnesses==null)return null
+        val values=witnesses!!.map{(raw,p)->
+            val f=frozen(p);raw to Choice(request,frame,b,f,requirements(f,constantScopeReview35))
+        }
+        if(values.any{(_,c)->c.point.replayExcess!=b.replayExcess||!c.required.replay||
+            c.required.reentry||c.point.reentryRisk!=null||c.point.topologyEvidence?.complete!=true||
+            c.historyReviewRequired!=NativeHistoryEvidence.assess(frame.capture.history).unresolvedGap})return null
+        return CompactConstantScope35(request,frame,values)
+    }
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
         scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false,materialTopology:List<com.ateliertime.domain.SchedulePhase>?=null):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
@@ -222,4 +247,5 @@ object NativePreviewTransaction {
         return Outcome(if(port.compareAndCommit(live,intent))"COMMITTED_BY_PORT" else "CONCURRENT_CHANGE")
     }
 }
+
 

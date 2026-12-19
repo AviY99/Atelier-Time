@@ -29,7 +29,7 @@ internal object CleanSlotDP35 {
     private fun b(x:Long)=B.valueOf(x)
     private fun raw(p:U.Phase)=C.Phase(p.id,p.kind,p.lo,p.source,p.genuine)
     private fun pose(p:C.Phase)=p.kind==C.Kind.POSE
-    fun solve(c:U.Context,r:D.Request,before:List<C.Phase>):Result{
+    fun solve(c:U.Context,r:D.Request,before:List<C.Phase>,constantExposure:Boolean=false):Result{
         var nodes=0L;var profiles=0;var all=z
         val out=mutableListOf<Witness>()
         fun result(status:String)=Result(status,if(status=="COMPLETE")out.toList() else emptyList(),all,nodes,profiles)
@@ -38,7 +38,7 @@ internal object CleanSlotDP35 {
         // existing solver. No silent narrowing of either exception domain.
         if(!c.runtime||c.stabilizeSingle||c.editorMinuteGrid||c.policy!=U.Policy.MODE||r.seconds!=c.seconds||
             r.ordinary<300||r.fixedWork.isNotEmpty()||r.fixedRest.isNotEmpty()||r.specials.isEmpty()||
-            r.specials.any{!it.genuine||it.ordinal==null||it.seconds<300}||
+            r.specials.any{!it.genuine||it.ordinal==null||it.seconds<300||constantExposure&&it.allowedSlots!=null}||
             (r.prefix+r.suffix).any{it.lo!=it.hi||it.modeAdjustable||it.ordinal!=null}||
             r.suffix.any{it.kind!=C.Kind.SUMMARY}||
             !r.leadingRest&&r.prefix.isNotEmpty()&&r.prefix.last().let{it.kind !in listOf(C.Kind.SHORT_BREAK,C.Kind.SPECIAL_BREAK)||it.lo<300})
@@ -48,8 +48,8 @@ internal object CleanSlotDP35 {
         // With empty approvals any positive planned risk or A/B relation is
         // outside this scope. A protected short regular followed by any
         // genuine replacement likewise has no clean witness.
-        if(C.exposure(head).values.any{it>0}||C.relations(head,c.nominal).isNotEmpty()||
-            head.any{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<c.nominal})return result("COMPLETE")
+        if(!constantExposure&&(C.exposure(head).values.any{it>0}||C.relations(head,c.nominal).isNotEmpty()||
+            head.any{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<c.nominal}))return result("COMPLETE")
         val lead=if(r.leadingRest)1 else 0
         val firstSlot=1-lead
         val fixed=(r.prefix+r.suffix).fold(z){a,p->a+b(p.lo)}
@@ -73,11 +73,20 @@ internal object CleanSlotDP35 {
             if(tw.signum()<=0)return result("UNSUPPORTED")
             for(profile in U.exactProfiles(c,n,w)){
                 if(!charge())return result("SEARCH_LIMIT")
-                if(profile.targets.any{it<b(60)||it>b(1500)})continue
+                if(profile.targets.any{it<b(60)||it>b(if(constantExposure)w else 1500)})continue
                 val d=profile.targets.map{it.toLong()}
                 val short=d.indexOfFirst{it<c.nominal}
-                if(short>=0&&d.drop(short+1).any{it>=c.nominal})continue
-                val lastSlot=if(short<0)n-1 else minOf(n-1,short)
+                if(!constantExposure&&short>=0&&d.drop(short+1).any{it>=c.nominal})continue
+                // All qualifying rests, one fixed duration profile: C01/B
+                // independent of Special slots. The exact ordered A-scope
+                // signature cardinality must be ONE for every legal slot
+                // assignment; otherwise refuse this complete compact proof.
+                if(constantExposure){
+                    val counts=SlotExposurePartition35.unrestrictedCounts(d,c.nominal,firstSlot,r.specials.size)
+                    if(counts.paths.signum()==0)continue
+                    if(counts.partitions!=B.ONE)return result("NONCONSTANT_EXPOSURE_UNSUPPORTED")
+                }
+                val lastSlot=if(constantExposure||short<0)n-1 else minOf(n-1,short)
                 if(lastSlot-firstSlot+1<r.specials.size)continue
                 val prefix=LongArray(n+1)
                 for(i in d.indices)prefix[i+1]=Math.addExact(prefix[i],d[i])
@@ -125,7 +134,7 @@ internal object CleanSlotDP35 {
                     phases+=foot
                     check(phases.sumOf{it.seconds}==r.seconds)
                     val report=C.compare(before,phases,c.nominal,emptyMap(),emptySet())
-                    check(report.risk.isEmpty()&&report.structure.isEmpty())
+                    if(!constantExposure)check(report.risk.isEmpty()&&report.structure.isEmpty())
                     val shift=if(m==1&&c.forecast!=null){
                         val j=slots[0];val time=b(prefixTime)+b(prefix[j])+b(j-firstSlot.toLong())*b(r.ordinary)
                         (b(c.grossBefore)+time*scale-b(c.forecast)).abs()
@@ -159,3 +168,4 @@ internal object CleanSlotDP35 {
         return result("COMPLETE")
     }
 }
+

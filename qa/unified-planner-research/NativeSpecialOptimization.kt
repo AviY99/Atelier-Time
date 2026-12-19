@@ -20,7 +20,7 @@ object NativeSpecialOptimization {
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
               exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
-              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false,materialTopology:List<SchedulePhase>?=null,compactReplayOnly:Boolean=false):Result {
+              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false,materialTopology:List<SchedulePhase>?=null,compactReplayOnly:Boolean=false,compactAllConstant:Boolean=false):Result {
         require(budget>0)
         val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
         val traceTotal=Stage35SearchTiming.mark()
@@ -91,16 +91,20 @@ object NativeSpecialOptimization {
         // Explicit diagnostic-only request: a fixed observed replay warning
         // is invariant across future slots. Never use it as an accepted
         // proof or suppress its required replay/history acknowledgement.
-        val compactReplay=compactReplayOnly&&b.action==A.Action.RESTART&&target==current&&regular(p[target])&&b.replayExcess>0L
-        if(compactReplayOnly&&(!compactClean||!compactReplay))
+        val compactReplay=(compactReplayOnly||compactAllConstant)&&b.action==A.Action.RESTART&&target==current&&regular(p[target])&&b.replayExcess>0L
+        if(compactReplayOnly&&(!compactClean||!compactReplay||compactAllConstant))
             return Result("COMPACT_REPLAY_UNSUPPORTED",emptyList(),0,0)
+        if(compactAllConstant&&(!compactClean||!compactReplay||risk!=U.Risk.ANY||structure!=U.Structure.ANY||
+            exactScope!=null||additionalScope!=null||approvedRisk.isNotEmpty()||approvedRelations.isNotEmpty()||
+            stabilize||clockAudit!=null||replacements.any{it.allowedSlots!=null}))
+            return Result("COMPACT_CONSTANT_UNSUPPORTED",emptyList(),0,0)
         // Strong sufficient native guard: every legal compact candidate
         // has the same protected/target metadata and ordered identities.
         // NEXT/RESTART have no reentry; target is wholly fixed, no historical
         // collapse, canonical old metadata, only genuine replacements,
         // and a native audit establishes the alternating family. A failed
         // guard is not a product rejection and never narrows the old route.
-        if(compactClean&&(!cleanPrune||cleanLimit==null||!profileWinners||!topologyWinners||
+        if(compactClean&&((!compactAllConstant&&(!cleanPrune||cleanLimit==null))||!profileWinners||!topologyWinners||
             policy!=U.Policy.MODE||(b.action !in listOf(A.Action.NEXT,A.Action.RESTART)&&!compactRepeat)||
             !r.placement.automatic||terminalZero||activeFinal||target>=first||(b.replayExcess!=0L&&!compactReplay)||
             s.identityLedger?.collapses?.isNotEmpty()==true||
@@ -230,14 +234,14 @@ object NativeSpecialOptimization {
         if(compactClean){
             val start=Stage35SearchTiming.mark()
             val proof=atelier.research.unified.CleanSlotDP35.solve(context,D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-                emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->originalOrdinary.getOrNull(i-1)?.id?:id("rest",i)},budget,leading),old)
-            Stage35SearchTiming.record("compact_clean_slots","action=${b.action},mode=$mode,all=${proof.allWitnesses},profiles=${proof.profiles}",proof.status,start,proof.nodes,proof.witnesses.size)
+                emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->originalOrdinary.getOrNull(i-1)?.id?:id("rest",i)},budget,leading),old,constantExposure=compactAllConstant)
+            Stage35SearchTiming.record(if(compactAllConstant)"compact_constant_slots" else "compact_clean_slots","action=${b.action},mode=$mode,all=${proof.allWitnesses},profiles=${proof.profiles}",proof.status,start,proof.nodes,proof.witnesses.size)
             if(proof.status!="COMPLETE")return Result(proof.status,emptyList(),0,proof.nodes)
             val raw=proof.witnesses.map{v->v.plan to materialize(v.stratum,v.plan)}
             // No reduced-pool promotion when the real native projector or
             // acceptance callback disagrees with the sufficient proof guard.
             if(raw.any{(plan,point)->point.topologyEvidence?.complete!=true||
-                    exactScope?.matches(plan)!=true||additionalScope?.invoke(point)!=true})
+                    !compactAllConstant&&(exactScope?.matches(plan)!=true||additionalScope?.invoke(point)!=true)})
                 return Result("COMPACT_NATIVE_GUARD",emptyList(),0,proof.nodes)
             exactWitnesses?.invoke(raw)
             return Result("COMPLETE",raw.map{it.second},raw.size,proof.nodes)
@@ -287,5 +291,6 @@ object NativeSpecialOptimization {
         }
     }
 }
+
 
 
