@@ -1,0 +1,27 @@
+name: Stage35 actual replay versus future scope diagnostic
+on:
+  push:
+    branches:
+      - qa/stage35-restart-separation-2026-12-19
+    paths:
+      - '.github/workflows/stage35-restart-separation.yml'
+permissions:
+  contents: read
+jobs:
+  separation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native fixed replay receipt and future-clean comparison (non-routed)
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_restart_separation35.sh 2>&1 | tee evidence/restart-separation.log
+      - name: Preserve original log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-restart-separation
+          path: evidence/
