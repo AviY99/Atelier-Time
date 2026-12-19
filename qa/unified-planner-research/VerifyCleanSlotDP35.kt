@@ -37,5 +37,24 @@ fun main(){
         }
         inputs++;layouts+=domain.size;all+=raw.size;optimal+=expected.size;nodes+=fast.nodes
     }
+    // Deliberate symmetry: a genuine Special between equal nominal
+    // poses has two mirror placements at slots 1/2 for a 3-pose plan.
+    // Net and gross errors coincide, forecast shift need not.
+    for(nominal in listOf(300L,900L,1500L))for(ordinary in listOf(300L,600L)){
+        val special=ordinary+300;val seconds=3*nominal+ordinary+special
+        val req=D.Request(seconds,ordinary,emptyList(),emptyList(),
+            listOf(D.Special("s",special,true,1)),emptyMap(),emptyMap(),{i->"p$i"},{i->"r$i"},500000,exactCount=3)
+        val c=U.Context(seconds,nominal,U.Mode.EVEN,totalOrdinals=1,forecast=nominal,runtime=true,budget=500000)
+        val base=D.generate(req)
+        val ds=base.topologies.map{t->var i=0;t.copy(phases=t.phases.map{if(it.kind==C.Kind.SHORT_BREAK)it.copy(id="r"+(++i))else it})}
+        val scope=ExactExposure33(emptySet(),emptySet(),emptySet(),false)
+        val old=U.solve(c,ds,emptyList(),U.Risk.ANY,U.Structure.ANY,exactScope=scope,topologyWinners=true,profileWinners=true,directProfiles=false)
+        val raw=old.points.mapNotNull{it.plan}
+        val fast=CleanSlotDP35.solve(c,req,emptyList())
+        check(old.status=="COMPLETE"&&raw.size==2&&raw[0].score.net==raw[1].score.net&&raw[0].score.joint==raw[1].score.joint&&
+            raw[0].score.shift!=raw[1].score.shift&&fast.status=="COMPLETE"&&fast.allWitnesses==B.TWO&&
+            fast.witnesses.map{it.plan}.toSet()==raw.toSet()){"symmetric tie lost nominal=$nominal ordinary=$ordinary"}
+        inputs++;layouts+=ds.size;all+=raw.size;optimal+=raw.size;ties++;nodes+=fast.nodes
+    }
     println("clean_slot_dp_differential inputs=$inputs original_layouts=$layouts all_accepted=$all optimal_witnesses=$optimal tied_profile_groups=$ties dp_nodes=$nodes mismatches=0")
 }

@@ -20,7 +20,7 @@ object NativeSpecialOptimization {
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
               exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
-              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false):Result {
+              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null,cleanPrune:Boolean=false,compactClean:Boolean=false,materialTopology:List<SchedulePhase>?=null):Result {
         require(budget>0)
         val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
         val traceTotal=Stage35SearchTiming.mark()
@@ -93,6 +93,35 @@ object NativeSpecialOptimization {
             replacements.isEmpty()||replacements.any{!it.genuine||it.ordinal==null||it.seconds!=r.specialBreakSeconds.toLong()}||
             head.any{ordinal(it.id)!=null}||foot.any{ordinal(it.id)!=null}))
             return Result("COMPACT_UNSUPPORTED",emptyList(),0,0)
+        // A selected-material refresh need not enumerate unrelated
+        // topologies: exact material equality fixes every phase, including
+        // adjustable count and ordered replacement slots. Still run the
+        // original exact profile solver and native projector in that
+        // topology at the LIVE capture. A miss is never a complete general
+        // preview; caller falls back to the independent full refresh.
+        var targetCount:Int?=null
+        var targetReplacements=replacements
+        if(materialTopology!=null){
+            val m=materialTopology
+            if(compactClean||!profileWinners||!topologyWinners||exactScope==null||exactScope.modeDeviation||
+                policy!=U.Policy.MODE||stabilize||clockAudit!=null||terminalZero||activeFinal||
+                b.action !in listOf(A.Action.NEXT,A.Action.RESTART)||target>=first||
+                r.specialBreakSeconds<=r.shortBreakSeconds||s.identityLedger?.collapses?.isNotEmpty()==true||
+                m.size<=head.size+foot.size||m.take(first)!=head||m.last().endSeconds.toLong()!=b.totalSeconds)
+                return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,0)
+            val tail=m.subList(first,m.size-foot.size)
+            targetCount=tail.count(::regular)
+            if(targetCount<=0||tail.size!=2*targetCount-1+(if(leading)1 else 0)||
+                tail.withIndex().any{(i,v)->if(i%2==(if(leading)1 else 0))!regular(v) else !rest(v,r)})
+                return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,0)
+            val specials=tail.withIndex().filter{it.value.kind==PhaseKind.SPECIAL_BREAK}
+            if(specials.map{it.value.id}!=replacements.map{it.id})return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,0)
+            targetReplacements=replacements.zip(specials).map{(sp,v)->
+                val slot=if(leading)v.index/2 else (v.index+1)/2
+                if(sp.allowedSlots?.contains(slot)==false)return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,0)
+                sp.copy(allowedSlots=setOf(slot))
+            }
+        }
         val baseDomain=if(compactClean) D.Domain("COMPLETE",emptyList(),0)
         else if(terminalZero){
             D.Domain("COMPLETE",listOf(U.Topology("protected-terminal-zero",head.map(::fixed)+foot.map(::fixed))),1)
@@ -101,9 +130,9 @@ object NativeSpecialOptimization {
             val bound=b.bounds.single{it.id==p[current].id}
             val layouts=if(d in bound.lo..bound.hi)listOf(U.Topology("active-final",head.map(::fixed)+fixed(p[current]).copy(lo=d,hi=d)+foot.map(::fixed)))else emptyList()
             D.Domain("COMPLETE",layouts,1)
-        }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading,cleanSlotLimit=cleanLimit,exactCountFeasible=countFeasible))
-        Stage35SearchTiming.record(if(cleanLimit!=null)"clean_base_domain" else "base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
+        }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),targetReplacements,
+            emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading,exactCount=targetCount,cleanSlotLimit=cleanLimit,exactCountFeasible=countFeasible))
+        Stage35SearchTiming.record(if(materialTopology!=null)"material_topology_domain" else if(cleanLimit!=null)"clean_base_domain" else "base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
         if(baseDomain.status!="COMPLETE")return Result(baseDomain.status,emptyList(),baseDomain.topologies.size,baseDomain.steps)
         // The standard family already contains every ordinary shrink count.
         // A nongenuine terminal replacement needs its own joint topology;
@@ -114,6 +143,7 @@ object NativeSpecialOptimization {
             else null
         var domain=baseDomain
         if(merge!=null&&merge.restKind==PhaseKind.SPECIAL_BREAK&&replacements.any{it.id==merge.restId}&&originalWork.size>=2){
+            if(materialTopology!=null)return Result("MATERIAL_TOPOLOGY_UNSUPPORTED",emptyList(),0,baseDomain.steps)
             if(baseDomain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),baseDomain.topologies.size,baseDomain.steps)
             val requiredFirst=when{
                 b.action==A.Action.REPEAT_LAST&&regular(p[current])->p[current].id

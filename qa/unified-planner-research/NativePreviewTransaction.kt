@@ -82,6 +82,28 @@ object NativePreviewTransaction {
         if(preferred.request!=request||!old.sameState(frame)||old.capture.history!=frame.capture.history||
             frame.capture.clock.nowMs<old.capture.clock.nowMs||frame.capture.clock.cursorMs<old.capture.clock.cursorMs)
             return Preview("PROPOSAL_CHANGED",emptyList())
+        if(java.lang.Boolean.getBoolean("atelier.research.materialTopologyRefresh")&&
+            request.action in listOf(A.Action.NEXT,A.Action.RESTART)&&!scope.modeDeviation&&
+            scope.key.increased.isEmpty()&&scope.key.unverified.isEmpty()&&scope.key.relations.isEmpty()&&
+            frame.scope.risk.isEmpty()&&frame.scope.relations.isEmpty()){
+            val start=Stage35SearchTiming.mark()
+            val fast=calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,
+                materialRefresh=true,materialTopology=preferred.point.phases)
+            val material=fast.choices.filter{NativeReviewAuthorization33.sameMaterial(preferred,it)}.distinctBy{it.point to it.required}
+            if(fast.status=="READY"&&material.size==1){
+                if(java.lang.Boolean.getBoolean("atelier.research.materialTopologyRefreshVerify")){
+                    val original=calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,materialRefresh=true)
+                    if(original.status=="READY"||original.status=="NO_WITNESS_IN_DOMAIN"){
+                        val matches=original.choices.filter{NativeReviewAuthorization33.sameMaterial(preferred,it)}.distinctBy{it.point to it.required}
+                        check(matches.size==1&&matches.single().point==material.single().point&&matches.single().required==material.single().required)
+                        Stage35SearchTiming.record("material_topology_shadow","action=${request.action},mode=${request.mode}","IDENTICAL",Stage35SearchTiming.mark(),1,1)
+                    }else Stage35SearchTiming.record("material_topology_shadow","action=${request.action},mode=${request.mode}","LEGACY_"+original.status,Stage35SearchTiming.mark(),1,0)
+                }
+                Stage35SearchTiming.record("material_topology_refresh","action=${request.action},mode=${request.mode}","IDENTICAL_MATERIAL",start,1,1)
+                return Preview("READY",list(material))
+            }
+            Stage35SearchTiming.record("material_topology_refresh","action=${request.action},mode=${request.mode}","FALLBACK_"+fast.status,start,0,0)
+        }
         return calculate(frame,request,review,null,scope,preferred,topologyWinners=true,profileWinners=true,materialRefresh=true)
     }
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
@@ -104,7 +126,7 @@ object NativePreviewTransaction {
         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
     }
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false,materialTopology:List<com.ateliertime.domain.SchedulePhase>?=null):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
@@ -135,7 +157,7 @@ object NativePreviewTransaction {
         val collect:((List<Pair<U.Plan,N.Point>>)->Unit)?=if(batch!=null&&(scope==null||restricted)&&profileWinners&&topologyWinners)
             { values->batch.install(frame,request,review,values.map{PlacementBatch35.Witness(it.first,it.second)},restricted) } else null
         val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners,collect,cleanPrune)
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners,collect,cleanPrune,materialTopology=materialTopology)
         // Do not present a truncated search as a complete choice set.
         val original=if(r.status!="COMPLETE")Preview(r.status,emptyList())else ready(r.points)
         if(reused!=null){
