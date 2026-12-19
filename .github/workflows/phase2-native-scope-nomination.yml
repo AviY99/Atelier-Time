@@ -32,3 +32,5 @@ jobs:
 # Verify scope-only restart also with zero actual replay excess.
 
 # Include existing approved risk and relation scopes in the fixed placement proof.
+
+# Focused Repeat Last native consent/reentry proof, no repeat of fixed gate.

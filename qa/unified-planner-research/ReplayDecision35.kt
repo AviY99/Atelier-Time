@@ -57,7 +57,7 @@ internal object ReplayDecision35 {
     private fun b(x:Long)=B.valueOf(x)
     private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
     private fun ordinary(p:SchedulePhase)=p.kind==PhaseKind.SHORT_BREAK&&p.openingGroupId==null
-    private data class Fixed(val risk:Set<C.RiskChange>,val relations:Set<C.RelationChange>)
+    private data class Fixed(val risk:Set<C.RiskChange>,val relations:Set<C.RelationChange>,val reentry:Long?=null)
     private data class Edits(val ar:Set<String>,val rr:Set<String>,val ao:Set<String>,val ro:Set<String>){
         fun noMore(other:Edits)=other.ar.containsAll(ar)&&other.rr.containsAll(rr)&&other.ao.containsAll(ao)&&other.ro.containsAll(ro)
     }
@@ -65,7 +65,7 @@ internal object ReplayDecision35 {
         val nd:B,val gd:B)
 
     fun prove(frame:T.Frame,q:T.Request,review:T.Review,scopeOnly:Boolean=false):Proof?{
-        if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT,A.Action.RESUME)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
+        if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT,A.Action.RESUME,A.Action.REPEAT_LAST)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
             q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible)return null
         val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
@@ -75,6 +75,8 @@ internal object ReplayDecision35 {
         val current=p.indexOfFirst{cap.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
         val target=p.indexOfFirst{it.id==q.targetId}
         val last=p.indexOfLast(::regular)
+        val freshReentry=q.action==A.Action.REPEAT_LAST&&current>=0&&regular(p[current])
+        val lock=if(freshReentry)current-1 else current
         if(current<0||target<0||last<=current||
             (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||(!scopeOnly&&boundary.replayExcess<=0)))||
             (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
@@ -83,7 +85,7 @@ internal object ReplayDecision35 {
         fun ck(v:Boolean,m:String){check(v){"replay direct proof: "+m}}
             fun rest(v:SchedulePhase)=v.openingGroupId==null&&(v.kind==PhaseKind.SPECIAL_BREAK||ordinary(v)&&v.durationSeconds==rules.shortBreakSeconds)
             var first=last
-            while(first-2>current&&regular(p[first-2])&&rest(p[first-1]))first-=2
+            while(first-2>lock&&regular(p[first-2])&&rest(p[first-1]))first-=2
             val leading=rules.placement.automatic&&q.action!=A.Action.RESUME&&first>=2&&first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
             if(leading)first--
             val head=p.take(first);val foot=p.drop(last+1);val tail=p.subList(first,last+1)
@@ -91,7 +93,7 @@ internal object ReplayDecision35 {
             val old=A.consentPhases(rules,p);val oldRel=C.relations(old,rules.poseSeconds.toLong())
             val ch=A.consentPhases(rules,head);val cf=A.consentPhases(rules,foot)
             val special=A.consentPhases(rules,sp)
-            if(!(first>maxOf(current,target)&&(scopeOnly||leading)&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
+            if(!((if(freshReentry)first==current&&target<first&&!leading else first>maxOf(current,target))&&(scopeOnly||leading)&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
                 (fixedPlacement||rules.shortBreakSeconds>=300)&&rules.specialBreakSeconds>rules.shortBreakSeconds&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
                 special.all{it.genuine}&&cap.identityLedger?.collapses?.isNotEmpty()!=true&&
                 NativeTopology31.audit(rules,p,p.last().endSeconds).matches))return null
@@ -134,10 +136,10 @@ internal object ReplayDecision35 {
             // In a known-slot family the whole consent receipt is profile-local.
             // Approved retained evidence is not an exception scope; leave it in
             // the original report, but omit it from the exact exposure key.
-            fun fixed(report:C.Report)=if(fixedPlacement)Fixed(
+            fun fixed(report:C.Report,reentry:Long?=null)=if(fixedPlacement)Fixed(
                 report.risk.filter{it.state!="RETAINED_APPROVED"}.toSet(),
-                report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet())
-            else Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet())
+                report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),reentry)
+            else Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet(),reentry)
             for(nl in min..max){
                 val n=nl.toInt();val slotCount=n-1+lead;val work=remaining-slotCount.toLong()*rules.shortBreakSeconds-premium
                 for(prof in U.exactProfiles(context,n,work)){
@@ -159,7 +161,19 @@ internal object ReplayDecision35 {
                     val lastSlots=fixedSlots?:(slotCount-sp.size until slotCount).toList()
                     val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
                     val d=if(fixedPlacement)a else C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
-                    val f=fixed(a);ck(f==fixed(d),"fixed risk/B invariant")
+                    // Repeat reentry is the first adjustable regular. Its actual
+                    // input is immutable observed work plus the fixed replay prefix;
+                    // no future Special location can change its excess.
+                    val reentry=if(!freshReentry)null else {
+                        var work=NativeHistoryEvidence.assess(cap.history).sinceDocumentedRest
+                        for(v in head.drop(target))when(v.kind){
+                            PhaseKind.POSE->work+=v.durationSeconds
+                            PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK->if(v.durationSeconds>=300)work=0
+                            else->Unit
+                        }
+                        maxOf(0L,work+ds.first()-1500L)
+                    }
+                    val f=fixed(a,reentry);ck(f==fixed(d,reentry),"fixed risk/B invariant")
                     if(!fixedPlacement)for((report,chosen) in listOf(a to firstSlots,d to lastSlots)){
                         val expected=chosen.flatMapIndexed{i,j->slots[j].map{tok->
                             C.Relation(C.Key('A',tok.id,special[i].id),tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
@@ -233,7 +247,8 @@ internal object ReplayDecision35 {
                     num=q.num,den=q.den,budget=q.budget,approvedRisk=frame.scope.risk,approvedRelations=frame.scope.relations,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
                 ck(solved.status=="COMPLETE","targeted native projection "+solved.status)
                 val point=solved.points.singleOrNull{A.consentPhases(rules,it.phases)==raw}?:error("exact projected profile absent")
-                ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
+                ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess&&
+                    point.reentryRisk?.excess==d.profile.fixed.reentry,"projected exact risk/identity/replay/reentry")
                 val choice=T.Choice(q,frame,boundary,point,T.requirements(point,review))
                 val v=X.runtime(choice)
                 ck(choice.required.replay==(boundary.replayExcess>0L)&&!choice.historyReviewRequired&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
@@ -270,7 +285,7 @@ internal object ReplayDecision35 {
                 }.distinctBy{it.scope}
                 val select:(T.Choice,Boolean)->ScopeSelection={anchor,preserve->
                     require(anchor.frame===frame&&anchor.request==q&&anchor.point.score.loss.signum()==0)
-                    val scope=Q.Scope(fixed(anchor.point.report),sp.map{v->
+                    val scope=Q.Scope(fixed(anchor.point.report,anchor.point.reentryRisk?.excess),sp.map{v->
                         if(fixedPlacement)emptySet()else anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
                             .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
                     })
@@ -302,7 +317,7 @@ internal object ReplayDecision35 {
                 val query=ScopeQuery(select,{index?.count?:b(fixedEntries.size.toLong())}){rank->
                     val entry=index?.at(rank)?:fixedEntries[rank.intValueExact()]
                     val anchor=project(byProfile.getValue(entry.representativeId),entry.slots).choice!!
-                    ck(fixed(anchor.point.report)==entry.scope.fixed&&sp.map{v->
+                    ck(fixed(anchor.point.report,anchor.point.reentryRisk?.excess)==entry.scope.fixed&&sp.map{v->
                         if(fixedPlacement)emptySet()else anchor.point.report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId==v.id}
                             .map{S.Token(it.relation.key.shortId,it.relation.shortSeconds)}.toSet()
                     }==entry.scope.tokens,"indexed native scope equality")
