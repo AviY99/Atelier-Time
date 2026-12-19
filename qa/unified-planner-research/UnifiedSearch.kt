@@ -244,6 +244,11 @@ object UnifiedSearch {
                     val independent=exactScope==null&&!c.editorMinuteGrid&&scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
                     fun flow(profile:Profile,lo:List<Long>,hi:List<Long>,prefix:Map<Int,LongRange>,tie:Int=-1,sign:Int=0):List<Long>?{
                         if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
+                        // Singleton duration box cannot benefit from min-cost flow:
+                        // the one vector passes exactly the same network constraints.
+                        // Scope, risk reports, projected bands and mode checks remain below.
+                        if(FixedPrefixFeasibility35.enabled&&lo==hi)
+                            return FixedPrefixFeasibility35.solve(p,lo,stratum.work,caps,prefix,exactScope?.requiredRisk?:emptyMap())
                         // Proven variation bounds: preserve mode tuple first, then
                         // joint/primary/shift or shift/joint/primary in stabilization.
                         val pv=if(c.runtime)nv else gv
