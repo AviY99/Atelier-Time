@@ -253,7 +253,21 @@ object NativeDecisionBridge33 {
         if(impossible!=null)return Result(D.Result(D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL,
             impossible.reason),0)
         val batch=if(PlacementBatch35.enabled||PlacementBatch35.verify)PlacementBatch35(frame,review)else null
-        val evidence=E.preview(frame,q,review,batch)
+        val compactAlternates=mutableMapOf<T.Request,CompactCleanProof35>()
+        val cleanAlternate:((T.Request)->E.Ending?)?=if(atelier.research.unified.CleanSlotDP35.enabled){req->
+            val proof=T.compactCleanProof(frame,req,review)
+            if(proof==null||proof.choices.none{it.point.score.single==0})null
+            else {
+                val v=proof.choices.map{c->
+                    val x=X.runtime(c)
+                    E.Candidate(c,E.Scope(x.exposure,c.required,c.historyReviewRequired),NativeStructuralRatio33.runtime(c))
+                }
+                compactAlternates[req]=proof
+                Stage35SearchTiming.record("compact_clean_alternate","action=${req.action},mode=${req.mode}","COMPLETE",Stage35SearchTiming.mark(),v.size.toLong(),v.size)
+                E.Ending(req.mode,"READY",v.groupBy{it.scope}.map{E.Group(it.key,it.value)})
+            }
+        }else null
+        val evidence=E.preview(frame,q,review,batch,cleanAlternate)
         if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status).copy(
             detail="selected:${evidence.selected.mode}:${evidence.selected.status}"+
                 evidence.alternate.joinToString(""){",alternate:${it.mode}:${it.status}"})
@@ -263,7 +277,8 @@ object NativeDecisionBridge33 {
             (evidence.selected.all.size>all.size||evidence.alternate.any{it.all.isNotEmpty()})
         val reference:(N.Candidate)->P.Result={a->
             val chosen=a.choice!!
-            P.certify(a.vector,frame.capture.rules.poseSeconds){match->
+            val compact=compactAlternates[chosen.request]
+            if(compact!=null)compact.reference(chosen) else P.certify(a.vector,frame.capture.rules.poseSeconds){match->
                 val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,batch=batch)
                 P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
             }
