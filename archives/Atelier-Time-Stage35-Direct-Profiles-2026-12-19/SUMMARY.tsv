@@ -1,0 +1,10 @@
+direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+workload35 hours=10 native_requests=16 checks=113 auto_commits=6 choices=5 proven_blockage=0 engineering=5 stale=0 unavailable=0
+direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+workload35 hours=12 native_requests=16 checks=122 auto_commits=7 choices=3 proven_blockage=0 engineering=4 stale=2 unavailable=0
+direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+workload35 hours=3 native_requests=16 checks=138 auto_commits=11 choices=5 proven_blockage=0 engineering=0 stale=0 unavailable=0
+direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+workload35 hours=6 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=5 proven_blockage=0 engineering=5 stale=0 unavailable=0
