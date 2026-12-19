@@ -9,6 +9,8 @@ from statistics import median
 import gzip,json,hashlib,sys
 OLD=Path(sys.argv[1]);NEW=Path(sys.argv[2]);OUT=Path(sys.argv[3])
 OUT.mkdir(parents=True,exist_ok=True)
+SHARDS=tuple(map(int,sys.argv[4].split(','))) if len(sys.argv)>4 else tuple(range(4))
+assert SHARDS and len(set(SHARDS))==len(SHARDS) and all(n in range(4) for n in SHARDS)
 V=('D168','D169','QUARTIC','LINEAR','PRESERVE')
 def file(n,v,kind):
  old=OLD/f'utility-four-engine-shard-{n}'
@@ -60,7 +62,7 @@ def describe(P,e,b):
          'first_duration':up[0] if up else None,'b_first_duration':bup[0] if bup else None,'plans':[rd,bdr]}
 counts=defaultdict(Counter);by_action=defaultdict(lambda:defaultdict(Counter));ends=defaultdict(Counter);outcomes=defaultdict(Counter);matrix=Counter();control=[];changes=[];metric_rows=[]; common5=Counter()
 valid={'FINISHED','USER_CHOICE_REQUIRED','PROVEN_BLOCKAGE'}
-for n in range(4):
+for n in SHARDS:
  # Check reference equivalence strictly; do not aggregate if actual optimized drifted.
  audit={'shard':n}
  for kind in ('runs','events'):
@@ -133,8 +135,8 @@ for b in V[:-1]:
              'ordinary_direction_all':dict(Counter(sig(r['ordinary_delta']) for r in rows)),
              'quartic_score_direction_same_structure':dict(Counter(sig(r['quarter_score_delta_pp']) for r in s)),
              'median_relative_quartic_score_delta_same_structure':median(x) if (x:=[r['quarter_score_delta_relative_pct'] for r in s if r['quarter_score_delta_relative_pct'] is not None]) else None}
-result={'historical_run':50463737678,'current_native_runs':8000,'historical_actual_runs':16000,'new_strategy_actual_runs':4000,'historical_optimized_control_audit':control,
-        'scripts_per_variant':4000,'outcomes':outcomes,'pairs':{k:{'counts':c,'by_action':by_action[k],'outcomes':ends[k]} for k,c in counts.items()},
+result={'historical_run':50463737678,'current_native_runs':2000*len(SHARDS),'historical_actual_runs':4000*len(SHARDS),'new_strategy_actual_runs':1000*len(SHARDS),'shards':SHARDS,'historical_optimized_control_audit':control,
+        'scripts_per_variant':1000*len(SHARDS),'outcomes':outcomes,'pairs':{k:{'counts':c,'by_action':by_action[k],'outcomes':ends[k]} for k,c in counts.items()},
         'quartic_to_preserve_outcomes':[{'optimized':a,'preserve':b,'n':n} for (a,b),n in sorted(matrix.items())],
         'accepted_common_five_patterns':common5,'changed_plan_metrics':metrics}
 (OUT/'five-engine-results.json').write_text(json.dumps(result,indent=2))

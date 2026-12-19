@@ -1,0 +1,131 @@
+verified shard 0
+verified shard 1
+verified shard 2
+verified shard 3
+{
+  "outcomes": {
+    "D168": {
+      "FINISHED": 4000
+    },
+    "D169": {
+      "FINISHED": 4000
+    },
+    "QUARTIC": {
+      "FINISHED": 2228,
+      "USER_CHOICE_REQUIRED": 987,
+      "PROVEN_BLOCKAGE": 785
+    },
+    "LINEAR": {
+      "FINISHED": 2385,
+      "PROVEN_BLOCKAGE": 820,
+      "USER_CHOICE_REQUIRED": 795
+    },
+    "PRESERVE": {
+      "FINISHED": 2202,
+      "USER_CHOICE_REQUIRED": 1019,
+      "PROVEN_BLOCKAGE": 779
+    }
+  },
+  "changed_plan_metrics": {
+    "D168__PRESERVE": {
+      "changed_accepted": 546,
+      "same_structure_work": 149,
+      "prefix_direction_all": {
+        "negative": 83,
+        "zero": 302,
+        "positive": 161
+      },
+      "prefix_direction_same_structure": {
+        "negative": 61,
+        "zero": 88
+      },
+      "work_direction_all": {
+        "zero": 463,
+        "negative": 71,
+        "positive": 12
+      },
+      "ordinary_direction_all": {
+        "zero": 463,
+        "positive": 71,
+        "negative": 12
+      },
+      "quartic_score_direction_same_structure": {
+        "positive": 124,
+        "negative": 25
+      },
+      "median_relative_quartic_score_delta_same_structure": 1.5618159083056564
+    },
+    "D169__PRESERVE": {
+      "changed_accepted": 546,
+      "same_structure_work": 149,
+      "prefix_direction_all": {
+        "negative": 83,
+        "zero": 302,
+        "positive": 161
+      },
+      "prefix_direction_same_structure": {
+        "negative": 61,
+        "zero": 88
+      },
+      "work_direction_all": {
+        "zero": 463,
+        "negative": 71,
+        "positive": 12
+      },
+      "ordinary_direction_all": {
+        "zero": 463,
+        "positive": 71,
+        "negative": 12
+      },
+      "quartic_score_direction_same_structure": {
+        "positive": 124,
+        "negative": 25
+      },
+      "median_relative_quartic_score_delta_same_structure": 1.5618159083056564
+    },
+    "QUARTIC__PRESERVE": {
+      "changed_accepted": 904,
+      "same_structure_work": 904,
+      "prefix_direction_all": {
+        "positive": 904
+      },
+      "prefix_direction_same_structure": {
+        "positive": 904
+      },
+      "work_direction_all": {
+        "zero": 904
+      },
+      "ordinary_direction_all": {
+        "zero": 904
+      },
+      "quartic_score_direction_same_structure": {
+        "negative": 904
+      },
+      "median_relative_quartic_score_delta_same_structure": -5.5
+    },
+    "LINEAR__PRESERVE": {
+      "changed_accepted": 250,
+      "same_structure_work": 8,
+      "prefix_direction_all": {
+        "negative": 199,
+        "zero": 51
+      },
+      "prefix_direction_same_structure": {
+        "zero": 8
+      },
+      "work_direction_all": {
+        "positive": 242,
+        "zero": 8
+      },
+      "ordinary_direction_all": {
+        "negative": 242,
+        "zero": 8
+      },
+      "quartic_score_direction_same_structure": {
+        "zero": 8
+      },
+      "median_relative_quartic_score_delta_same_structure": 0.0
+    }
+  },
+  "control_verified": 4
+}
