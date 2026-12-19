@@ -1,0 +1,31 @@
+{
+  "source": "3ba73282870f6d75c1f2f04a5ce7ba139f303b12",
+  "run": 50547768653,
+  "jobs": [
+    {
+      "id": 155969740491,
+      "name": "native-regression (legacy)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155969740894,
+      "name": "native-regression (active-preserve)",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 17334076244,
+      "name": "phase2-final-gates-legacy",
+      "bytes": 12547,
+      "sha256": "244cb59d1c8925def5927f92e26ac2fc468f2641887ee9d5f505db1d3b6f80a5"
+    },
+    {
+      "id": 17333434077,
+      "name": "phase2-final-gates-active-preserve",
+      "bytes": 12718,
+      "sha256": "5d224ccc64df828fc126dbdc97bf0fc125ca95081cc5ef0186b4116787c17de2"
+    }
+  ],
+  "verified": "Both original artifact CRC/SHA256 checked, last line APPROVED_EFFECTIVE_WORK_INTEGRATION_GATE_OK. Active Optimize still running at checkpoint."
+}
