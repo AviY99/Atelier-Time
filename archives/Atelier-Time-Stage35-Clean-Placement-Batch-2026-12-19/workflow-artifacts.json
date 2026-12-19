@@ -1,0 +1,192 @@
+[
+  {
+    "id": 17314526452,
+    "name": "clean-batch-9h-shadow-false",
+    "size_in_bytes": 691937,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314526452",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314526452/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:35:23Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:35:23Z",
+    "digest": "sha256:5b665f7541900cf42806350543887af933a059ef26e57419b11a593e07949afa",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314526425,
+    "name": "clean-batch-3h-shadow-false",
+    "size_in_bytes": 199037,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314526425",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314526425/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:35:12Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:35:12Z",
+    "digest": "sha256:7828ca6190a5ea35aed1c155db2bc0cfef19a48a96c5f26715ba363c2604b0b1",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314457153,
+    "name": "clean-batch-6h-shadow-true",
+    "size_in_bytes": 193776,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314457153",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314457153/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:35:18Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:35:18Z",
+    "digest": "sha256:41ee9600ecf4444dc263de9ca816359205862d0d8c32e1a9a14d46d3d51a4ef5",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314372096,
+    "name": "clean-batch-10h-shadow-false",
+    "size_in_bytes": 763882,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314372096",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314372096/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:36:16Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:36:16Z",
+    "digest": "sha256:509b00c458b99315cd026e2d32ee88a235571cea6b8cf9ad718776b44b15f5fd",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314317442,
+    "name": "clean-batch-3h-shadow-true",
+    "size_in_bytes": 199518,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314317442",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314317442/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:35:03Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:35:03Z",
+    "digest": "sha256:62d2e8a54f48b3beae0bbc365ca1edef251a779f33b283bb4081e105bc965676",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314266724,
+    "name": "clean-batch-9h-shadow-true",
+    "size_in_bytes": 692097,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314266724",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314266724/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:36:11Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:36:11Z",
+    "digest": "sha256:522016c1c2b731802a5b9ebc0fac3fe00de2511e4e6cd55d96b55180c2a894ff",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17314132878,
+    "name": "clean-batch-12h-shadow-false",
+    "size_in_bytes": 1945459,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314132878",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17314132878/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:36:39Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:36:39Z",
+    "digest": "sha256:24746f9c73c9777e8076bd807dc2d5c71133c4c4f8db2ac36688168a881f7f5f",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17313989114,
+    "name": "clean-batch-10h-shadow-true",
+    "size_in_bytes": 764028,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313989114",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313989114/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:36:08Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:36:08Z",
+    "digest": "sha256:0850f9c5e1f7882e48e6f21354355565f387b9cb719b4d90a1b91f94f9ab4f5d",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17313889133,
+    "name": "clean-batch-6h-shadow-false",
+    "size_in_bytes": 193453,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313889133",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313889133/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:35:28Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:35:28Z",
+    "digest": "sha256:bbcabcc8bc6ca2947bedccd4c6c014f60f796c51ffe0d559300d8d831732eae5",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  },
+  {
+    "id": 17313834647,
+    "name": "clean-batch-12h-shadow-true",
+    "size_in_bytes": 1945729,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313834647",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17313834647/zip",
+    "expired": false,
+    "created_at": "2026-12-19T14:36:49Z",
+    "expires_at": "2027-03-19T14:34:08Z",
+    "updated_at": "2026-12-19T14:36:49Z",
+    "digest": "sha256:6c30c18a51988a5f8300507efae26f70db06a4182a64e3bc31c9012b5470f042",
+    "workflow_run": {
+      "id": 50499545128,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-clean-batch-2026-12-19",
+      "head_sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de"
+    }
+  }
+]
