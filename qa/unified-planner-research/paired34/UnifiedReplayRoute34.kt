@@ -33,7 +33,7 @@ internal fun makeRoute():ReplayRoute=object:ReplayRoute{
         val read=timer.researchCapture(q)
         val frame=read.captured?.frame?:return AttemptResult("ENGINEERING_REVIEW",read.status,terminal=true)
         if(target.id !in frame.eligible)return AttemptResult("UNAVAILABLE","NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE")
-        val review=T.Review{p->T.Additional(p.report.structure.filter{it.state in listOf("NEW","CHANGED")}.map{it.relation}.toSet(),(p.reentryRisk?.excess?:0)>0)}
+        val review=T.constantScopeReview35
         val result=B.runtime(frame,q,review)
         check(timer.recoverySnapshot()==snap){"unified preview mutated owner"}
         val decision=result.decision?:return AttemptResult("ENGINEERING_REVIEW","NO_RUNTIME_DECISION",terminal=true)

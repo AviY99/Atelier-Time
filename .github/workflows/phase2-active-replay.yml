@@ -1,0 +1,31 @@
+name: Phase2 full opt-in historical native replay
+on:
+  push:
+    branches: [qa/phase2-active-replay-2026-12-20]
+    paths: ['.github/workflows/phase2-active-replay.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute both enabled strategies on historical native paths
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/paired34/run_active_replay35.sh shard-${{ matrix.shard }} 2>&1 | tee evidence/replay.log
+      - name: Save exact event and trajectory records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-active-replay-shard-${{ matrix.shard }}
+          path: |
+            evidence/
+            preference-replay-evidence/
