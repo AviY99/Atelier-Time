@@ -11,6 +11,11 @@ import com.ateliertime.domain.*
  * comparator. No duration cap, warning approval, or mode change.
  */
 object ApprovedEffectiveWork33 {
+    private val planningPreference=System.getProperty("atelier.research.planning","optimized").also{
+        require(it=="optimized"||it=="preserve-prefix")
+    }
+    internal val preservePrefixResearch get()=planningPreference=="preserve-prefix"
+
     fun utility(nominal:Int,seconds:List<Int>):X.Ratio =
         NativeSymmetricWorkEvidence33.score(nominal,seconds).smooth
     fun evidence(rules:SessionRules,c:N.Candidate):R.Evidence =
@@ -18,6 +23,34 @@ object ApprovedEffectiveWork33 {
     fun utility(rules:SessionRules,c:N.Candidate):X.Ratio {
         val e=evidence(rules,c)
         return utility(e.nominalSeconds,e.regularSeconds)
+    }
+    private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
+    private fun suffix(c:N.Candidate):List<SchedulePhase>{
+        val id=c.choice?.request?.targetId?:return c.phases
+        val i=c.phases.indexOfFirst{it.id==id};require(i>=0)
+        return c.phases.drop(i)
+    }
+    private fun startedRegular(c:N.Candidate,phases:List<SchedulePhase>):Boolean {
+        val choice=c.choice?:return false;val first=phases.firstOrNull()?:return false
+        return regular(first)&&choice.request.action==NativeBoundaryAdapter.Action.RESUME&&
+            choice.boundary.targetCursorMs>first.startSeconds*1000L
+    }
+    // Preserve ordered phase kinds, sources, opening groups and break ordinals / Special IDs,
+    // every nonregular duration, total planned regular work, and the entered Resume duration.
+    // Generated regular identities are not a product constraint; the existing downstream
+    // topology/placement proof and exact same-request authorization remain authoritative.
+    private fun layoutKey(rules:SessionRules,c:N.Candidate):List<Any?> {
+        val phases=suffix(c);val partial=startedRegular(c,phases)
+        return listOf(evidence(rules,c).regularWorkSeconds,phases.mapIndexed{i,p->
+            listOf(p.kind,p.poseSource,p.openingGroupId,p.breakOrdinal,
+                if(p.kind==PhaseKind.SPECIAL_BREAK)p.id else null,
+                if(!regular(p)||i==0&&partial)p.durationSeconds else null)
+        })
+    }
+    private fun prefix(rules:SessionRules,c:N.Candidate):Int {
+        val phases=suffix(c);val e=evidence(rules,c)
+        val future=if(startedRegular(c,phases))e.regularSeconds.drop(1)else e.regularSeconds
+        return PreservePrefixExperiment.nominalPrefix(e.nominalSeconds,future)
     }
     /** Must consume a complete exact-profile cohort with identical request
      * and exposure/receipt. Honor actual selected-ending quality first.
@@ -46,10 +79,39 @@ object ApprovedEffectiveWork33 {
                 val oldBest=old.values.maxOrNull()!!
                 check(result==eligible.filter{old[it]==oldBest}){"utility memo changed ordered cohort"}
             }
-            return result
+            if(!preservePrefixResearch)return result
+            val values=scored.toMap()
+            return PreservePrefixExperiment.select(eligible,result,{layoutKey(rules,it)},{prefix(rules,it)},{c->values.getValue(c)})
         }
         val values=eligible.associateWith{utility(rules,it)}
         val best=values.values.maxOrNull()!!
-        return eligible.filter{values[it]==best}
+        val optimized=eligible.filter{values[it]==best}
+        if(!preservePrefixResearch)return optimized
+        return PreservePrefixExperiment.select(eligible,optimized,{layoutKey(rules,it)},{prefix(rules,it)},{c->values.getValue(c)})
     }
 }
+
+/** Isolated preference experiment. All input candidates have already passed
+ * the complete request/ending/exposure gate. Retain every optimized layout
+ * witness, maximize earlier contiguous nominal durations WITHIN that layout,
+ * then use the existing quartic utility for ties. No new scalar weights. */
+object PreservePrefixExperiment {
+    fun nominalPrefix(p:Int,ds:List<Int>):Int {
+        require(p>0&&ds.all{it>=0})
+        return ds.takeWhile{it==p}.size
+    }
+    fun <T,K,S:Comparable<S>> select(all:List<T>,optimized:List<T>,
+        layout:(T)->K,prefix:(T)->Int,utility:(T)->S):List<T>{
+        if(optimized.isEmpty())return emptyList()
+        val keys=optimized.map(layout).distinct()
+        return keys.flatMap{k->
+            val group=all.filter{layout(it)==k}
+            require(group.isNotEmpty())
+            val maxPrefix=group.maxOf(prefix)
+            val pref=group.filter{prefix(it)==maxPrefix}
+            val best=pref.maxOf(utility)
+            pref.filter{utility(it)==best}
+        }
+    }
+}
+
