@@ -1,0 +1,2799 @@
+{
+  "pairs": {
+    "D168__D169": {
+      "counts": {
+        "matched": 24397,
+        "matched_events": 24397,
+        "same_status_all": 24375,
+        "same_pre": 24101,
+        "same_status_same_pre": 24101,
+        "accepted_same_pre": 11841,
+        "same_full_after": 24030,
+        "accepted_same_full_after": 11770,
+        "same_timeline_same_status": 24030,
+        "accepted_same_timeline": 11770,
+        "different_after_same_status": 71,
+        "accepted_different_full_after": 71,
+        "different_timeline_same_status": 71,
+        "accepted_different_timeline": 71,
+        "different_special": 71
+      },
+      "by_action": {
+        "PAUSE": {
+          "matched_events": 3871,
+          "same_status_all": 3871,
+          "same_pre": 3823,
+          "same_status_same_pre": 3823,
+          "accepted_same_pre": 3427,
+          "same_full_after": 3823,
+          "accepted_same_full_after": 3427,
+          "same_timeline_same_status": 3823,
+          "accepted_same_timeline": 3427
+        },
+        "REPEAT": {
+          "matched_events": 4001,
+          "same_status_all": 3986,
+          "same_pre": 3954,
+          "same_status_same_pre": 3954,
+          "accepted_same_pre": 966,
+          "same_full_after": 3947,
+          "accepted_same_full_after": 959,
+          "same_timeline_same_status": 3947,
+          "accepted_same_timeline": 959,
+          "different_after_same_status": 7,
+          "accepted_different_full_after": 7,
+          "different_timeline_same_status": 7,
+          "accepted_different_timeline": 7,
+          "different_special": 7
+        },
+        "RESTART": {
+          "matched_events": 4439,
+          "same_status_all": 4432,
+          "same_pre": 4389,
+          "same_status_same_pre": 4389,
+          "same_full_after": 4379,
+          "same_timeline_same_status": 4379,
+          "accepted_same_pre": 1320,
+          "accepted_same_full_after": 1310,
+          "accepted_same_timeline": 1310,
+          "different_after_same_status": 10,
+          "accepted_different_full_after": 10,
+          "different_timeline_same_status": 10,
+          "accepted_different_timeline": 10,
+          "different_special": 10
+        },
+        "NEXT": {
+          "matched_events": 8212,
+          "same_status_all": 8212,
+          "same_pre": 8106,
+          "same_status_same_pre": 8106,
+          "same_full_after": 8052,
+          "same_timeline_same_status": 8052,
+          "accepted_same_pre": 4365,
+          "accepted_same_full_after": 4311,
+          "accepted_same_timeline": 4311,
+          "different_after_same_status": 54,
+          "accepted_different_full_after": 54,
+          "different_timeline_same_status": 54,
+          "accepted_different_timeline": 54,
+          "different_special": 54
+        },
+        "RESUME": {
+          "matched_events": 3874,
+          "same_status_all": 3874,
+          "same_pre": 3829,
+          "same_status_same_pre": 3829,
+          "same_full_after": 3829,
+          "same_timeline_same_status": 3829,
+          "accepted_same_pre": 1763,
+          "accepted_same_full_after": 1763,
+          "accepted_same_timeline": 1763
+        }
+      },
+      "status_transitions": [
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 3427
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 966
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "count": 2814
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "count": 3622
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "count": 1652
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 1763
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "count": 2215
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 4365
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 1320
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "count": 670
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "count": 209
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 414
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 59
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "count": 44
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 46
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 396
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 82
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "count": 37
+        }
+      ],
+      "initial": {
+        "initial_state": 4000,
+        "signature": 4000,
+        "shape": 4000
+      },
+      "initial_by_example": [
+        {
+          "example": "A",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "shape",
+          "count": 1000
+        }
+      ],
+      "final": {
+        "common_finished": 4000,
+        "same_final_shape": 3940,
+        "same_observed_work": 3982,
+        "same_final_state": 3940
+      },
+      "examples": [
+        {
+          "kind": "('timeline', 'NEXT')",
+          "example": [
+            "B-0185",
+            1800000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1000,
+                  1000,
+                  1000
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1000,
+                  1000,
+                  1000
+                ],
+                [
+                  [
+                    6900,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESTART')",
+          "example": [
+            "B-0176",
+            229000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  785,
+                  786
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  785,
+                  786
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'REPEAT')",
+          "example": [
+            "B-0497",
+            1920000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  690,
+                  690
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  690,
+                  690
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    "D168__UNIFIED": {
+      "counts": {
+        "matched": 13371,
+        "matched_events": 13371,
+        "same_status_all": 9034,
+        "same_pre": 4220,
+        "same_status_same_pre": 2771,
+        "accepted_same_pre": 2417,
+        "same_full_after": 1982,
+        "accepted_same_full_after": 1628,
+        "same_timeline_same_status": 1982,
+        "accepted_same_timeline": 1628,
+        "different_status_same_pre": 1449,
+        "last_not_accepted_others_accept": 524,
+        "different_after_same_status": 789,
+        "accepted_different_full_after": 789,
+        "different_timeline_same_status": 789,
+        "accepted_different_timeline": 789,
+        "different_workshape": 728,
+        "different_regular_count": 65,
+        "different_special": 10,
+        "different_both": 10
+      },
+      "by_action": {
+        "PAUSE": {
+          "matched_events": 2644,
+          "same_status_all": 2644,
+          "same_pre": 861,
+          "same_status_same_pre": 861,
+          "accepted_same_pre": 807,
+          "same_full_after": 861,
+          "accepted_same_full_after": 807,
+          "same_timeline_same_status": 861,
+          "accepted_same_timeline": 807
+        },
+        "REPEAT": {
+          "matched_events": 1816,
+          "same_status_all": 1357,
+          "same_pre": 552,
+          "same_status_same_pre": 400,
+          "same_full_after": 332,
+          "same_timeline_same_status": 332,
+          "accepted_same_pre": 166,
+          "different_after_same_status": 68,
+          "accepted_different_full_after": 68,
+          "different_timeline_same_status": 68,
+          "accepted_different_timeline": 68,
+          "different_workshape": 68,
+          "different_status_same_pre": 152,
+          "last_not_accepted_others_accept": 95,
+          "accepted_same_full_after": 98,
+          "accepted_same_timeline": 98,
+          "different_special": 6,
+          "different_both": 6,
+          "different_regular_count": 6
+        },
+        "NEXT": {
+          "matched_events": 4776,
+          "same_status_all": 2901,
+          "same_pre": 1478,
+          "different_status_same_pre": 581,
+          "same_status_same_pre": 897,
+          "accepted_same_pre": 885,
+          "same_full_after": 384,
+          "accepted_same_full_after": 372,
+          "same_timeline_same_status": 384,
+          "accepted_same_timeline": 372,
+          "last_not_accepted_others_accept": 205,
+          "different_after_same_status": 513,
+          "accepted_different_full_after": 513,
+          "different_timeline_same_status": 513,
+          "accepted_different_timeline": 513,
+          "different_workshape": 452,
+          "different_regular_count": 56,
+          "different_special": 2,
+          "different_both": 2
+        },
+        "RESUME": {
+          "matched_events": 1978,
+          "same_status_all": 1460,
+          "same_pre": 605,
+          "same_status_same_pre": 477,
+          "accepted_same_pre": 427,
+          "same_full_after": 295,
+          "accepted_same_full_after": 245,
+          "same_timeline_same_status": 295,
+          "accepted_same_timeline": 245,
+          "different_after_same_status": 182,
+          "accepted_different_full_after": 182,
+          "different_timeline_same_status": 182,
+          "accepted_different_timeline": 182,
+          "different_workshape": 182,
+          "different_status_same_pre": 128,
+          "last_not_accepted_others_accept": 2,
+          "different_regular_count": 1
+        },
+        "RESTART": {
+          "matched_events": 2157,
+          "same_status_all": 672,
+          "same_pre": 724,
+          "different_status_same_pre": 588,
+          "last_not_accepted_others_accept": 222,
+          "same_status_same_pre": 136,
+          "accepted_same_pre": 132,
+          "same_full_after": 110,
+          "accepted_same_full_after": 106,
+          "same_timeline_same_status": 110,
+          "accepted_same_timeline": 106,
+          "different_after_same_status": 26,
+          "accepted_different_full_after": 26,
+          "different_timeline_same_status": 26,
+          "accepted_different_timeline": 26,
+          "different_workshape": 26,
+          "different_special": 2,
+          "different_both": 2,
+          "different_regular_count": 2
+        }
+      },
+      "status_transitions": [
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 807
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 427
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "count": 232
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 368
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 885
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 283
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 205
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 222
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 166
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 95
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 19
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 117
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "count": 9
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 8
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 50
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 2
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 4
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 2
+        }
+      ],
+      "initial": {
+        "initial_state": 2000,
+        "signature": 4000,
+        "shape": 2000
+      },
+      "initial_by_example": [
+        {
+          "example": "A",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "signature",
+          "count": 1000
+        }
+      ],
+      "final": {
+        "common_finished": 2228,
+        "same_observed_work": 1816,
+        "same_final_shape": 739,
+        "same_final_state": 739
+      },
+      "examples": [
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "D-0066",
+            5110682,
+            [
+              "Next cannot finish before the approved Class end. Use Exit to end early.",
+              "NO_NATIVE_TARGET"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0179",
+            5400000,
+            [
+              "A Special Break that has begun cannot be restarted.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0128",
+            1676000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'NEXT')",
+          "example": [
+            "B-0196",
+            7749240,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  1850
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  775,
+                  775
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0104",
+            1544000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'REPEAT')",
+          "example": [
+            "B-0079",
+            2757000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  843
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1281,
+                  1281,
+                  1281
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESUME')",
+          "example": [
+            "B-0063",
+            4429000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  840,
+                  840
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1060,
+                  1060,
+                  1060
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0198",
+            9541865,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0209",
+            1800000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0109",
+            8198620,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0178",
+            4914956,
+            [
+              "No legal Resume can preserve the fixed Summary and Class finish. Stay paused until the approved end, or use Exit to end early.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'ACCEPTED'))",
+          "example": [
+            "B-0096",
+            2583000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0201",
+            1800000,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0165",
+            8768510,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0143",
+            8885556,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0079",
+            4745000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESTART')",
+          "example": [
+            "B-0146",
+            3615000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  892,
+                  893
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1095,
+                  1095,
+                  1095
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0224",
+            1785000,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('DECLINED', 'ACCEPTED'))",
+          "example": [
+            "A-0086",
+            7776000,
+            [
+              "25/5 rest warning: Next would create or increase a planned work/rest exception. No phase was skipped. Confirm the new warning to continue.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0730",
+            4841094,
+            [
+              "Next cannot preserve the approved Class finish with the remaining future Sessions. No phase was skipped.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "C-0818",
+            3092215,
+            [
+              "",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        }
+      ]
+    },
+    "D169__UNIFIED": {
+      "counts": {
+        "matched": 13371,
+        "matched_events": 13371,
+        "same_status_all": 9034,
+        "same_pre": 4220,
+        "same_status_same_pre": 2771,
+        "accepted_same_pre": 2417,
+        "same_full_after": 1982,
+        "accepted_same_full_after": 1628,
+        "same_timeline_same_status": 1982,
+        "accepted_same_timeline": 1628,
+        "different_status_same_pre": 1449,
+        "last_not_accepted_others_accept": 524,
+        "different_after_same_status": 789,
+        "accepted_different_full_after": 789,
+        "different_timeline_same_status": 789,
+        "accepted_different_timeline": 789,
+        "different_workshape": 728,
+        "different_regular_count": 65,
+        "different_special": 12,
+        "different_both": 12
+      },
+      "by_action": {
+        "PAUSE": {
+          "matched_events": 2644,
+          "same_status_all": 2644,
+          "same_pre": 861,
+          "same_status_same_pre": 861,
+          "accepted_same_pre": 807,
+          "same_full_after": 861,
+          "accepted_same_full_after": 807,
+          "same_timeline_same_status": 861,
+          "accepted_same_timeline": 807
+        },
+        "REPEAT": {
+          "matched_events": 1816,
+          "same_status_all": 1357,
+          "same_pre": 552,
+          "same_status_same_pre": 400,
+          "same_full_after": 332,
+          "same_timeline_same_status": 332,
+          "accepted_same_pre": 166,
+          "different_after_same_status": 68,
+          "accepted_different_full_after": 68,
+          "different_timeline_same_status": 68,
+          "accepted_different_timeline": 68,
+          "different_workshape": 68,
+          "different_status_same_pre": 152,
+          "last_not_accepted_others_accept": 95,
+          "accepted_same_full_after": 98,
+          "accepted_same_timeline": 98,
+          "different_special": 7,
+          "different_both": 7,
+          "different_regular_count": 6
+        },
+        "NEXT": {
+          "matched_events": 4776,
+          "same_status_all": 2901,
+          "same_pre": 1478,
+          "different_status_same_pre": 581,
+          "same_status_same_pre": 897,
+          "accepted_same_pre": 885,
+          "same_full_after": 384,
+          "accepted_same_full_after": 372,
+          "same_timeline_same_status": 384,
+          "accepted_same_timeline": 372,
+          "last_not_accepted_others_accept": 205,
+          "different_after_same_status": 513,
+          "accepted_different_full_after": 513,
+          "different_timeline_same_status": 513,
+          "accepted_different_timeline": 513,
+          "different_workshape": 452,
+          "different_regular_count": 56,
+          "different_special": 3,
+          "different_both": 3
+        },
+        "RESUME": {
+          "matched_events": 1978,
+          "same_status_all": 1460,
+          "same_pre": 605,
+          "same_status_same_pre": 477,
+          "accepted_same_pre": 427,
+          "same_full_after": 295,
+          "accepted_same_full_after": 245,
+          "same_timeline_same_status": 295,
+          "accepted_same_timeline": 245,
+          "different_after_same_status": 182,
+          "accepted_different_full_after": 182,
+          "different_timeline_same_status": 182,
+          "accepted_different_timeline": 182,
+          "different_workshape": 182,
+          "different_status_same_pre": 128,
+          "last_not_accepted_others_accept": 2,
+          "different_regular_count": 1
+        },
+        "RESTART": {
+          "matched_events": 2157,
+          "same_status_all": 672,
+          "same_pre": 724,
+          "different_status_same_pre": 588,
+          "last_not_accepted_others_accept": 222,
+          "same_status_same_pre": 136,
+          "accepted_same_pre": 132,
+          "same_full_after": 110,
+          "accepted_same_full_after": 106,
+          "same_timeline_same_status": 110,
+          "accepted_same_timeline": 106,
+          "different_after_same_status": 26,
+          "accepted_different_full_after": 26,
+          "different_timeline_same_status": 26,
+          "accepted_different_timeline": 26,
+          "different_workshape": 26,
+          "different_special": 2,
+          "different_both": 2,
+          "different_regular_count": 2
+        }
+      },
+      "status_transitions": [
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 807
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 427
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "count": 232
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 368
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 885
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 283
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 205
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 222
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 166
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 95
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 19
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 117
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "count": 9
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 8
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 50
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 2
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 4
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 2
+        }
+      ],
+      "initial": {
+        "initial_state": 2000,
+        "signature": 4000,
+        "shape": 2000
+      },
+      "initial_by_example": [
+        {
+          "example": "A",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "signature",
+          "count": 1000
+        }
+      ],
+      "final": {
+        "common_finished": 2228,
+        "same_observed_work": 1816,
+        "same_final_shape": 739,
+        "same_final_state": 739
+      },
+      "examples": [
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "D-0066",
+            5110682,
+            [
+              "Next cannot finish before the approved Class end. Use Exit to end early.",
+              "NO_NATIVE_TARGET"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0179",
+            5400000,
+            [
+              "A Special Break that has begun cannot be restarted.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0128",
+            1676000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'NEXT')",
+          "example": [
+            "B-0196",
+            7749240,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  1850
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  775,
+                  775
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0104",
+            1544000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'REPEAT')",
+          "example": [
+            "B-0079",
+            2757000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  843
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1281,
+                  1281,
+                  1281
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESUME')",
+          "example": [
+            "B-0063",
+            4429000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  840,
+                  840
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1060,
+                  1060,
+                  1060
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0198",
+            9541865,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0209",
+            1800000,
+            [
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0109",
+            8198620,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0178",
+            4914956,
+            [
+              "No legal Resume can preserve the fixed Summary and Class finish. Stay paused until the approved end, or use Exit to end early.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'ACCEPTED'))",
+          "example": [
+            "B-0096",
+            2583000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0201",
+            1800000,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0165",
+            8768510,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0143",
+            8885556,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0079",
+            4745000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESTART')",
+          "example": [
+            "B-0146",
+            3615000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  892,
+                  893
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1095,
+                  1095,
+                  1095
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0224",
+            1785000,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('DECLINED', 'ACCEPTED'))",
+          "example": [
+            "A-0086",
+            7776000,
+            [
+              "25/5 rest warning: Next would create or increase a planned work/rest exception. No phase was skipped. Confirm the new warning to continue.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0730",
+            4841094,
+            [
+              "Next cannot preserve the approved Class finish with the remaining future Sessions. No phase was skipped.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "C-0818",
+            3092215,
+            [
+              "",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        }
+      ]
+    },
+    "D168__D169__UNIFIED": {
+      "counts": {
+        "matched": 13371,
+        "matched_events": 13371,
+        "same_status_all": 9034,
+        "same_pre": 4220,
+        "same_status_same_pre": 2771,
+        "accepted_same_pre": 2417,
+        "same_full_after": 1982,
+        "accepted_same_full_after": 1628,
+        "same_timeline_same_status": 1982,
+        "accepted_same_timeline": 1628,
+        "different_status_same_pre": 1449,
+        "last_not_accepted_others_accept": 524,
+        "different_after_same_status": 789,
+        "accepted_different_full_after": 789,
+        "different_timeline_same_status": 789,
+        "accepted_different_timeline": 789,
+        "different_workshape": 728,
+        "different_regular_count": 65,
+        "different_special": 12,
+        "different_both": 12
+      },
+      "by_action": {
+        "PAUSE": {
+          "matched_events": 2644,
+          "same_status_all": 2644,
+          "same_pre": 861,
+          "same_status_same_pre": 861,
+          "accepted_same_pre": 807,
+          "same_full_after": 861,
+          "accepted_same_full_after": 807,
+          "same_timeline_same_status": 861,
+          "accepted_same_timeline": 807
+        },
+        "REPEAT": {
+          "matched_events": 1816,
+          "same_status_all": 1357,
+          "same_pre": 552,
+          "same_status_same_pre": 400,
+          "same_full_after": 332,
+          "same_timeline_same_status": 332,
+          "accepted_same_pre": 166,
+          "different_after_same_status": 68,
+          "accepted_different_full_after": 68,
+          "different_timeline_same_status": 68,
+          "accepted_different_timeline": 68,
+          "different_workshape": 68,
+          "different_status_same_pre": 152,
+          "last_not_accepted_others_accept": 95,
+          "accepted_same_full_after": 98,
+          "accepted_same_timeline": 98,
+          "different_special": 7,
+          "different_both": 7,
+          "different_regular_count": 6
+        },
+        "NEXT": {
+          "matched_events": 4776,
+          "same_status_all": 2901,
+          "same_pre": 1478,
+          "different_status_same_pre": 581,
+          "same_status_same_pre": 897,
+          "accepted_same_pre": 885,
+          "same_full_after": 384,
+          "accepted_same_full_after": 372,
+          "same_timeline_same_status": 384,
+          "accepted_same_timeline": 372,
+          "last_not_accepted_others_accept": 205,
+          "different_after_same_status": 513,
+          "accepted_different_full_after": 513,
+          "different_timeline_same_status": 513,
+          "accepted_different_timeline": 513,
+          "different_workshape": 452,
+          "different_regular_count": 56,
+          "different_special": 3,
+          "different_both": 3
+        },
+        "RESUME": {
+          "matched_events": 1978,
+          "same_status_all": 1460,
+          "same_pre": 605,
+          "same_status_same_pre": 477,
+          "accepted_same_pre": 427,
+          "same_full_after": 295,
+          "accepted_same_full_after": 245,
+          "same_timeline_same_status": 295,
+          "accepted_same_timeline": 245,
+          "different_after_same_status": 182,
+          "accepted_different_full_after": 182,
+          "different_timeline_same_status": 182,
+          "accepted_different_timeline": 182,
+          "different_workshape": 182,
+          "different_status_same_pre": 128,
+          "last_not_accepted_others_accept": 2,
+          "different_regular_count": 1
+        },
+        "RESTART": {
+          "matched_events": 2157,
+          "same_status_all": 672,
+          "same_pre": 724,
+          "different_status_same_pre": 588,
+          "last_not_accepted_others_accept": 222,
+          "same_status_same_pre": 136,
+          "accepted_same_pre": 132,
+          "same_full_after": 110,
+          "accepted_same_full_after": 106,
+          "same_timeline_same_status": 110,
+          "accepted_same_timeline": 106,
+          "different_after_same_status": 26,
+          "accepted_different_full_after": 26,
+          "different_timeline_same_status": 26,
+          "accepted_different_timeline": 26,
+          "different_workshape": 26,
+          "different_special": 2,
+          "different_both": 2,
+          "different_regular_count": 2
+        }
+      },
+      "status_transitions": [
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 807
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 427
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "count": 232
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 368
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 885
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "count": 283
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 205
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 222
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 166
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 95
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "count": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 19
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 117
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "count": 9
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 8
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 50
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "count": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 12
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 2
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "count": 1
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "count": 4
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "count": 2
+        }
+      ],
+      "initial": {
+        "initial_state": 2000,
+        "signature": 4000,
+        "shape": 2000
+      },
+      "initial_by_example": [
+        {
+          "example": "A",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "A",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "initial_state",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "B",
+          "metric": "shape",
+          "count": 1000
+        },
+        {
+          "example": "C",
+          "metric": "signature",
+          "count": 1000
+        },
+        {
+          "example": "D",
+          "metric": "signature",
+          "count": 1000
+        }
+      ],
+      "final": {
+        "common_finished": 2228,
+        "same_observed_work": 1816,
+        "same_final_shape": 739,
+        "same_final_state": 739
+      },
+      "examples": [
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "D-0066",
+            5110682,
+            [
+              "Next cannot finish before the approved Class end. Use Exit to end early.",
+              "Next cannot finish before the approved Class end. Use Exit to end early.",
+              "NO_NATIVE_TARGET"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'REJECTED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0179",
+            5400000,
+            [
+              "A Special Break that has begun cannot be restarted.",
+              "A Special Break that has begun cannot be restarted.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('ACCEPTED', 'ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0128",
+            1676000,
+            [
+              "",
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'NEXT')",
+          "example": [
+            "B-0196",
+            7749240,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  1850
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  1850
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  1050,
+                  775,
+                  775
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('ACCEPTED', 'ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0104",
+            1544000,
+            [
+              "",
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'REPEAT')",
+          "example": [
+            "B-0079",
+            2757000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  843
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  843
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1281,
+                  1281,
+                  1281
+                ],
+                [
+                  [
+                    3300,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESUME')",
+          "example": [
+            "B-0063",
+            4429000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  840,
+                  840
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  840,
+                  840
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1060,
+                  1060,
+                  1060
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('REJECTED', 'REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0198",
+            9541865,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('ACCEPTED', 'ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0209",
+            1800000,
+            [
+              "",
+              "",
+              "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0109",
+            8198620,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0178",
+            4914956,
+            [
+              "No legal Resume can preserve the fixed Summary and Class finish. Stay paused until the approved end, or use Exit to end early.",
+              "No legal Resume can preserve the fixed Summary and Class finish. Stay paused until the approved end, or use Exit to end early.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('REJECTED', 'REJECTED', 'ACCEPTED'))",
+          "example": [
+            "B-0096",
+            2583000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0201",
+            1800000,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('DECLINED', 'DECLINED', 'UNAVAILABLE'))",
+          "example": [
+            "A-0165",
+            8768510,
+            [
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "25/5 rest warning: restarting would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "NATIVE_CAPTURE_TARGET_NOT_ELIGIBLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'DECLINED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "B-0143",
+            8885556,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESTART', ('REJECTED', 'REJECTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "A-0079",
+            4745000,
+            [
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "No legal future layout preserves the approved Class boundary and protected Sessions/Breaks.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('timeline', 'RESTART')",
+          "example": [
+            "B-0146",
+            3615000,
+            [
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  892,
+                  893
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1500,
+                  892,
+                  893
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ],
+              [
+                [
+                  1500,
+                  1500,
+                  1500,
+                  1095,
+                  1095,
+                  1095
+                ],
+                [
+                  [
+                    5100,
+                    900
+                  ]
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'REPEAT', ('DECLINED', 'DECLINED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "B-0224",
+            1785000,
+            [
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "25/5 rest warning: repeat would exceed 25 accumulated work minutes without a real 5-minute break. Explicit confirmation required.",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('DECLINED', 'DECLINED', 'ACCEPTED'))",
+          "example": [
+            "A-0086",
+            7776000,
+            [
+              "25/5 rest warning: Next would create or increase a planned work/rest exception. No phase was skipped. Confirm the new warning to continue.",
+              "25/5 rest warning: Next would create or increase a planned work/rest exception. No phase was skipped. Confirm the new warning to continue.",
+              "UNIFIED_EXACT_COMMIT"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'NEXT', ('REJECTED', 'REJECTED', 'PROVEN_BLOCKAGE'))",
+          "example": [
+            "C-0730",
+            4841094,
+            [
+              "Next cannot preserve the approved Class finish with the remaining future Sessions. No phase was skipped.",
+              "Next cannot preserve the approved Class finish with the remaining future Sessions. No phase was skipped.",
+              "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING"
+            ]
+          ]
+        },
+        {
+          "kind": "('status', 'RESUME', ('ACCEPTED', 'ACCEPTED', 'USER_CHOICE_REQUIRED'))",
+          "example": [
+            "C-0818",
+            3092215,
+            [
+              "",
+              "",
+              "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}
