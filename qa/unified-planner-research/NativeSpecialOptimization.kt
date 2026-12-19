@@ -234,7 +234,10 @@ object NativeSpecialOptimization {
         if(compactClean){
             val start=Stage35SearchTiming.mark()
             val proof=atelier.research.unified.CleanSlotDP35.solve(context,D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
-                emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->originalOrdinary.getOrNull(i-1)?.id?:id("rest",i)},budget,leading),old,constantExposure=compactAllConstant)
+                emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->originalOrdinary.getOrNull(i-1)?.id?:id("rest",i)},budget,leading),old,constantExposure=compactAllConstant,
+                preserveHead=if(!compactAllConstant&&ApprovedEffectiveWork33.preservePrefixResearch&&
+                    java.lang.Boolean.getBoolean("atelier.research.preserveCompact35"))
+                    head.drop(target).filter(::regular).map{it.durationSeconds.toLong()} else null)
             Stage35SearchTiming.record(if(compactAllConstant)"compact_constant_slots" else "compact_clean_slots","action=${b.action},mode=$mode,all=${proof.allWitnesses},profiles=${proof.profiles}",proof.status,start,proof.nodes,proof.witnesses.size)
             if(proof.status!="COMPLETE")return Result(proof.status,emptyList(),0,proof.nodes)
             val raw=proof.witnesses.map{v->v.plan to materialize(v.stratum,v.plan)}

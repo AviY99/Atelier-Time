@@ -29,9 +29,20 @@ internal object CleanSlotDP35 {
     private fun b(x:Long)=B.valueOf(x)
     private fun raw(p:U.Phase)=C.Phase(p.id,p.kind,p.lo,p.source,p.genuine)
     private fun pose(p:C.Phase)=p.kind==C.Kind.POSE
-    fun solve(c:U.Context,r:D.Request,before:List<C.Phase>,constantExposure:Boolean=false):Result{
+    private data class PreferenceProfile(val profile:U.Profile,val durations:List<Long>,val last:Int,val prefix:Int,val utility:B)
+    fun solve(c:U.Context,r:D.Request,before:List<C.Phase>,constantExposure:Boolean=false,preserveHead:List<Long>?=null):Result{
         var nodes=0L;var profiles=0;var all=z
         val out=mutableListOf<Witness>()
+        require(preserveHead==null||!constantExposure)
+        // Each clean layout's eligible duration profiles are exactly those
+        // whose last allowed slot contains that layout's final Special.
+        // Preserve-prefix uses the pre-existing quartic-optimal layout keys,
+        // then maximizes the contiguous nominal prefix within each key.
+        // No layout enumeration is needed to classify the preferred profiles.
+        fun utility(ds:List<Long>):B{
+            val p=b(c.nominal)
+            return ds.fold(z){a,d->val x=(p-(b(d)-p).abs()).max(z);a+x.pow(3)*(p*b(4)-x*b(3))}
+        }
         fun result(status:String)=Result(status,if(status=="COMPLETE")out.toList() else emptyList(),all,nodes,profiles)
         fun charge(n:Long=1):Boolean{if(n>c.budget-nodes)return false;nodes+=n;return true}
         // The sufficient guard is explicit; unsupported routes keep their
@@ -71,6 +82,13 @@ internal object CleanSlotDP35 {
             val w=work.toLong();val stratum=U.Stratum(n,Math.addExact(w,prefixWork))
             val tw=b(c.netBefore)+b(stratum.work)*scale
             if(tw.signum()<=0)return result("UNSUPPORTED")
+            val pp=mutableListOf<PreferenceProfile>()
+            // Compute the exact feasible profiles once. Slot constraints are
+            // independent of the work profile except for the final-slot bound.
+            var earliest=firstSlot-1
+            for(sp in r.specials){
+                earliest=(earliest+1 until n).firstOrNull{sp.allowedSlots?.contains(it)!=false}?:n
+            }
             for(profile in U.exactProfiles(c,n,w)){
                 if(!charge())return result("SEARCH_LIMIT")
                 if(profile.targets.any{it<b(60)||it>b(if(constantExposure)w else 1500)})continue
@@ -88,6 +106,33 @@ internal object CleanSlotDP35 {
                 }
                 val lastSlot=if(constantExposure||short<0)n-1 else minOf(n-1,short)
                 if(lastSlot-firstSlot+1<r.specials.size)continue
+                if(earliest>lastSlot)continue
+                val future=(preserveHead?:emptyList())+d
+                pp+=PreferenceProfile(profile,d,lastSlot,future.takeWhile{it==c.nominal}.size,
+                    if(preserveHead==null)z else utility(future))
+            }
+            val selected=mutableMapOf<Int,Set<PreferenceProfile>>()
+            val optimal=mutableMapOf<Int,Set<PreferenceProfile>>()
+            if(preserveHead!=null&&pp.isNotEmpty()){
+                val quality=pp.minOf{it.profile.single}
+                val eligible=pp.filter{it.profile.single==quality}
+                val bestUtility=eligible.maxOf{it.utility}
+                for(j in earliest until n){
+                    if(r.specials.last().allowedSlots?.contains(j)==false)continue
+                    val group=eligible.filter{it.last>=j}
+                    val opt=group.filter{it.utility==bestUtility}.toSet()
+                    if(opt.isEmpty())continue
+                    val bestPrefix=group.maxOf{it.prefix}
+                    val pref=group.filter{it.prefix==bestPrefix}
+                    val bestPrefUtility=pref.maxOf{it.utility}
+                    optimal[j]=opt
+                    selected[j]=pref.filter{it.utility==bestPrefUtility}.toSet()
+                }
+            }
+            val emitted=linkedMapOf<List<Int>,MutableSet<PreferenceProfile>>()
+            val materializers=mutableMapOf<PreferenceProfile,(List<Int>)->Unit>()
+            for(info in pp){
+                val profile=info.profile;val d=info.durations;val lastSlot=info.last
                 val prefix=LongArray(n+1)
                 for(i in d.indices)prefix[i+1]=Math.addExact(prefix[i],d[i])
                 val m=r.specials.size
@@ -121,9 +166,10 @@ internal object CleanSlotDP35 {
                 all+=ways.last().fold(z,B::add);profiles++
                 val slots=IntArray(m)
                 var limited=false
-                fun emit(){
+                fun emitPlan(chosen:List<Int>){
                     if(!charge(2L*n-1+lead)){limited=true;return}
-                    val phases=head.toMutableList();val bySlot=slots.indices.associate{slots[it] to r.specials[it]}
+                    val actualCost=chosen.indices.fold(Cost(z,z)){a,i->a+cost(i,chosen[i])}
+                    val phases=head.toMutableList();val bySlot=chosen.indices.associate{chosen[it] to r.specials[it]}
                     var ordinary=0
                     fun restAt(j:Int):C.Phase{val sp=bySlot[j]
                         return if(sp!=null)C.Phase(sp.id,C.Kind.SPECIAL_BREAK,sp.seconds,genuine=true)
@@ -136,12 +182,18 @@ internal object CleanSlotDP35 {
                     val report=C.compare(before,phases,c.nominal,emptyMap(),emptySet())
                     if(!constantExposure)check(report.risk.isEmpty()&&report.structure.isEmpty())
                     val shift=if(m==1&&c.forecast!=null){
-                        val j=slots[0];val time=b(prefixTime)+b(prefix[j])+b(j-firstSlot.toLong())*b(r.ordinary)
+                        val j=chosen[0];val time=b(prefixTime)+b(prefix[j])+b(j-firstSlot.toLong())*b(r.ordinary)
                         (b(c.grossBefore)+time*scale-b(c.forecast)).abs()
                     }else z
-                    val score=U.Score(z,profile.single,profile.tail,optimum.net,optimum.gross,optimum.net*tg+optimum.gross*tw,shift)
-                    out+=Witness(stratum,U.Plan(n.toString()+":"+slots.joinToString(","),phases,score,report))
+                    val score=U.Score(z,profile.single,profile.tail,actualCost.net,actualCost.gross,actualCost.net*tg+actualCost.gross*tw,shift)
+                    out+=Witness(stratum,U.Plan(n.toString()+":"+chosen.joinToString(","),phases,score,report))
                 }
+                fun emit(){
+                    val chosen=slots.toList()
+                    if(preserveHead==null)emitPlan(chosen)
+                    else emitted.getOrPut(chosen){linkedSetOf()}.add(info)
+                }
+                if(preserveHead!=null)materializers[info]={path->emitPlan(path);check(!limited){"preserve materialization budget"}}
                 // Recover every tied optimum; charge visited predecessors and
                 // emitted full vectors. Do not truncate an equal-choice set.
                 fun trace(i:Int,j:Int){
@@ -158,7 +210,31 @@ internal object CleanSlotDP35 {
                         if(limited)return
                     }
                 }
-                for(j in firstSlot..lastSlot)if(best.last()[j]==optimum){trace(m-1,j);if(limited)return result("SEARCH_LIMIT")}
+                // Original all-profile minima remain available to the
+                // independent placement-reference proof. For the experimental
+                // Preserve strategy, find the minimum only over the final
+                // slot class(es) in which this specific profile is selected.
+                val preferenceEnds=(firstSlot..lastSlot).filter{info in selected[it].orEmpty()&&best.last()[it]!=null}
+                val preferenceBest=preferenceEnds.mapNotNull{best.last()[it]}.minOrNull()
+                for(j in firstSlot..lastSlot)if(best.last()[j]==optimum||
+                    preferenceBest!=null&&j in preferenceEnds&&best.last()[j]==preferenceBest){
+                    trace(m-1,j);if(limited)return result("SEARCH_LIMIT")
+                }
+            }
+            if(preserveHead!=null){
+                // Close each emitted layout key under the *existing* W.best
+                // experiment: include the original optimized profile(s) that
+                // authorize the key and all prefix-optimal profiles. This
+                // avoids changing the native comparison or reference pool.
+                // A nonqualifying layout remains reference-only.
+                for((path,raw) in emitted){
+                    val j=path.last()
+                    val cohort=raw+optimal[j].orEmpty()+selected[j].orEmpty()
+                    for(info in cohort){
+                        if(nodes+2L*n-1+lead>c.budget)return result("SEARCH_LIMIT")
+                        materializers.getValue(info)(path)
+                    }
+                }
             }
             count++
         }

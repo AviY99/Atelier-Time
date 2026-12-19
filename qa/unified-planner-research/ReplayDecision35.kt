@@ -182,7 +182,7 @@ internal object ReplayDecision35 {
                     ph.copy(startSeconds=cursor,endSeconds=end).also{cursor=end}
                 }
                 val solved=NativeSpecialOptimization.solve(boundary,mode,U.Risk.ANY,U.Structure.ANY,U.Policy.MODE,
-                    budget=q.budget,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
+                    num=q.num,den=q.den,budget=q.budget,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
                 ck(solved.status=="COMPLETE","targeted native projection "+solved.status)
                 val point=solved.points.singleOrNull{A.consentPhases(rules,it.phases)==raw}?:error("exact projected profile absent")
                 ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
