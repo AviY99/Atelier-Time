@@ -29,3 +29,5 @@ jobs:
         with:
           name: phase2-symbolic-scope-preference
           path: evidence/
+
+# Retry only the independently ordered oracle after correcting its grouping order.
