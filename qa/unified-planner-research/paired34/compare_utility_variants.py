@@ -23,7 +23,7 @@ for i in ids:
     for v in V:
         b=runs[v][i]
         assert all(a[k]==b[k] for k in ('seed','profile','example','input'))
-        assert not b.get('fault') and not any(b.get('violations',{}).values()), (v,i,b.get('fault'),b.get('violations'))
+        assert not b.get('fault') and isinstance(b.get('violations'),list) and not b['violations'], (v,i,b.get('fault'),b.get('violations'))
 events={};initial={}
 for v in V:
     occur=collections.Counter();es={};start={}
