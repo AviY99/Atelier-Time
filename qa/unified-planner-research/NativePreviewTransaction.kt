@@ -170,6 +170,38 @@ object NativePreviewTransaction {
             c.historyReviewRequired!=NativeHistoryEvidence.assess(frame.capture.history).unresolvedGap})return null
         return CompactConstantScope35(request,frame,values)
     }
+    /** Complete exact-scope Remainder proof within the alternating qualifying-rest
+     * slice. One profile per count, all Special slots precede its last regular.
+     * No A scope can vary with slots; all C01/B, IDs and reentry risk are fixed
+     * per profile. No relaxation of native receipt or history proof. */
+    internal fun compactRemainderProof35(frame:Frame,request:Request,review:Review):CompactConstantScope35?{
+        if(!java.lang.Boolean.getBoolean("atelier.research.compactRemainder35")||
+            review!==constantScopeReview35||request.targetId !in frame.eligible||
+            request.mode!=U.Mode.REMAINDER||request.action !in listOf(A.Action.NEXT,A.Action.REPEAT_LAST)||
+            frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty()||request.policy!=U.Policy.MODE||
+            request.stabilize||request.risk!=U.Risk.ANY||request.structure!=U.Structure.ANY)return null
+        val b=A.prepare(frame.capture,request.action,request.targetId).boundary?:return null
+        if(b.replayExcess!=0L)return null
+        val current=frame.capture.phases.single{frame.capture.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
+        var witnesses:List<Pair<U.Plan,N.Point>>?=null
+        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,
+            topologyWinners=true,profileWinners=true,exactWitnesses={witnesses=it},compactClean=true,compactAllConstant=true)
+        if(r.status!="COMPLETE"||witnesses==null)return null
+        val values=witnesses!!.map{(raw,p)->
+            val f=frozen(p);raw to Choice(request,frame,b,f,requirements(f,review))
+        }
+        for((_,c) in values){
+            if(c.point.replayExcess!=0L||c.required.replay||c.historyReviewRequired||c.point.topologyEvidence?.complete!=true)return null
+            if(request.action==A.Action.NEXT&&c.point.reentryRisk!=null)return null
+            if(request.action==A.Action.REPEAT_LAST){
+                val d=c.point.phases.singleOrNull{it.id==current.id}?.durationSeconds?.toLong()?:return null
+                val rr=c.point.reentryRisk?:return null
+                if(rr.beforeReentry!=0L||rr.afterReentry!=d||rr.excess!=maxOf(0L,d-1500L)||c.required.reentry!=(rr.excess>0L))return null
+            }
+        }
+        return CompactConstantScope35(request,frame,values)
+    }
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
         scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null,cleanPrune:Boolean=false,materialTopology:List<com.ateliertime.domain.SchedulePhase>?=null):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())

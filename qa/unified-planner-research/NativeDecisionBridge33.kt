@@ -238,12 +238,19 @@ object NativeDecisionBridge33 {
                     detail=detail+",compactChoices="+compact.joinToString(","){it.count.toString()},compactChoices=compact)
             }
         }
+        val mathFirst=java.lang.Boolean.getBoolean("atelier.research.mathFirst35")&&atelier.research.unified.CleanSlotDP35.enabled
+        if(mathFirst){
+            val start=Stage35SearchTiming.mark()
+            val compact=compactRuntime(frame,q,review)
+            Stage35SearchTiming.record("math_first_route","action=${q.action},mode=${q.mode}",if(compact==null)"UNSUPPORTED_OR_INSUFFICIENT" else "COMPLETE",start,0,0)
+            if(compact!=null)return compact
+        }
         if(atelier.research.unified.CleanDomain35.enabled||atelier.research.unified.CleanDomain35.verify){
             val start=Stage35SearchTiming.mark()
             val fast=cleanRuntime(frame,q,review)
             Stage35SearchTiming.record("clean_route","action=${q.action},mode=${q.mode}",if(fast==null)"FALLBACK" else "COMPLETE",start,0,0)
             if(fast!=null){
-                if(atelier.research.unified.CleanSlotDP35.verify){
+                if(!mathFirst&&atelier.research.unified.CleanSlotDP35.verify){
                     val compact=compactRuntime(frame,q,review)
                     if(compact!=null){
                         val a=fast.decision!!;val d=compact.decision!!
@@ -278,7 +285,7 @@ object NativeDecisionBridge33 {
                 return fast
             }
         }
-        if(atelier.research.unified.CleanSlotDP35.enabled){
+        if(!mathFirst&&atelier.research.unified.CleanSlotDP35.enabled){
             val compact=compactRuntime(frame,q,review)
             if(compact!=null)return compact
         }
@@ -308,7 +315,18 @@ object NativeDecisionBridge33 {
                 E.Ending(req.mode,"READY",v.groupBy{it.scope}.map{E.Group(it.key,it.value)})
             }
         }else null
-        val evidence=E.preview(frame,q,review,batch,cleanAlternate)
+        val compactConstants=mutableMapOf<T.Request,CompactConstantScope35>()
+        val exactCompact:((T.Request)->E.Ending?)?=if(java.lang.Boolean.getBoolean("atelier.research.compactRemainder35")){req->
+            val start=Stage35SearchTiming.mark()
+            val proof=T.compactRemainderProof35(frame,req,review)
+            if(proof==null)null else {
+                compactConstants[req]=proof
+                val v=proof.choices.map{c->E.Candidate(c,proof.scope(c),NativeStructuralRatio33.runtime(c))}
+                Stage35SearchTiming.record("compact_remainder_scope","action=${req.action},mode=${req.mode}","COMPLETE",start,v.size.toLong(),v.size)
+                E.Ending(req.mode,if(v.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",v.groupBy{it.scope}.map{E.Group(it.key,it.value)})
+            }
+        }else null
+        val evidence=E.preview(frame,q,review,batch,cleanAlternate,exactCompact,java.lang.Boolean.getBoolean("atelier.research.mathFirst35"))
         if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status).copy(
             detail="selected:${evidence.selected.mode}:${evidence.selected.status}"+
                 evidence.alternate.joinToString(""){",alternate:${it.mode}:${it.status}"})
@@ -319,7 +337,8 @@ object NativeDecisionBridge33 {
         val reference:(N.Candidate)->P.Result={a->
             val chosen=a.choice!!
             val compact=compactAlternates[chosen.request]
-            if(compact!=null)compact.reference(chosen) else P.certify(a.vector,frame.capture.rules.poseSeconds){match->
+            val constant=compactConstants[chosen.request]
+            if(compact!=null)compact.reference(chosen) else if(constant!=null)constant.reference(chosen) else P.certify(a.vector,frame.capture.rules.poseSeconds){match->
                 val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,batch=batch)
                 P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
             }

@@ -32,21 +32,26 @@ object NativeExactConsentProfiles33{
         return Ending(q.mode,p.status,v.groupBy{it.scope}.map{Group(it.key,it.value)})
     }
     fun preview(frame:T.Frame,q:T.Request,review:T.Review):Result=preview(frame,q,review,null)
-    internal fun preview(frame:T.Frame,q:T.Request,review:T.Review,batch:PlacementBatch35?,cleanAlternate:((T.Request)->Ending?)?=null):Result{
+    internal fun preview(frame:T.Frame,q:T.Request,review:T.Review,batch:PlacementBatch35?,cleanAlternate:((T.Request)->Ending?)?=null,
+        exactCompact:((T.Request)->Ending?)?=null,mathFirst:Boolean=false):Result{
         if(q.policy!=U.Policy.MODE||q.stabilize)return Result(q.mode,Ending(q.mode,"SEPARATE_STABILIZATION_OR_POLICY",emptyList()),emptyList(),"ENGINEERING_REVIEW")
-        val chosen=ending(frame,q,review,batch)
+        val chosen=exactCompact?.invoke(q)?:ending(frame,q,review,batch)
         // Only defined other modes; no arbitrary Custom ratio. Distinct
         // requests require an explicit mode change. Single-fallback status
         // stays visible; do not silently reinterpret it as true Even.
         val others=if(known(chosen.status)&&chosen.accepted.none{it.choice.point.score.single==0}){
             listOf(U.Mode.EVEN,U.Mode.REMAINDER).filter{it!=q.mode}.map{
                 val request=q.copy(mode=it)
-                val original=ending(frame,request,review,batch)
-                // The existing exception route ignores all non-clean
-                // alternatives in this ending once a true clean witness
-                // exists. A reduced proof is permitted ONLY for that
-                // alternate, never the incomplete requested ending.
-                if(!known(original.status))cleanAlternate?.invoke(request)?:original else original
+                // Existing exception route ignores every non-clean
+                // alternative in this ending once a true clean witness
+                // exists. This is a sufficient complete proof for precisely
+                // that alternate query. Try it BEFORE the irrelevant full
+                // exposure enumeration in mathematical-first research.
+                val clean=if(mathFirst)cleanAlternate?.invoke(request)else null
+                if(clean!=null)clean else {
+                    val original=exactCompact?.invoke(request)?:ending(frame,request,review,batch)
+                    if(!known(original.status)&&!mathFirst)cleanAlternate?.invoke(request)?:original else original
+                }
             }
         }else emptyList()
         val status=if(!known(chosen.status)||others.any{!known(it.status)})"ENGINEERING_REVIEW"else "COMPLETE_EXACT_PROFILE_EVIDENCE"

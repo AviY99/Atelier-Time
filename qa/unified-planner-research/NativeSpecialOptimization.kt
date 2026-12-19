@@ -94,7 +94,13 @@ object NativeSpecialOptimization {
         val compactReplay=(compactReplayOnly||compactAllConstant)&&b.action==A.Action.RESTART&&target==current&&regular(p[target])&&b.replayExcess>0L
         if(compactReplayOnly&&(!compactClean||!compactReplay||compactAllConstant))
             return Result("COMPACT_REPLAY_UNSUPPORTED",emptyList(),0,0)
-        if(compactAllConstant&&(!compactClean||!compactReplay||risk!=U.Risk.ANY||structure!=U.Structure.ANY||
+        // New guarded Remainder proof: one canonical duration vector per
+        // feasible count, all qualified rests. NEXT has no replay risk;
+        // Repeat Last of a qualifying ordinary rest has slot-independent
+        // reentry exposure. Existing fixed-replay proof remains unchanged.
+        val compactRemainder=compactAllConstant&&mode==U.Mode.REMAINDER&&b.replayExcess==0L&&
+            (b.action==A.Action.NEXT||compactRepeat)&&java.lang.Boolean.getBoolean("atelier.research.compactRemainder35")
+        if(compactAllConstant&&(!compactClean||(!compactReplay&&!compactRemainder)||risk!=U.Risk.ANY||structure!=U.Structure.ANY||
             exactScope!=null||additionalScope!=null||approvedRisk.isNotEmpty()||approvedRelations.isNotEmpty()||
             stabilize||clockAudit!=null||replacements.any{it.allowedSlots!=null}))
             return Result("COMPACT_CONSTANT_UNSUPPORTED",emptyList(),0,0)
