@@ -1,0 +1,192 @@
+[
+  {
+    "id": 17316310853,
+    "name": "structural-quotient-9h-shadow-true",
+    "size_in_bytes": 701368,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17316310853",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17316310853/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:16:19Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:16:19Z",
+    "digest": "sha256:ce1675dfdd7be066a2764d3fa578892cb6376a68c5e394c762a9b993aea9cbdf",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17316171199,
+    "name": "structural-quotient-12h-shadow-false",
+    "size_in_bytes": 1953187,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17316171199",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17316171199/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:16:33Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:16:33Z",
+    "digest": "sha256:084ab8b227899ed5f29213228652bb24fb4eec2eb7c81be187e9a3d850086217",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315892187,
+    "name": "structural-quotient-9h-shadow-false",
+    "size_in_bytes": 701264,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315892187",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315892187/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:15:11Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:15:11Z",
+    "digest": "sha256:9c5a38bae38e03bcc4a2a5511851102939ff56c7c583ef0f7c80a9d5033d1e09",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315802611,
+    "name": "structural-quotient-12h-shadow-true",
+    "size_in_bytes": 1953323,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315802611",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315802611/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:16:42Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:16:42Z",
+    "digest": "sha256:b92a76c5c48eba5b380a5d136d4da7f62285e354a0011aed30934f7c0ad7773b",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315772039,
+    "name": "structural-quotient-3h-shadow-false",
+    "size_in_bytes": 200266,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315772039",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315772039/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:15:06Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:15:06Z",
+    "digest": "sha256:9500f32254494b5313a74ae36384e5177eb79fc7a5f551eac102113753a4c999",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315772007,
+    "name": "structural-quotient-3h-shadow-true",
+    "size_in_bytes": 200392,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315772007",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315772007/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:14:55Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:14:55Z",
+    "digest": "sha256:a1026e4d780b0fe893a1857863aff1daec9cacb24d4e37580a1817a69bf468fa",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315707106,
+    "name": "structural-quotient-6h-shadow-true",
+    "size_in_bytes": 199039,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315707106",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315707106/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:14:38Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:14:38Z",
+    "digest": "sha256:99aa32407f47920c158d4100da4d2749d448f029393094dcb44a50e244a89f79",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315612591,
+    "name": "structural-quotient-10h-shadow-false",
+    "size_in_bytes": 775219,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315612591",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315612591/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:16:14Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:16:14Z",
+    "digest": "sha256:cbf3688c026418e09b22a3248141c72546a7c9eced94a5cc4e16cdb4342ccda4",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315519755,
+    "name": "structural-quotient-10h-shadow-true",
+    "size_in_bytes": 775372,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315519755",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315519755/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:18:11Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:18:11Z",
+    "digest": "sha256:d7861f979576a2c2d1914f7c4bb989793529f909ad1af1cede7f788378509c92",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  },
+  {
+    "id": 17315468512,
+    "name": "structural-quotient-6h-shadow-false",
+    "size_in_bytes": 198925,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315468512",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17315468512/zip",
+    "expired": false,
+    "created_at": "2026-12-19T15:14:46Z",
+    "expires_at": "2027-03-19T15:13:16Z",
+    "updated_at": "2026-12-19T15:14:46Z",
+    "digest": "sha256:f7b29117715f380f2998e3e873cfeb1b82f5f9e9d8aac607c93b4488ba8f0b96",
+    "workflow_run": {
+      "id": 50503453065,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-structural-quotient-2026-12-19",
+      "head_sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af"
+    }
+  }
+]
