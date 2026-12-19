@@ -37,4 +37,4 @@ kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.ja
 java -Xmx512m -cp "$WORK/VerifyFixedPrefix35.jar:$WORK/timer31.jar" atelier.research.unified.VerifyFixedPrefix35Kt
 suite=VerifyWorkload35
 kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/$suite.kt" -d "$WORK/$suite.jar"
-/usr/bin/time -v java -Datelier.research.stage35Timing=true -Datelier.research.fixedFlow=true -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" atelier.research.nativebridge.${suite}Kt "$1"
+/usr/bin/time -v java -Datelier.research.stage35Timing=true -Datelier.research.fixedFlow=true -Datelier.research.placementBatch="${PLACEMENT_BATCH:-true}" -Datelier.research.placementBatchVerify="${PLACEMENT_SHADOW:-false}" -Datelier.research.workloadEvidence="$ROOT/workload35-evidence" -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" atelier.research.nativebridge.${suite}Kt "$1"

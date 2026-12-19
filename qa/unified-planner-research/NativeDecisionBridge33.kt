@@ -168,7 +168,8 @@ object NativeDecisionBridge33 {
         val impossible=NativeHardBlockage34.prove(frame,q)
         if(impossible!=null)return Result(D.Result(D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL,
             impossible.reason),0)
-        val evidence=E.preview(frame,q,review)
+        val batch=if(PlacementBatch35.enabled||PlacementBatch35.verify)PlacementBatch35(frame,review)else null
+        val evidence=E.preview(frame,q,review,batch)
         if(evidence.status!="COMPLETE_EXACT_PROFILE_EVIDENCE")return incomplete(evidence.status).copy(
             detail="selected:${evidence.selected.mode}:${evidence.selected.status}"+
                 evidence.alternate.joinToString(""){",alternate:${it.mode}:${it.status}"})
@@ -179,7 +180,7 @@ object NativeDecisionBridge33 {
         val reference:(N.Candidate)->P.Result={a->
             val chosen=a.choice!!
             P.certify(a.vector,frame.capture.rules.poseSeconds){match->
-                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen)
+                val ref=T.scopedPreview(frame,chosen.request.copy(policy=U.Policy.PLACEMENT),review,match,chosen,batch=batch)
                 P.Search(ref.status,ref.choices.map(X::runtime).zip(ref.choices.map{it.point.phases}))
             }
         }

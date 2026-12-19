@@ -22,8 +22,8 @@ object NativeExactConsentProfiles33{
         s.exposure.replayExcess==0L&&(s.exposure.reentryExcess?:0L)==0L&&!s.exposure.modeDeviation&&
         s.required.risk.isEmpty()&&s.required.relations.isEmpty()&&!s.required.replay&&!s.required.reentry&&!s.historyReview
     private fun known(s:String)=s=="READY"||s=="NO_WITNESS_IN_DOMAIN"
-    private fun ending(frame:T.Frame,q:T.Request,review:T.Review):Ending{
-        val p=T.exactProfiles(frame,q,review)
+    private fun ending(frame:T.Frame,q:T.Request,review:T.Review,batch:PlacementBatch35?):Ending{
+        val p=T.exactProfiles(frame,q,review,batch)
         val v=p.choices.map{c->
             check(c.frame===frame&&c.request==q&&c.point.score.loss.signum()==0)
             val x=X.runtime(c);val s=R.runtime(c)
@@ -31,14 +31,15 @@ object NativeExactConsentProfiles33{
         }
         return Ending(q.mode,p.status,v.groupBy{it.scope}.map{Group(it.key,it.value)})
     }
-    fun preview(frame:T.Frame,q:T.Request,review:T.Review):Result{
+    fun preview(frame:T.Frame,q:T.Request,review:T.Review):Result=preview(frame,q,review,null)
+    internal fun preview(frame:T.Frame,q:T.Request,review:T.Review,batch:PlacementBatch35?):Result{
         if(q.policy!=U.Policy.MODE||q.stabilize)return Result(q.mode,Ending(q.mode,"SEPARATE_STABILIZATION_OR_POLICY",emptyList()),emptyList(),"ENGINEERING_REVIEW")
-        val chosen=ending(frame,q,review)
+        val chosen=ending(frame,q,review,batch)
         // Only defined other modes; no arbitrary Custom ratio. Distinct
         // requests require an explicit mode change. Single-fallback status
         // stays visible; do not silently reinterpret it as true Even.
         val others=if(known(chosen.status)&&chosen.accepted.none{it.choice.point.score.single==0}){
-            listOf(U.Mode.EVEN,U.Mode.REMAINDER).filter{it!=q.mode}.map{ending(frame,q.copy(mode=it),review)}
+            listOf(U.Mode.EVEN,U.Mode.REMAINDER).filter{it!=q.mode}.map{ending(frame,q.copy(mode=it),review,batch)}
         }else emptyList()
         val status=if(!known(chosen.status)||others.any{!known(it.status)})"ENGINEERING_REVIEW"else "COMPLETE_EXACT_PROFILE_EVIDENCE"
         return Result(q.mode,chosen,others,status)

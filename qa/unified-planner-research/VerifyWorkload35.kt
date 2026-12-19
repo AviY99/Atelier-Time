@@ -59,6 +59,29 @@ fun main(args:Array<String>){
         Stage35SearchTiming.drain("$traceCase,preview")
         cases++;ck(timer.recoverySnapshot()==before,"preview mutated owner")
         val d=result.decision?:error("missing decision")
+        // Reproducible complete preview evidence, independent of measured
+        // computation latency. Every offered phase ID/metadata, score,
+        // scope/receipt, topology certificate and reason is hashed in order.
+        val evidence=buildString{
+            append(d.outcome);append('|');append(d.reason);append('|');append(result.searched);append('|');append(result.detail)
+            for(o in d.options){
+                append('|');append(o.id);append('|');append(o.scope)
+                val v=o.payload
+                append('|');append(v.phases)
+                val c=v.choice
+                if(c!=null){
+                    append('|');append(c.request);append('|');append(c.point);append('|');append(c.required)
+                    append('|');append(c.historyReviewRequired);append('|');append(c.boundary.targetCursorMs);append('|');append(c.boundary.correctedSeconds)
+                }
+            }
+        }
+        val digest=java.security.MessageDigest.getInstance("SHA-256").digest(evidence.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
+        println("preview35 $traceCase options=${d.options.size} sha256=$digest")
+        val evidenceDir=System.getProperty("atelier.research.workloadEvidence")
+        if(evidenceDir!=null){
+            val f=java.io.File(evidenceDir,"preview-${hours}-${!session.rules.placement.automatic}-$mode-$action.txt")
+            f.parentFile.mkdirs();f.writeText(evidence)
+        }
         var confirmation="NOT_AUTOMATIC";var confirmUs=0L
         when(d.outcome){
             D.Outcome.AUTO_PROPOSAL->{

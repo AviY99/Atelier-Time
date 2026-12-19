@@ -68,12 +68,12 @@ object NativePreviewTransaction {
     fun preview(frame:Frame,request:Request,review:Review):Preview = calculate(frame,request,review,null)
     /** Complete canonical zero-mode-loss duration profiles, all exposure
      * scopes. This is a research witness domain, not an approval or ranking. */
-    internal fun exactProfiles(frame:Frame,request:Request,review:Review):Preview =
-        calculate(frame,request,review,null,topologyWinners=true,profileWinners=true)
+    internal fun exactProfiles(frame:Frame,request:Request,review:Review,batch:PlacementBatch35?=null):Preview =
+        calculate(frame,request,review,null,topologyWinners=true,profileWinners=true,batch=batch)
     internal fun proofPreview(frame:Frame,request:Request,review:Review,audit:U.ClockAudit):Preview = calculate(frame,request,review,audit)
     internal fun scopedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
-        preferred:Choice,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,preferred,
-        topologyWinners=profileWinners,profileWinners=profileWinners)
+        preferred:Choice,profileWinners:Boolean=false,batch:PlacementBatch35?=null):Preview=calculate(frame,request,review,null,scope,preferred,
+        topologyWinners=profileWinners,profileWinners=profileWinners,batch=batch)
     // Separate material refresh entry; the placement reference path still
     // requires the identical original capture, never a new clock sample.
     internal fun revalidateScopedProfile(frame:Frame,request:Request,review:Review,
@@ -87,7 +87,7 @@ object NativePreviewTransaction {
     internal fun acceptedPreview(frame:Frame,request:Request,review:Review,scope:atelier.research.unified.ExactExposure33,
         topologyWinners:Boolean,profileWinners:Boolean=false):Preview=calculate(frame,request,review,null,scope,acceptedOnly=true,topologyWinners=topologyWinners,profileWinners=profileWinners)
     private fun calculate(frame:Frame,request:Request,review:Review,audit:U.ClockAudit?,
-        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false):Preview {
+        scope:atelier.research.unified.ExactExposure33?=null,preferred:Choice?=null,acceptedOnly:Boolean=false,topologyWinners:Boolean=false,profileWinners:Boolean=false,materialRefresh:Boolean=false,batch:PlacementBatch35?=null):Preview {
         if(request.targetId !in frame.eligible)return Preview("ELIGIBILITY_NOT_ESTABLISHED",emptyList())
         val prepared=A.prepare(frame.capture,request.action,request.targetId)
         val b=prepared.boundary?:return Preview(prepared.status.name,emptyList())
@@ -106,12 +106,32 @@ object NativePreviewTransaction {
             }
             else->null
         }
-        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
-            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners)
-        // Do not present a truncated search as a complete choice set.
-        if(r.status!="COMPLETE")return Preview(r.status,emptyList())
-        return Preview(if(r.points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(r.points.map{p->
+        fun ready(points:List<N.Point>)=Preview(if(points.isEmpty())"NO_WITNESS_IN_DOMAIN" else "READY",list(points.map{p->
             val f=frozen(p);Choice(request,frame,b,f,requirements(f,review))}))
+        // Request-local, exact zero-loss placement proof only. Refresh and
+        // stabilization must always follow the original independent path.
+        val reused=if(batch!=null&&scope!=null&&preferred!=null&&!materialRefresh&&!profileWinners&&!topologyWinners&&audit==null)
+            batch.select(frame,request,review,scope,extra)else null
+        if(reused!=null&&!PlacementBatch35.verify)return ready(reused)
+        val collect:((List<Pair<U.Plan,N.Point>>)->Unit)?=if(batch!=null&&scope==null&&profileWinners&&topologyWinners)
+            { values->batch.install(frame,request,review,values.map{PlacementBatch35.Witness(it.first,it.second)}) } else null
+        val r=N.solve(b,request.mode,request.risk,request.structure,request.policy,request.num,request.den,
+            request.stabilize,request.budget,frame.scope.risk,frame.scope.relations,audit,scope,extra,topologyWinners,profileWinners,collect)
+        // Do not present a truncated search as a complete choice set.
+        val original=if(r.status!="COMPLETE")Preview(r.status,emptyList())else ready(r.points)
+        if(reused!=null){
+            val fast=ready(reused)
+            // A legacy research SEARCH_LIMIT cannot be called equivalent
+            // to a complete result. Fail the shadow gate instead of hiding it.
+            check(original.status==fast.status&&original.choices.size==fast.choices.size&&
+                original.choices.zip(fast.choices).all{(a,d)->a.request==d.request&&a.frame===d.frame&&
+                    a.boundary==d.boundary&&a.point==d.point&&a.required==d.required&&a.historyReviewRequired==d.historyReviewRequired}){
+                "placement batch mismatch request=$request legacy=${original.status}/${original.choices.size} batch=${fast.status}/${fast.choices.size}"
+            }
+            Stage35SearchTiming.record("batch_shadow","action=${request.action},mode=${request.mode}","IDENTICAL",Stage35SearchTiming.mark(),1,fast.choices.size)
+            return fast
+        }
+        return original
     }
     internal fun nextScope(c:Choice):Scope {
         // Never inherit a removed exception or infer approval from a candidate.

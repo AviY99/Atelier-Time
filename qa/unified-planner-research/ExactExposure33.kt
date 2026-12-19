@@ -14,6 +14,14 @@ class ExactExposure33(
 ){
     private val increased=increased.toSet();private val unverified=unverified.toSet()
     private val relations=relations.toSet()
+    internal data class Key(val increased:Set<C.RiskChange>,val unverified:Set<C.RiskChange>,
+        val relations:Set<C.RelationChange>,val modeDeviation:Boolean)
+    internal val key=Key(this.increased,this.unverified,this.relations,modeDeviation)
+    internal companion object {
+        fun key(p:U.Plan)=Key(p.report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),
+            p.report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),
+            p.report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),p.score.loss.signum()!=0)
+    }
     internal val requiredRisk=(this.increased+this.unverified).associate{it.id to it.after}
     private val durations=this.relations.flatMap{r->listOf(r.relation.key.shortId to r.relation.shortSeconds,
         r.relation.key.laterId to r.relation.laterSeconds)}.groupBy({it.first},{it.second})

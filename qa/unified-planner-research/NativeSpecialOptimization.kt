@@ -19,7 +19,8 @@ object NativeSpecialOptimization {
     fun solve(b:A.Boundary,mode:U.Mode,risk:U.Risk,structure:U.Structure=U.Structure.ANY,
               policy:U.Policy=U.Policy.MODE,num:Long=1,den:Long=2,stabilize:Boolean=false,budget:Long=100000,
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
-              exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Result {
+              exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
+              exactWitnesses:((List<Pair<U.Plan,Point>>)->Unit)?=null):Result {
         require(budget>0)
         val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
         val traceTotal=Stage35SearchTiming.mark()
@@ -167,7 +168,14 @@ object NativeSpecialOptimization {
         val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit,match,topologyWinners,profileWinners)
         Stage35SearchTiming.record("inner_solver",traceKind,solved.status,traceSolve,solved.nodes,layouts.size)
         val traceMaterial=Stage35SearchTiming.mark()
-        val points=solved.points.mapNotNull{pt->pt.plan?.let{materialize(pt.stratum,it)}}
+        val raw=if(exactWitnesses!=null&&solved.status=="COMPLETE")mutableListOf<Pair<U.Plan,Point>>()else null
+        val points=solved.points.mapNotNull{pt->pt.plan?.let{plan->
+            materialize(pt.stratum,plan).also{raw?.add(plan to it)}
+        }}
+        if(raw!=null){
+            check(profileWinners&&topologyWinners&&exactScope==null&&policy==U.Policy.MODE&&!stabilize&&clockAudit==null)
+            exactWitnesses!!(raw)
+        }
         Stage35SearchTiming.record("returned_materialization",traceKind,solved.status,traceMaterial,points.size.toLong(),layouts.size)
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
         } finally {
