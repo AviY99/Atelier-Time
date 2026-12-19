@@ -24,3 +24,5 @@ jobs:
         with:
           name: phase2-native-receipt-index
           path: evidence/
+
+# Verify the documented bucket order and include the new fixed-target NEXT domain.

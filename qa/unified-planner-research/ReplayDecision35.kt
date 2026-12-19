@@ -65,43 +65,46 @@ internal object ReplayDecision35 {
         val nd:B,val gd:B)
 
     fun prove(frame:T.Frame,q:T.Request,review:T.Review,scopeOnly:Boolean=false):Proof?{
-        if(review!==T.constantScopeReview35||q.action!=A.Action.RESTART||q.policy!=U.Policy.MODE||
+        if(review!==T.constantScopeReview35||q.action !in (if(scopeOnly)listOf(A.Action.RESTART,A.Action.NEXT)else listOf(A.Action.RESTART))||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
             q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible||
             frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty())return null
         val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
         val boundary=A.prepare(cap,q.action,q.targetId).boundary?:return null
         val current=p.indexOfFirst{cap.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
+        val target=p.indexOfFirst{it.id==q.targetId}
         val last=p.indexOfLast(::regular)
-        if(current<0||last<=current||p[current].id!=q.targetId||!regular(p[current])||
-            boundary.replayExcess<=0||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
+        if(current<0||target<0||last<=current||
+            (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||boundary.replayExcess<=0))||
+            (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
             !rules.placement.automatic||rules.shortBreakSeconds<300||rules.specialBreakSeconds<=rules.shortBreakSeconds||
             cap.identityLedger?.collapses?.isNotEmpty()==true)return null
         fun ck(v:Boolean,m:String){check(v){"replay direct proof: "+m}}
             fun rest(v:SchedulePhase)=v.openingGroupId==null&&(v.kind==PhaseKind.SPECIAL_BREAK||ordinary(v)&&v.durationSeconds==rules.shortBreakSeconds)
             var first=last
             while(first-2>current&&regular(p[first-2])&&rest(p[first-1]))first-=2
-            val leading=rules.placement.automatic&&first>=2&&first-1>current&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
+            val leading=rules.placement.automatic&&first>=2&&first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
             if(leading)first--
             val head=p.take(first);val foot=p.drop(last+1);val tail=p.subList(first,last+1)
             val sp=tail.filter{it.kind==PhaseKind.SPECIAL_BREAK}
             val old=A.consentPhases(rules,p);val oldRel=C.relations(old,rules.poseSeconds.toLong())
             val ch=A.consentPhases(rules,head);val cf=A.consentPhases(rules,foot)
             val special=A.consentPhases(rules,sp)
-            if(!(first>current&&leading&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
+            if(!(first>maxOf(current,target)&&(scopeOnly||leading)&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
                 rules.shortBreakSeconds>=300&&rules.specialBreakSeconds>rules.shortBreakSeconds&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
                 special.all{it.genuine}&&cap.identityLedger?.collapses?.isNotEmpty()!=true&&
                 NativeTopology31.audit(rules,p,p.last().endSeconds).matches))return null
-            if(!tail.withIndex().all{(i,v)->if(i%2==1)regular(v) else rest(v)})return null
+            if(!tail.withIndex().all{(i,v)->if(i%2==(if(leading)1 else 0))regular(v) else rest(v)})return null
             val oldReg=tail.filter(::regular);val oldOrd=tail.filter(::ordinary)
             val ns=NativeIdentityPlan31.namespace(p,cap.identityLedger,"unified-special")?:return null
             val remaining=boundary.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
             val premium=sp.sumOf{it.durationSeconds.toLong()-rules.shortBreakSeconds}
-            val max=(remaining-premium)/(60L+rules.shortBreakSeconds)
-            val min=maxOf(1L,sp.size.toLong())
+            val lead=if(leading)1 else 0
+            val max=(remaining+rules.shortBreakSeconds*(1L-lead)-premium)/(60L+rules.shortBreakSeconds)
+            val min=maxOf(1L,sp.size+1L-lead)
             val context=U.Context(boundary.totalSeconds,rules.poseSeconds.toLong(),mode,q.num,q.den)
             val headShort=ch.filter{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<rules.poseSeconds}.map{S.Token(it.id,it.seconds)}
-            val fw=head.drop(current).filter(::regular).map{it.durationSeconds}
+            val fw=head.drop(target).filter(::regular).map{it.durationSeconds}
             val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
             val profiles=mutableListOf<S.Profile<Fixed>>()
             val durations=mutableListOf<List<Long>>()
@@ -112,7 +115,7 @@ internal object ReplayDecision35 {
             if(replay!=null&&(replay.choices.isEmpty()||replay.choices.none{it.point.score.single==0}))return null
             val coords=if(replay!=null)X.runtime(replay.choices.first()).coordinates else {
                 val genuine=p.filter{it.kind==PhaseKind.SPECIAL_BREAK&&rules.specialBreakSeconds>rules.shortBreakSeconds}
-                val scored=genuine.mapIndexedNotNull{i,v->if(p.indexOf(v)>current)v.id to i+1 else null}.toMap()
+                val scored=genuine.mapIndexedNotNull{i,v->if(p.indexOf(v)>maxOf(current,target))v.id to i+1 else null}.toMap()
                 val virtual=p.filter{it.kind==PhaseKind.POSE}.sumOf{(minOf(it.endSeconds*1000L,boundary.targetCursorMs)-it.startSeconds*1000L).coerceAtLeast(0L)}
                 val observed=NativeHistoryEvidence.assess(cap.history).observedWork*1000L
                 val gross=cap.clock.physicalDeadlineMs-cap.clock.originalStartMs-rules.summarySeconds*1000L
@@ -125,24 +128,24 @@ internal object ReplayDecision35 {
             val headTime=ch.sumOf{it.seconds}
             fun fixed(report:C.Report)=Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet())
             for(nl in min..max){
-                val n=nl.toInt();val work=remaining-nl*rules.shortBreakSeconds-premium
+                val n=nl.toInt();val slotCount=n-1+lead;val work=remaining-slotCount.toLong()*rules.shortBreakSeconds-premium
                 for(prof in U.exactProfiles(context,n,work)){
                     if(prof.targets.any{it<b(60)||it>b(work)})continue
                     val ds=prof.targets.map{it.longValueExact()};ck(ds.sum()==work,"budget")
                     val tokens=ds.mapIndexed{i,d->S.Token(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),d)}
-                    val slots=(0 until n).map{j->headShort+tokens.take(j).filter{it.seconds<rules.poseSeconds}}
+                    val slots=(0 until slotCount).map{j->headShort+tokens.take(j+1-lead).filter{it.seconds<rules.poseSeconds}}
                     fun timeline(chosen:List<Int>):List<C.Phase>{
                         val map=chosen.withIndex().associate{it.value to special[it.index]}
                         var ordinary=0
                         return ch+buildList{
                             for(i in 0 until n){
-                                add(map[i]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
+                                if(leading||i>0)add(map[i-1+lead]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
                                 add(C.Phase(tokens[i].id,C.Kind.POSE,ds[i],C.Source.REGULAR))
                             }
                         }+cf
                     }
                     val firstSlots=(0 until sp.size).toList()
-                    val lastSlots=(n-sp.size until n).toList()
+                    val lastSlots=(slotCount-sp.size until slotCount).toList()
                     val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
                     val d=C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
                     val f=fixed(a);ck(f==fixed(d),"fixed risk/B invariant")
@@ -170,19 +173,20 @@ internal object ReplayDecision35 {
             val beforeReg=p.filter(::regular).map{it.id}.toSet();val beforeOrd=p.filter(::ordinary).map{it.id}.toSet()
             val headReg=head.filter(::regular).map{it.id};val headOrd=head.filter(::ordinary).map{it.id}
             val data=(if(scopeOnly)profiles else relevant).map{profile->
-                val ds=durations[profile.id];val n=ds.size
+                val ds=durations[profile.id];val n=ds.size;val slotCount=profile.slots.size
                 val prefix=LongArray(n+1);ds.forEachIndexed{i,v->prefix[i+1]=prefix[i]+v}
                 val premiumBefore=LongArray(sp.size+1);sp.forEachIndexed{i,v->premiumBefore[i+1]=premiumBefore[i]+v.durationSeconds-rules.shortBreakSeconds}
                 val netTotal=b(coords.netOffset)+b(headWork+ds.sum())*scale
-                val costs=sp.indices.map{i->(0 until n).map{j->
+                val costs=sp.indices.map{i->(0 until slotCount).map{j->
                     val ordinal=b(coords.scored.getValue(sp[i].id).toLong())
-                    val time=headTime+prefix[j]+j.toLong()*rules.shortBreakSeconds+premiumBefore[i]
-                    val en=((b(coords.netOffset)+b(headWork+prefix[j])*scale)*ordFactor-netTotal*ordinal).abs()
+                    val k=j+1-lead
+                    val time=headTime+prefix[k]+j.toLong()*rules.shortBreakSeconds+premiumBefore[i]
+                    val en=((b(coords.netOffset)+b(headWork+prefix[k])*scale)*ordFactor-netTotal*ordinal).abs()
                     val eg=((b(coords.grossOffset)*B.TWO+b(time)*scale*B.TWO+b(sp[i].durationSeconds.toLong())*scale)*ordFactor-grossTotal*ordinal).abs()
                     D.Cost(en,eg)
                 }}
                 val nextReg=(headReg+List(n){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}).toSet()
-                val nextOrd=(headOrd+List(n-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
+                val nextOrd=(headOrd+List(slotCount-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
                 val edits=Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
                 Data(profile,ds,edits,costs,netTotal*ordFactor,grossTotal*ordFactor)
             }
@@ -194,7 +198,7 @@ internal object ReplayDecision35 {
                 var ordinary=0
                 return ch+buildList{
                     for(i in d.ds.indices){
-                        add(map[i]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
+                        if(leading||i>0)add(map[i-1+lead]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
                         add(C.Phase(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),C.Kind.POSE,d.ds[i],C.Source.REGULAR))
                     }
                 }+cf
@@ -221,7 +225,7 @@ internal object ReplayDecision35 {
                 ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
                 val choice=T.Choice(q,frame,boundary,point,T.requirements(point,review))
                 val v=X.runtime(choice)
-                ck(choice.required.replay&&!choice.historyReviewRequired&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
+                ck(choice.required.replay==(boundary.replayExcess>0L)&&!choice.historyReviewRequired&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
                 val c=N.Candidate(v,point.phases,choice)
                 val u=W.utility(rules,c)
                 ck(u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den==d.profile.utility,"projected utility")
@@ -240,9 +244,9 @@ internal object ReplayDecision35 {
                 val table=data.map{d->
                     val n=d.ds.size
                     val prefix=(fw+d.ds.map{it.toInt()}).takeWhile{it==rules.poseSeconds}.size
-                    Q.Input(d.profile,List(sp.size){List(n){true}},n,prefix,
+                    Q.Input(d.profile,List(sp.size){List(d.profile.slots.size){true}},n,prefix,
                         Structure(headNominal+d.ds.count{it==rules.poseSeconds.toLong()},d.profile.single,d.edits),
-                        d.costs,d.nd,d.gd,sp.map{v->List(n){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}})
+                        d.costs,d.nd,d.gd,sp.map{v->List(d.profile.slots.size){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}})
                 }
                 val byProfile=data.associateBy{it.profile.id}
                 val index=I(profiles,sp.size)

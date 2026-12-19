@@ -41,7 +41,9 @@ fun main(){
     val index=ReceiptIndex35(ps,m)
     val total=S.choose(n,m);check(index.count==total)
     check(index.at(B.ZERO).slots==(0 until m).toList())
-    check(index.at(total-B.ONE).slots==(n-m until n).toList())
+    // The catalogue orders longest prefix first, then ascending bucket counts.
+    // Rank is an address, not lexicographic placement or preference.
+    check(index.at(total-B.ONE).slots==(0 until m-1).toList()+listOf(n-1))
     val middle=index.at(total/B.TWO)
     check(middle.slots.size==m&&middle.slots.zipWithNext().all{(a,d)->a<d})
     println("EXACT_RECEIPT_INDEX_OK cases=$cases distinct_receipts=$receipts synthetic_large_distinct=$total")

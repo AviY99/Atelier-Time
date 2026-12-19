@@ -31,8 +31,9 @@ fun main(){
     val snapshot=timer.recoverySnapshot()
     val review=T.constantScopeReview35
     var scopes=0;var projections=0;var raw=0;var indexed=0
-    for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER)){
-        val q=T.Request(A.Action.RESTART,p[current].id,mode,U.Risk.ANY,budget=500000)
+    for(action in listOf(A.Action.RESTART,A.Action.NEXT))for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)){
+        val target=if(action==A.Action.RESTART)current else current+1
+        val q=T.Request(action,p[target].id,mode,U.Risk.ANY,num=2,den=3,budget=500000)
         val frame=timer.researchCapture(q).captured!!.frame
         val query=ReplayDecision35.proveScopes(frame,q,review)?:error("native scope guard $mode")
         val full=T.exactProfiles(frame,q,review)
@@ -67,7 +68,7 @@ fun main(){
             projections+=a.size+d.size;scopes++
         }
         check(timer.recoverySnapshot()==snapshot)
-        println("INDEXED_NATIVE_MODE mode=$mode preserve=$preserve raw=${full.choices.size} scope_groups=${groups.size} indexed=${ranks.size}")
+        println("INDEXED_NATIVE_MODE action=$action mode=$mode preserve=$preserve raw=${full.choices.size} scope_groups=${groups.size} indexed=${ranks.size}")
     }
     println("INDEXED_NATIVE_NOMINATION_OK preserve=$preserve raw=$raw indexed_scopes=$indexed queried_scopes=$scopes projections=$projections")
 }
