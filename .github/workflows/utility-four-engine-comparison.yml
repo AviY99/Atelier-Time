@@ -1,0 +1,41 @@
+name: Four-engine isolated utility comparison (4000 shared scripts)
+on:
+  push:
+    branches:
+      - qa/utility-linear-vs-quartic-2026-12-19
+    paths:
+      - '.github/workflows/utility-four-engine-comparison.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact research and native versions
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          for attempt in 1 2 3 4; do
+            if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd c2be91e4ef0e39fd2b32e2aeb1c6b94e2305d886; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt*5))
+          done
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute actual native paired shard
+        run: bash qa/unified-planner-research/paired34/run_utility_comparison.sh shard-${{ matrix.shard }}
+      - name: Preserve full native replay records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: utility-four-engine-shard-${{ matrix.shard }}
+          path: paired-replay-evidence/
+
+# Research-only isolated counterfactual; no release or stable changes.

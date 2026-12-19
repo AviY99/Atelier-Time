@@ -11,8 +11,20 @@ import com.ateliertime.domain.*
  * comparator. No duration cap, warning approval, or mode change.
  */
 object ApprovedEffectiveWork33 {
-    fun utility(nominal:Int,seconds:List<Int>):X.Ratio =
-        NativeSymmetricWorkEvidence33.score(nominal,seconds).smooth
+    // Isolated comparison branch only. The default is bit-for-bit the
+    // owner-approved quartic. The explicit JVM flag changes only U(d).
+    private val experimentModel=System.getProperty("atelier.research.utility","quartic").also{
+        require(it=="quartic"||it=="linear-symmetric")
+    }
+    fun utility(nominal:Int,seconds:List<Int>):X.Ratio {
+        if(experimentModel=="quartic")return NativeSymmetricWorkEvidence33.score(nominal,seconds).smooth
+        require(nominal>0&&seconds.all{it>=0})
+        val p=java.math.BigInteger.valueOf(nominal.toLong())
+        val sum=seconds.fold(java.math.BigInteger.ZERO){a,d->
+            a+(p-(java.math.BigInteger.valueOf(d.toLong())-p).abs()).max(java.math.BigInteger.ZERO)
+        }
+        return X.Ratio.of(sum,p)
+    }
     fun evidence(rules:SessionRules,c:N.Candidate):R.Evidence =
         c.choice?.let(R::runtime)?:R.plan(rules,c.phases)
     fun utility(rules:SessionRules,c:N.Candidate):X.Ratio {
