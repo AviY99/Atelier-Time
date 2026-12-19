@@ -39,3 +39,5 @@ jobs:
           path: preference-replay-evidence/
 
 # Launch exact preference comparison; retained evidence is research-only.
+
+# Probe correction: distinguish convex and concave regions of the approved quartic.
