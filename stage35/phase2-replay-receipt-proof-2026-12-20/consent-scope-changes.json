@@ -1,0 +1,46 @@
+{
+  "optimized": {
+    "old": {
+      "total": 3311,
+      "materialized": 3311,
+      "replay": 3311,
+      "additional_risk": 472,
+      "replay_only": 313,
+      "different_ending_mode": 334,
+      "additional_relation": 2526
+    },
+    "new": {
+      "total": 253,
+      "materialized": 253,
+      "replay": 253,
+      "replay_only": 195,
+      "additional_relation": 58
+    },
+    "retained_plan_membership": {
+      "in_old_norm": 253,
+      "not_in_old_norm": 0
+    }
+  },
+  "preserve": {
+    "old": {
+      "total": 3391,
+      "materialized": 3391,
+      "replay": 3391,
+      "additional_risk": 473,
+      "replay_only": 311,
+      "additional_relation": 2607,
+      "different_ending_mode": 334
+    },
+    "new": {
+      "total": 253,
+      "materialized": 253,
+      "replay": 253,
+      "replay_only": 195,
+      "additional_relation": 58
+    },
+    "retained_plan_membership": {
+      "in_old_norm": 251,
+      "not_in_old_norm": 2
+    }
+  }
+}
