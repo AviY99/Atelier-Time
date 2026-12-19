@@ -29,11 +29,19 @@ object AlternatingDomain {
         val remain=b(r.seconds)-fixed
         val premium=r.specials.fold(B.ZERO){a,s->a+b(s.seconds)-b(r.ordinary)}+r.fixedRest.values.fold(B.ZERO){a,p->a+b(p.lo)-b(r.ordinary)}
         val max=(remain+b(r.ordinary)*b(1L-lead)-premium)/(b(60)+b(r.ordinary))
-        val min=maxOf(1L,r.specials.size+1L-lead,(r.fixedWork.keys.maxOrNull()?:0).toLong(),1L+(r.fixedRest.keys.maxOrNull()?:0))
+        val singletonSlots=if(java.lang.Boolean.getBoolean("atelier.research.fixedSlots35")&&r.specials.all{it.allowedSlots?.size==1})
+            r.specials.map{it.allowedSlots!!.single()} else null
+        // Every fixed special has one legal location. There is either
+        // precisely one ordered vector or none, irrespective of work count.
+        // This is arithmetic validation, not a search over unused slots.
+        val min=maxOf(1L,r.specials.size+1L-lead,(r.fixedWork.keys.maxOrNull()?:0).toLong(),1L+(r.fixedRest.keys.maxOrNull()?:0),
+            if(singletonSlots==null||singletonSlots.isEmpty())1L else singletonSlots.maxOrNull()!!.toLong()+1L)
         var steps=0L;val out=mutableListOf<U.Topology>()
         fun step(n:Long=1):Boolean{if(n>r.budget-steps)return false;steps+=n;return true}
         fun limited()=Domain("SEARCH_LIMIT",out.toList(),steps)
         if(remain.signum()<0)return Domain("COMPLETE",emptyList(),steps)
+        if(singletonSlots!=null&&(singletonSlots.zipWithNext().any{(a,b)->a>=b}||singletonSlots.any{it in r.fixedRest}))
+            return Domain("COMPLETE",emptyList(),steps)
         if(r.exactCount==null&&!r.leadingRest&&remain.signum()==0&&r.specials.isEmpty()&&r.fixedWork.isEmpty()&&r.fixedRest.isEmpty())return Domain("COMPLETE",listOf(U.Topology("0:",r.prefix+r.suffix)),steps)
         var count=maxOf(min,r.exactCount?.toLong()?:min)
         while(b(count)<=max&&(r.exactCount==null||count==r.exactCount.toLong())){
@@ -51,11 +59,8 @@ object AlternatingDomain {
                 if(v==null){count++;continue}
                 v
             }else n-1
-            val slots=IntArray(r.specials.size);val next=IntArray(slots.size+1){firstSlot};var depth=0
-            while(depth>=0){
-                if(!step())return limited()
-                if(depth==slots.size){
-                    if(!step(2L*n-1+lead))return limited()
+            fun emit(slots:List<Int>):Boolean{
+                    if(!step(2L*n-1+lead))return false
                     val bySlot=slots.indices.associate{slots[it] to r.specials[it]};val phases=r.prefix.toMutableList()
                     fun restAt(i:Int):U.Phase {val s=bySlot[i];return if(s!=null)U.Phase(s.id,C.Kind.SPECIAL_BREAK,s.seconds,source=C.Source.NONE,genuine=s.genuine,ordinal=s.ordinal)
                         else r.fixedRest[i]?:U.Phase(r.restId(i),C.Kind.SHORT_BREAK,r.ordinary)}
@@ -65,7 +70,21 @@ object AlternatingDomain {
                         if(i<n)phases+=restAt(i)
                     }
                     phases+=r.suffix;require(phases.map{it.id}.distinct().size==phases.size)
-                    out+=U.Topology(n.toString()+":"+slots.joinToString(","),phases);depth--;continue
+                    out+=U.Topology(n.toString()+":"+slots.joinToString(","),phases)
+                    return true
+            }
+            if(singletonSlots!=null){
+                if(singletonSlots.withIndex().all{(i,j)->j in firstSlot until n&&(!r.specials[i].genuine||j<=cleanLimit)}){
+                    if(!emit(singletonSlots))return limited()
+                }
+                count++;continue
+            }
+            val slots=IntArray(r.specials.size);val next=IntArray(slots.size+1){firstSlot};var depth=0
+            while(depth>=0){
+                if(!step())return limited()
+                if(depth==slots.size){
+                    if(!emit(slots.toList()))return limited()
+                    depth--;continue
                 }
                 val allowed=r.specials[depth].allowedSlots
                 val last=minOf(n-(slots.size-depth),if(r.specials[depth].genuine)cleanLimit else n-1);var s=next[depth]
