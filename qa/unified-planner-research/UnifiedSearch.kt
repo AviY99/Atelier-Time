@@ -73,7 +73,8 @@ object UnifiedSearch {
         profiles(Context(w,nominal,mode,num,den),n,w).map{it.targets}.distinct()
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
-        exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Result {
+        exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
+        directProfiles:Boolean=java.lang.Boolean.getBoolean("atelier.research.directProfiles")):Result {
         // Scope-constrained search is a fresh exact reference, not a relaxed
         // clock proof or a new risk/structure tier.
         require(exactScope==null||clockAudit==null)
@@ -94,6 +95,10 @@ object UnifiedSearch {
         // won the former mode/tail score. Keep the original topology key
         // for native materialization and the full canonical mode check.
         val groups=linkedMapOf<Triple<Stratum,String?,List<B>?>,MutableList<Topology>>()
+        // Share only pure arithmetic for this immutable search context.
+        val profileCache=mutableMapOf<Pair<Int,Long>,List<Profile>>()
+        val tupleCache=mutableMapOf<Pair<Int,Long>,Map<List<B>,Profile>>()
+        fun canonicalProfiles(n:Int,w:Long)=profileCache.getOrPut(n to w){profiles(c,n,w)}
         for(t in domain){
             require(t.phases.map{it.id}.distinct().size==t.phases.size)
             require(t.phases.all{it.lo>=0&&it.hi>=it.lo&&(if(it.pose())it.lo>=60 else it.lo==it.hi)&&(!it.pose()||it.adjustable()||it.lo==it.hi)})
@@ -103,7 +108,7 @@ object UnifiedSearch {
                 val n=t.phases.count{it.adjustable()};val stratum=Stratum(n,w.toLong())
                 if(profileWinners){
                     val rw=w-sum(t.phases.filter{it.pose()&&!it.adjustable()}.map{it.lo})
-                    if(rw.signum()>=0)for(targets in profiles(c,n,rw.toLong()).map{it.targets}.distinct()){
+                    if(rw.signum()>=0)for(targets in canonicalProfiles(n,rw.toLong()).map{it.targets}.distinct()){
                         if(targets.all{it>=b(60)&&it<=b(c.seconds)})
                             groups.getOrPut(Triple(stratum,t.key,targets)){mutableListOf()}.add(t)
                     }
@@ -113,7 +118,90 @@ object UnifiedSearch {
         var nodes=0L;var limited=false
         fun step():Boolean{if(nodes>=c.budget){limited=true;return false};nodes++;return true}
         val points=mutableListOf<Point>()
-        for((key,topologies) in groups.entries.sortedWith(compareBy({it.key.first.count},{it.key.first.work},{it.key.second},{it.key.third?.joinToString(",")}))) {
+        val ordered=groups.entries.sortedWith(compareBy({it.key.first.count},{it.key.first.work},{it.key.second},{it.key.third?.joinToString(",")}))
+        // For exact zero-loss profiles each adjustable regular duration is
+        // fixed, each other phase is already fixed (validated above).
+        // With no band/clock/stabilization there is no interval to optimize.
+        // Check the same singleton network, scope, canonical tuple and
+        // comparator directly; preserve group ordering and search charges.
+        if(directProfiles&&c.runtime&&!c.editorMinuteGrid&&!c.stabilizeSingle&&clockAudit==null&&c.policy!=Policy.BAND&&
+            (profileWinners||exactScope?.modeDeviation==false)){
+            for((key,topologies) in ordered){
+                val stratum=key.first;val scale=b(c.scoreScale)
+                val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0)
+                val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
+                var best:Plan?=null
+                fun cmp(a:Score,d:Score):Int{
+                    val m=compareValuesBy(a,d,{it.loss},{it.single},{it.tail})
+                    val p=compareValuesBy(a,d,{it.net},{it.joint})
+                    val first=if(c.policy==Policy.PLACEMENT){if(p!=0)p else m}else if(m!=0)m else p
+                    return if(first!=0)first else a.shift.compareTo(d.shift)
+                }
+                for(t in topologies){
+                    val p=t.phases
+                    val rw=b(stratum.work)-sum(p.filter{it.pose()&&!it.adjustable()}.map{it.lo})
+                    if(rw.signum()<0)continue
+                    val regular=p.indices.filter{p[it].adjustable()}
+                    val poses=p.indices.filter{p[it].pose()}
+                    val allProfiles=canonicalProfiles(regular.size,rw.toLong())
+                    // The canonical zero-loss tuple is the best tuple among
+                    // profiles with exactly these durations; all other
+                    // profiles have strictly positive loss.
+                    val canonical=tupleCache.getOrPut(regular.size to rw.toLong()){
+                        allProfiles.groupBy{it.targets}.mapValues{(_,same)->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
+                    }
+                    val baseCaps=when(risk){Risk.SAFE->emptyMap();Risk.NO_INCREASE->oldRisk;Risk.ANY->poses.associate{p[it].id to c.seconds}}
+                    val caps=if(exactScope==null)baseCaps else poses.associate{i->
+                        val id=p[i].id;id to minOf(baseCaps[id]?:0L,exactScope.cap(id,oldRisk,approvedRisk))
+                    }
+                    if(exactScope!=null&&!exactScope.requiredIds.all{id->p.any{it.id==id}})continue
+                    val low=p.map{maxOf(it.lo,exactScope?.duration(it.id)?:it.lo)}
+                    val high=p.map{minOf(it.hi,c.seconds,exactScope?.duration(it.id)?:c.seconds)}
+                    if(low.indices.any{low[it]>high[it]})continue
+                    for(profile in allProfiles){
+                        if(key.third!=null&&profile.targets!=key.third)continue
+                        if(profile.targets.any{it<b(60)||it>b(c.seconds)})continue
+                        val d=low.toMutableList()
+                        for((j,i) in regular.withIndex())d[i]=profile.targets[j].toLong()
+                        if(d.indices.any{d[it]<low[it]||d[it]>high[it]})continue
+                        if(!step())return Result("SEARCH_LIMIT",points,nodes)
+                        if(sum(d)!=b(c.seconds))continue
+                        if(FixedPrefixFeasibility35.solve(p,d,stratum.work,caps,emptyMap(),exactScope?.requiredRisk?:emptyMap())==null)continue
+                        val preferred=canonical.getValue(profile.targets)
+                        if(profile.single!=preferred.single||profile.tail!=preferred.tail)continue
+                        var pose=z;var time=z;var net=z;var gross=z;var shift=z
+                        val scored=p.count{it.ordinal!=null}
+                        for(i in p.indices){
+                            val phase=p[i];val dur=b(d[i])*scale
+                            if(phase.ordinal!=null){
+                                val ord=b(phase.ordinal.toLong())
+                                net+=((b(c.netBefore)+pose)*f-tw*ord).abs()
+                                gross+=((b(c.grossBefore)*B.TWO+time*B.TWO+dur)*f-tg*ord).abs()
+                                if(scored==1&&c.forecast!=null)shift=(b(c.grossBefore)+time-b(c.forecast)).abs()
+                            }
+                            if(phase.pose())pose+=dur
+                            time+=dur
+                        }
+                        val s=Score(z,profile.single,profile.tail,net,gross,net*tg+gross*tw,shift)
+                        val old=best
+                        if(old!=null&&cmp(s,old.score)>0)continue
+                        val phases=p.indices.map{i->C.Phase(p[i].id,p[i].kind,d[i],p[i].source,p[i].genuine)}
+                        if(structure!=Structure.ANY){
+                            val rs=C.relations(phases,c.nominal)
+                            if(structure==Structure.CLEAN&&rs.isNotEmpty()||structure==Structure.RETAINED&&rs.values.any{oldRelations[it.key]!=it})continue
+                        }
+                        val plan=Plan(t.key,phases,s,C.compare(before,phases,c.nominal,approvedRisk,approvedRelations))
+                        if(exactScope?.matches(plan)==false)continue
+                        val lex=poses.joinToString(","){d[it].toString()}
+                        val oldLex=old?.phases?.filter{it.kind==C.Kind.POSE}?.joinToString(","){it.seconds.toString()}
+                        if(old==null||cmp(s,old.score)<0||cmp(s,old.score)==0&&(lex<oldLex!!||lex==oldLex&&t.key<old.topology))best=plan
+                    }
+                }
+                points+=Point(stratum,if(best==null)"NO_WITNESS_IN_TIER" else "OPTIMAL",best)
+            }
+            return Result("COMPLETE",points,nodes)
+        }
+        for((key,topologies) in ordered) {
             val stratum=key.first
             if(clockAudit!=null&&stratum!=clockAudit.selected)continue
             val scale=b(c.scoreScale);val tw=b(c.netBefore)+b(stratum.work)*scale;require(tw.signum()>=0);val tg=b(c.grossTotal)*B.TWO;val f=b(c.totalOrdinals.toLong()+1)
@@ -320,7 +408,7 @@ object UnifiedSearch {
                         }
                         return rs
                     }
-                    val modeProfiles=profiles(c,regular.size,rw.toLong())
+                    val modeProfiles=canonicalProfiles(regular.size,rw.toLong())
                     // Exact changed relation amounts fix their endpoint durations.
                     // Any inconsistency makes only this topology incomparable.
                     val scopeLo=p.map{it.lo}.toMutableList();val scopeHi=p.map{minOf(it.hi,c.seconds)}.toMutableList()
