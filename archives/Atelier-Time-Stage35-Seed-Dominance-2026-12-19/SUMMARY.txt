@@ -1,0 +1,12 @@
+slot_dominance_bound35 cases=8400 paths=165900 dominated=58184 assertions=16800 mismatches=0
+native_dominance35 hours=3 mode=EVEN seeds=2 seed_matches=2 profiles=45 eligible_profiles=44 entirely_covered_profiles=1 paths=1971 strictly_covered=279 uncovered=1692 history_review=false
+native_dominance35 hours=3 mode=REMAINDER seeds=1 seed_matches=1 profiles=3 eligible_profiles=3 entirely_covered_profiles=1 paths=10 strictly_covered=8 uncovered=2 history_review=false
+native_dominance35 hours=6 mode=EVEN seeds=2 seed_matches=2 profiles=232 eligible_profiles=230 entirely_covered_profiles=1 paths=499365 strictly_covered=140850 uncovered=358515 history_review=false
+native_dominance35 hours=6 mode=REMAINDER seeds=1 seed_matches=1 profiles=8 eligible_profiles=8 entirely_covered_profiles=2 paths=330 strictly_covered=277 uncovered=53 history_review=false
+native_dominance35 hours=9 mode=EVEN seeds=2 seed_matches=2 profiles=610 eligible_profiles=605 entirely_covered_profiles=1 paths=72019808 strictly_covered=37166718 uncovered=34853090 history_review=false
+native_dominance35 hours=9 mode=REMAINDER seeds=1 seed_matches=1 profiles=13 eligible_profiles=13 entirely_covered_profiles=5 paths=6188 strictly_covered=5047 uncovered=1141 history_review=false
+native_dominance35 hours=10 mode=EVEN seeds=2 seed_matches=2 profiles=777 eligible_profiles=771 entirely_covered_profiles=1 paths=149987481 strictly_covered=28234164 uncovered=121753317 history_review=false
+native_dominance35 hours=10 mode=REMAINDER seeds=1 seed_matches=1 profiles=15 eligible_profiles=15 entirely_covered_profiles=3 paths=11628 strictly_covered=9414 uncovered=2214 history_review=false
+native_dominance35 hours=12 mode=EVEN seeds=2 seed_matches=2 profiles=1103 eligible_profiles=877 entirely_covered_profiles=0 paths=6287003716 strictly_covered=831891243 uncovered=5455112473 history_review=false
+native_dominance35 hours=12 mode=REMAINDER seeds=1 seed_matches=1 profiles=17 eligible_profiles=17 entirely_covered_profiles=3 paths=74613 strictly_covered=60074 uncovered=14539 history_review=false
+native_dominance35 captures=10 checks=5826 mutations=0 scope_elimination=false
