@@ -96,4 +96,36 @@ internal object OrderedPlacementBounds35 {
         val strict=prev.fold(null as Count?){a,b->add(a,b[1])}
         return Strict((eq?.count?:z)+(strict?.count?:z),strict?.count?:z,strict?.witness)
     }
+    /** Best existing placement objective among strict componentwise
+     * improvement paths for this exact profile. No new product priority:
+     * this is a query, not a selector between distinct consent scopes.
+     * Preserve exact tie count with a representative for native projection.
+     * Do not present a representative as a complete choice set. */
+    fun bestStrict(cost:List<List<Cost>>,base:List<Cost>,netDen:B,grossDen:B,baseNetDen:B,baseGrossDen:B,
+        staticStrict:Boolean):Optimum?{
+        val(n,m)=validate(cost)
+        require(base.size==m&&listOf(netDen,grossDen,baseNetDen,baseGrossDen).all{it.signum()>0})
+        val objective=Objective.NET_THEN_GROSS
+        var prev=Array(n){arrayOfNulls<Optimum>(2)}
+        for(i in 0 until m){
+            val prefix=arrayOfNulls<Optimum>(2)
+            val next=Array(n){arrayOfNulls<Optimum>(2)}
+            for(j in 0 until n){
+                if(i>0&&j>0)for(k in 0..1)prefix[k]=best(prefix[k],prev[j-1][k],objective)
+                val x=cost[i][j];val y=base[i]
+                val c=(x.net*baseNetDen).compareTo(y.net*netDen)
+                val g=(x.gross*baseGrossDen).compareTo(y.gross*grossDen)
+                if(c>0||g>0)continue
+                val strict=if(c<0||g<0||staticStrict)1 else 0
+                if(i==0)next[j][strict]=Optimum(x,B.ONE,listOf(j))
+                else for(k in 0..1)prefix[k]?.let{a->
+                    val d=maxOf(k,strict)
+                    val v=Optimum(a.cost+x,a.paths,a.witness+j)
+                    next[j][d]=best(next[j][d],v,objective)
+                }
+            }
+            prev=next
+        }
+        return prev.fold(null as Optimum?){a,b->best(a,b[1],objective)}
+    }
 }

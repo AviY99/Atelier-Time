@@ -1,0 +1,27 @@
+name: Stage35 exact direct improvement query
+on:
+  push:
+    branches:
+      - qa/stage35-direct-improvement-2026-12-19
+    paths:
+      - '.github/workflows/stage35-direct-improvement.yml'
+permissions:
+  contents: read
+jobs:
+  direct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact improvement optimum oracle and frozen native actual witnesses
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_direct_improvement35.sh 2>&1 | tee evidence/direct-improvement.log
+      - name: Preserve original log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-direct-improvement
+          path: evidence/
