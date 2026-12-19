@@ -45,7 +45,7 @@ internal object ReplayDecision35 {
     fun prove(frame:T.Frame,q:T.Request,review:T.Review):Proof?{
         if(review!==T.constantScopeReview35||q.action!=A.Action.RESTART||q.policy!=U.Policy.MODE||
             q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
-            q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER)||q.targetId !in frame.eligible||
+            q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)||q.targetId !in frame.eligible||
             frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty())return null
         val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
         val boundary=A.prepare(cap,q.action,q.targetId).boundary?:return null
@@ -77,7 +77,7 @@ internal object ReplayDecision35 {
             val premium=sp.sumOf{it.durationSeconds.toLong()-rules.shortBreakSeconds}
             val max=(remaining-premium)/(60L+rules.shortBreakSeconds)
             val min=maxOf(1L,sp.size.toLong())
-            val context=U.Context(boundary.totalSeconds,rules.poseSeconds.toLong(),mode)
+            val context=U.Context(boundary.totalSeconds,rules.poseSeconds.toLong(),mode,q.num,q.den)
             val headShort=ch.filter{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<rules.poseSeconds}.map{S.Token(it.id,it.seconds)}
             val fw=head.drop(current).filter(::regular).map{it.durationSeconds}
             val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
@@ -267,3 +267,4 @@ internal object ReplayDecision35 {
         return Proof(emitted,improvements)
     }
 }
+
