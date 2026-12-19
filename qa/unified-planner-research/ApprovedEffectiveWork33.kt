@@ -31,6 +31,23 @@ object ApprovedEffectiveWork33 {
             it.choice?.historyReviewRequired==a.choice?.historyReviewRequired})
         val mode=candidates.minOf{it.vector.score.single}
         val eligible=candidates.filter{it.vector.score.single==mode}.distinctBy{it.phases}
+        if(java.lang.Boolean.getBoolean("atelier.research.utilityProfileMemo")){
+            // Exact utility depends only on nominal and the planned
+            // regular durations from the selected target, not identities
+            // or Special slots. Preserve all equal-utility candidates.
+            val cache=mutableMapOf<Pair<Int,List<Int>>,X.Ratio>()
+            val scored=eligible.map{c->
+                val e=evidence(rules,c);c to cache.getOrPut(e.nominalSeconds to e.regularSeconds){utility(e.nominalSeconds,e.regularSeconds)}
+            }
+            val best=scored.maxOf{it.second}
+            val result=scored.filter{it.second==best}.map{it.first}
+            if(java.lang.Boolean.getBoolean("atelier.research.structuralQuotientVerify")){
+                val old=eligible.associateWith{utility(rules,it)}
+                val oldBest=old.values.maxOrNull()!!
+                check(result==eligible.filter{old[it]==oldBest}){"utility memo changed ordered cohort"}
+            }
+            return result
+        }
         val values=eligible.associateWith{utility(rules,it)}
         val best=values.values.maxOrNull()!!
         return eligible.filter{values[it]==best}

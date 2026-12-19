@@ -81,7 +81,37 @@ object NativeNominalSelection33 {
                 if(consentScope)it.choice==null||it.choice.required!=vs.first().choice?.required||it.choice.historyReviewRequired!=vs.first().choice?.historyReviewRequired
                 else !accepted(it.vector)||it.choice?.historyReviewRequired==true||it.choice?.required?.let{r->r.risk.isNotEmpty()||r.relations.isNotEmpty()||r.replay||r.reentry}==true})
             return Nomination(vs,null,"NONCOMPARABLE_OR_UNAPPROVED_SCOPE")
-        val frontier=vs.filter{b->vs.none{a->a!==b&&dominates(a,b,before)}}
+        val start=Stage35SearchTiming.mark()
+        // Exact quotient of the existing dominance relation: it depends
+        // only on nominal count, ending quality and identity edits (or
+        // fresh editor ordinary slots), never on placement or durations
+        // beyond these fields. Compute frontier between equivalence
+        // classes, then restore EVERY member in original order.
+        val grouped=java.lang.Boolean.getBoolean("atelier.research.structuralQuotient")
+        val shadow=java.lang.Boolean.getBoolean("atelier.research.structuralQuotientVerify")
+        fun oldFrontier()=vs.filter{b->vs.none{a->a!==b&&dominates(a,b,before)}}
+        val frontier=if(grouped||shadow){
+            data class Key(val nominal:Int,val single:Int,val ordinary:Int?,val edits:Edits?)
+            fun key(c:Candidate)=Key(c.vector.nominalCount,c.vector.score.single,
+                if(before.isEmpty())c.vector.ordinarySlots else null,if(before.isEmpty())null else edits(c,before))
+            val keyed=vs.map{it to key(it)}
+            val classes=keyed.map{it.second}.distinct()
+            fun dominatesKey(a:Key,b:Key):Boolean{
+                if(a.nominal<b.nominal||a.single>b.single)return false
+                if(before.isEmpty()){
+                    if(a.nominal==b.nominal&&a.ordinary!!>b.ordinary!!)return false
+                }else if(!a.edits!!.noMore(b.edits!!))return false
+                return a!=b
+            }
+            val surviving=classes.filter{b->classes.none{a->dominatesKey(a,b)}}.toSet()
+            val result=keyed.filter{it.second in surviving}.map{it.first}
+            if(shadow){
+                check(result==oldFrontier()){"structural quotient changed exact ordered frontier"}
+                Stage35SearchTiming.record("structural_quotient_shadow","classes=${classes.size}","IDENTICAL",Stage35SearchTiming.mark(),vs.size.toLong(),result.size)
+            }
+            Stage35SearchTiming.record("structural_quotient","classes=${classes.size}","COMPLETE",start,vs.size.toLong(),result.size)
+            result
+        }else oldFrontier()
         if(frontier.any{!sameStructure(it,frontier.first(),before)})
             return Nomination(frontier,null,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED")
         val best=frontier.minWithOrNull(Comparator{a,b->placementCmp(a,b,before)})!!
