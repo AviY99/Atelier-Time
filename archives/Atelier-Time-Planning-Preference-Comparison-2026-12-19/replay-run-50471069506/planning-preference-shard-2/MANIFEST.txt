@@ -1,0 +1,11 @@
+artifact 17303815182 sha256:94aa547b2357e9c5278d65526351577e3a9ac72f3dc3ab540e95630a67f3c223 original.zip CRC verified
+source c2137750f474ae8c4d7e4428b245c6c9a1cdd7f1; run 50471069506 job 155732081882
+Reconstruct: cat original.zip.part-* > original.zip
+7c31105cd6d2b9d64116770aae60ae3eabdc8def9dcc4fb498c5d6b11e518c6d  original.zip.part-00
+59860e5e7b8a03c0afb02c196ee42aa888b8f8ae9f389d537ab12610b12cf3e2  original.zip.part-01
+fe08b393dd9eff0922a9744d7d3c66ae41e6412510d4b72850281a7b063cc73a  original.zip.part-02
+5925b243233e64c8a5419b90ddd1f223e2c1ec9781de154303810d104d8d5615  original.zip.part-03
+ac925b3ae0753c82ae6b89d2c56ddac09a3f0b446999a4b6bedbca5fde4cfb1c  original.zip.part-04
+1cf623062d3505cc706236b9952fedd2d8cb9434382bd5c79825c7daa78a95dc  original.zip.part-05
+
+Archived original zip bytes in chunks.
