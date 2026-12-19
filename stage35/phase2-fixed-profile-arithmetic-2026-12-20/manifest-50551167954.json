@@ -1,0 +1,47 @@
+{
+  "source": "ba2c134e11351a6ec1570e84e228ca2f5ecf275a",
+  "artifacts": [
+    {
+      "run": 50550853446,
+      "id": 17334599427,
+      "name": "phase2-fixed-profile-arithmetic",
+      "bytes": 439,
+      "sha256": "5d40b1b235ae3f46ef48f3966ebf062ea56ad84360c1c61cee4f230a056e0c42"
+    },
+    {
+      "run": 50550657649,
+      "id": 17334857224,
+      "name": "phase2-fixed-profile-arithmetic",
+      "bytes": 431,
+      "sha256": "59d9c155616d37fa59fba3d12b3853250ba22a9b1f664c0ea34c05d8e2f3020b"
+    },
+    {
+      "run": 50551167954,
+      "id": 17334659731,
+      "name": "phase2-fixed-profile-arithmetic",
+      "bytes": 457,
+      "sha256": "1751639865a6de5b1718ffaf20d96c451ca272328447264a4a8f64a783198f0d"
+    }
+  ],
+  "jobs": [
+    {
+      "run": 50550657649,
+      "id": 155978821081,
+      "name": "proof",
+      "conclusion": "failure"
+    },
+    {
+      "run": 50550853446,
+      "id": 155979446112,
+      "name": "proof",
+      "conclusion": "failure"
+    },
+    {
+      "run": 50551167954,
+      "id": 155980380818,
+      "name": "proof",
+      "conclusion": "success"
+    }
+  ],
+  "result": "Two failed runner attempts pointed to wrong JAR/main class; actual model test did not run. Corrected focused test SUCCESS range_checks=1600 omitted_impossible_prefixes=86473 solver_cases=240 ordered_topologies=1527 points=1326 witnesses=574; exact result equality including node charges. Not 240 native timer requests."
+}
