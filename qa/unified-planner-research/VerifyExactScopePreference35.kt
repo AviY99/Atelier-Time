@@ -32,10 +32,12 @@ fun main(){
         }.groupBy{it.id}
         val got=E.solve(input,m)
         for(c in got){
-            val ps=expected[c.input.profile.id].orEmpty().map{it.slots}
+            // Restore the independent DFS lexicographic order after grouping by consent.
+            val members=expected[c.input.profile.id].orEmpty().map{it.slots}.toSet()
+            val ps=witnesses.filter{it.id==c.input.profile.id&&it.slots in members}.map{it.slots}
             check(c.paths==B.valueOf(ps.size.toLong())){"count at case $it profile ${c.input.profile.id}"}
             for((i,p)in ps.withIndex()){
-                val k=B.valueOf(i.toLong());check(c.family.at(k)==p&&c.family.rank(p)==k)
+                val k=B.valueOf(i.toLong());check(c.family.at(k)==p&&c.family.rank(p)==k){"rank at case $it profile ${c.input.profile.id}: expected $p got ${c.family.at(k)}"}
             }
         }
         cases++;raw+=witnesses.size;kept+=expected.values.sumOf{it.size}
