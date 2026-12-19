@@ -21,6 +21,9 @@ object NativeSpecialOptimization {
               approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:U.ClockAudit?=null,
               exactScope:atelier.research.unified.ExactExposure33?=null,additionalScope:((Point)->Boolean)?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false):Result {
         require(budget>0)
+        val traceKind="action=${b.action},mode=$mode,policy=$policy,exact=${exactScope!=null},additional=${additionalScope!=null},profiles=$profileWinners"
+        val traceTotal=Stage35SearchTiming.mark()
+        try {
         val s=b.capture;val p=s.phases;val r=s.rules
         val current=p.indexOfFirst{s.clock.cursorMs>=it.startSeconds*1000L&&s.clock.cursorMs<it.endSeconds*1000L}
         val target=p.indexOfFirst{it.id==b.targetId}
@@ -60,6 +63,7 @@ object NativeSpecialOptimization {
         val namespace=NativeIdentityPlan31.namespace(p,s.identityLedger,"unified-special")
             ?:return Result("IDENTITY_LEDGER_MISMATCH",emptyList(),0,0)
         fun id(k:String,i:Int)=namespace.id(k,i)
+        val traceDomain=Stage35SearchTiming.mark()
         val baseDomain=if(terminalZero){
             D.Domain("COMPLETE",listOf(U.Topology("protected-terminal-zero",head.map(::fixed)+foot.map(::fixed))),1)
         }else if(activeFinal){
@@ -69,6 +73,7 @@ object NativeSpecialOptimization {
             D.Domain("COMPLETE",layouts,1)
         }else D.generate(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),replacements,
             emptyMap(),emptyMap(),{i->originalWork.getOrNull(i-1)?.id?:id("pose",i)},{i->id("slot",i)},budget,leading))
+        Stage35SearchTiming.record("base_domain",traceKind,baseDomain.status,traceDomain,baseDomain.steps,baseDomain.topologies.size)
         if(baseDomain.status!="COMPLETE")return Result(baseDomain.status,emptyList(),baseDomain.topologies.size,baseDomain.steps)
         // The standard family already contains every ordinary shrink count.
         // A nongenuine terminal replacement needs its own joint topology;
@@ -85,19 +90,23 @@ object NativeSpecialOptimization {
                 originalWork.any{it.id==b.targetId}->b.targetId
                 else->null
             }
+            val traceMerge=Stage35SearchTiming.mark()
             val more=NativeFinalMerge31.alternatives(D.Request(b.totalSeconds,r.shortBreakSeconds.toLong(),head.map(::fixed),foot.map(::fixed),
                 replacements,emptyMap(),emptyMap(),{i->id("pose",i)},{i->id("slot",i)},
                 budget-baseDomain.steps,leading),merge,originalWork,r.poseSeconds,requiredFirst)
+            Stage35SearchTiming.record("merge_domain",traceKind,more.status,traceMerge,more.steps,more.topologies.size)
             if(more.status!="COMPLETE")return Result(more.status,emptyList(),baseDomain.topologies.size+more.topologies.size,baseDomain.steps+more.steps)
             domain=D.Domain("COMPLETE",baseDomain.topologies+more.topologies,baseDomain.steps+more.steps)
         }
         // At least one regular remains in this suffix; preserve reentry/Next target.
+        val traceLayout=Stage35SearchTiming.mark()
         val layouts=domain.topologies.filter{t->terminalZero||activeFinal||t.phases.any{it.modeAdjustable&&it.source==C.Source.REGULAR}}.map{t->
             var ordinary=0
             t.copy(phases=t.phases.mapIndexed{i,v->if(i>=head.size&&i<t.phases.size-foot.size&&v.kind==C.Kind.SHORT_BREAK){
                 ordinary++;v.copy(id=originalOrdinary.getOrNull(ordinary-1)?.id?:id("rest",ordinary))
             }else v})
         }
+        Stage35SearchTiming.record("layouts",traceKind,if(domain.steps>=budget)"BUDGET_EXHAUSTED" else "READY",traceLayout,domain.steps,layouts.size)
         if(layouts.isEmpty())return Result("COMPLETE",emptyList(),0,domain.steps)
         if(domain.steps>=budget)return Result("SEARCH_LIMIT",emptyList(),layouts.size,domain.steps)
         val observed=NativeHistoryEvidence.assess(s.history).observedWork*1000L
@@ -149,11 +158,21 @@ object NativeSpecialOptimization {
             val layout=byKey.getValue(plan.topology)
             val stratum=U.Stratum(layout.phases.count{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.modeAdjustable},
                 plan.phases.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds})
-            additionalScope(materialize(stratum,plan))
+            val traceCallback=Stage35SearchTiming.mark()
+            try { additionalScope(materialize(stratum,plan)) } finally {
+                Stage35SearchTiming.record("scope_callback",traceKind,"RETURNED",traceCallback,0,0)
+            }
         }
+        val traceSolve=Stage35SearchTiming.mark()
         val solved=U.solve(context,layouts,old,risk,structure,approvedRisk,approvedRelations,clockAudit,match,topologyWinners,profileWinners)
+        Stage35SearchTiming.record("inner_solver",traceKind,solved.status,traceSolve,solved.nodes,layouts.size)
+        val traceMaterial=Stage35SearchTiming.mark()
         val points=solved.points.mapNotNull{pt->pt.plan?.let{materialize(pt.stratum,it)}}
+        Stage35SearchTiming.record("returned_materialization",traceKind,solved.status,traceMaterial,points.size.toLong(),layouts.size)
         return Result(solved.status,points,layouts.size,domain.steps+solved.nodes)
+        } finally {
+            Stage35SearchTiming.record("full_solve",traceKind,"RETURNED",traceTotal,0,0)
+        }
     }
 }
 

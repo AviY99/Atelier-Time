@@ -35,4 +35,4 @@ kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" -include-runtime -d "$WORK/t
 echo "FULL_NATIVE_COMPILE_OK"
 suite=VerifyWorkload35
 kotlinc -J-Xmx1g -classpath "$WORK/timer31.jar" -Xfriend-paths="$WORK/timer31.jar" "$R/$suite.kt" -d "$WORK/$suite.jar"
-/usr/bin/time -v java -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" atelier.research.nativebridge.${suite}Kt "$1"
+/usr/bin/time -v java -Datelier.research.stage35Timing=true -Xmx768m -cp "$WORK/$suite.jar:$WORK/timer31.jar" atelier.research.nativebridge.${suite}Kt "$1"

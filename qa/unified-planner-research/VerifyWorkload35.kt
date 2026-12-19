@@ -55,6 +55,8 @@ fun main(args:Array<String>){
         val r=timer.researchCapture(q).captured
         if(r==null||p[target].id !in r.frame.eligible){unavailable++;println("not_native_eligible hours=$hours mode=$mode action=$action manual=${!session.rules.placement.automatic}");continue}
         val before=timer.recoverySnapshot();val t0=System.nanoTime();val result=B.runtime(r.frame,q,review);val micros=(System.nanoTime()-t0)/1000
+        val traceCase="hours=$hours,manual=${!session.rules.placement.automatic},mode=$mode,action=$action"
+        Stage35SearchTiming.drain("$traceCase,preview")
         cases++;ck(timer.recoverySnapshot()==before,"preview mutated owner")
         val d=result.decision?:error("missing decision")
         var confirmation="NOT_AUTOMATIC";var confirmUs=0L
@@ -91,6 +93,7 @@ fun main(args:Array<String>){
             D.Outcome.USER_BLOCKED_CHANGE_INPUT_OR_CANCEL->{proof++;ck(NativeHardBlockage34.prove(r.frame,q)!=null,"missing independent hard proof")}
             else->{engineering++;ck(d.options.isEmpty(),"uncertified options")}
         }
+        Stage35SearchTiming.drain("$traceCase,confirmation")
         ck(session.phases==p,"saved Class mutated")
         println("workload hours=$hours manual=${!session.rules.placement.automatic} specials=$specialCount mode=$mode action=$action phase_count=${p.size} search=${result.searched} outcome=${d.outcome} reason=${d.reason} preview_us=$micros confirm_us=$confirmUs confirmation=$confirmation diagnostic=${result.detail?:"NONE"}")
     }
