@@ -4,5 +4,5 @@ R=qa/unified-planner-research
 WORK=$(mktemp -d);trap 'rm -rf "$WORK"' EXIT
 echo "source=$(git rev-parse HEAD)"
 kotlinc -version
-kotlinc -J-Xmx1g "$R/ScopedConsent.kt" "$R/ScopedFeasibility.kt" "$R/ExactExposure33.kt" "$R/FixedPrefixFeasibility35.kt" "$R/UnifiedSearch.kt" "$R/AlternatingDomain.kt" "$R/CleanDomain35.kt" "$R/VerifyCountArithmetic35.kt" -include-runtime -d "$WORK/count.jar"
+kotlinc -J-Xmx1g "$R/ScopedConsent.kt" "$R/ScopedFeasibility.kt" "$R/ExactExposure33.kt" "$R/FixedPrefixFeasibility35.kt" "$R/IndependentAllocation.kt" "$R/PrefixFlow.kt" "$R/UnifiedSearch.kt" "$R/AlternatingDomain.kt" "$R/CleanDomain35.kt" "$R/VerifyCountArithmetic35.kt" -include-runtime -d "$WORK/count.jar"
 java -Xmx512m -Datelier.research.fixedSlots35=true -cp "$WORK/count.jar" atelier.research.unified.VerifyCountArithmetic35Kt

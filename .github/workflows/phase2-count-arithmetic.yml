@@ -2,7 +2,7 @@ name: Exact canonical count arithmetic focused test
 on:
   push:
     branches: [qa/phase2-count-arithmetic-2026-12-20]
-    paths: ['.github/workflows/phase2-count-arithmetic.yml']
+    paths: ['.github/workflows/phase2-count-arithmetic.yml', 'qa/unified-planner-research/run_count_arithmetic35.sh']
 permissions:
   contents: read
 jobs:
