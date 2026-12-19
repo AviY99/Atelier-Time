@@ -1,0 +1,6 @@
+240/240 exact full preview files byte-for-byte identical, 0 mismatches. Previous run 50542676739, final run 50542996775.
+Optimize: 120 requests / 1167 checks / 68 auto commits / 51 choices / 1 stale no write / 0 engineering or unavailable.
+Preserve: 120 / 1164 / 67 / 51 / 2 / 0 respectively.
+10h Preserve Remainder Next 49.047288 -> 2.956429s; Custom Next 25.235922 -> 0.827290s.
+9h Preserve Remainder Next 16.904870 -> 1.562625s; Custom Next 8.504675 -> 0.540847s.
+Max grouped observed 7.012523s at Preserve 12h Even Repeat Last. Timing controlled JVM, shadow enabled, not Android or product latency threshold. Exact preview equality independent of time-sensitive confirmation; stale is a no-write result.
