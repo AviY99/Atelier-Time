@@ -1,0 +1,313 @@
+﻿2026-12-19T21:43:26.9219762Z Current runner version: '2.338.2'
+2026-12-19T21:43:26.9236835Z ##[group]Runner Image Provisioner
+2026-12-19T21:43:26.9237446Z Hosted Compute Agent
+2026-12-19T21:43:26.9238102Z Version: 20261111.635
+2026-12-19T21:43:26.9238618Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T21:43:26.9239117Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T21:43:26.9239651Z Worker ID: {c9da388c-fa33-4ee3-9b16-62090721516b}
+2026-12-19T21:43:26.9240147Z Region: us-west-2
+2026-12-19T21:43:26.9240529Z Cloud: AWS
+2026-12-19T21:43:26.9240902Z ##[endgroup]
+2026-12-19T21:43:26.9242007Z ##[group]Operating System
+2026-12-19T21:43:26.9242478Z Ubuntu
+2026-12-19T21:43:26.9242840Z 24.04.5
+2026-12-19T21:43:26.9243189Z LTS
+2026-12-19T21:43:26.9243547Z ##[endgroup]
+2026-12-19T21:43:26.9243935Z ##[group]Runner Image
+2026-12-19T21:43:26.9244351Z Image: ubuntu-24.04
+2026-12-19T21:43:26.9244736Z Version: 20261129.29.1
+2026-12-19T21:43:26.9245645Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T21:43:26.9246730Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T21:43:26.9247403Z ##[endgroup]
+2026-12-19T21:43:26.9248323Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T21:43:26.9250315Z Contents: read
+2026-12-19T21:43:26.9250757Z Metadata: read
+2026-12-19T21:43:26.9251164Z ##[endgroup]
+2026-12-19T21:43:26.9252719Z Secret source: Actions
+2026-12-19T21:43:26.9253385Z Cache mode: write
+2026-12-19T21:43:26.9253864Z Prepare workflow directory
+2026-12-19T21:43:26.9478552Z Prepare all required actions
+2026-12-19T21:43:26.9528814Z Getting action download info
+2026-12-19T21:43:27.3964877Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T21:43:27.9581488Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T21:43:28.2629423Z Complete job name: replay (0)
+2026-12-19T21:43:28.3338984Z ##[group]Run actions/checkout@v4
+2026-12-19T21:43:28.3340126Z with:
+2026-12-19T21:43:28.3341223Z   repository: AviY99/Atelier-Time
+2026-12-19T21:43:28.3348310Z   token: ***
+2026-12-19T21:43:28.3349049Z   ssh-strict: true
+2026-12-19T21:43:28.3349801Z   ssh-user: git
+2026-12-19T21:43:28.3350535Z   persist-credentials: true
+2026-12-19T21:43:28.3351328Z   clean: true
+2026-12-19T21:43:28.3352066Z   sparse-checkout-cone-mode: true
+2026-12-19T21:43:28.3352921Z   fetch-depth: 1
+2026-12-19T21:43:28.3353666Z   fetch-tags: false
+2026-12-19T21:43:28.3354391Z   show-progress: true
+2026-12-19T21:43:28.3355119Z   lfs: false
+2026-12-19T21:43:28.3355815Z   submodules: false
+2026-12-19T21:43:28.3356569Z   set-safe-directory: true
+2026-12-19T21:43:28.3357408Z   allow-unsafe-pr-checkout: false
+2026-12-19T21:43:28.3358697Z ##[endgroup]
+2026-12-19T21:43:30.7101567Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T21:43:30.7103365Z ##[group]Getting Git version info
+2026-12-19T21:43:30.7104024Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T21:43:30.7104775Z [command]/usr/bin/git version
+2026-12-19T21:43:30.8945688Z git version 2.56.1
+2026-12-19T21:43:30.8959041Z ##[endgroup]
+2026-12-19T21:43:30.8969508Z Temporarily overriding HOME='/home/runner/work/_temp/607ad405-7c9c-4ef5-a556-9ed7fd09ed6e' before making global git config changes
+2026-12-19T21:43:30.8970492Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T21:43:30.8973605Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T21:43:30.9369187Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T21:43:30.9372316Z ##[group]Initializing the repository
+2026-12-19T21:43:30.9375804Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T21:43:30.9827961Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T21:43:30.9828610Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T21:43:30.9829498Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T21:43:30.9829923Z hint: call:
+2026-12-19T21:43:30.9830149Z hint:
+2026-12-19T21:43:30.9830508Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T21:43:30.9830822Z hint:
+2026-12-19T21:43:30.9831172Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T21:43:30.9831638Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T21:43:30.9832014Z hint:
+2026-12-19T21:43:30.9832315Z hint: 	git branch -m <name>
+2026-12-19T21:43:30.9832576Z hint:
+2026-12-19T21:43:30.9832930Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T21:43:30.9846816Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T21:43:30.9855257Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T21:43:30.9900686Z ##[endgroup]
+2026-12-19T21:43:30.9901250Z ##[group]Disabling automatic garbage collection
+2026-12-19T21:43:30.9902818Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T21:43:30.9926443Z ##[endgroup]
+2026-12-19T21:43:30.9927000Z ##[group]Setting up auth
+2026-12-19T21:43:30.9931675Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T21:43:30.9958554Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T21:43:31.1588257Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T21:43:31.1612757Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T21:43:31.1764401Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T21:43:31.1788594Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T21:43:31.1935987Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T21:43:31.1964437Z ##[endgroup]
+2026-12-19T21:43:31.1964905Z ##[group]Fetching the repository
+2026-12-19T21:43:31.1976842Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ca942180a8020174f55ca83d88141d41cc3ae758:refs/remotes/origin/qa/phase2-final-regression-2026-12-19
+2026-12-19T21:43:31.7922976Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T21:43:31.7924866Z  * [new ref]         ca942180a8020174f55ca83d88141d41cc3ae758 -> origin/qa/phase2-final-regression-2026-12-19
+2026-12-19T21:43:31.7926301Z ##[endgroup]
+2026-12-19T21:43:31.7926837Z ##[group]Determining the checkout info
+2026-12-19T21:43:31.7929123Z ##[endgroup]
+2026-12-19T21:43:31.7934247Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T21:43:31.7997166Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T21:43:31.8019003Z ##[group]Checking out the ref
+2026-12-19T21:43:31.8023848Z [command]/usr/bin/git checkout --progress --force -B qa/phase2-final-regression-2026-12-19 refs/remotes/origin/qa/phase2-final-regression-2026-12-19
+2026-12-19T21:43:31.8541830Z Switched to a new branch 'qa/phase2-final-regression-2026-12-19'
+2026-12-19T21:43:31.8545823Z branch 'qa/phase2-final-regression-2026-12-19' set up to track 'origin/qa/phase2-final-regression-2026-12-19'.
+2026-12-19T21:43:31.8551314Z ##[endgroup]
+2026-12-19T21:43:31.8583330Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T21:43:31.8601643Z ca942180a8020174f55ca83d88141d41cc3ae758
+2026-12-19T21:43:31.8795595Z ##[group]Run set -o pipefail
+2026-12-19T21:43:31.8795917Z [36;1mset -o pipefail[0m
+2026-12-19T21:43:31.8796182Z [36;1mmkdir -p evidence[0m
+2026-12-19T21:43:31.8796785Z [36;1mgit fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd[0m
+2026-12-19T21:43:31.8797372Z [36;1mbash qa/unified-planner-research/paired34/run_stage35_batch_replay.sh shard-0 2>&1 | tee evidence/replay.log[0m
+2026-12-19T21:43:32.1848034Z shell: /usr/bin/bash -e {0}
+2026-12-19T21:43:32.1848541Z ##[endgroup]
+2026-12-19T21:43:32.4680656Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T21:43:32.4681198Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-19T21:43:32.4726735Z research=ca942180a8020174f55ca83d88141d41cc3ae758
+2026-12-19T21:43:32.4727081Z D168=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-19T21:43:32.4727414Z mode=shard-0
+2026-12-19T21:43:32.4727951Z /usr/bin/kotlinc
+2026-12-19T21:43:36.6310919Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-19T21:43:37.3579793Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-19T21:43:37.3580310Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-19T21:43:37.3581031Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-19T21:44:05.8948517Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T21:44:05.8954406Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T21:44:05.8964789Z                               ^^^^^^^^
+2026-12-19T21:44:05.8965746Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T21:44:05.8966511Z 
+2026-12-19T21:44:05.8966777Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T21:44:05.8967163Z 
+2026-12-19T21:44:05.8967361Z To suppress the warning do one of the following:
+2026-12-19T21:44:05.8968044Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T21:44:05.8968639Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T21:44:05.8969199Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T21:44:05.8969736Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T21:44:05.8970029Z 
+2026-12-19T21:44:05.8970458Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T21:44:05.8970958Z 
+2026-12-19T21:44:05.8971311Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T21:44:05.8971945Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-19T21:44:05.8972443Z                      ^^^^^^^
+2026-12-19T21:44:05.8972985Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-19T21:44:05.8973518Z             else->error("unreachable")
+2026-12-19T21:44:05.8973874Z             ^^^^
+2026-12-19T21:44:05.8974343Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T21:44:05.8974931Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T21:44:05.8975248Z                                                                      ^^
+2026-12-19T21:44:05.8975823Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T21:44:05.8976528Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T21:44:05.8976858Z                               ^^^^^^^^
+2026-12-19T21:44:05.8977661Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T21:44:05.8978629Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T21:44:05.8978951Z                               ^^^^^^^^
+2026-12-19T21:44:05.8979508Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T21:44:05.8979930Z 
+2026-12-19T21:44:05.8980123Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T21:44:05.8980340Z 
+2026-12-19T21:44:05.8980465Z To suppress the warning do one of the following:
+2026-12-19T21:44:05.8980820Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T21:44:05.8981224Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T21:44:05.8981679Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T21:44:05.8982110Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T21:44:05.8982332Z 
+2026-12-19T21:44:05.8982607Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T21:44:05.8983036Z 
+2026-12-19T21:44:05.8983249Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T21:44:05.8983757Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-19T21:44:05.8984170Z                      ^^^^^^^^
+2026-12-19T21:44:05.8984726Z qa/unified-planner-research/NativeNominalSelection33.kt:169:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-19T21:44:05.8985296Z             val base=n.chosen!!
+2026-12-19T21:44:05.8985537Z                              ^^
+2026-12-19T21:44:05.8986166Z qa/unified-planner-research/NativePreviewTransaction.kt:146:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T21:44:05.8986923Z         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+2026-12-19T21:44:05.8987351Z                                                           ^^
+2026-12-19T21:44:05.8988408Z qa/unified-planner-research/NativePreviewTransaction.kt:165:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T21:44:05.8989351Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T21:44:05.8989726Z                             ^^
+2026-12-19T21:44:05.8990595Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T21:44:05.8991626Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T21:44:05.8992133Z                               ^^^^^^^^
+2026-12-19T21:44:05.8992744Z qa/unified-planner-research/UnifiedSearch.kt:528:27: warning: condition is always 'true'.
+2026-12-19T21:44:05.8993323Z             if(triggered&&raw!=null){
+2026-12-19T21:44:05.8993697Z                           ^^^^^^^^^
+2026-12-19T21:44:05.8994630Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T21:44:05.8995633Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T21:44:05.8996149Z                        ^^^^^^^^
+2026-12-19T21:44:05.8996888Z qa/unified-planner-research/paired34/NativeReplay34.kt:151:103: warning: unnecessary safe call on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T21:44:05.9002308Z                 ck(j>=0&&a.phases.take(j)==b.phases.take(j)&&a.view.phase?.id==target.id&&a.view.phase?.kind==target.kind&&a.view.phase?.startSeconds==target.startSeconds,"protected_prefix_or_target")
+2026-12-19T21:44:05.9003552Z                                                                                                       ^^
+2026-12-19T21:44:05.9004394Z qa/unified-planner-research/paired34/NativeReplay34.kt:151:136: warning: unnecessary safe call on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T21:44:05.9005728Z                 ck(j>=0&&a.phases.take(j)==b.phases.take(j)&&a.view.phase?.id==target.id&&a.view.phase?.kind==target.kind&&a.view.phase?.startSeconds==target.startSeconds,"protected_prefix_or_target")
+2026-12-19T21:44:05.9006727Z                                                                                                                                        ^^
+2026-12-19T21:44:05.9008039Z qa/unified-planner-research/paired34/UnifiedReplayRoute34.kt:64:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-19T21:44:05.9009142Z                 return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-19T21:44:05.9009693Z                                                      ^^
+2026-12-19T21:44:05.9010403Z /tmp/tmp.DQeQlH9i28/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-19T21:44:05.9011120Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-19T21:44:05.9011618Z                                   ^^^^^^^^^^^^^
+2026-12-19T21:44:05.9012364Z /tmp/tmp.DQeQlH9i28/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T21:44:05.9013251Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T21:44:05.9013740Z                                                ^^
+2026-12-19T21:44:05.9014544Z /tmp/tmp.DQeQlH9i28/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T21:44:05.9015402Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T21:44:05.9015867Z                                                              ^^
+2026-12-19T21:44:05.9016599Z /tmp/tmp.DQeQlH9i28/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T21:44:05.9017405Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T21:44:05.9018157Z                                                                      ^^
+2026-12-19T21:44:06.1505054Z Historical input manifest generated: 4000 scripts; no timer run
+2026-12-19T21:44:06.2391667Z planning=optimized pure preference and unchanged quartic probes PASS
+2026-12-19T21:44:16.8652157Z native_replay_progress UNIFIED A runs=250
+2026-12-19T21:44:23.6839947Z native_replay_progress UNIFIED B runs=500
+2026-12-19T21:44:25.5651633Z native_replay_progress UNIFIED C runs=750
+2026-12-19T21:44:27.1139514Z native_replay_progress UNIFIED D runs=1000
+2026-12-19T21:44:27.1150215Z NATIVE_REPLAY_EXECUTED variant=UNIFIED scripts=1000
+2026-12-19T21:44:27.2115319Z planning=preserve-prefix pure preference and unchanged quartic probes PASS
+2026-12-19T21:44:38.4653447Z native_replay_progress UNIFIED A runs=250
+2026-12-19T21:44:45.6959085Z native_replay_progress UNIFIED B runs=500
+2026-12-19T21:44:47.1185904Z native_replay_progress UNIFIED C runs=750
+2026-12-19T21:44:48.7104704Z native_replay_progress UNIFIED D runs=1000
+2026-12-19T21:44:48.7133350Z NATIVE_REPLAY_EXECUTED variant=UNIFIED scripts=1000
+2026-12-19T21:44:49.4476880Z {
+2026-12-19T21:44:49.4477275Z   "runs": {
+2026-12-19T21:44:49.4477578Z     "optimized": {
+2026-12-19T21:44:49.4478098Z       "USER_CHOICE_REQUIRED": 181,
+2026-12-19T21:44:49.4478428Z       "FINISHED": 738,
+2026-12-19T21:44:49.4478812Z       "PROVEN_BLOCKAGE": 81
+2026-12-19T21:44:49.4479083Z     },
+2026-12-19T21:44:49.4479322Z     "preserve": {
+2026-12-19T21:44:49.4480003Z       "USER_CHOICE_REQUIRED": 185,
+2026-12-19T21:44:49.4480296Z       "FINISHED": 734,
+2026-12-19T21:44:49.4480618Z       "PROVEN_BLOCKAGE": 81
+2026-12-19T21:44:49.4480995Z     }
+2026-12-19T21:44:49.4481209Z   },
+2026-12-19T21:44:49.4481473Z   "comparison": {
+2026-12-19T21:44:49.4481732Z     "same_prior": 1176,
+2026-12-19T21:44:49.4482014Z     "same_result": 1007,
+2026-12-19T21:44:49.4482318Z     "both_accepted": 592,
+2026-12-19T21:44:49.4482574Z     "same_status_diff_state": 169
+2026-12-19T21:44:49.4482875Z   },
+2026-12-19T21:44:49.4483112Z   "valid_scripts": 1000,
+2026-12-19T21:44:49.4483371Z   "new_actual_runs": 2000,
+2026-12-19T21:44:49.4483609Z   "faults": 0,
+2026-12-19T21:44:49.4483829Z   "reported_violations": 0
+2026-12-19T21:44:49.4484064Z }
+2026-12-19T21:44:49.5578060Z {
+2026-12-19T21:44:49.5578774Z   "optimized": {
+2026-12-19T21:44:49.5579063Z     "runs": {
+2026-12-19T21:44:49.5579493Z       "expected": "47636906195f0caef9ec8c1155d82acb336345c754fbd2cb94d94dc339a82fe6",
+2026-12-19T21:44:49.5580108Z       "actual": "47636906195f0caef9ec8c1155d82acb336345c754fbd2cb94d94dc339a82fe6",
+2026-12-19T21:44:49.5580496Z       "identical": true
+2026-12-19T21:44:49.5580751Z     },
+2026-12-19T21:44:49.5581004Z     "events": {
+2026-12-19T21:44:49.5581347Z       "expected": "379fe0a1d348d5911410b6750b3b91659ced8fbbd7494a95fcffb42990b0618a",
+2026-12-19T21:44:49.5581865Z       "actual": "379fe0a1d348d5911410b6750b3b91659ced8fbbd7494a95fcffb42990b0618a",
+2026-12-19T21:44:49.5582304Z       "identical": true
+2026-12-19T21:44:49.5582514Z     }
+2026-12-19T21:44:49.5582734Z   },
+2026-12-19T21:44:49.5582937Z   "preserve": {
+2026-12-19T21:44:49.5583166Z     "runs": {
+2026-12-19T21:44:49.5583483Z       "expected": "dbef176d57d5d629d8a3473ba279a5355e825fb9f52dbdd3c5a2b67525c54b2b",
+2026-12-19T21:44:49.5583907Z       "actual": "dbef176d57d5d629d8a3473ba279a5355e825fb9f52dbdd3c5a2b67525c54b2b",
+2026-12-19T21:44:49.5584257Z       "identical": true
+2026-12-19T21:44:49.5584469Z     },
+2026-12-19T21:44:49.5584712Z     "events": {
+2026-12-19T21:44:49.5585031Z       "expected": "b6b6a95b6a7cb1a0439e7aabf40259ea7f02c6a326ac07544f674c7744c4a2e1",
+2026-12-19T21:44:49.5585468Z       "actual": "b6b6a95b6a7cb1a0439e7aabf40259ea7f02c6a326ac07544f674c7744c4a2e1",
+2026-12-19T21:44:49.5585814Z       "identical": true
+2026-12-19T21:44:49.5586031Z     }
+2026-12-19T21:44:49.5586225Z   }
+2026-12-19T21:44:49.5586440Z }
+2026-12-19T21:44:49.5701377Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T21:44:49.5701655Z with:
+2026-12-19T21:44:49.5701896Z   name: phase2-strategy-replay-shard-0
+2026-12-19T21:44:49.5702221Z   path: evidence/
+preference-replay-evidence/
+
+2026-12-19T21:44:49.5702495Z   if-no-files-found: warn
+2026-12-19T21:44:49.5702788Z   compression-level: 6
+2026-12-19T21:44:49.5703009Z   overwrite: false
+2026-12-19T21:44:49.5703242Z   include-hidden-files: false
+2026-12-19T21:44:49.5703501Z ##[endgroup]
+2026-12-19T21:44:49.6945577Z (node:2410) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T21:44:49.6946285Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T21:44:49.7053160Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-19T21:44:49.7054850Z The least common ancestor is /home/runner/work/Atelier-Time/Atelier-Time. This will be the root directory of the artifact
+2026-12-19T21:44:49.7055797Z With the provided path, there will be 14 files uploaded
+2026-12-19T21:44:49.7059520Z Artifact name is valid!
+2026-12-19T21:44:49.7060129Z Root directory input is valid!
+2026-12-19T21:44:50.1208761Z Beginning upload of artifact content to blob storage
+2026-12-19T21:44:50.3125979Z (node:2410) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T21:44:51.1206671Z Uploaded bytes 1656390
+2026-12-19T21:44:51.2122633Z Finished uploading artifact content to blob storage!
+2026-12-19T21:44:51.2123383Z SHA256 digest of uploaded artifact zip is 4a51eb27784a9712191cf765969525e5c451c0d7e2747e9fff16ffbbb02336d1
+2026-12-19T21:44:51.2124421Z Finalizing artifact upload
+2026-12-19T21:44:51.5805263Z Artifact phase2-strategy-replay-shard-0.zip successfully finalized. Artifact ID 17331344079
+2026-12-19T21:44:51.5806256Z Artifact phase2-strategy-replay-shard-0 has been successfully uploaded! Final size is 1656390 bytes. Artifact ID is 17331344079
+2026-12-19T21:44:51.5812041Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50543442515/artifacts/17331344079
+2026-12-19T21:44:51.5983764Z Post job cleanup.
+2026-12-19T21:44:51.6613608Z [command]/usr/bin/git version
+2026-12-19T21:44:51.6642777Z git version 2.56.1
+2026-12-19T21:44:51.6668170Z Temporarily overriding HOME='/home/runner/work/_temp/4af291d7-bcba-4701-9148-1b5d2df56908' before making global git config changes
+2026-12-19T21:44:51.6669076Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T21:44:51.6672304Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T21:44:51.6699951Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T21:44:51.6723673Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T21:44:51.6877716Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T21:44:51.6909476Z http.https://github.com/.extraheader
+2026-12-19T21:44:51.6914343Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T21:44:51.6939205Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T21:44:51.7122158Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T21:44:51.7145621Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T21:44:51.7439872Z Cleaning up orphan processes
+2026-12-19T21:44:51.7674860Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
