@@ -102,30 +102,35 @@ internal object OrderedPlacementBounds35 {
      * Preserve exact tie count with a representative for native projection.
      * Do not present a representative as a complete choice set. */
     fun bestStrict(cost:List<List<Cost>>,base:List<Cost>,netDen:B,grossDen:B,baseNetDen:B,baseGrossDen:B,
-        staticStrict:Boolean):Optimum?{
+        staticStrict:Boolean,additional:List<List<Boolean>>?=null,staticAdditional:Boolean=false):Optimum?{
         val(n,m)=validate(cost)
         require(base.size==m&&listOf(netDen,grossDen,baseNetDen,baseGrossDen).all{it.signum()>0})
+        require(additional==null||additional.size==m&&additional.all{it.size==n})
+        // Bits are independent exact predicates: a strict improvement and
+        // a new/changed relation (when the caller requests that scope).
+        // No ranking between receipt scopes and no enumeration of paths.
+        val initial=(if(staticStrict)1 else 0) or (if(additional==null||staticAdditional)2 else 0)
         val objective=Objective.NET_THEN_GROSS
-        var prev=Array(n){arrayOfNulls<Optimum>(2)}
+        var prev=Array(n){arrayOfNulls<Optimum>(4)}
         for(i in 0 until m){
-            val prefix=arrayOfNulls<Optimum>(2)
-            val next=Array(n){arrayOfNulls<Optimum>(2)}
+            val prefix=arrayOfNulls<Optimum>(4)
+            val next=Array(n){arrayOfNulls<Optimum>(4)}
             for(j in 0 until n){
-                if(i>0&&j>0)for(k in 0..1)prefix[k]=best(prefix[k],prev[j-1][k],objective)
+                if(i>0&&j>0)for(k in 0..3)prefix[k]=best(prefix[k],prev[j-1][k],objective)
                 val x=cost[i][j];val y=base[i]
                 val c=(x.net*baseNetDen).compareTo(y.net*netDen)
                 val g=(x.gross*baseGrossDen).compareTo(y.gross*grossDen)
                 if(c>0||g>0)continue
-                val strict=if(c<0||g<0||staticStrict)1 else 0
-                if(i==0)next[j][strict]=Optimum(x,B.ONE,listOf(j))
-                else for(k in 0..1)prefix[k]?.let{a->
-                    val d=maxOf(k,strict)
+                val bits=(if(c<0||g<0)1 else 0) or (if(additional?.get(i)?.get(j)==true)2 else 0)
+                if(i==0)next[j][initial or bits]=Optimum(x,B.ONE,listOf(j))
+                else for(k in 0..3)prefix[k]?.let{a->
+                    val d=k or bits
                     val v=Optimum(a.cost+x,a.paths,a.witness+j)
                     next[j][d]=best(next[j][d],v,objective)
                 }
             }
             prev=next
         }
-        return prev.fold(null as Optimum?){a,b->best(a,b[1],objective)}
+        return prev.fold(null as Optimum?){a,x->best(a,x[3],objective)}
     }
 }

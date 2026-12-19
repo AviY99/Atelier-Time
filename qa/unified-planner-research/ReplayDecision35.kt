@@ -235,8 +235,19 @@ internal object ReplayDecision35 {
                     val net get()=X.Ratio.of(optimum.cost.net,candidateData.nd)
                     val joint get()=net+X.Ratio.of(optimum.cost.gross,candidateData.gd)
                 }
+                // This family is explicitly the additional-consent query.
+                // A strict same-scope improvement is not a consent witness.
+                // Fixed B/head A changes are profile-local. Future A changes
+                // are exact per ordinal/slot predicates; accumulate their
+                // union with a second DP bit in the same ordered calculation.
+                fun fixedAdditional(d:Data)=d.profile.fixed.relations.any{it.state=="NEW"||it.state=="CHANGED"}
+                fun additional(d:Data)=sp.indices.map{i->d.profile.slots.map{tokens->tokens.any{tok->
+                    val key=C.Key('A',tok.id,special[i].id)
+                    oldRel[key]!=C.Relation(key,tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
+                }}}
                 val improved=admissible.filter{it.profile.fixed.risk.isEmpty()}.mapNotNull{d->
-                    D.bestStrict(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)?.let{Better(d,it)}
+                    D.bestStrict(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits,
+                        additional(d),fixedAdditional(d))?.let{Better(d,it)}
                 }
 
             if(improved.isEmpty()){improvements+=Improvement(c,null);continue}
@@ -246,7 +257,7 @@ internal object ReplayDecision35 {
             val tied=top.filter{it.net==best.net&&it.joint==best.joint}
             val groups=tied.map{candidate->
                 val d=candidate.candidateData
-                val family=F.solve(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)!!
+                val family=F.solve(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits,additional(d),fixedAdditional(d))!!
                 ck(family.paths==candidate.optimum.paths&&family.cost==candidate.optimum.cost,"compact optimum family")
                 d to family
             }
