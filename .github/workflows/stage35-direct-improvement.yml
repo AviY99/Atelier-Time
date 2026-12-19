@@ -25,3 +25,5 @@ jobs:
         with:
           name: stage35-direct-improvement
           path: evidence/
+
+# Re-run exact verification after correcting Kotlin local receiver shadowing.

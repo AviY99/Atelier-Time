@@ -316,9 +316,9 @@ fun main(){
                 // each per-ordinal placement axis. Use max utility as the
                 // QUESTION and old normalized placement objective within
                 // its maximum family, not a newly authorized routing rule.
-                data class Better(val data:Data,val optimum:D.Optimum){
-                    val net get()=X.Ratio.of(optimum.cost.net,data.nd)
-                    val joint get()=net+X.Ratio.of(optimum.cost.gross,data.gd)
+                data class Better(val candidateData:Data,val optimum:D.Optimum){
+                    val net get()=X.Ratio.of(optimum.cost.net,candidateData.nd)
+                    val joint get()=net+X.Ratio.of(optimum.cost.gross,candidateData.gd)
                 }
                 val improved=admissible.filter{it.profile.fixed.risk.isEmpty()}.mapNotNull{d->
                     D.bestStrict(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)?.let{Better(d,it)}
@@ -340,12 +340,12 @@ fun main(){
                         "preferred" to (c in nominees),"status" to "NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01")
                 }else{
                     directFound++
-                    val maxUtility=improved.maxOf{it.data.profile.utility}
-                    val utilityTop=improved.filter{it.data.profile.utility==maxUtility}
+                    val maxUtility=improved.maxOf{it.candidateData.profile.utility}
+                    val utilityTop=improved.filter{it.candidateData.profile.utility==maxUtility}
                     val best=utilityTop.minWithOrNull(compareBy<Better>({it.net},{it.joint}))!!
                     val ties=utilityTop.filter{it.net==best.net&&it.joint==best.joint}
                     val tieCount=ties.fold(B.ZERO){a,d->a+d.optimum.paths}
-                    val winner=project(best.data,best.optimum.witness);val v1=winner.vector;val w=winner.choice!!
+                    val winner=project(best.candidateData,best.optimum.witness);val v1=winner.vector;val w=winner.choice!!
                     val wu=W.utility(rules,winner)
                     ck(wu==X.Ratio.of(maxUtility,den)&&wu>=u&&v1.balance.net==best.net&&v1.balance.joint==best.joint,"native exact optimum")
                     ck(w.required.risk.isEmpty()&&w.required.replay&&w.point.replayExcess==11L,"receipt retained; no added C01")
