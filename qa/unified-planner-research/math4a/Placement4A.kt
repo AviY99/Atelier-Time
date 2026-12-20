@@ -126,7 +126,7 @@ internal object Placement4A {
         val DN=a.number(c.eta)+s*(headW+d.W+a.number(sum(q.foot,true)))
         val DG=a.number(M.z(2)*M.z(c.grossLength))
         require(a.and(eligible,DN.atMost(zero))==a.no)
-        val nd=DN*f;val gd=DG*f;val jd=DN*DG*f
+        val nd=DN*f;val gd=DG*f
         val fixed=linkedMapOf<Int,Cost>()
         fun fixedPart(phases:List<ReceiptDomain4A.Phase>,startW:I,startT:I){
             var w=startW;var h=startT
@@ -145,27 +145,31 @@ internal object Placement4A {
         val premiums=mutableListOf(zero)
         for(p in b.specials)premiums+=premiums.last()+a.number(p.seconds)-a.number(b.ordinary)
         val first=d.firstSlot;val last=d.N-1
-        val costs=mutableMapOf<Pair<Int,Int>,Cost>()
-        for(i in b.specials.indices)for(j in first..last){
-            val special=b.specials[i];val o=c.ordinals[special.id]
-            if(o==null){costs[i to j]=Cost(zero,zero);continue}
-            val k=a.number(j).min((n-one).max(zero))
+        fun cost(i:Int,slot:I):Cost{
+            val special=b.specials[i];val o=c.ordinals[special.id]?:return Cost(zero,zero)
+            val k=slot.min((n-one).max(zero))
             val work=headW+d.Q(t,k)
             // F is a fixed correction of a slot coordinate. Constant
             // extension beyond n is implemented by the same clamp.
             var F=zero
             for((r,v) in c.fixedRestCorrection)F=a.choose(k.equal(a.number(r)),a.number(v),F)
             val time=headT+d.Q(t,k)+a.number(b.ordinary)*(k+a.number(b.lead-1))+premiums[i]+F
-            costs[i to j]=Cost(((a.number(c.eta)+s*work)*f-DN*a.number(o)).abs(),
+            return Cost(((a.number(c.eta)+s*work)*f-DN*a.number(o)).abs(),
                 ((two*(a.number(c.gamma)+s*time)+s*a.number(special.seconds))*f-DG*a.number(o)).abs())
         }
         require(fixed.keys+b.specials.mapNotNull{c.ordinals[it.id]}==c.ordinals.values.toSet())
-        fun joint(v:Cost)=v.net*DG+v.gross*DN
-        // Exact lexicographic encoding inside a fixed denominator pair.
-        // The base exceeds the entire possible secondary difference.
-        val base=if(c.context==Context.RUNTIME)b.specials.indices.fold(one){total,i->
-            total+(first..last).fold(zero){x,j->x.max(joint(costs.getValue(i to j)))}
-        }else one
+        // Within a fixed (n,t), equal net implies that the secondary
+        // net+gross order equals gross order. The gross numerator bound
+        // follows by the triangle inequality, including arbitrary supplied
+        // rest corrections; no scan of all slot costs for the base.
+        val correctionBound=c.fixedRestCorrection.values.fold(Z.ZERO){v,h->v.max(M.z(h).abs())}
+        val prefixBound=M.z(b.remaining)*M.z(2)+M.z(b.ordinary)*M.z(d.N.toLong()+1L)+
+            b.specials.fold(Z.ZERO){v,h->v+(M.z(h.seconds)-M.z(b.ordinary)).abs()}+correctionBound
+        val specialBound=b.specials.fold(Z.ZERO){v,h->v.max(M.z(h.seconds))}
+        val ordBound=M.z(c.originalOrdinals)
+        val numeratorBound=(M.z(2)*(M.z(c.gamma).abs()+M.z(c.s)*prefixBound)+M.z(c.s)*specialBound)*
+            (ordBound+Z.ONE)+M.z(2)*M.z(c.grossLength)*ordBound
+        val base=if(c.context==Context.RUNTIME)a.number(Z.ONE+numeratorBound*M.z(b.specials.size))else one
         require(tie==Tie.ALL||only!=null)
         require(tie!=Tie.EARLIER||c.context==Context.EDITOR)
         val ordered=b.specials.indices.filter{b.specials[it].id in c.ordinals}.sortedBy{c.ordinals.getValue(b.specials[it].id)}
@@ -177,7 +181,7 @@ internal object Placement4A {
             Tie.FEWER_MOVES->Z.valueOf(ordered.size.toLong()+1)
         }
         fun score(v:Cost,i:Int,j:Int):I {
-            val main=if(c.context==Context.RUNTIME)v.net*base+joint(v)else v.gross
+            val main=if(c.context==Context.RUNTIME)v.net*base+v.gross else v.gross
             val extra=when(tie){
                 Tie.ALL->Z.ZERO
                 Tie.EARLIER->{val r=ordered.indexOf(i);if(r<0)Z.ZERO else M.z(j)*ordinalBase.pow(ordered.size-r-1)}
@@ -186,8 +190,14 @@ internal object Placement4A {
             return main*a.number(tieBase)+a.number(extra)
         }
         val weights=MutableList(d.size){zero}
-        for(i in b.specials.indices)for(j in first until last)
-            weights[d.X(j,i+1)]+=score(costs.getValue(i to j),i,j)-score(costs.getValue(i to j+1),i,j+1)
+        for(i in b.specials.indices){
+            var prior=score(cost(i,a.number(first)),i,first)
+            for(j in first until last){
+                val next=score(cost(i,a.number(j+1)),i,j+1)
+                weights[d.X(j,i+1)]+=prior-next
+                prior=next
+            }
+        }
         val infinity=weights.fold(one){sum,w->sum+w.abs()}
         val net=Network(a,d.size)
         for(e in d.graph(t))net.add(e.u,e.v,a.choose(a.and(eligible,e.enabled),infinity,zero))
@@ -201,29 +211,31 @@ internal object Placement4A {
         var netCost=fixed.values.fold(zero){x,v->x+v.net}
         var grossCost=fixed.values.fold(zero){x,v->x+v.gross}
         for(i in b.specials.indices){
-            val v=costs.getValue(i to last);netCost+=v.net;grossCost+=v.gross
-            for(j in first until last){
-                val x=costs.getValue(i to j);val y=costs.getValue(i to j+1)
-                val on=reach[d.X(j,i+1)]
-                netCost+=a.choose(on,x.net-y.net,zero)
-                grossCost+=a.choose(on,x.gross-y.gross,zero)
-            }
+            // A threshold suffix X(j,i)=1 has length last-slot.
+            // Recover its coordinate directly from its mass, then evaluate
+            // the closed cost formula ONCE at that coordinate.
+            var slot=a.number(last)
+            for(j in first until last)slot-=a.flag(reach[d.X(j,i+1)])
+            val v=cost(i,slot);netCost+=v.net;grossCost+=v.gross
         }
-        // §9 denominator bound applies to all structurally possible n.
-        val maxN=M.z(c.eta).abs()+M.z(c.s)*M.z(b.remaining)
-        val maxG=M.z(2)*M.z(c.grossLength)
-        val maxDen=maxN.max(maxG).max(maxN*maxG)*M.z(c.originalOrdinals.toLong()+1)
+        // Gross has a constant positive denominator across the whole
+        // reference domain. After minimizing net, gross is exactly the
+        // secondary ordering, so do not form the joint product.
+        val maxDen=(M.z(c.eta).abs()+M.z(c.s)*M.z(b.remaining))*M.z(c.originalOrdinals.toLong()+1)
         val lambda=a.number(maxDen.pow(2)+Z.ONE)
-        fun minimize(v:I,den:I)=(v*lambda).floorDiv(den).msb().map(a::not)
-        val axes=if(c.context==Context.RUNTIME)minimize(netCost,nd)+minimize(netCost*DG+grossCost*DN,jd)
-            else minimize(grossCost,gd)
+        val grossBits=grossCost.msb().map(a::not)
+        val axes=if(c.context==Context.RUNTIME){
+            val netBits=if(nd.constantValue()!=null)netCost.msb().map(a::not)
+                else (netCost*lambda).floorDiv(nd).msb().map(a::not)
+            netBits+grossBits
+        }else grossBits
         val optimal=a.maximum(eligible,axes)?:return Outcome.Empty("No reference optimum")
-        return Outcome.Ready(Reference(d,c,optimal.predicate,residual,costs,fixed,Cost(netCost,grossCost),nd,gd))
+        return Outcome.Ready(Reference(d,c,optimal.predicate,residual,::cost,fixed,Cost(netCost,grossCost),nd,gd))
     }
     enum class Decision { KEEP_NOMINAL, PRESENT_ALTERNATIVES, REVIEW, NOT_APPLICABLE }
     data class Nominal(val total:M.Balance,val perOrdinal:Map<Int,M.Balance>,val comparable:Boolean,val automatic:Boolean)
     class Reference internal constructor(private val d:ClosedExtraction4A,private val c:Coordinates,
-        val optimum:Int,val residual:List<Arc>,private val costs:Map<Pair<Int,Int>,Cost>,
+        val optimum:Int,val residual:List<Arc>,private val cost:(Int,I)->Cost,
         private val fixed:Map<Int,Cost>,private val total:Cost,private val nd:I,private val gd:I){
         private val a=d.a
         fun contains(n:Int,t:Int,slots:List<Int>):Boolean{
@@ -258,18 +270,40 @@ internal object Placement4A {
                 if(c.context==Context.RUNTIME)above(v.net,r.net,nd)else a.no)
             var fixedBad=violates(nominal.total,total)
             for((o,v) in fixed)fixedBad=a.or(fixedBad,violates(nominal.perOrdinal.getValue(o),v))
-            var bad=a.and(optimum,fixedBad)
+            val zero=a.number(0);val one=a.number(1)
             val exclusions=mutableListOf<Arc>()
+            // An ordinal contributes 0/1. Maximize the number of violated
+            // ordinals over the existing residual closure using one
+            // telescoping weighted-closure calculation, not one
+            // reachability evaluation for each possible ordinal/slot.
+            val weights=MutableList(d.size){zero}
+            val last=d.N-1
+            var base=zero
             for(i in d.budget.specials.indices){
                 val o=c.ordinals[d.budget.specials[i].id]?:continue
-                for(j in d.firstSlot until d.N){
-                    val on=a.and(a.number(j).less(d.n),violates(nominal.perOrdinal.getValue(o),costs.getValue(i to j)))
+                var prior=zero
+                for(j in d.firstSlot..last){
+                    val on=a.and(a.number(j).less(d.n),violates(nominal.perOrdinal.getValue(o),cost(i,a.number(j))))
+                    val v=a.flag(on)
                     val x=d.X(j,i+1);val prev=d.X(j-1,i+1)
                     exclusions+=Arc(x,prev,on)
-                    val possible=a.not(d.reachable(residual+Arc(d.top,x,a.yes)+Arc(prev,d.bottom,a.yes))[d.bottom])
-                    bad=a.or(bad,a.all(listOf(optimum,on,possible)))
+                    if(j>d.firstSlot)weights[d.X(j-1,i+1)]+=v-prior
+                    prior=v
                 }
+                base+=prior
             }
+            val infinity=weights.fold(one){v,w->v+w.abs()}
+            val net=Network(a,d.size)
+            for(e in residual)net.add(e.u,e.v,a.choose(a.and(optimum,e.enabled),infinity,zero))
+            for(j in weights.indices)if(j!=d.top&&j!=d.bottom){
+                net.add(j,d.bottom,a.choose(optimum,weights[j].max(zero),zero))
+                net.add(d.top,j,a.choose(optimum,(-weights[j]).max(zero),zero))
+            }
+            net.minimize(d.top,d.bottom,infinity)
+            val reach=d.reachable(net.residual())
+            var maxBad=base
+            for(j in weights.indices)if(j!=d.top&&j!=d.bottom)maxBad-=a.choose(reach[j],weights[j],zero)
+            val bad=a.and(optimum,a.or(fixedBad,zero.less(maxBad)))
             val good=a.all(listOf(optimum,a.not(fixedBad),a.not(d.reachable(residual+exclusions)[d.bottom])))
             return when{
                 bad!=a.no&&good!=a.no->Decision.REVIEW

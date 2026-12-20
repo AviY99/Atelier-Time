@@ -108,8 +108,11 @@ internal object ReceiptDomain4A {
         val ids=q.workIds+q.ordinaryIdsByRank+b.specials.map{it.id}+(q.head+q.foot).map{it.id}
         require(ids.distinct().size==ids.size)
         require(q.fixedLengths.keys.all{it in q.workIds})
-        val d=ClosedExtraction4A(b,q.ending,u0,reference);val a=d.a
-        d.countRange(q.countRange.first,q.countRange.last)
+        val lower=maxOf(1,q.countRange.first)
+        val upper=minOf(b.N,q.countRange.last)
+        if(lower>upper)return Domain.Empty("No flexible count in the supplied range")
+        val d=ClosedExtraction4A(b,q.ending,u0,reference,upper,lower.takeIf{it==upper});val a=d.a
+        d.countRange(lower,upper)
         val old=exposure(q.before);val oldRelation=relations(q.before,b.nominal)
         val rr=q.receipt.risks.associateBy{it.id};val rc=q.receipt.relations.associateBy{it.relation.key}
         require(rr.size==q.receipt.risks.size&&rc.size==q.receipt.relations.size)
@@ -161,15 +164,30 @@ internal object ReceiptDomain4A {
             val id=q.workIds[h-1];val r=risk(id)
             if(r.required!=null)d.requireCondition(d.active(h))
             d.law25(h,H,r)
-            for(i in 1..d.m){
-                val(rq,required)=relation(Key('A',id,b.specials[i-1].id))
-                d.lawA(h,i,rq?.let{ClosedExtraction4A.Relation(it.shortSeconds,it.laterSeconds,required)})
-            }
-            for(v in h+1..d.N){
-                val(rq,required)=relation(Key('B',id,q.workIds[v-1]))
-                d.lawB(h,v,rq?.let{ClosedExtraction4A.Relation(it.shortSeconds,it.laterSeconds,required)})
+        }
+        // Only submitted/unchanged-approved B records are indexed. All
+        // missing pairs are excluded by the exact group-level relation.
+        val workIndex=q.workIds.withIndex().associate{it.value to it.index+1}
+        val B=linkedMapOf<Pair<Int,Int>,ClosedExtraction4A.Relation>()
+        val A=List(d.m){linkedMapOf<Int,ClosedExtraction4A.Relation>()}
+        val specialIndex=b.specials.withIndex().associate{it.value.id to it.index}
+        val keys=rc.keys+oldRelation.keys
+        for(key in keys)if(key.type=='A'){
+            val h=workIndex[key.shortId];val i=specialIndex[key.laterId]
+            if(h!=null&&i!=null&&h in 1..d.N){
+                val(rq,required)=relation(key)
+                if(rq!=null)A[i][h]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
             }
         }
+        for(i in 1..d.m)d.lawAAll(i,A[i-1])
+        for(key in keys)if(key.type=='B'){
+            val h=workIndex[key.shortId];val v=workIndex[key.laterId]
+            if(h!=null&&v!=null&&h in 1 until v&&v<=d.N){
+                val(rq,required)=relation(key)
+                if(rq!=null)B[h to v]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
+            }
+        }
+        d.lawBAll(B)
         // Cross-boundary A and B; fixed lengths remain fixed.
         val shortHead=q.head.filter{it.regular&&it.seconds<b.nominal}
         for(s in shortHead){
@@ -208,7 +226,7 @@ internal object ReceiptDomain4A {
                 if(!found){
                     val h=index(target)
                     val receipt=ClosedExtraction4A.Exposure(0,0,amount.takeIf{it>0})
-                    if(h>0){d.requireCondition(d.active(h));d.law25(h,head,receipt);found=true}
+                    if(h>0){d.requireCondition(d.active(h));if(h<=d.N)d.law25(h,head,receipt);found=true}
                     else{
                         var work=0L;var reset=false
                         for(p in q.foot){

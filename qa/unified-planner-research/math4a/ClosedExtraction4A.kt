@@ -13,10 +13,13 @@ import atelier.research.math4a.MathematicalModel4A as M
 internal class ClosedExtraction4A(
     val budget:M.Budget,val ending:M.EndingRule,
     val protectedUtilityNumerator:Z=Z.ZERO,
-    private val reference:Boolean=false
+    private val reference:Boolean=false,
+    maxCount:Int=budget.N,
+    fixedCount:Int?=null
 ){
     init{require(ending.grid==1L){"The §8.4 endpoint theorem applies to the exact-second domain only"}}
-    val a=ExactAlgebra4A(budget.N,reference)
+    init{require(maxCount in 1..budget.N)}
+    val a=ExactAlgebra4A(maxCount,reference,fixedCount=fixedCount)
     private fun z(x:Int)=a.number(x)
     private fun z(x:Long)=a.number(x)
     private fun z(x:Z)=a.number(x)
@@ -27,7 +30,7 @@ internal class ClosedExtraction4A(
     private val elongated=(n*P).less(W)
     val firstSlot=1-budget.lead
     val m=budget.specials.size
-    val N=budget.N
+    val N=maxCount
     private val guards=mutableListOf<Condition>()
     private val edges=mutableListOf<Edge>()
     private var sealed=false
@@ -35,8 +38,16 @@ internal class ClosedExtraction4A(
     private fun cuts(xs:List<I>)=xs.distinctBy{it.bits}
     fun constant(p:Int)=Condition(emptyList()){p}
     fun interval(l:I,u:I,p:Int=a.yes)=Condition(listOf(l,u+one)){t->a.all(listOf(p,l.atMost(t),t.atMost(u)))}
-    fun and(vararg x:Condition)=Condition(cuts(x.flatMap{it.cuts})){t->a.all(x.map{it.at(t)})}
-    fun or(vararg x:Condition)=Condition(cuts(x.flatMap{it.cuts})){t->a.any(x.map{it.at(t)})}
+    fun and(vararg x:Condition)=Condition(cuts(x.flatMap{it.cuts})){t->
+        var v=a.yes
+        for(c in x){if(v==a.no)break;v=a.and(v,c.at(t))}
+        v
+    }
+    fun or(vararg x:Condition)=Condition(cuts(x.flatMap{it.cuts})){t->
+        var v=a.no
+        for(c in x){if(v==a.yes)break;v=a.or(v,c.at(t))}
+        v
+    }
     fun not(x:Condition)=Condition(x.cuts){t->a.not(x.at(t))}
     fun implies(x:Condition,y:Condition)=or(not(x),y)
     fun requireCondition(c:Condition){check(!sealed);guards+=c}
@@ -93,8 +104,27 @@ internal class ClosedExtraction4A(
     }
     fun spanLe(h:I,r:I,amount:I)=not(spanGe(h,r,amount+one))
     fun spanEq(h:I,r:I,amount:I)=and(spanGe(h,r,amount),spanLe(h,r,amount))
-    fun lengthGe(h:Int,amount:Long)=spanGe(z(h),z(h-1),z(amount))
-    fun lengthEq(h:Int,amount:Long)=spanEq(z(h),z(h-1),z(amount))
+    /** Exact single-length thresholds in Even. l=n-h. In the tail,
+     * elongated d_h>=P+k (k>0) iff D>=(k-1)t+l+1.
+     * Shortened d_h>=P-k (k>=0) iff (k+1)t>=D+l+1.
+     * Only constant-divisor bounds are needed; h is active. */
+    private fun lengthGeAt(h:I,amount:Z):Condition{
+        if(ending.mode!=M.Ending.EVEN)return spanGe(h,h-one,z(amount))
+        val l=n-h
+        val delta=amount-Z.valueOf(budget.nominal)
+        return if(delta.signum()>0){
+            val k=delta
+            val tail=if(k==Z.ONE)and(constant((l+one).atMost(D)),interval(l+one,n))
+                else interval(l+one,(D-l-one).floorDiv(z(k-Z.ONE)))
+            and(constant(elongated),tail)
+        }else{
+            val divisor=z(Z.ONE-delta)
+            val lower=(D+l+divisor).floorDiv(divisor)
+            or(constant(elongated),interval(one,l),interval((l+one).max(lower),n))
+        }
+    }
+    fun lengthGe(h:Int,amount:Long)=lengthGeAt(z(h),Z.valueOf(amount))
+    fun lengthEq(h:Int,amount:Long)=and(lengthGe(h,amount),not(lengthGeAt(z(h),Z.valueOf(amount)+Z.ONE)))
     // §7. Thresholds X(j,i), including the two constant nodes.
     val top=0;val bottom=1
     val size=Math.addExact(2,Math.multiplyExact((N-firstSlot).coerceAtLeast(0),m))
@@ -145,12 +175,92 @@ internal class ClosedExtraction4A(
         slotAtMost(i,h-1,and(occurs,not(matching)))
         if(record?.required==true){requireCondition(and(occurs,matching));slotAtLeast(i,h)}
     }
+    /** A: an unapproved run [l,u] only needs its first short
+     * session. In shortening Even the short group starts at n-t+1;
+     * the first intersection is max(l,n-t+1). Explicit records keep
+     * their individual exact receipt conditions. */
+    fun lawAAll(i:Int,records:Map<Int,Relation>){
+        val special=budget.specials[i-1]
+        if(!special.genuine){
+            if(records.values.any{it.required})requireCondition(constant(a.no))
+            return
+        }
+        if(ending.mode!=M.Ending.EVEN){
+            for(h in 1..N)lawA(h,i,records[h])
+            return
+        }
+        val shortening=constant(a.and(a.not(elongated),one.atMost(D)))
+        fun forbidRun(l:Int,u:Int){
+            if(l>u)return
+            // If the short group starts before l, l itself is the
+            // first forbidden short iff it is active and short.
+            slotAtMost(i,l-1,and(active(l),not(lengthGe(l,budget.nominal))))
+            // If the group starts strictly inside the run, j=n-t
+            // is its predecessor, and the group is nonempty.
+            for(j in l until u)
+                slotAtMost(i,j,and(shortening,interval(n-z(j),n-z(j))))
+        }
+        var lo=1
+        for(h in records.keys.sorted()){
+            forbidRun(lo,h-1);lawA(h,i,records.getValue(h));lo=h+1
+        }
+        forbidRun(lo,N)
+    }
     fun lawB(h:Int,v:Int,record:Relation?){
         require(h in 1 until v&&v<=N)
         val occurs=and(active(v),not(lengthGe(h,budget.nominal)),lengthGe(v,budget.nominal))
         val matching=if(record==null)constant(a.no)else and(lengthEq(h,record.shortSeconds),lengthEq(v,record.laterSeconds))
         requireCondition(implies(occurs,matching))
         if(record?.required==true)requireCondition(and(occurs,matching))
+    }
+    /** B by exact group geometry. For Even, B pairs form precisely
+     * [n-t+1,n-t+D] x [n-t+D+1,n] when shortening and 0<D<t.
+     * Instead of all pairs, impose the complement of the authorized
+     * later-index runs per short identity, retaining required records.
+     * Custom has only the last pair; Remainder has no internal B. */
+    fun lawBAll(records:Map<Pair<Int,Int>,Relation>){
+        val p=budget.nominal
+        if(ending.mode==M.Ending.REMAINDER){
+            if(records.values.any{it.required})requireCondition(constant(a.no))
+            return
+        }
+        if(ending.mode==M.Ending.CUSTOM){
+            val t=n.min(z(2));val q=profile(t)
+            val first=q.firstCustom;val last=q.R-first
+            val occurs=a.all(listOf(one.less(n),first.less(P),P.atMost(last)))
+            var allowed=a.no
+            for((key,r) in records){
+                val (h,v)=key
+                val match=a.all(listOf(n.equal(z(v)),a.truth(h==v-1),first.equal(z(r.shortSeconds)),last.equal(z(r.laterSeconds))))
+                allowed=a.or(allowed,match)
+                if(r.required)requireCondition(constant(a.and(occurs,match)))
+            }
+            requireCondition(constant(a.or(a.not(occurs),allowed)))
+            return
+        }
+        val short=a.all(listOf(a.not(elongated),one.atMost(D)))
+        val applicable=records.filterValues{it.shortSeconds==p-1&&it.laterSeconds==p}
+        if(applicable.isEmpty()){
+            requireCondition(or(constant(a.not(short)),interval(one,D)))
+            if(records.values.any{it.required})requireCondition(constant(a.no))
+            return
+        }
+        fun occurrence(h:Int,l:Int,u:Int):Condition{
+            val last=n.min(z(u))
+            val lower=(n-z(h)+one).max(n+D-last+one).max(D+one)
+            return interval(lower,(n-z(h)+D).min(n),a.and(short,z(l).atMost(n)))
+        }
+        val byRow=applicable.keys.groupBy{it.first}
+        for(h in 1 until N){
+            var lo=h+1
+            for(v in byRow[h].orEmpty().map{it.second}.sorted()){
+                if(lo<v)requireCondition(not(occurrence(h,lo,v-1)))
+                lo=v+1
+            }
+            if(lo<=N)requireCondition(not(occurrence(h,lo,N)))
+        }
+        for((key,r) in records)if(r.required)
+            requireCondition(if(key in applicable)occurrence(key.first,key.second,key.second)else constant(a.no))
     }
     /** §6.3: a receipt amount is a required positive equality; otherwise
      * the cap is min(previous,approved). The head and fixed work offset
@@ -160,24 +270,41 @@ internal class ClosedExtraction4A(
         init{require(previous>=0&&approved>=0&&(required==null||required>0))}
         val amount get()=required?:minOf(previous,approved)
     }
-    fun law25(h:Int,head:Long,receipt:Exposure,workCorrection:(Int)->Long={0},resetCorrection:(Int)->Long={0}){
+    fun law25(h:Int,head:Long,receipt:Exposure,workCorrection:((Int)->Long)?=null,resetCorrection:((Int)->Long)?=null){
         require(h in 1..N&&head>=0)
-        val exact=receipt.required!=null;val lim=z(Z.valueOf(1500)+Z.valueOf(receipt.amount))
+        val exact=receipt.required!=null;val limitZ=Z.valueOf(1500)+Z.valueOf(receipt.amount);val lim=z(limitZ)
         val act=active(h)
-        val H=z(head)+z(workCorrection(h))-z(workCorrection(0))
+        val wc=workCorrection?:{_:Int->0L};val rc=resetCorrection?:{_:Int->0L}
+        // If reset types are homogeneous, the last reset is known
+        // algebraically, including the leading-gap and protected head.
+        if(resetCorrection==null&&G.last()==0){
+            val reset=b==1&&h-1>=firstSlot
+            val r=if(reset)h-1 else 0
+            val amount=limitZ-Z.valueOf(wc(h))+Z.valueOf(wc(r))-(if(reset)Z.ZERO else Z.valueOf(head))
+            val condition=if(h-r==1){
+                val le=not(lengthGeAt(z(h),amount+Z.ONE))
+                if(exact)and(lengthGeAt(z(h),amount),le)else le
+            }else if(exact)spanEq(z(h),zero,z(amount))else spanLe(z(h),zero,z(amount))
+            requireCondition(implies(act,condition))
+            return
+        }
+        val H=z(head)+z(wc(h))-z(wc(0))
         val headLarge=spanGe(z(h),zero,lim-H+one)
         if(exact)requireCondition(implies(act,not(spanLe(z(h),zero,lim-H-one))))
         val acceptable=mutableListOf<Condition>()
-        for(r in firstSlot until h){
-            val limit=lim-z(workCorrection(h))+z(workCorrection(r))
+        // If ordinary gaps reset, at most G.last() consecutive
+        // gaps can be nonresetting. Older gaps cannot be the last reset.
+        val first=if(b==1&&workCorrection==null&&resetCorrection==null)maxOf(firstSlot,h-1-G.last())else firstSlot
+        for(r in first until h){
+            val limit=lim-z(wc(h))+z(wc(r))
             val ok=if(exact)spanEq(z(h),z(r),limit)else spanLe(z(h),z(r),limit)
             acceptable+=ok
             if(exact){
-                resets(r-1,r,1,and(act,headLarge,ok),resetCorrection(r)-resetCorrection(r-1))
-                resets(r,r-1,0,and(act,spanLe(z(h),z(r),limit-one)),resetCorrection(r-1)-resetCorrection(r))
+                resets(r-1,r,1,and(act,headLarge,ok),rc(r)-rc(r-1))
+                resets(r,r-1,0,and(act,spanLe(z(h),z(r),limit-one)),rc(r-1)-rc(r))
             }else{
-                val first=if(r==firstSlot)constant(a.yes)else not(spanLe(z(h),z(r-1),lim-z(workCorrection(h))+z(workCorrection(r-1))))
-                resets(r-1,h-1,1,and(act,headLarge,ok,first),resetCorrection(h-1)-resetCorrection(r-1))
+                val firstEligible=if(r==first)constant(a.yes)else not(spanLe(z(h),z(r-1),lim-z(wc(h))+z(wc(r-1))))
+                resets(r-1,h-1,1,and(act,headLarge,ok,firstEligible),rc(h-1)-rc(r-1))
             }
         }
         requireCondition(implies(and(act,headLarge),or(*acceptable.toTypedArray())))
@@ -187,7 +314,18 @@ internal class ClosedExtraction4A(
     fun law25AtEnd(head:Long,added:Long,receipt:Exposure){
         require(head>=0&&added>=0)
         val exact=receipt.required!=null
-        val lim=z(Z.valueOf(1500)+Z.valueOf(receipt.amount)-Z.valueOf(added))
+        val limitZ=Z.valueOf(1500)+Z.valueOf(receipt.amount)-Z.valueOf(added)
+        val lim=z(limitZ)
+        if(G.last()==0){
+            val noReset=if(b==0)constant(a.yes)else and(constant(a.truth(firstSlot==1)),constant(n.equal(one)))
+            val headValue=W+z(head)
+            val headOk=constant(if(exact)headValue.equal(lim)else headValue.atMost(lim))
+            if(b==0){requireCondition(headOk);return}
+            val lastLe=not(lengthGeAt(n,limitZ+Z.ONE))
+            val lastOk=if(exact)and(lengthGeAt(n,limitZ),lastLe)else lastLe
+            requireCondition(and(implies(noReset,headOk),implies(not(noReset),lastOk)))
+            return
+        }
         val headLarge=constant(lim.less(W+z(head)))
         if(exact)requireCondition(constant(lim.atMost(W+z(head))))
         val acceptable=mutableListOf<Condition>()
@@ -244,9 +382,18 @@ internal class ClosedExtraction4A(
         return result
     }
     private fun ruleTail()=if(ending.mode==M.Ending.REMAINDER)one else n.min(z(2))
-    fun legal(t:I)=a.all(listOf(one.atMost(t),t.atMost(n),
-        if(ending.mode==M.Ending.EVEN)a.yes else t.equal(ruleTail()),
-        a.all(guards.map{it.at(t)}),a.not(reachable(graph(t))[bottom])))
+    /** For an explicitly supplied slot witness, its graph implications
+     * already certify reachability legality. Do not project the graph twice. */
+    fun scalarLegal(t:I):Int{
+        var p=a.all(listOf(a.countBound,one.atMost(t),t.atMost(n),
+            if(ending.mode==M.Ending.EVEN)a.yes else t.equal(ruleTail())))
+        for(g in guards){if(p==a.no)return a.no;p=a.and(p,g.at(t))}
+        return p
+    }
+    fun legal(t:I):Int{
+        val p=scalarLegal(t)
+        return if(p==a.no)p else a.and(p,a.not(reachable(graph(t))[bottom]))
+    }
     fun quality(t:I)=if(ending.mode==M.Ending.EVEN)a.not(a.all(listOf(one.less(n),t.equal(one),a.not(W.equal(n*P)))))else a.yes
     /** §8.3 interval algebra produces endpoints only from primitive cuts. */
     private fun boundaries(extra:Condition)=cuts(listOf(one,n,z(2))+
@@ -341,7 +488,14 @@ internal class ClosedExtraction4A(
     fun optimize():Solution? {
         require(!reference);sealed=true
         val all=constant(a.yes)
-        val yes=extremes(true,all);val no=extremes(false,all)
+        var yes=Extremes(a.no,n+one,zero);var no=Extremes(a.no,n+one,zero)
+        val endpoints=if(ending.mode==M.Ending.EVEN)boundaries(all)else listOf(ruleTail())
+        fun include(e:Extremes,t:I,v:Int)=Extremes(a.or(e.exists,v),a.choose(v,e.low.min(t),e.low),a.choose(v,e.high.max(t),e.high))
+        for(t in endpoints){
+            val law=legal(t);if(law==a.no)continue
+            val q=quality(t)
+            yes=include(yes,t,a.and(law,q));no=include(no,t,a.and(law,a.not(q)))
+        }
         val eligible=a.or(yes.exists,no.exists)
         val lo=a.choose(yes.exists,yes.low,no.low)
         val hi=a.choose(yes.exists,yes.high,no.high)

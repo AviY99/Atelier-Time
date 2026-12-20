@@ -7,7 +7,7 @@ import java.math.BigInteger
  * ring Z[x]/(x_i^2-x_i). Arithmetic predicates are exact bit vectors of
  * these polynomials. No domain values, truth tables or plans are generated.
  */
-internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, structuralBits:Int=0) {
+internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, structuralBits:Int=0, fixedCount:Int?=null) {
     private val length=BigInteger.valueOf(bound.toLong()).bitLength()
     private val variables=Math.addExact(length*(if(reference)2 else 1),structuralBits)
     val variableCount get()=variables
@@ -19,7 +19,7 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     private val integrals=HashMap<Int,BigInteger>()
     val no=0
     val yes=1
-    init {require(bound>=0&&structuralBits>=0)}
+    init {require(bound>=0&&structuralBits>=0&&(fixedCount==null||fixedCount in 0..bound))}
     private fun node(i:Int,lo:Int,hi:Int):Int =
         if(lo==hi)lo else unique.getOrPut(Node(i,lo,hi)){nodes.add(Node(i,lo,hi));nodes.lastIndex}
     fun truth(v:Boolean)=if(v)yes else no
@@ -42,11 +42,20 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     fun not(x:Int)=xor(x,yes)
     fun all(xs:Iterable<Int>)=xs.fold(yes,::and)
     fun any(xs:Iterable<Int>)=xs.fold(no,::or)
-    fun ifThen(g:Int,x:Int,y:Int)=or(and(g,x),and(not(g),y))
+    fun ifThen(g:Int,x:Int,y:Int)=when{g==yes->x;g==no->y;x==y->x;else->or(and(g,x),and(not(g),y))}
     inner class Integer internal constructor(internal val bits:List<Int>){
         val sign get()=bits.last()
+        /** Exact substitution whenever the integer is already known. */
+        fun constantValue():BigInteger? {
+            if(bits.any{it!=no&&it!=yes})return null
+            return bits.indices.fold(BigInteger.ZERO){v,i->if(bits[i]==no)v else if(i==bits.lastIndex)v-BigInteger.ONE.shiftLeft(i) else v+BigInteger.ONE.shiftLeft(i)}
+        }
         fun bit(i:Int)=bits.getOrElse(i){sign}
         operator fun plus(v:Integer):Integer {
+            val c=constantValue();val d=v.constantValue()
+            if(c!=null&&d!=null)return number(c+d)
+            if(c==BigInteger.ZERO)return v
+            if(d==BigInteger.ZERO)return this
             var carry=no
             return canonical(List(maxOf(bits.size,v.bits.size)+1){i->
                 val p=bit(i);val q=v.bit(i);val x=xor(p,q)
@@ -67,6 +76,14 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         fun min(v:Integer)=choose(atMost(v),this,v)
         fun max(v:Integer)=choose(atMost(v),v,this)
         operator fun times(v:Integer):Integer {
+            val c=constantValue();val d=v.constantValue()
+            if(c!=null&&d!=null)return number(c*d)
+            if(c==BigInteger.ZERO||d==BigInteger.ZERO)return number(0)
+            if(c==BigInteger.ONE)return v
+            if(d==BigInteger.ONE)return this
+            if(c==BigInteger.ONE.negate())return -v
+            if(d==BigInteger.ONE.negate())return -this
+            if(c!=null&&d==null)return v*this // multiplier is the constant
             val x=abs();val y=v.abs()
             var product=number(0)
             for(i in 0 until y.bits.lastIndex)
@@ -76,6 +93,14 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         /** floor division; the positive denominator is part of the domain.
          * Outside that domain a sentinel 1 keeps the bit expression total. */
         fun floorDiv(v:Integer):Integer {
+            val cv=v.constantValue()?.max(BigInteger.ONE)
+            val c=constantValue()
+            if(cv==BigInteger.ONE)return this
+            if(c!=null&&cv!=null){
+                val qr=c.divideAndRemainder(cv)
+                return number(if(qr[1].signum()<0)qr[0]-BigInteger.ONE else qr[0])
+            }
+            if(c==BigInteger.ZERO)return number(0)
             val d=v.max(number(1));val x=abs()
             val q=MutableList(x.bits.size){no}
             var rem=number(0)
@@ -99,12 +124,13 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     fun number(n:Long)=number(BigInteger.valueOf(n))
     fun number(n:Int)=number(n.toLong())
     fun flag(b:Int)=canonical(listOf(b,no))
-    fun choose(c:Int,x:Integer,y:Integer)=canonical(List(maxOf(x.bits.size,y.bits.size)){ifThen(c,x.bit(it),y.bit(it))})
-    val n=canonical(List(length){node(it,no,yes)}+no)
+    fun choose(c:Int,x:Integer,y:Integer)=when{c==yes||x.bits==y.bits->x;c==no->y;else->canonical(List(maxOf(x.bits.size,y.bits.size)){ifThen(c,x.bit(it),y.bit(it))})}
+    private val rawN=canonical(List(length){node(it,no,yes)}+no)
+    val n=fixedCount?.let(::number)?:rawN
     /** Only the independent reference relation has this second scalar.
      * §8.5 Optimize uses n alone, eliminating t at interval boundaries. */
     val referenceTail=if(reference)canonical(List(length){node(length+it,no,yes)}+no)else number(0)
-    val countBound=n.atMost(number(bound))
+    val countBound=and(rawN.atMost(number(bound)),fixedCount?.let{rawN.equal(number(it))}?:yes)
     private fun lambdaAt(p:Int,level:Int):BigInteger {
         if(p==no)return BigInteger.ZERO
         if(p==yes)return BigInteger.ONE.shiftLeft(variables-level)

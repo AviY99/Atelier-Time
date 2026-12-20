@@ -70,7 +70,7 @@ internal object StructuralFrontier4A {
                 else->Branch(s,domain)
             }
         }
-        val bound=branches.maxOf{it.slice.boundary.budget.N}
+        val bound=branches.maxOf{(it.domain as? R.Domain.Alternating)?.model?.N?:0}
         val width=maxOf(1,Z.valueOf(bound.toLong()).bitLength())
         val layout=Layout(maxOf(1,Z.valueOf((branches.size-1).toLong()).bitLength()),width,
             branches.maxOf{it.slice.boundary.budget.specials.size})
@@ -79,7 +79,10 @@ internal object StructuralFrontier4A {
         val yRange=layout.size until 2*layout.size
         val xRange=0 until layout.size
         val ids=branches.flatMap{w->val q=w.slice.boundary
-            q.workIds+q.ordinaryIdsByRank+q.budget.specials.map{it.id}+(q.head+q.foot+q.before).map{it.id}
+            val N=(w.domain as? R.Domain.Alternating)?.model?.N?:0
+            val ordinaryMax=(N-1+q.budget.lead-q.budget.specials.size).coerceAtLeast(0)
+            q.workIds.take(N)+q.ordinaryIdsByRank.take(ordinaryMax)+q.budget.specials.map{it.id}+
+                (q.head+q.foot+q.before).map{it.id}
         }.distinct()
         private val signatureCodes=linkedMapOf<String,Int>()
         val first=branches.first().slice
@@ -130,6 +133,8 @@ internal object StructuralFrontier4A {
                 val branchUtility:I
                 val branchQuality:Int
                 val flexSize:I
+                var flexWork=zero;var flexN=zero;var flexNominal=zero
+                var prefixWork:(I)->I={zero}
                 fun phase(id:String,kind:M.PhaseKind,regular:Boolean,genuine:Boolean,ordinal:Int?,present:Int,pos:I,seconds:I){
                     require(id !in p)
                     p[id]=PhaseExpr(present,pos,seconds,code(slice,id,kind,regular,genuine,ordinal),
@@ -165,17 +170,40 @@ internal object StructuralFrontier4A {
                             if(i>0)slotDomain+=slots[i-1].less(slots[i])
                         }else slotDomain+=slots[i].equal(zero)
                     }
-                    valid=a.all(listOf(valid,n.atMost(a.number(d.N)),tail.atMost(n),lift.predicate(d.legal(t)))+slotDomain)
+                    valid=a.all(listOf(valid,n.atMost(a.number(d.N)),tail.atMost(n),lift.predicate(d.scalarLegal(t)))+slotDomain)
                     // X(j,i) has the direct truth expression j_i<=j.
                     val X=MutableList(d.size){a.no};X[d.top]=a.yes
                     for(j in d.firstSlot until d.N)for(i in 1..d.m)X[d.X(j,i)]=slots[i-1].atMost(a.number(j))
                     for(edge in d.graph(t))valid=a.and(valid,implies(a.and(lift.predicate(edge.enabled),X[edge.u]),X[edge.v]))
                     branchUtility=lift.integer(d.S(t))
                     branchQuality=lift.predicate(d.quality(t))
-                    flexSize=a.number(2)*n-a.number(1-b.lead)
+                    flexN=lift.integer(d.n)
+                    flexSize=a.number(2)*flexN-a.number(1-b.lead)
+                    flexWork=lift.integer(d.W)
+                    val pf=d.profile(t)
+                    val k=lift.integer(pf.k);val tailSize=lift.integer(pf.t)
+                    val base=lift.integer(pf.base);val rem=lift.integer(pf.remainder)
+                    val residual=lift.integer(pf.R);val custom=lift.integer(pf.firstCustom)
+                    flexNominal=when(q.ending.mode){
+                        M.Ending.EVEN->k+select(base.equal(Pn),tailSize-rem,zero)+select((base+one).equal(Pn),rem,zero)
+                        M.Ending.REMAINDER->k+a.flag(residual.equal(Pn))
+                        M.Ending.CUSTOM->select(flexN.equal(one),a.flag(flexWork.equal(Pn)),
+                            k+a.flag(custom.equal(Pn))+a.flag((residual-custom).equal(Pn)))
+                    }
+                    // Direct group-prefix formula, with j a slot variable.
+                    // No per-phase comparison or prefix sum for each Special.
+                    prefixWork={j->
+                        val h=(j-k).max(zero)
+                        when(q.ending.mode){
+                            M.Ending.EVEN->Pn*j.min(k)+base*h+(h-(tailSize-rem)).max(zero)
+                            M.Ending.REMAINDER->Pn*j.min(k)+select(j.equal(flexN),residual,zero)
+                            M.Ending.CUSTOM->select(flexN.equal(one),select(j.equal(flexN),flexWork,zero),
+                                Pn*j.min(k)+select((flexN-one).atMost(j),custom,zero)+select(j.equal(flexN),residual-custom,zero))
+                        }
+                    }
                     for(h in 1..d.N){
                         val id=q.workIds[h-1]
-                        val present=a.number(h).atMost(n)
+                        val present=a.number(h).atMost(flexN)
                         val len=lift.integer(d.Q(t,local.number(h))-d.Q(t,local.number(h-1)))
                         phase(id,M.PhaseKind.POSE,true,false,null,present,a.number(q.head.size+b.lead+2*(h-1)),len)
                         workDurations+=id to (present to len)
@@ -189,8 +217,8 @@ internal object StructuralFrontier4A {
                     // namespace. j(rank)=first+rank+#Special before rank.
                     // The rank formula has one term per Special, no
                     // physical-position or placement search.
-                    val ordinaryCount=n-a.number(d.firstSlot+d.m)
-                    for((rank,id) in q.ordinaryIdsByRank.withIndex()){
+                    val ordinaryCount=flexN-a.number(d.firstSlot+d.m)
+                    for((rank,id) in q.ordinaryIdsByRank.take((d.N-d.firstSlot-d.m).coerceAtLeast(0)).withIndex()){
                         var j=a.number(d.firstSlot+rank)
                         for(i in 0 until d.m){
                             val ordinaryBefore=slots[i]-a.number(d.firstSlot+i)
@@ -213,9 +241,10 @@ internal object StructuralFrontier4A {
                     prefix+=a.flag(a.all(listOf(open,present,nominalLength)))
                     open=a.and(open,a.or(a.not(present),nominalLength))
                 }
-                val branchNominal=sum(p.values.map{a.flag(a.and(it.regular,it.seconds.equal(Pn)))})
+                val fixedPhases=q.head+q.foot
+                val branchNominal=a.number(fixedPhases.count{it.regular&&it.seconds==b.nominal})+flexNominal
                 val branchOrdinary=sum(p.values.map{a.flag(it.ordinary)})
-                val branchWork=sum(p.values.map{select(it.regular,it.seconds,zero)})
+                val branchWork=a.number(fixedPhases.filter{it.regular}.sumOf{it.seconds})+flexWork
                 utility=select(chosen,branchUtility,utility)
                 ell=select(chosen,prefix,ell);nominal=select(chosen,branchNominal,nominal)
                 single=select(chosen,a.flag(a.not(branchQuality)),single)
@@ -223,29 +252,44 @@ internal object StructuralFrontier4A {
                 for((id,expr) in p)phases[id]=choosePhase(chosen,expr,phases.getValue(id))
                 if(ordinals.isNotEmpty()&&context.automaticPlacement){
                     val scale=a.number(c.s);val factor=a.number(c.originalOrdinals.toLong()+1)
-                    val DN=a.number(c.eta)+scale*sum(p.values.map{select(it.pose,it.seconds,zero)})
+                    fun work(ps:List<R.Phase>)=a.number(ps.filter{it.kind==M.PhaseKind.POSE}.sumOf{it.seconds})
+                    fun time(ps:List<R.Phase>)=a.number(ps.sumOf{it.seconds})
+                    fun regular(ps:List<R.Phase>)=a.number(ps.count{it.regular})
+                    val headW=work(q.head);val headT=time(q.head);val headCount=regular(q.head)
+                    val flexTime=if(fixed==null)a.number(b.T)else zero
+                    val DN=a.number(c.eta)+scale*(headW+flexWork+work(q.foot))
                     val DG=a.number(M.z(c.grossLength)*M.z(2))
                     require(a.and(valid,DN.atMost(zero))==a.no)
                     var en=zero;var eg=zero
                     for(id in ordinals){
                         val special=p[id]?:error("Scored identity absent from legal boundary")
                         require(a.and(valid,a.not(special.present))==a.no)
-                        var work=zero;var time=zero;var regularCount=zero
-                        for(v in p.values){
-                            val before=a.and(v.present,v.pos.less(special.pos))
-                            time+=select(before,v.seconds,zero)
-                            work+=select(a.and(before,v.pose),v.seconds,zero)
-                            regularCount+=a.flag(a.and(before,v.regular))
-                        }
                         val specialIndex=b.specials.indexOfFirst{it.id==id}
-                        if(fixed==null&&specialIndex>=0){
+                        val priorHead=q.head.indexOfFirst{it.id==id}
+                        val priorFoot=q.foot.indexOfFirst{it.id==id}
+                        val workBefore:I;var timeBefore:I;val regularCount:I
+                        if(priorHead>=0){
+                            val prior=q.head.take(priorHead)
+                            workBefore=work(prior);timeBefore=time(prior);regularCount=regular(prior)
+                        }else if(priorFoot>=0){
+                            val prior=q.foot.take(priorFoot)
+                            workBefore=headW+flexWork+work(prior)
+                            timeBefore=headT+flexTime+time(prior)
+                            regularCount=headCount+flexN+regular(prior)
+                        }else{
+                            check(fixed==null&&specialIndex>=0)
+                            val j=slots[specialIndex];val Qj=prefixWork(j)
+                            val premium=b.specials.take(specialIndex).fold(Z.ZERO){v,h->v+M.z(h.seconds)-M.z(b.ordinary)}
+                            workBefore=headW+Qj
+                            timeBefore=headT+Qj+a.number(b.ordinary)*(j-a.number(1-b.lead))+a.number(premium)
+                            regularCount=headCount+j
                             var correction=zero
-                            for((slot,v) in c.fixedRestCorrection)correction=select(slots[specialIndex].equal(a.number(slot)),a.number(v),correction)
-                            time+=correction
+                            for((slot,v) in c.fixedRestCorrection)correction=select(j.equal(a.number(slot)),a.number(v),correction)
+                            timeBefore+=correction
                         }
                         val o=a.number(scoring.getValue(id))
-                        en+=((a.number(c.eta)+scale*work)*factor-DN*o).abs()
-                        eg+=((a.number(2)*(a.number(c.gamma)+scale*time)+scale*special.seconds)*factor-DG*o).abs()
+                        en+=((a.number(c.eta)+scale*workBefore)*factor-DN*o).abs()
+                        eg+=((a.number(2)*(a.number(c.gamma)+scale*timeBefore)+scale*special.seconds)*factor-DG*o).abs()
                         val slot=context.fixedSlotsBySlice[slice.key]?.get(id)?.let{a.number(it)}?:regularCount
                         slotValues[id]=select(chosen,slot,slotValues.getValue(id))
                     }
@@ -273,10 +317,11 @@ internal object StructuralFrontier4A {
             val tr=a.translate(a,xyMapping)
             fun p(v:Int)=tr.predicate(v)
             fun i(v:I)=tr.integer(v)
-            fun r(v:RatioExpr)=RatioExpr(i(v.num),i(v.den))
+            // Placement is extracted solely on x; no y-side ratio
+            // translation is needed by K, dominance or equality.
             return Side(p(x.eligible),p(x.optimized),i(x.utility),i(x.ell),i(x.nominal),i(x.single),i(x.ordinary),i(x.regularWork),
                 x.phases.mapValues{(_,v)->PhaseExpr(p(v.present),i(v.pos),i(v.seconds),i(v.signature),p(v.regular),p(v.ordinary),p(v.pose))},
-                x.edits.mapValues{p(it.value)},r(x.net),r(x.gross),x.slots.mapValues{i(it.value)})
+                x.edits.mapValues{p(it.value)},ratioZero(),ratioZero(),emptyMap())
         }
         /** Exact K (all fixed phase/identity/order metadata, regular
          * budget, nonregular lengths and begun Resume). Phase durations
@@ -295,7 +340,31 @@ internal object StructuralFrontier4A {
                 else a.all(x.edits.keys.map{implies(x.edits.getValue(it),y.edits.getValue(it))})
             return a.all(listOf(y.nominal.atMost(x.nominal),x.single.atMost(y.single),allowed,a.not(sameStructure(x,y))))
         }
-        fun preserveBetter(y:Side,x:Side)=a.or(x.ell.less(y.ell),a.and(x.ell.equal(y.ell),x.utility.less(y.utility)))
+        /** Per-K lexicographic maximum by exact bit projection:
+         * retain bit=1 in a K iff some admissible member of that K has
+         * bit=1. Equality retains all ties; no two-score comparison. */
+        fun preserveMaximum(eligible:Int,k:Int,x:Side):Int{
+            var g=eligible
+            check(a.and(g,x.ell.sign)==a.no&&a.and(g,x.utility.sign)==a.no)
+            for(bit in x.ell.msb()+x.utility.msb()){
+                val prefer=a.exists(a.all(listOf(rename(g),k,rename(bit))),yRange)
+                g=a.and(g,a.not(a.xor(bit,prefer)))
+            }
+            return g
+        }
+        private fun invariant(p:Int,v:Int):Boolean{
+            val on=a.and(p,v);return on==a.no||on==p
+        }
+        private fun invariant(p:Int,v:I)=v.bits.all{invariant(p,it)}
+        /** All members of a nonempty relation share the same structure
+         * iff every component of its comparison key is invariant. */
+        fun structureInvariant(p:Int,x:Side)=invariant(p,x.nominal)&&invariant(p,x.single)&&
+            if(context.freshEditor)invariant(p,x.ordinary)else x.edits.values.all{invariant(p,it)}
+        /** Exact physical uniqueness without a second full solution. */
+        fun phaseInvariant(p:Int,x:Side)=x.phases.values.all{q->
+            val present=a.and(p,q.present)
+            present==a.no||present==p&&invariant(p,q.pos)&&invariant(p,q.signature)&&invariant(p,q.seconds)
+        }
         /** Exact scalar minimum on the existing legal relation, retaining
          * every minimizer. Maximum of complemented unsigned bits is the
          * minimum of the original nonnegative integer. No schedule values
@@ -377,8 +446,7 @@ internal object StructuralFrontier4A {
             Strategy.PRESERVE->{
                 val K=b.sameK(x,y)
                 val J=a.exists(a.and(y.optimized,K),b.yRange)
-                val superior=a.exists(a.all(listOf(y.eligible,K,b.preserveBetter(y,x))),b.yRange)
-                a.all(listOf(x.eligible,J,a.not(superior)))
+                b.preserveMaximum(a.and(x.eligible,J),K,x)
             }
         }
         val Ay=b.rename(Ax)
@@ -386,13 +454,10 @@ internal object StructuralFrontier4A {
         val F=a.and(Ax,a.not(dominated))
         fun relation(final:Int)=Relation({w->b.evaluate(F,w)},{w->b.evaluate(final,w)})
         if(F==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_STRUCTURE",relation(F))
-        val Fy=b.rename(F)
-        val incomparable=a.all(listOf(F,Fy,a.not(b.sameStructure(x,y))))
-        if(incomparable!=a.no)return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
+        if(!b.structureInvariant(F,x))return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
         val G=b.placementMinimum(F,x)
         if(G==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_PLACEMENT",relation(G))
-        val Gy=b.rename(G)
-        if(a.all(listOf(G,Gy,a.not(b.phaseEquality(x,y,true))))!=a.no)
+        if(!b.phaseInvariant(G,x))
             return Result(Status.REVIEW,"EXACT_STRUCTURAL_TIE_UNRESOLVED",relation(G))
         val witness=b.chooseWitness(G)
         val branch=b.branches.single{it.slice.key==witness.sliceKey}
