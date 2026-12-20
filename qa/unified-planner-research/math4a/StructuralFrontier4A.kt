@@ -57,14 +57,31 @@ internal object StructuralFrontier4A {
     private data class RatioExpr(val num:I,val den:I)
     private data class Side(val eligible:Int,val optimized:Int,val utility:I,val ell:I,
         val nominal:I,val single:I,val ordinary:I,val regularWork:I,
-        val phases:Map<String,PhaseExpr>,val edits:Map<Pair<String,Int>,Int>,
-        val net:RatioExpr,val gross:RatioExpr,val slots:Map<String,I>)
+        val phases:Map<String,PhaseExpr>,val edits:Map<Pair<String,Int>,Int>)
+    private data class PlacementScore(val net:RatioExpr,val gross:RatioExpr,val slots:Map<String,I>)
+    private data class PendingPlacement(val chosen:Int,val compute:(Int)->PlacementScore)
     private class Builder(val optimum:D.Optimize.Ready,val context:Context){
         data class Branch(val slice:D.Slice,val domain:R.Domain)
         // Keep the entire original E(c,z), not only slices containing an
         // Optimize winner: Preserve can share K across boundary shapes.
+        private fun fixedRegular(q:R.Boundary)=(q.head+q.foot).count{it.regular}
+        // K preserves every phase identity/signature/presence. Therefore
+        // the total regular count is invariant under equality of K, even
+        // across boundary slices. If all Optimize winners have the same
+        // proven total count, substitute that count in every compatible
+        // slice. This is not a new eligibility criterion.
+        private val winnerTotals=optimum.winners.map{w->
+            w.fixed?.phases?.count{it.regular}?:w.solution?.uniqueCount?.let{it+fixedRegular(w.slice.boundary)}
+        }
+        private val commonTotal=winnerTotals.firstOrNull()?.takeIf{k->winnerTotals.all{it==k}}
         val branches=optimum.domainSlices.mapNotNull{s->
-            when(val domain=R.compile(s.boundary,true)){
+            val q=s.boundary
+            val input=if(commonTotal==null)q else{
+                val flexible=commonTotal-fixedRegular(q)
+                if(flexible !in q.countRange)return@mapNotNull null
+                q.copy(countRange=flexible..flexible)
+            }
+            when(val domain=R.compile(input,true)){
                 is R.Domain.Empty->null
                 is R.Domain.OutsideExactExtraction->error("Original exact domain not represented: "+domain.reason)
                 else->Branch(s,domain)
@@ -85,6 +102,7 @@ internal object StructuralFrontier4A {
                 (q.head+q.foot+q.before).map{it.id}
         }.distinct()
         private val signatureCodes=linkedMapOf<String,Int>()
+        private val pendingPlacement=mutableListOf<PendingPlacement>()
         val first=branches.first().slice
         val runtime=first.balance.context==P.Context.RUNTIME
         val scoring=first.balance.ordinals
@@ -120,8 +138,7 @@ internal object StructuralFrontier4A {
             var eligible=a.no;var optimized=a.no;var utility=zero;var ell=zero;var nominal=zero;var single=zero
             var ordinary=zero;var regularWork=zero
             val phases=ids.associateWith{emptyPhase()}.toMutableMap()
-            var net=ratioZero();var gross=ratioZero()
-            val slotValues=ordinals.associateWith{zero}.toMutableMap()
+            check(pendingPlacement.isEmpty())
             for((index,winner) in branches.withIndex()){
                 val slice=winner.slice;val q=slice.boundary;val b=q.budget;val c=slice.balance
                 val chosen=selector.equal(a.number(index))
@@ -134,7 +151,7 @@ internal object StructuralFrontier4A {
                 val branchQuality:Int
                 val flexSize:I
                 var flexWork=zero;var flexN=zero;var flexNominal=zero
-                var prefixWork:(I)->I={zero}
+                var prefixWork:(I,Int)->I={_,_->zero}
                 fun phase(id:String,kind:M.PhaseKind,regular:Boolean,genuine:Boolean,ordinal:Int?,present:Int,pos:I,seconds:I){
                     require(id !in p)
                     p[id]=PhaseExpr(present,pos,seconds,code(slice,id,kind,regular,genuine,ordinal),
@@ -193,13 +210,26 @@ internal object StructuralFrontier4A {
                     }
                     // Direct group-prefix formula, with j a slot variable.
                     // No per-phase comparison or prefix sum for each Special.
-                    prefixWork={j->
-                        val h=(j-k).max(zero)
+                    // Delay balance arithmetic until the exact structure
+                    // frontier is known. Restrict operands on that cohort
+                    // before any product; outside it values are irrelevant.
+                    prefixWork={j,care->
+                        val restrict=a.restrict(care)
+                        val J=restrict.integer(j);val K=restrict.integer(k)
+                        val N=restrict.integer(flexN);val W=restrict.integer(flexWork)
+                        val h=(J-K).max(zero)
+                        val R=restrict.integer(residual);val C=restrict.integer(custom)
                         when(q.ending.mode){
-                            M.Ending.EVEN->Pn*j.min(k)+base*h+(h-(tailSize-rem)).max(zero)
-                            M.Ending.REMAINDER->Pn*j.min(k)+select(j.equal(flexN),residual,zero)
-                            M.Ending.CUSTOM->select(flexN.equal(one),select(j.equal(flexN),flexWork,zero),
-                                Pn*j.min(k)+select((flexN-one).atMost(j),custom,zero)+select(j.equal(flexN),residual-custom,zero))
+                            M.Ending.EVEN->{
+                                // If W=nP every active Even session is P.
+                                // This is the same closed prefix formula.
+                                if((W-N*Pn).constantValue()==Z.ZERO)Pn*J
+                                else Pn*J.min(K)+a.compactProduct(restrict.integer(base),h)+
+                                    (h-(restrict.integer(tailSize)-restrict.integer(rem))).max(zero)
+                            }
+                            M.Ending.REMAINDER->Pn*J.min(K)+select(J.equal(N),R,zero)
+                            M.Ending.CUSTOM->select(N.equal(one),select(J.equal(N),W,zero),
+                                Pn*J.min(K)+select((N-one).atMost(J),C,zero)+select(J.equal(N),R-C,zero))
                         }
                     }
                     for(h in 1..d.N){
@@ -252,19 +282,23 @@ internal object StructuralFrontier4A {
                 ordinary=select(chosen,branchOrdinary,ordinary);regularWork=select(chosen,branchWork,regularWork)
                 for((id,expr) in p)phases[id]=choosePhase(chosen,expr,phases.getValue(id))
                 if(ordinals.isNotEmpty()&&context.automaticPlacement){
+                    pendingPlacement+=PendingPlacement(chosen){care->
+                    val restricted=a.restrict(care)
+                    fun r(v:I)=restricted.integer(v)
+                    val slotValues=ordinals.associateWith{zero}.toMutableMap()
                     val scale=a.number(c.s);val factor=a.number(c.originalOrdinals.toLong()+1)
                     fun work(ps:List<R.Phase>)=a.number(ps.filter{it.kind==M.PhaseKind.POSE}.sumOf{it.seconds})
                     fun time(ps:List<R.Phase>)=a.number(ps.sumOf{it.seconds})
                     fun regular(ps:List<R.Phase>)=a.number(ps.count{it.regular})
                     val headW=work(q.head);val headT=time(q.head);val headCount=regular(q.head)
                     val flexTime=if(fixed==null)a.number(b.T)else zero
-                    val DN=a.number(c.eta)+scale*(headW+flexWork+work(q.foot))
+                    val DN=a.number(c.eta)+scale*(headW+r(flexWork)+work(q.foot))
                     val DG=a.number(M.z(c.grossLength)*M.z(2))
-                    require(a.and(valid,DN.atMost(zero))==a.no)
+                    require(a.and(care,DN.atMost(zero))==a.no)
                     var en=zero;var eg=zero
                     for(id in ordinals){
                         val special=p[id]?:error("Scored identity absent from legal boundary")
-                        require(a.and(valid,a.not(special.present))==a.no)
+                        require(a.and(care,a.not(special.present))==a.no)
                         val specialIndex=b.specials.indexOfFirst{it.id==id}
                         val priorHead=q.head.indexOfFirst{it.id==id}
                         val priorFoot=q.foot.indexOfFirst{it.id==id}
@@ -274,12 +308,12 @@ internal object StructuralFrontier4A {
                             workBefore=work(prior);timeBefore=time(prior);regularCount=regular(prior)
                         }else if(priorFoot>=0){
                             val prior=q.foot.take(priorFoot)
-                            workBefore=headW+flexWork+work(prior)
+                            workBefore=headW+r(flexWork)+work(prior)
                             timeBefore=headT+flexTime+time(prior)
-                            regularCount=headCount+flexN+regular(prior)
+                            regularCount=headCount+r(flexN)+regular(prior)
                         }else{
                             check(fixed==null&&specialIndex>=0)
-                            val j=slots[specialIndex];val Qj=prefixWork(j)
+                            val j=r(slots[specialIndex]);val Qj=prefixWork(j,care)
                             val premium=b.specials.take(specialIndex).fold(Z.ZERO){v,h->v+M.z(h.seconds)-M.z(b.ordinary)}
                             workBefore=headW+Qj
                             timeBefore=headT+Qj+a.number(b.ordinary)*(j-a.number(1-b.lead))+a.number(premium)
@@ -290,12 +324,12 @@ internal object StructuralFrontier4A {
                         }
                         val o=a.number(scoring.getValue(id))
                         en+=((a.number(c.eta)+scale*workBefore)*factor-DN*o).abs()
-                        eg+=((a.number(2)*(a.number(c.gamma)+scale*timeBefore)+scale*special.seconds)*factor-DG*o).abs()
+                        eg+=((a.number(2)*(a.number(c.gamma)+scale*timeBefore)+scale*r(special.seconds))*factor-DG*o).abs()
                         val slot=context.fixedSlotsBySlice[slice.key]?.get(id)?.let{a.number(it)}?:regularCount
-                        slotValues[id]=select(chosen,slot,slotValues.getValue(id))
+                        slotValues[id]=r(slot)
                     }
-                    net=chooseRatio(chosen,RatioExpr(en,DN*factor),net)
-                    gross=chooseRatio(chosen,RatioExpr(eg,DG*factor),gross)
+                    PlacementScore(RatioExpr(en,DN*factor),RatioExpr(eg,DG*factor),slotValues)
+                    }
                 }
             }
             val old=first.boundary.before.associateBy{it.id}
@@ -309,7 +343,7 @@ internal object StructuralFrontier4A {
                 edits[id to 2]=if(ordinaryBefore)a.no else v.ordinary
                 edits[id to 3]=if(ordinaryBefore)a.not(v.ordinary)else a.no
             }
-            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits,net,gross,slotValues)
+            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits)
         }
         /** Rename x to y, preserving the same algebraic family. */
         val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i<layout.size)i+layout.size else i)}}
@@ -322,7 +356,7 @@ internal object StructuralFrontier4A {
             // translation is needed by K, dominance or equality.
             return Side(p(x.eligible),p(x.optimized),i(x.utility),i(x.ell),i(x.nominal),i(x.single),i(x.ordinary),i(x.regularWork),
                 x.phases.mapValues{(_,v)->PhaseExpr(p(v.present),i(v.pos),i(v.seconds),i(v.signature),p(v.regular),p(v.ordinary),p(v.pose))},
-                x.edits.mapValues{p(it.value)},ratioZero(),ratioZero(),emptyMap())
+                x.edits.mapValues{p(it.value)})
         }
         /** Exact K (all fixed phase/identity/order metadata, regular
          * budget, nonregular lengths and begun Resume). Phase durations
@@ -387,23 +421,34 @@ internal object StructuralFrontier4A {
             check(D.signum()>0)
             if(a.and(p,a.not(r.den.equal(a.number(D))))==a.no)
                 return minimum(p,r.num)
-            val num=select(p,r.num,zero)
-            val den=select(p,r.den,one)
-            return minimum(p,(num*a.number(D*D)).floorDiv(den))
+            val restrict=a.restrict(p)
+            val num=restrict.integer(r.num)
+            val den=restrict.integer(r.den)
+            return minimum(p,a.compactFloorDiv(a.compactProduct(num,a.number(D*D)),den))
         }
         /** Same lexicographic placement objective as the original relation.
          * For runtime, once the net ratio is minimized and held equal, the
          * second component net+gross has exactly the ordering of gross.
          * Preserve every tie through each original tie-break component. */
-        fun placementMinimum(frontier:Int,x:Side):Int {
+        fun placementMinimum(frontier:Int):Int {
             if(!context.automaticPlacement||ordinals.isEmpty())return frontier
+            var net=ratioZero();var gross=ratioZero()
+            val slots=ordinals.associateWith{zero}.toMutableMap()
+            for(branch in pendingPlacement){
+                val care=a.and(frontier,branch.chosen)
+                if(care==a.no)continue
+                val score=branch.compute(care)
+                net=chooseRatio(branch.chosen,score.net,net)
+                gross=chooseRatio(branch.chosen,score.gross,gross)
+                for(id in ordinals)slots[id]=select(branch.chosen,score.slots.getValue(id),slots.getValue(id))
+            }
             var g=frontier
-            if(runtime)g=ratioMinimum(g,x.net)
-            g=ratioMinimum(g,x.gross)
+            if(runtime)g=ratioMinimum(g,net)
+            g=ratioMinimum(g,gross)
             if(!runtime){
-                for(id in ordinals)g=minimum(g,x.slots.getValue(id))
+                for(id in ordinals)g=minimum(g,slots.getValue(id))
             }else if(ordinals.all{it in context.previousSlots}){
-                val moves=sum(ordinals.map{id->a.flag(a.not(x.slots.getValue(id).equal(a.number(context.previousSlots.getValue(id)))) )})
+                val moves=sum(ordinals.map{id->a.flag(a.not(slots.getValue(id).equal(a.number(context.previousSlots.getValue(id)))) )})
                 g=minimum(g,moves)
             }
             return g
@@ -456,7 +501,7 @@ internal object StructuralFrontier4A {
         fun relation(final:Int)=Relation({w->b.evaluate(F,w)},{w->b.evaluate(final,w)})
         if(F==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_STRUCTURE",relation(F))
         if(!b.structureInvariant(F,x))return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
-        val G=b.placementMinimum(F,x)
+        val G=b.placementMinimum(F)
         if(G==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_PLACEMENT",relation(G))
         if(!b.phaseInvariant(G,x))
             return Result(Status.REVIEW,"EXACT_STRUCTURAL_TIE_UNRESOLVED",relation(G))

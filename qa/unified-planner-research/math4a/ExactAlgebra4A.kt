@@ -115,6 +115,108 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         fun mod(v:Integer)=this-floorDiv(v)*v
         fun msb()=bits.dropLast(1).reversed()
     }
+    /**
+     * Exact don't-care restriction: on the supplied care predicate the
+     * result agrees with the original node. Branches excluded by care
+     * need no arithmetic representation. No candidate is chosen.
+     */
+    inner class Restriction(private val care:Int){
+        private val memo=HashMap<Long,Int>()
+        private fun apply(p:Int,c:Int):Int{
+            if(c==no)return no
+            if(p<=yes||c==yes)return p
+            val key=(p.toLong() shl 32) or (c.toLong() and 0xffffffffL)
+            return memo.getOrPut(key){
+                val x=nodes[p];val y=nodes[c];val i=minOf(x.i,y.i)
+                val pl=if(x.i==i)x.lo else p;val ph=if(x.i==i)x.hi else p
+                val cl=if(y.i==i)y.lo else c;val ch=if(y.i==i)y.hi else c
+                when{
+                    cl==no->apply(ph,ch)
+                    ch==no->apply(pl,cl)
+                    else->node(i,apply(pl,cl),apply(ph,ch))
+                }
+            }
+        }
+        fun predicate(p:Int)=apply(p,care)
+        fun integer(x:Integer)=canonical(x.bits.map(::predicate))
+    }
+    fun restrict(care:Int)=Restriction(care)
+
+    /**
+     * Compact exact integer arithmetic: a reduced, multi-terminal
+     * decision DAG represents a whole signed integer function.
+     * APPLY combines two such DAGs on shared coordinate cofactors.
+     * Only terminal pairs perform BigInteger arithmetic. The result
+     * is encoded back to the existing exact predicates; no enumeration
+     * of schedules, count/tail pairs or placement vectors is performed.
+     * Local tables are released when the operation returns.
+     */
+    private fun integerApply(left:Integer,right:Integer,op:(BigInteger,BigInteger)->BigInteger):Integer{
+        data class NumericNode(val variable:Int,val lo:Int,val hi:Int,val value:BigInteger?)
+        val graph=mutableListOf<NumericNode>()
+        val unique=HashMap<NumericNode,Int>()
+        fun intern(v:NumericNode)=unique.getOrPut(v){graph.add(v);graph.lastIndex}
+        fun terminal(v:BigInteger)=intern(NumericNode(variables,0,0,v))
+        fun fork(i:Int,l:Int,h:Int)=if(l==h)l else intern(NumericNode(i,l,h,null))
+        val encoded=HashMap<List<Int>,Int>()
+        fun trimmed(xs:List<Int>):List<Int>{
+            var k=xs.size
+            while(k>1&&xs[k-1]==xs[k-2])k--
+            return xs.take(k)
+        }
+        fun encode(xs:List<Int>):Int=encoded.getOrPut(xs){
+            val i=xs.minOf{nodes[it].i}
+            if(i==variables){
+                val v=xs.indices.fold(BigInteger.ZERO){v,j->
+                    if(xs[j]==no)v else if(j==xs.lastIndex)v-BigInteger.ONE.shiftLeft(j) else v+BigInteger.ONE.shiftLeft(j)
+                }
+                terminal(v)
+            }else{
+                val lo=trimmed(xs.map{if(nodes[it].i==i)nodes[it].lo else it})
+                val hi=trimmed(xs.map{if(nodes[it].i==i)nodes[it].hi else it})
+                fork(i,encode(lo),encode(hi))
+            }
+        }
+        val applied=HashMap<Long,Int>()
+        fun apply(x:Int,y:Int):Int{
+            val key=(x.toLong() shl 32) or (y.toLong() and 0xffffffffL)
+            return applied.getOrPut(key){
+                val l=graph[x];val r=graph[y]
+                if(l.value!=null&&r.value!=null)terminal(op(l.value,r.value))
+                else{
+                    val i=minOf(l.variable,r.variable)
+                    val lo=apply(if(l.variable==i)l.lo else x,if(r.variable==i)r.lo else y)
+                    val hi=apply(if(l.variable==i)l.hi else x,if(r.variable==i)r.hi else y)
+                    fork(i,lo,hi)
+                }
+            }
+        }
+        val decoded=HashMap<Int,Integer>()
+        fun decode(x:Int):Integer=decoded.getOrPut(x){
+            val p=graph[x]
+            if(p.value!=null)number(p.value)
+            else{
+                val lo=decode(p.lo);val hi=decode(p.hi)
+                canonical(List(maxOf(lo.bits.size,hi.bits.size)){i->node(p.variable,lo.bit(i),hi.bit(i))})
+            }
+        }
+        return decode(apply(encode(left.bits),encode(right.bits)))
+    }
+    fun compactProduct(x:Integer,y:Integer):Integer{
+        val c=x.constantValue();val d=y.constantValue()
+        if(c==BigInteger.ZERO||d==BigInteger.ZERO)return number(0)
+        if(c==BigInteger.ONE)return y
+        if(d==BigInteger.ONE)return x
+        if(c!=null&&d!=null)return number(c*d)
+        return integerApply(x,y){u,v->u*v}
+    }
+    fun compactFloorDiv(x:Integer,y:Integer):Integer{
+        return integerApply(x,y){u,v->
+            val divisor=v.max(BigInteger.ONE)
+            val qr=u.divideAndRemainder(divisor)
+            if(qr[1].signum()<0)qr[0]-BigInteger.ONE else qr[0]
+        }
+    }
     private fun canonical(xs:List<Int>):Integer {
         var k=xs.size
         while(k>1&&xs[k-1]==xs[k-2])k--
@@ -212,3 +314,4 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         if(!holds(v.bit(i),count,tail))s else if(i==v.bits.lastIndex)s-BigInteger.ONE.shiftLeft(i) else s+BigInteger.ONE.shiftLeft(i)
     }
 }
+
