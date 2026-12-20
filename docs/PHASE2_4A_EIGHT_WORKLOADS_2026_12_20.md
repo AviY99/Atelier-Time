@@ -29,3 +29,46 @@ SELECTED נבדק ביחס לתקציב, לחוקים A/B ו-25/5, לזהויו�
 תנאי מדידה זהים לפרופיל מקרה 20: JRE, JFR profile, heap 768MiB,
 timeout 60s לכל תהליך. אלו גבולות סביבת בדיקה ולא מגבלות מוצר.
 כל שמונה המקרים מבוצעים פעם אחת, גם אם אחד נכשל; תוצאה חריגה תתועד.
+
+## תוצאות — סיום כל שמונה ההרצות
+[GitHub Actions](https://github.com/AviY99/Atelier-Time/actions/runs/50641973897), commit 435718280400ed4367782997d4dcce7a4a076e24.
+הקומפילציה עברה. בדיוק שמונה תהליכי בדיקה התחילו והסתיימו, ללא rerun.
+2 PASS, 6 OOM (Java heap space, exit 1), אפס REVIEW ואפס timeout.
+ 
+| ID | תוצאה | זמן פנימי ms עד סיום/כשל | Peak RSS MiB | Optimize ms אם הושלם | נקודת סיום |
+|---:|---|---:|---:|---:|---|
+| 1 | PASS | 1765 | 462.7 | 979 | SELECTED |
+| 2 | PASS | 6800 | 878.3 | 1683 | SELECTED |
+| 3 | OOM | 38931 | 908.8 | — | לפני השלמת Optimize |
+| 4 | OOM | 37204 | 918.3 | — | לפני השלמת Optimize |
+| 5 | OOM | 12248 | 895.2 | — | לפני השלמת Optimize |
+| 6 | OOM | 13474 | 890.6 | — | לפני השלמת Optimize |
+| 7 | OOM | 10118 | 885.3 | — | לפני השלמת Optimize |
+| 8 | OOM | 10199 | 893.4 | — | לפני השלמת Optimize |
+ 
+מקרה 1: n=3, slot=[1], התועלת וההכרעה התאימו לחישוב הישיר.
+מקרה 2: n=3, slots=[1,2]; כל האילוצים והציון המחושב מן התכנית עברו.
+במקרים 3–8 לא התקבל OPTIMIZE_READY, ולכן אין תכנית לבדיקת נכונות.
+מקרים 3–4: הכשל ב-ClosedExtraction4A.legal / extremes / optimize
+במימוש ביטויי interval, and/or/not. מקרים 5–6: הכשל ב-ReceiptDomain4A.compile,
+מתוך law25 / spanLe / spanGe / Ege / H / floorDiv. מקרים 7–8:
+הכשל ב-ReceiptDomain4A.compile מתוך lawB / lengthGe / spanGe / Ege / H / floorDiv.
+במקרי 5–8 נצפתה הקצאת HashMap במנגנון ExactAlgebra4A.
+זהו עומס הייצוג והחילוץ הסימבולי של החוקיות, לפני placementMinimum.
+אין ראיה שהבעיה היא בנוסחת החוק או בחוקיות הקלט; ולא הושגה
+תוצאה עבור שישה מקרים בתנאי הסביבה שנבדקו. אין הצדקה להעלות
+את מגבלת הזיכרון כפתרון מוצר. לא בוצע שינוי מנוע או בדיקה נוספת.
+ 
+ראיות מספריות ומסגרות קריאה: qa/unified-planner-research/math4a-verification/eight-workloads-summary.txt.
+ארטיפקטים נשמרו לכל שמונה המקרים, עם JFR, GC, לוג פלט, זמן ו-RSS:
+- 4a-workload-1: 17372635815
+- 4a-workload-2: 17373035049
+- 4a-workload-3: 17372199023
+- 4a-workload-4: 17372307830
+- 4a-workload-5: 17373045091
+- 4a-workload-6: 17373055031
+- 4a-workload-7: 17372751163
+- 4a-workload-8: 17371894471
+ 
+המשמעות: תיקון המיקום של מקרה 20 נשמר, אך מנוע 4א אינו כשיר עדיין
+לעומסי השיעור שנבדקו. נעצרנו לאחר שמונה ההרצות המאושרות.

@@ -1,0 +1,129 @@
+=== 1 ===
+WORKLOAD 1 START minutes=60 special=1 mode=OPTIMIZE context=EDITOR counts=3..3
+OPTIMIZE_READY ms=979 U=1968300000000/656100000000
+WORKLOAD 1 PASS status=SELECTED ms=1765 n=3 slots=[1]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.24
+Peak RSS: 473764 KiB
+	Exit status: 0
+
+=== 2 ===
+WORKLOAD 2 START minutes=60 special=2 mode=OPTIMIZE context=RUNTIME counts=1..10
+OPTIMIZE_READY ms=1683 U=1968300000000/656100000000
+WORKLOAD 2 PASS status=SELECTED ms=6800 n=3 slots=[1, 2]
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.01
+Peak RSS: 899372 KiB
+	Exit status: 0
+
+=== 3 ===
+WORKLOAD 3 START minutes=120 special=1 mode=OPTIMIZE context=EDITOR counts=6..6
+WORKLOAD 3 FAIL ms=38931 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:40.93
+Peak RSS: 930656 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.interval$lambda$0(ClosedExtraction4A.kt:37)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$90/0x00007f7314016418.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f7314016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.not$lambda$0(ClosedExtraction4A.kt:40)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$96/0x00007f7314019320.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.and$lambda$1(ClosedExtraction4A.kt:38)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$95/0x00007f73140190f8.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f7314016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.and$lambda$1(ClosedExtraction4A.kt:38)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$95/0x00007f73140190f8.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.not$lambda$0(ClosedExtraction4A.kt:40)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$96/0x00007f7314019320.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f7314016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.legal(ClosedExtraction4A.kt:249)
+	at atelier.research.math4a.ClosedExtraction4A.extremes(ClosedExtraction4A.kt:259)
+	at atelier.research.math4a.ClosedExtraction4A.optimize(ClosedExtraction4A.kt:344)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:34)
+
+=== 4 ===
+WORKLOAD 4 START minutes=120 special=2 mode=PRESERVE context=RUNTIME counts=1..20
+WORKLOAD 4 FAIL ms=37204 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:38.59
+Peak RSS: 940328 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.interval$lambda$0(ClosedExtraction4A.kt:37)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$90/0x00007f29a8016418.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f29a8016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.and$lambda$1(ClosedExtraction4A.kt:38)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$95/0x00007f29a80190f8.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f29a8016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.and$lambda$1(ClosedExtraction4A.kt:38)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$95/0x00007f29a80190f8.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.not$lambda$0(ClosedExtraction4A.kt:40)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$96/0x00007f29a8019320.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.or$lambda$1(ClosedExtraction4A.kt:39)
+	at atelier.research.math4a.ClosedExtraction4A$$Lambda$91/0x00007f29a8016838.invoke(Unknown Source)
+	at atelier.research.math4a.ClosedExtraction4A.legal(ClosedExtraction4A.kt:249)
+	at atelier.research.math4a.ClosedExtraction4A.extremes(ClosedExtraction4A.kt:259)
+	at atelier.research.math4a.ClosedExtraction4A.optimize(ClosedExtraction4A.kt:344)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:34)
+
+=== 5 ===
+WORKLOAD 5 START minutes=240 special=2 mode=OPTIMIZE context=EDITOR counts=12..12
+WORKLOAD 5 FAIL ms=12248 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.02
+Peak RSS: 916716 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.H(ClosedExtraction4A.kt:78)
+	at atelier.research.math4a.ClosedExtraction4A.Ege(ClosedExtraction4A.kt:81)
+	at atelier.research.math4a.ClosedExtraction4A.spanGe(ClosedExtraction4A.kt:92)
+	at atelier.research.math4a.ClosedExtraction4A.spanLe(ClosedExtraction4A.kt:94)
+	at atelier.research.math4a.ClosedExtraction4A.law25(ClosedExtraction4A.kt:173)
+	at atelier.research.math4a.ClosedExtraction4A.law25$default(ClosedExtraction4A.kt:163)
+	at atelier.research.math4a.ReceiptDomain4A.compile(ReceiptDomain4A.kt:163)
+	at atelier.research.math4a.ReceiptDomain4A.compile$default(ReceiptDomain4A.kt:95)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:33)
+
+=== 6 ===
+WORKLOAD 6 START minutes=240 special=3 mode=OPTIMIZE context=RUNTIME counts=1..40
+WORKLOAD 6 FAIL ms=13474 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.02
+Peak RSS: 911924 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.H(ClosedExtraction4A.kt:78)
+	at atelier.research.math4a.ClosedExtraction4A.Ege(ClosedExtraction4A.kt:81)
+	at atelier.research.math4a.ClosedExtraction4A.spanGe(ClosedExtraction4A.kt:92)
+	at atelier.research.math4a.ClosedExtraction4A.spanLe(ClosedExtraction4A.kt:94)
+	at atelier.research.math4a.ClosedExtraction4A.law25(ClosedExtraction4A.kt:173)
+	at atelier.research.math4a.ClosedExtraction4A.law25$default(ClosedExtraction4A.kt:163)
+	at atelier.research.math4a.ReceiptDomain4A.compile(ReceiptDomain4A.kt:163)
+	at atelier.research.math4a.ReceiptDomain4A.compile$default(ReceiptDomain4A.kt:95)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:33)
+
+=== 7 ===
+WORKLOAD 7 START minutes=600 special=3 mode=OPTIMIZE context=EDITOR counts=30..30
+WORKLOAD 7 FAIL ms=10118 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.93
+Peak RSS: 906596 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.H(ClosedExtraction4A.kt:78)
+	at atelier.research.math4a.ClosedExtraction4A.Ege(ClosedExtraction4A.kt:81)
+	at atelier.research.math4a.ClosedExtraction4A.spanGe(ClosedExtraction4A.kt:91)
+	at atelier.research.math4a.ClosedExtraction4A.lengthGe(ClosedExtraction4A.kt:96)
+	at atelier.research.math4a.ClosedExtraction4A.lawB(ClosedExtraction4A.kt:150)
+	at atelier.research.math4a.ReceiptDomain4A.compile(ReceiptDomain4A.kt:170)
+	at atelier.research.math4a.ReceiptDomain4A.compile$default(ReceiptDomain4A.kt:95)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:33)
+
+=== 8 ===
+WORKLOAD 8 START minutes=600 special=4 mode=PRESERVE context=RUNTIME counts=1..100
+WORKLOAD 8 FAIL ms=10199 reason=Java heap space
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:13.58
+Peak RSS: 914808 KiB
+	Exit status: 1
+	at atelier.research.math4a.ClosedExtraction4A.H(ClosedExtraction4A.kt:78)
+	at atelier.research.math4a.ClosedExtraction4A.Ege(ClosedExtraction4A.kt:81)
+	at atelier.research.math4a.ClosedExtraction4A.spanGe(ClosedExtraction4A.kt:91)
+	at atelier.research.math4a.ClosedExtraction4A.lengthGe(ClosedExtraction4A.kt:96)
+	at atelier.research.math4a.ClosedExtraction4A.lawB(ClosedExtraction4A.kt:150)
+	at atelier.research.math4a.ReceiptDomain4A.compile(ReceiptDomain4A.kt:170)
+	at atelier.research.math4a.ReceiptDomain4A.compile$default(ReceiptDomain4A.kt:95)
+	at atelier.research.math4a.Decisions4A.optimize(Decisions4A.kt:33)
