@@ -5,6 +5,8 @@ import atelier.research.nativebridge.NativeSpecialOptimization as NS
 import atelier.research.nativebridge.CrossCountEvidence33 as X
 import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
 import atelier.research.unified.UnifiedSearch as U
+import atelier.research.unified.ExactExposure33
+import atelier.research.consent.ScopedConsent as C
 import com.ateliertime.domain.*
 import java.math.BigInteger as B
 
@@ -36,8 +38,11 @@ fun main(){
         val frame=timer.researchCapture(q).captured!!.frame
         val b=A.prepare(frame.capture,q.action,q.targetId).boundary?:error("boundary hours=$hours")
         val begin=System.nanoTime()
+        val before=A.consentPhases(rules,p)
+        val report=C.compare(before,before,rules.poseSeconds.toLong(),frame.scope.risk,frame.scope.relations)
+        val exact=ExactExposure33(report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),report.structure.filter{it.state!="UNCHANGED_APPROVED"}.toSet(),false)
         val original=NS.solve(b,q.mode,q.risk,num=q.num,den=q.den,budget=q.budget,
-            approvedRisk=frame.scope.risk,approvedRelations=frame.scope.relations,topologyWinners=true,profileWinners=true,materialTopology=p)
+            approvedRisk=frame.scope.risk,approvedRelations=frame.scope.relations,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=p)
         check(original.status=="COMPLETE"&&original.points.isNotEmpty()){"anchor hours=$hours status=${original.status}"}
         val point=original.points.first()
         val anchor=T.Choice(q,frame,b,point,T.requirements(point,review))

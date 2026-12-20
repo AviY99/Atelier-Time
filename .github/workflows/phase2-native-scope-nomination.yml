@@ -44,3 +44,5 @@ jobs:
 # Correct unknown-history fixture marker; cover Next adjustable target and actions from a rest.
 
 # Focus: ordered atom index and larger known receipt scope (no global rank indexing for known receipts).
+
+# Correct large known-scope fixture: provide exact approved material receipt, as required by original solver.
