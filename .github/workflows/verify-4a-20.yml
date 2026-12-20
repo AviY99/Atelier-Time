@@ -1,0 +1,43 @@
+name: 4A authorized 20-case mathematical implementation verification
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/verify-4a-20.yml'
+permissions:
+  contents: read
+jobs:
+  exact-20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile independent Kotlin implementation once
+        run: |
+          set -o pipefail
+          mkdir -p verify-4a-evidence
+          command -v kotlinc
+          kotlinc -version 2>&1 | tee verify-4a-evidence/compiler-version.log
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt qa/unified-planner-research/math4a-verification/Verify4A.kt -include-runtime -d /tmp/verify4a.jar 2>&1 | tee verify-4a-evidence/compile.log
+          echo COMPILE_OK
+      - name: Run exactly the 20 authorized fixed cases once
+        run: |
+          set +e
+          printf 'case\tstatus\texit_code\n' > verify-4a-evidence/results.tsv
+          for i in $(seq 1 20); do
+            /usr/bin/time -f 'WALL_SECONDS=%e MAX_RSS_KB=%M' -o "verify-4a-evidence/case-$i.time" timeout --kill-after=5s 45s java -Xmx768m -cp /tmp/verify4a.jar atelier.research.math4a.Verify4AKt "$i" > "verify-4a-evidence/case-$i.log" 2>&1
+            code=$?
+            if [ "$code" = 0 ]; then status=PASS; elif [ "$code" = 124 ] || [ "$code" = 137 ]; then status=RESOURCE_LIMIT; else status=FAIL; fi
+            printf '%s\t%s\t%s\n' "$i" "$status" "$code" | tee -a verify-4a-evidence/results.tsv
+            tail -n 8 "verify-4a-evidence/case-$i.log"
+            cat "verify-4a-evidence/case-$i.time"
+          done
+          cat verify-4a-evidence/results.tsv
+          if grep -qE 'FAIL|RESOURCE_LIMIT' verify-4a-evidence/results.tsv; then exit 1; fi
+      - name: Save compilation and complete result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4a-authorized-20-evidence
+          path: verify-4a-evidence/
