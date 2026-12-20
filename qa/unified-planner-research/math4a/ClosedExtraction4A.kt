@@ -102,6 +102,53 @@ internal class ClosedExtraction4A(
         return or(and(constant(elongated),Ege(l,u,amount-base)),
             and(constant(a.not(elongated)),not(Ege(l,u,base-amount+one))))
     }
+    /**
+     * Same §8.3 Ege/H boundary formula as spanGe, restricted to the
+     * unresolved valuations that actually need a certificate.
+     *
+     * A constant Ege (M<=0, M>D, or invalid span) has no fences.
+     * eta is fixed by the active branch. Outside its mask all fences
+     * are zero, which cannot split an admissible t in [1,n].
+     */
+    fun spanGeFences(h:I,r:I,amount:I,mask:Int):List<I>{
+        if(mask==a.no||ending.mode!=M.Ending.EVEN)return emptyList()
+        val l=n-h;val u=n-r;val base=P*(h-r)
+        val result=mutableListOf<I>()
+        fun Hmasked(l:I,u:I,M:I,domain:Int,eta:I):I{
+            if(domain==a.no)return zero
+            val x=a.choose(domain,l,zero)
+            val y=a.choose(domain,u,one)
+            val vM=a.choose(domain,M,one)
+            val deviation=a.choose(domain,D,zero)
+            val p=(vM-one).floorDiv((y-x).max(one))
+            val v=vM-p*(y-x)
+            fun boundMasked(A:I,X:I):I{
+                val nonzero=a.and(domain,a.not(A.equal(zero)))
+                val atZero=a.choose(zero.atMost(X),n,-one)
+                if(nonzero==a.no)return atZero
+                val quotient=a.choose(nonzero,X,zero).floorDiv(a.choose(nonzero,A.max(one),one))
+                return a.choose(nonzero,quotient,atZero)
+            }
+            return deviation.floorDiv((p+one).max(one)).max(
+                boundMasked(p,deviation).min(boundMasked(p+one-eta,deviation+(one-eta)*y-eta*x-v)))
+        }
+        fun branch(domain:Int,M:I,eta:I){
+            if(domain==a.no)return
+            val active=a.all(listOf(domain,one.atMost(M),M.atMost(D),zero.atMost(l),l.less(u),u.atMost(n)))
+            if(active==a.no)return
+            val lowerActive=a.and(active,a.not(l.equal(zero)))
+            val low=if(lowerActive==a.no)one else
+                a.choose(lowerActive,(l+one).max(Hmasked(zero,l,D-M+one,lowerActive,eta)+one),one)
+            val high=Hmasked(l,u,M,active,eta)
+            result+=a.choose(active,low,zero)
+            result+=a.choose(active,high+one,zero)
+        }
+        val longer=a.and(mask,elongated)
+        val shorter=a.and(mask,a.not(elongated))
+        if(longer!=a.no)branch(longer,amount-base,one)
+        if(shorter!=a.no)branch(shorter,base-amount+one,zero)
+        return cuts(result)
+    }
     fun spanLe(h:I,r:I,amount:I)=not(spanGe(h,r,amount+one))
     fun spanEq(h:I,r:I,amount:I)=and(spanGe(h,r,amount),spanLe(h,r,amount))
     /** Exact single-length thresholds in Even. l=n-h. In the tail,
@@ -542,7 +589,7 @@ internal class ClosedExtraction4A(
             endpoint=a.choose(legal,t,endpoint);found=a.or(found,legal)
             open=a.and(open,a.not(legal))
             if(open==a.no)break
-            val range=cell(t,base+projected.cuts)
+            val range=cell(t,base+resetProjection.cutsFor(projected,open))
             val next=if(lower)range.second+one else range.first-one
             open=a.all(listOf(open,one.atMost(next),next.atMost(n)))
             cursor=a.choose(open,next,if(lower)one else n)
@@ -610,8 +657,9 @@ internal class ClosedExtraction4A(
                 val mask=d.n.equal(d.z(count))
                 while(cursor<=count){
                     val t=d.z(cursor)
-                    val law=d.resetProjection.at(t,true,mask)
-                    val upper=a.value(d.cell(t,d.fences(extra)+law.cuts).second,count).intValueExact()
+                    val active=a.and(mask,d.scalarLegal(t))
+                    val law=d.resetProjection.at(t,true,active)
+                    val upper=a.value(d.cell(t,d.fences(extra)+d.resetProjection.cutsFor(law,active)).second,count).intValueExact()
                     check(upper>=cursor)
                     fences+=cursor;fences+=upper+1;cursor=upper+1
                 }

@@ -30,7 +30,23 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
     val maxRules get()=2*exposures.size
     /** One directed G_K difference; enabled is an exact algebraic predicate. */
     data class Rule(val from:I,val to:I,val shift:I,val enabled:Int)
-    data class Projected(val scalar:Int,val rules:List<Rule>,val cuts:List<I>)
+    /** Deferred certificate: no interval arithmetic until the caller
+     * confirms that the current endpoint still needs to be rejected. */
+    data class Fence(val h:I,val r:I,val threshold:I,val enabled:Int)
+    data class Projected(val scalar:Int,val rules:List<Rule>,val fences:List<Fence>)
+    private data class FenceKey(val h:List<Int>,val r:List<Int>,val threshold:List<Int>)
+    fun cutsFor(p:Projected,mask:Int):List<I>{
+        val merged=linkedMapOf<FenceKey,Fence>()
+        for(f in p.fences){
+            val on=a.and(mask,f.enabled)
+            if(on==a.no)continue
+            val key=FenceKey(f.h.bits,f.r.bits,f.threshold.bits)
+            val prior=merged[key]
+            merged[key]=f.copy(enabled=if(prior==null)on else a.or(prior.enabled,on))
+        }
+        return merged.values.flatMap{d.spanGeFences(it.h,it.r,it.threshold,it.enabled)}
+            .distinctBy{it.bits}
+    }
     private fun value(x:Int)=a.number(x)
     private fun value(x:Long)=a.number(x)
     private fun value(x:Z)=a.number(x)
@@ -74,14 +90,17 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
         }
         var scalar=a.yes
         val rules=mutableListOf<Rule>()
-        val cuts=mutableListOf<I>()
-        fun addCuts(c:ClosedExtraction4A.Condition){if(certificate)cuts+=c.cuts}
+        val fences=mutableListOf<Fence>()
+        fun fence(h:I,r:I,threshold:I,on:Int){
+            if(certificate&&on!=a.no)fences+=Fence(h,r,threshold,on)
+        }
         fun lambda(x:I)=(x.min(n-one)-first+one).max(zero)
         for(e in exposures){
             val h=e.h?.let(::value)?:n
             val v=h-one
             val active=e.h?.let{value(it).atMost(n)}?:a.yes
-            if(a.and(mask,active)==a.no)continue
+            val activeMask=a.and(mask,active)
+            if(activeMask==a.no)continue
             val exact=e.receipt.required!=null
             val limit=value(Z.valueOf(1500)+Z.valueOf(e.receipt.amount)-Z.valueOf(e.added))
             fun wc(x:I)=correction(e.workCorrection,x,0,d.N)
@@ -91,19 +110,21 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
             val positive=zero.less(z)
             val negative=z.less(zero)
             val headLimit=limit-H-wc(h)
-            addCuts(d.spanGe(h,zero,headLimit+one))
+            fence(h,zero,headLimit+one,activeMask)
             if(exact){
-                addCuts(d.spanGe(h,zero,headLimit))
+                fence(h,zero,headLimit,activeMask)
                 scalar=a.and(scalar,a.not(a.and(active,negative)))
             }
-            val relevant=a.and(mask,a.and(active,if(exact)a.not(negative)else positive))
+            val positiveMask=a.and(activeMask,positive)
+            val relevant=if(exact)a.and(activeMask,a.not(negative))else positiveMask
             if(relevant==a.no)continue
 
             // V(r)=H+Q(r)+wc(r); r=0 is a real leading-rest
             // coordinate, distinct from the no-reset sentinel.
             fun V(r:I)=H+Q(r)+wc(r)
-            fun inverse(lower:Boolean):I{
+            fun inverse(lower:Boolean,domain:Int):I{
                 val sentinel=if(lower)v+one else first-one
+                if(domain==a.no)return sentinel
                 if(e.workCorrection!=null){
                     // Invert a supplied monotone corrected prefix by index
                     // bisection, not by scanning possible reset layouts.
@@ -113,7 +134,7 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
                         val mid=if(lower)(l+u).floorDiv(value(2))else(l+u+one).floorDiv(value(2))
                         val r=mid.max(zero).min(n.max(zero))
                         val good=if(lower)z.atMost(V(r))else V(r).atMost(z)
-                        val pending=l.less(u)
+                        val pending=a.and(domain,l.less(u))
                         if(lower){
                             val yes=a.and(pending,good)
                             val no=a.and(pending,a.not(good))
@@ -129,35 +150,45 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
                 var answer=sentinel
                 for(seg in segments){
                     val l=seg.l.max(first);val u=seg.u.min(v)
+                    val overlap=a.and(domain,l.atMost(u))
+                    if(overlap==a.no)continue
                     val delta=z-V(seg.l)
                     val flat=seg.slope.equal(zero)
-                    val s=seg.slope.max(one)
-                    val r=if(lower)seg.l-((-delta).floorDiv(s)) else seg.l+delta.floorDiv(s)
-                    val candidate=if(lower)r.max(l)else r.min(u)
-                    val valid=a.and(l.atMost(u),if(lower)candidate.atMost(u)else l.atMost(candidate))
-                    val flatOk=if(lower)delta.atMost(zero)else zero.atMost(delta)
-                    val ordinary=a.and(a.not(flat),valid)
-                    val flatValid=a.all(listOf(flat,l.atMost(u),flatOk))
-                    val x=a.choose(flatValid,if(lower)l else u,candidate)
-                    val ok=a.or(ordinary,flatValid)
-                    answer=a.choose(ok,if(lower)answer.min(x)else answer.max(x),answer)
+                    val noSlope=a.and(overlap,flat)
+                    val hasSlope=a.and(overlap,a.not(flat))
+                    if(noSlope!=a.no){
+                        val flatOk=if(lower)delta.atMost(zero)else zero.atMost(delta)
+                        answer=a.choose(a.and(noSlope,flatOk),if(lower)answer.min(l)else answer.max(u),answer)
+                    }
+                    if(hasSlope!=a.no){
+                        val shifted=a.choose(hasSlope,delta,zero)
+                        val slope=a.choose(hasSlope,seg.slope.max(one),one)
+                        val r=if(lower)seg.l-((-shifted).floorDiv(slope)) else seg.l+shifted.floorDiv(slope)
+                        val candidate=if(lower)r.max(l)else r.min(u)
+                        val ok=a.and(hasSlope,if(lower)candidate.atMost(u)else l.atMost(candidate))
+                        answer=a.choose(ok,if(lower)answer.min(candidate)else answer.max(candidate),answer)
+                    }
                 }
                 return answer
             }
-            val lower=inverse(true)
-            val upper=if(exact)inverse(false)else v
+            val lower=inverse(true,positiveMask)
+            val upper=if(exact)inverse(false,relevant)else v
             if(certificate){
-                // The current p/q and its neighbor are symbolic functions
-                // of n at the current tail boundary. Only those adjacent
-                // comparisons supply the next exact interval fence.
-                fun fence(r:I){
-                    val j=r.max(zero).min(v.max(zero))
-                    val threshold=limit-wc(h)+wc(j)
-                    addCuts(d.spanGe(h,j,threshold))
-                    addCuts(d.spanGe(h,j,threshold+one))
+                // p needs span >= L+1 (negated at p); q needs span >= L
+                // (negated at q+1). No other comparisons are needed.
+                // A sentinel or a missing neighbor contributes no fence.
+                fun neighbor(r:I,domain:Int,strict:Boolean){
+                    val on=a.all(listOf(domain,first.atMost(r),r.atMost(v)))
+                    if(on==a.no)return
+                    val threshold=limit-wc(h)+wc(r)+(if(strict)one else zero)
+                    fence(h,r,threshold,on)
                 }
-                fence(lower);fence(lower-one)
-                if(exact){fence(upper);fence(upper+one)}
+                neighbor(lower,positiveMask,true)
+                neighbor(lower-one,positiveMask,true)
+                if(exact){
+                    neighbor(upper,relevant,false)
+                    neighbor(upper+one,relevant,false)
+                }
             }
             fun range(x:I,y:I,k:Int,on:Int){
                 if(a.and(mask,on)==a.no)return
@@ -172,7 +203,7 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
                 range(v,upper,0,a.and(active,a.not(negative)))
             }else range(lower-one,v,1,a.and(active,positive))
         }
-        return Projected(scalar,rules,cuts.distinctBy{it.bits})
+        return Projected(scalar,rules,fences)
     }
     fun at(t:I,certificate:Boolean=false,mask:Int=a.yes)=build(t,certificate,mask)
 

@@ -1,0 +1,85 @@
+name: 4A V3 A+B — one authorized mixed 25-5 workload
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/verify-4a-v3-ab-mixed.yml'
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile V3 engine and exactly the previous mixed workload fixture
+        run: |
+          git rev-parse HEAD
+          kotlinc -version
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('qa/unified-planner-research/math4a-verification/Workload4A.kt').read_text()
+          for old,new in [
+              ('private const val nominal=900L','private const val nominal=300L'),
+              ('private const val rest=300L','private const val rest=240L'),
+              ('rest+300L/w.m,true,it','450L,true,it'),
+              ('val id=args.single().toInt()','val id=args.single().toInt(); require(id==4)'),
+              ('val b=M.Budget(total,0L,nominal,rest,false,sp)','val b=M.Budget(total,0L,nominal,rest,false,sp); check(total==13*nominal+10*rest+2*450L); check(5*nominal==1500L); println("MIXED_INPUT nominal=300 ordinary=240 specials=450,450 legal_witness_n=13 resets=4,8")')
+          ]:
+              assert s.count(old)==1, old
+              s=s.replace(old,new)
+          Path('/tmp/Mixed25Workload.kt').write_text(s)
+          PY
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt /tmp/Mixed25Workload.kt -include-runtime -d mixed25.jar
+      - name: Execute one previously failed workload configuration adapted to mixed resets
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp mixed25.jar atelier.research.math4a.Mixed25WorkloadKt 4 > evidence/workload.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/workload.log
+          cat evidence/process-time.log
+          exit "$code"
+      - name: Sampled CPU and allocated bytes attribution
+        if: always()
+        run: |
+          if [ ! -s evidence/workload.jfr ]; then echo "No readable JFR recorded"; exit 0; fi
+          jfr summary evidence/workload.jfr > evidence/jfr-summary.txt
+          jfr print --json --stack-depth 128 --events jdk.ExecutionSample,jdk.ObjectAllocationSample evidence/workload.jfr > evidence/samples.json
+          python - <<'PY' | tee evidence/profile-summary.txt
+          import json, collections
+          data=json.load(open('evidence/samples.json'))['recording']['events']
+          counts=collections.Counter()
+          weight=collections.Counter()
+          top=collections.Counter()
+          for e in data:
+              v=e['values']; frames=(v.get('stackTrace') or {}).get('frames',[])
+              names=[f.get('method',{}).get('type',{}).get('name','')+'.'+f.get('method',{}).get('name','') for f in frames]
+              if not any('math4a' in n for n in names): continue
+              event=e['type']; labels=['engine']
+              if any('law25' in n.lower() for n in names): labels.append('law25_inclusive')
+              if any('spanGeFences' in n or 'cutsFor' in n for n in names): labels.append('certificate_fences')
+              if any('ClosedExtraction4A.project' in n for n in names): labels.append('fixed_point')
+              if any('floorDiv' in n for n in names): labels.append('integer_floor_div')
+              if any('ReceiptDomain4A.compile' in n for n in names): labels.append('receipt_compile')
+              if any('ClosedExtraction4A.legal' in n or 'ClosedExtraction4A.reachable' in n for n in names): labels.append('graph_legal_reachable')
+              if any('ClosedExtraction4A.extremes' in n for n in names): labels.append('extremes')
+              for label in labels:
+                  counts[event,label]+=1
+                  weight[event,label]+=v.get('weight',0) or 0
+              if event=='jdk.ExecutionSample':
+                  first=next((n for n in names if 'math4a' in n),'')
+                  top[first]+=1
+          print('Inclusive, overlapping JFR stack sample counts (NOT exact method durations).')
+          for (event,label),n in sorted(counts.items()):
+              print(event,label,'samples=',n,'allocation_weight_bytes=',weight[event,label])
+          print('Engine top-frame CPU sample counts:',top.most_common(15))
+          PY
+          rm -f evidence/samples.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v3-ab-mixed-evidence
+          path: evidence/
