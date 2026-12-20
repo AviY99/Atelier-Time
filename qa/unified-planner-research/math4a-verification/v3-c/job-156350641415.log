@@ -1,0 +1,289 @@
+﻿2026-12-20T19:28:22.8332860Z Current runner version: '2.338.2'
+2026-12-20T19:28:22.8350648Z ##[group]Runner Image Provisioner
+2026-12-20T19:28:22.8351355Z Hosted Compute Agent
+2026-12-20T19:28:22.8351793Z Version: 20261111.635
+2026-12-20T19:28:22.8352241Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-20T19:28:22.8352771Z Build Date: 2026-11-11T01:49:01Z
+2026-12-20T19:28:22.8353259Z Worker ID: {02ac3438-0cbb-4507-9e1a-6a27a61d82a2}
+2026-12-20T19:28:22.8353770Z Region: us-west-2
+2026-12-20T19:28:22.8354205Z Cloud: AWS
+2026-12-20T19:28:22.8354573Z ##[endgroup]
+2026-12-20T19:28:22.8355476Z ##[group]Operating System
+2026-12-20T19:28:22.8355903Z Ubuntu
+2026-12-20T19:28:22.8356281Z 24.04.5
+2026-12-20T19:28:22.8356657Z LTS
+2026-12-20T19:28:22.8357007Z ##[endgroup]
+2026-12-20T19:28:22.8357407Z ##[group]Runner Image
+2026-12-20T19:28:22.8357873Z Image: ubuntu-24.04
+2026-12-20T19:28:22.8358267Z Version: 20261129.29.1
+2026-12-20T19:28:22.8359202Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-20T19:28:22.8360532Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-20T19:28:22.8361212Z ##[endgroup]
+2026-12-20T19:28:22.8362029Z ##[group]GITHUB_TOKEN Permissions
+2026-12-20T19:28:22.8363680Z Contents: read
+2026-12-20T19:28:22.8364343Z Metadata: read
+2026-12-20T19:28:22.8364732Z ##[endgroup]
+2026-12-20T19:28:22.8366363Z Secret source: Actions
+2026-12-20T19:28:22.8367049Z Cache mode: write
+2026-12-20T19:28:22.8367538Z Prepare workflow directory
+2026-12-20T19:28:22.8597666Z Prepare all required actions
+2026-12-20T19:28:22.8649240Z Getting action download info
+2026-12-20T19:28:23.3290055Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-20T19:28:24.3176818Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-20T19:28:24.6527694Z Complete job name: profile
+2026-12-20T19:28:24.7157821Z ##[group]Run actions/checkout@v4
+2026-12-20T19:28:24.7158546Z with:
+2026-12-20T19:28:24.7158966Z   repository: AviY99/Atelier-Time
+2026-12-20T19:28:24.7162538Z   token: ***
+2026-12-20T19:28:24.7162962Z   ssh-strict: true
+2026-12-20T19:28:24.7163412Z   ssh-user: git
+2026-12-20T19:28:24.7163841Z   persist-credentials: true
+2026-12-20T19:28:24.7164292Z   clean: true
+2026-12-20T19:28:24.7164743Z   sparse-checkout-cone-mode: true
+2026-12-20T19:28:24.7165225Z   fetch-depth: 1
+2026-12-20T19:28:24.7165620Z   fetch-tags: false
+2026-12-20T19:28:24.7166054Z   show-progress: true
+2026-12-20T19:28:24.7166481Z   lfs: false
+2026-12-20T19:28:24.7166898Z   submodules: false
+2026-12-20T19:28:24.7167330Z   set-safe-directory: true
+2026-12-20T19:28:24.7168053Z   allow-unsafe-pr-checkout: false
+2026-12-20T19:28:24.7168734Z ##[endgroup]
+2026-12-20T19:28:26.8173232Z Syncing repository: AviY99/Atelier-Time
+2026-12-20T19:28:26.8174713Z ##[group]Getting Git version info
+2026-12-20T19:28:26.8175253Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-20T19:28:26.8175953Z [command]/usr/bin/git version
+2026-12-20T19:28:26.9281014Z git version 2.56.1
+2026-12-20T19:28:26.9295182Z ##[endgroup]
+2026-12-20T19:28:26.9306053Z Temporarily overriding HOME='/home/runner/work/_temp/cfec95a1-da44-47ac-8b03-0f9d9621da8e' before making global git config changes
+2026-12-20T19:28:26.9307049Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T19:28:26.9310253Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-20T19:28:26.9712079Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-20T19:28:26.9714975Z ##[group]Initializing the repository
+2026-12-20T19:28:26.9718856Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-20T19:28:26.9858076Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-20T19:28:26.9858896Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-20T19:28:26.9859981Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-20T19:28:26.9860413Z hint: call:
+2026-12-20T19:28:26.9860644Z hint:
+2026-12-20T19:28:26.9861024Z hint: 	git config --global init.defaultBranch <name>
+2026-12-20T19:28:26.9861351Z hint:
+2026-12-20T19:28:26.9861695Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-20T19:28:26.9862181Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-20T19:28:26.9862651Z hint:
+2026-12-20T19:28:26.9862992Z hint: 	git branch -m <name>
+2026-12-20T19:28:26.9863288Z hint:
+2026-12-20T19:28:26.9863653Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-20T19:28:26.9876747Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-20T19:28:26.9885896Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-20T19:28:26.9928222Z ##[endgroup]
+2026-12-20T19:28:26.9928975Z ##[group]Disabling automatic garbage collection
+2026-12-20T19:28:26.9931249Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-20T19:28:26.9955320Z ##[endgroup]
+2026-12-20T19:28:26.9955764Z ##[group]Setting up auth
+2026-12-20T19:28:26.9960801Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T19:28:26.9987903Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T19:28:27.2220217Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T19:28:27.2248016Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T19:28:27.2403013Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T19:28:27.2426601Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T19:28:27.2578459Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-20T19:28:27.2605182Z ##[endgroup]
+2026-12-20T19:28:27.2605774Z ##[group]Fetching the repository
+2026-12-20T19:28:27.2614791Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a5cd8792260a19bf268308951ce779ec22fa0b0a:refs/remotes/origin/qa/unified-planner-research-2026-12-15
+2026-12-20T19:28:28.0217132Z From https://github.com/AviY99/Atelier-Time
+2026-12-20T19:28:28.0217804Z  * [new ref]         a5cd8792260a19bf268308951ce779ec22fa0b0a -> origin/qa/unified-planner-research-2026-12-15
+2026-12-20T19:28:28.0221770Z ##[endgroup]
+2026-12-20T19:28:28.0222661Z ##[group]Determining the checkout info
+2026-12-20T19:28:28.0224573Z ##[endgroup]
+2026-12-20T19:28:28.0230536Z [command]/usr/bin/git sparse-checkout disable
+2026-12-20T19:28:28.0288012Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-20T19:28:28.0310014Z ##[group]Checking out the ref
+2026-12-20T19:28:28.0321353Z [command]/usr/bin/git checkout --progress --force -B qa/unified-planner-research-2026-12-15 refs/remotes/origin/qa/unified-planner-research-2026-12-15
+2026-12-20T19:28:28.0860885Z Switched to a new branch 'qa/unified-planner-research-2026-12-15'
+2026-12-20T19:28:28.0867223Z branch 'qa/unified-planner-research-2026-12-15' set up to track 'origin/qa/unified-planner-research-2026-12-15'.
+2026-12-20T19:28:28.0874337Z ##[endgroup]
+2026-12-20T19:28:28.0910500Z [command]/usr/bin/git log -1 --format=%H
+2026-12-20T19:28:28.0930248Z a5cd8792260a19bf268308951ce779ec22fa0b0a
+2026-12-20T19:28:28.1097540Z ##[group]Run git rev-parse HEAD
+2026-12-20T19:28:28.1097924Z [36;1mgit rev-parse HEAD[0m
+2026-12-20T19:28:28.1098242Z [36;1mkotlinc -version[0m
+2026-12-20T19:28:28.1098628Z [36;1mpython - <<'PY'[0m
+2026-12-20T19:28:28.1098902Z [36;1mfrom pathlib import Path[0m
+2026-12-20T19:28:28.1099321Z [36;1ms=Path('qa/unified-planner-research/math4a-verification/Workload4A.kt').read_text()[0m
+2026-12-20T19:28:28.1099957Z [36;1mfor old,new in [[0m
+2026-12-20T19:28:28.1100344Z [36;1m    ('private const val nominal=900L','private const val nominal=300L'),[0m
+2026-12-20T19:28:28.1100791Z [36;1m    ('private const val rest=300L','private const val rest=240L'),[0m
+2026-12-20T19:28:28.1101167Z [36;1m    ('rest+300L/w.m,true,it','450L,true,it'),[0m
+2026-12-20T19:28:28.1101554Z [36;1m    ('val id=args.single().toInt()','val id=args.single().toInt(); require(id==4)'),[0m
+2026-12-20T19:28:28.1102613Z [36;1m    ('val b=M.Budget(total,0L,nominal,rest,false,sp)','val b=M.Budget(total,0L,nominal,rest,false,sp); check(total==13*nominal+10*rest+2*450L); check(5*nominal==1500L); println("MIXED_INPUT nominal=300 ordinary=240 specials=450,450 legal_witness_n=13 resets=4,8")')[0m
+2026-12-20T19:28:28.1103363Z [36;1m]:[0m
+2026-12-20T19:28:28.1103611Z [36;1m    assert s.count(old)==1, old[0m
+2026-12-20T19:28:28.1103921Z [36;1m    s=s.replace(old,new)[0m
+2026-12-20T19:28:28.1104215Z [36;1mPath('/tmp/Mixed25Workload.kt').write_text(s)[0m
+2026-12-20T19:28:28.1104504Z [36;1mPY[0m
+2026-12-20T19:28:28.1104947Z [36;1mkotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt /tmp/Mixed25Workload.kt -include-runtime -d mixed25.jar[0m
+2026-12-20T19:28:28.4116656Z shell: /usr/bin/bash -e {0}
+2026-12-20T19:28:28.4117055Z ##[endgroup]
+2026-12-20T19:28:28.4199237Z a5cd8792260a19bf268308951ce779ec22fa0b0a
+2026-12-20T19:28:31.9790082Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-20T19:28:46.4651758Z qa/unified-planner-research/math4a/ClosedExtraction4A.kt:37:26: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-20T19:28:46.4652281Z 
+2026-12-20T19:28:46.4652571Z The generated 'copy()' will change its visibility in future releases.
+2026-12-20T19:28:46.4652830Z 
+2026-12-20T19:28:46.4652972Z To suppress the warning do one of the following:
+2026-12-20T19:28:46.4653336Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-20T19:28:46.4653813Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-20T19:28:46.4654208Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-20T19:28:46.4654595Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-20T19:28:46.4654828Z 
+2026-12-20T19:28:46.4655100Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-20T19:28:46.4655437Z 
+2026-12-20T19:28:46.4655691Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-20T19:28:46.4656235Z     data class Condition internal constructor(val cuts:List<I>,val at:(I)->Int)
+2026-12-20T19:28:46.4656950Z                          ^^^^^^^^
+2026-12-20T19:28:46.4657718Z qa/unified-planner-research/math4a/ClosedExtraction4A.kt:619:25: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-20T19:28:46.4658208Z 
+2026-12-20T19:28:46.4658538Z The generated 'copy()' will change its visibility in future releases.
+2026-12-20T19:28:46.4658762Z 
+2026-12-20T19:28:46.4658954Z To suppress the warning do one of the following:
+2026-12-20T19:28:46.4659423Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-20T19:28:46.4660108Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-20T19:28:46.4660656Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-20T19:28:46.4661253Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-20T19:28:46.4661888Z 
+2026-12-20T19:28:46.4662277Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-20T19:28:46.4663004Z 
+2026-12-20T19:28:46.4663367Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-20T19:28:46.4664054Z     data class Solution internal constructor(val model:ClosedExtraction4A,val counts:Int,val multiplicity:Z,
+2026-12-20T19:28:46.4664484Z                         ^^^^^^^^
+2026-12-20T19:28:46.5100395Z ##[group]Run mkdir -p evidence
+2026-12-20T19:28:46.5100713Z [36;1mmkdir -p evidence[0m
+2026-12-20T19:28:46.5100959Z [36;1mset +e[0m
+2026-12-20T19:28:46.5101979Z [36;1m/usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp mixed25.jar atelier.research.math4a.Mixed25WorkloadKt 4 > evidence/workload.log 2>&1[0m
+2026-12-20T19:28:46.5103185Z [36;1mcode=$?[0m
+2026-12-20T19:28:46.5103482Z [36;1mprintf '%s\n' "$code" > evidence/exit-code.txt[0m
+2026-12-20T19:28:46.5103803Z [36;1mcat evidence/workload.log[0m
+2026-12-20T19:28:46.5104130Z [36;1mcat evidence/process-time.log[0m
+2026-12-20T19:28:46.5104392Z [36;1mexit "$code"[0m
+2026-12-20T19:28:46.5133584Z shell: /usr/bin/bash -e {0}
+2026-12-20T19:28:46.5133902Z ##[endgroup]
+2026-12-20T19:28:48.2719431Z [0.549s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+2026-12-20T19:28:48.2720071Z [0.549s][info][jfr,startup] 
+2026-12-20T19:28:48.2720407Z [0.549s][info][jfr,startup] Use jcmd 2209 JFR.dump name=1 to copy recording data to file.
+2026-12-20T19:28:48.2720927Z MIXED_INPUT nominal=300 ordinary=240 specials=450,450 legal_witness_n=13 resets=4,8
+2026-12-20T19:28:48.2721393Z WORKLOAD 4 START minutes=120 special=2 mode=PRESERVE context=RUNTIME counts=1..23
+2026-12-20T19:28:48.2721766Z OPTIMIZE_READY ms=1076 U=105300000000/8100000000
+2026-12-20T19:28:48.2722110Z WORKLOAD 4 PASS status=SELECTED ms=1117 n=13 slots=[4, 9]
+2026-12-20T19:28:48.2727385Z 	Command being timed: "timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp mixed25.jar atelier.research.math4a.Mixed25WorkloadKt 4"
+2026-12-20T19:28:48.2728891Z 	User time (seconds): 4.16
+2026-12-20T19:28:48.2729155Z 	System time (seconds): 0.18
+2026-12-20T19:28:48.2729412Z 	Percent of CPU this job got: 248%
+2026-12-20T19:28:48.2730007Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.75
+2026-12-20T19:28:48.2730369Z 	Average shared text size (kbytes): 0
+2026-12-20T19:28:48.2730681Z 	Average unshared data size (kbytes): 0
+2026-12-20T19:28:48.2730973Z 	Average stack size (kbytes): 0
+2026-12-20T19:28:48.2731216Z 	Average total size (kbytes): 0
+2026-12-20T19:28:48.2731475Z 	Maximum resident set size (kbytes): 350292
+2026-12-20T19:28:48.2731781Z 	Average resident set size (kbytes): 0
+2026-12-20T19:28:48.2732052Z 	Major (requiring I/O) page faults: 3
+2026-12-20T19:28:48.2732364Z 	Minor (reclaiming a frame) page faults: 88725
+2026-12-20T19:28:48.2732649Z 	Voluntary context switches: 3536
+2026-12-20T19:28:48.2732906Z 	Involuntary context switches: 701
+2026-12-20T19:28:48.2733157Z 	Swaps: 0
+2026-12-20T19:28:48.2733387Z 	File system inputs: 5016
+2026-12-20T19:28:48.2733640Z 	File system outputs: 1696
+2026-12-20T19:28:48.2733871Z 	Socket messages sent: 0
+2026-12-20T19:28:48.2734096Z 	Socket messages received: 0
+2026-12-20T19:28:48.2734376Z 	Signals delivered: 0
+2026-12-20T19:28:48.2734614Z 	Page size (bytes): 4096
+2026-12-20T19:28:48.2734845Z 	Exit status: 0
+2026-12-20T19:28:48.2764200Z ##[group]Run if [ ! -s evidence/workload.jfr ]; then echo "No readable JFR recorded"; exit 0; fi
+2026-12-20T19:28:48.2764810Z [36;1mif [ ! -s evidence/workload.jfr ]; then echo "No readable JFR recorded"; exit 0; fi[0m
+2026-12-20T19:28:48.2765255Z [36;1mjfr summary evidence/workload.jfr > evidence/jfr-summary.txt[0m
+2026-12-20T19:28:48.2765994Z [36;1mjfr print --json --stack-depth 128 --events jdk.ExecutionSample,jdk.ObjectAllocationSample evidence/workload.jfr > evidence/samples.json[0m
+2026-12-20T19:28:48.2766636Z [36;1mpython - <<'PY' | tee evidence/profile-summary.txt[0m
+2026-12-20T19:28:48.2766940Z [36;1mimport json, collections[0m
+2026-12-20T19:28:48.2767314Z [36;1mdata=json.load(open('evidence/samples.json'))['recording']['events'][0m
+2026-12-20T19:28:48.2767667Z [36;1mcounts=collections.Counter()[0m
+2026-12-20T19:28:48.2767922Z [36;1mweight=collections.Counter()[0m
+2026-12-20T19:28:48.2768210Z [36;1mtop=collections.Counter()[0m
+2026-12-20T19:28:48.2768520Z [36;1mfor e in data:[0m
+2026-12-20T19:28:48.2768866Z [36;1m    v=e['values']; frames=(v.get('stackTrace') or {}).get('frames',[])[0m
+2026-12-20T19:28:48.2769329Z [36;1m    names=[f.get('method',{}).get('type',{}).get('name','')+'.'+f.get('method',{}).get('name','') for f in frames][0m
+2026-12-20T19:28:48.2769975Z [36;1m    if not any('math4a' in n for n in names): continue[0m
+2026-12-20T19:28:48.2770301Z [36;1m    event=e['type']; labels=['engine'][0m
+2026-12-20T19:28:48.2770675Z [36;1m    if any('law25' in n.lower() for n in names): labels.append('law25_inclusive')[0m
+2026-12-20T19:28:48.2771237Z [36;1m    if any('spanGeFences' in n or 'cutsFor' in n for n in names): labels.append('certificate_fences')[0m
+2026-12-20T19:28:48.2771818Z [36;1m    if any('integerApply' in n or 'compactProduct' in n or 'compactFloorDiv' in n for n in names): labels.append('compact_integer_dag')[0m
+2026-12-20T19:28:48.2772414Z [36;1m    if any('StructuralFrontier4A' in n for n in names): labels.append('structural_frontier')[0m
+2026-12-20T19:28:48.2772876Z [36;1m    if any('floorDiv' in n for n in names): labels.append('integer_floor_div')[0m
+2026-12-20T19:28:48.2773353Z [36;1m    if any('ReceiptDomain4A.compile' in n for n in names): labels.append('receipt_compile')[0m
+2026-12-20T19:28:48.2773990Z [36;1m    if any('ClosedExtraction4A.legal' in n or 'ClosedExtraction4A.reachable' in n for n in names): labels.append('graph_legal_reachable')[0m
+2026-12-20T19:28:48.2774589Z [36;1m    if any('ClosedExtraction4A.extremes' in n for n in names): labels.append('extremes')[0m
+2026-12-20T19:28:48.2774967Z [36;1m    for label in labels:[0m
+2026-12-20T19:28:48.2775230Z [36;1m        counts[event,label]+=1[0m
+2026-12-20T19:28:48.2775531Z [36;1m        weight[event,label]+=v.get('weight',0) or 0[0m
+2026-12-20T19:28:48.2775864Z [36;1m    if event=='jdk.ExecutionSample':[0m
+2026-12-20T19:28:48.2776202Z [36;1m        first=next((n for n in names if 'math4a' in n),'')[0m
+2026-12-20T19:28:48.2776508Z [36;1m        top[first]+=1[0m
+2026-12-20T19:28:48.2776877Z [36;1mprint('Inclusive, overlapping JFR stack sample counts (NOT exact method durations).')[0m
+2026-12-20T19:28:48.2777282Z [36;1mfor (event,label),n in sorted(counts.items()):[0m
+2026-12-20T19:28:48.2777696Z [36;1m    print(event,label,'samples=',n,'allocation_weight_bytes=',weight[event,label])[0m
+2026-12-20T19:28:48.2778117Z [36;1mprint('Engine top-frame CPU sample counts:',top.most_common(15))[0m
+2026-12-20T19:28:48.2778463Z [36;1mPY[0m
+2026-12-20T19:28:48.2778691Z [36;1mrm -f evidence/samples.json[0m
+2026-12-20T19:28:48.2807527Z shell: /usr/bin/bash -e {0}
+2026-12-20T19:28:48.2807799Z ##[endgroup]
+2026-12-20T19:28:49.1031208Z Inclusive, overlapping JFR stack sample counts (NOT exact method durations).
+2026-12-20T19:28:49.1032055Z jdk.ExecutionSample certificate_fences samples= 22 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1032574Z jdk.ExecutionSample engine samples= 71 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1033243Z jdk.ExecutionSample extremes samples= 68 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1033778Z jdk.ExecutionSample graph_legal_reachable samples= 1 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1034270Z jdk.ExecutionSample integer_floor_div samples= 18 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1034758Z jdk.ExecutionSample receipt_compile samples= 1 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1035442Z jdk.ExecutionSample structural_frontier samples= 1 allocation_weight_bytes= 0
+2026-12-20T19:28:49.1036007Z jdk.ObjectAllocationSample certificate_fences samples= 122 allocation_weight_bytes= 110407448
+2026-12-20T19:28:49.1036530Z jdk.ObjectAllocationSample engine samples= 356 allocation_weight_bytes= 327195280
+2026-12-20T19:28:49.1036990Z jdk.ObjectAllocationSample extremes samples= 340 allocation_weight_bytes= 321081000
+2026-12-20T19:28:49.1037494Z jdk.ObjectAllocationSample integer_floor_div samples= 118 allocation_weight_bytes= 110086216
+2026-12-20T19:28:49.1037994Z jdk.ObjectAllocationSample receipt_compile samples= 6 allocation_weight_bytes= 1837976
+2026-12-20T19:28:49.1040658Z Engine top-frame CPU sample counts: [('atelier/research/math4a/ExactAlgebra4A.operation', 32), ('atelier/research/math4a/ExactAlgebra4A$Op.equals', 9), ('atelier/research/math4a/ExactAlgebra4A.node', 9), ('atelier/research/math4a/ExactAlgebra4A.canonical', 6), ('atelier/research/math4a/ExactAlgebra4A$Integer.plus', 3), ('atelier/research/math4a/ExactAlgebra4A$Integer.unaryMinus', 2), ('atelier/research/math4a/ExactAlgebra4A.and', 2), ('atelier/research/math4a/ClosedExtraction4A.and', 1), ('atelier/research/math4a/ExactAlgebra4A.access$canonical', 1), ('atelier/research/math4a/ExactAlgebra4A$Integer.constantValue', 1), ('atelier/research/math4a/ExactAlgebra4A.number', 1), ('atelier/research/math4a/ExactAlgebra4A$Integer.times', 1), ('atelier/research/math4a/ClosedExtraction4A.project$reduce', 1), ('atelier/research/math4a/ExactAlgebra4A$Node.equals', 1), ('atelier/research/math4a/ExactAlgebra4A$Integer.getSign', 1)]
+2026-12-20T19:28:49.1371270Z ##[group]Run actions/upload-artifact@v4
+2026-12-20T19:28:49.1371541Z with:
+2026-12-20T19:28:49.1371747Z   name: 4a-v3-c-mixed-evidence
+2026-12-20T19:28:49.1372032Z   path: evidence/
+2026-12-20T19:28:49.1372259Z   if-no-files-found: warn
+2026-12-20T19:28:49.1372498Z   compression-level: 6
+2026-12-20T19:28:49.1372726Z   overwrite: false
+2026-12-20T19:28:49.1373002Z   include-hidden-files: false
+2026-12-20T19:28:49.1373260Z ##[endgroup]
+2026-12-20T19:28:49.2599812Z (node:2289) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-20T19:28:49.2600470Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-20T19:28:49.2683739Z With the provided path, there will be 7 files uploaded
+2026-12-20T19:28:49.2685266Z Artifact name is valid!
+2026-12-20T19:28:49.2685734Z Root directory input is valid!
+2026-12-20T19:28:49.6476330Z Beginning upload of artifact content to blob storage
+2026-12-20T19:28:49.7797621Z (node:2289) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-20T19:28:50.3645963Z Uploaded bytes 144228
+2026-12-20T19:28:50.4550383Z Finished uploading artifact content to blob storage!
+2026-12-20T19:28:50.4551071Z SHA256 digest of uploaded artifact zip is d0e1933cd47df61dfe518b9f2b82936df95fc14304d3458c444321b2c7c93dc2
+2026-12-20T19:28:50.4551656Z Finalizing artifact upload
+2026-12-20T19:28:50.8318286Z Artifact 4a-v3-c-mixed-evidence.zip successfully finalized. Artifact ID 17383647532
+2026-12-20T19:28:50.8318875Z Artifact 4a-v3-c-mixed-evidence has been successfully uploaded! Final size is 144228 bytes. Artifact ID is 17383647532
+2026-12-20T19:28:50.8323361Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50669673861/artifacts/17383647532
+2026-12-20T19:28:50.8489684Z Post job cleanup.
+2026-12-20T19:28:50.9148338Z [command]/usr/bin/git version
+2026-12-20T19:28:50.9178360Z git version 2.56.1
+2026-12-20T19:28:50.9204799Z Temporarily overriding HOME='/home/runner/work/_temp/9a26d187-9d91-42a3-9326-5ca8a867a98e' before making global git config changes
+2026-12-20T19:28:50.9205803Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-20T19:28:50.9208469Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-20T19:28:50.9237944Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-20T19:28:50.9262168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-20T19:28:50.9431850Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-20T19:28:50.9464870Z http.https://github.com/.extraheader
+2026-12-20T19:28:50.9473348Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-20T19:28:50.9493608Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-20T19:28:50.9656420Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-20T19:28:50.9682307Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-20T19:28:50.9971818Z Cleaning up orphan processes
+2026-12-20T19:28:51.0248481Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
