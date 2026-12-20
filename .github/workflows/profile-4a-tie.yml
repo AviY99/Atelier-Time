@@ -1,0 +1,45 @@
+name: 4A authorized performance diagnosis (one original tie case)
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/profile-4a-tie.yml'
+permissions:
+  contents: read
+jobs:
+  original-case20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile unchanged mathematical engine and unchanged case 20
+        run: |
+          set -o pipefail
+          mkdir -p profile-4a-evidence
+          git rev-parse HEAD
+          kotlinc -version 2>&1 | tee profile-4a-evidence/compiler-version.log
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt qa/unified-planner-research/math4a-verification/Verify4A.kt -include-runtime -d /tmp/profile4a.jar 2>&1 | tee profile-4a-evidence/compile.log
+      - name: Profile the original case once, no other case
+        run: |
+          set +e
+          /usr/bin/time -v -o profile-4a-evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=profile-4a-evidence/case20.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=profile-4a-evidence/gc.log:time,uptime,level,tags -cp /tmp/profile4a.jar atelier.research.math4a.Verify4AKt 20 > profile-4a-evidence/case20.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > profile-4a-evidence/exit-code.txt
+          cat profile-4a-evidence/case20.log
+          cat profile-4a-evidence/process-time.log
+          exit "$code"
+      - name: Analyze JFR evidence without running the model again
+        if: always()
+        run: |
+          if [ -s profile-4a-evidence/case20.jfr ]; then
+            jfr summary profile-4a-evidence/case20.jfr > profile-4a-evidence/jfr-summary.txt
+            jfr print --json --events jdk.ExecutionSample,jdk.ObjectAllocationSample,jdk.GCHeapSummary,jdk.GarbageCollection,jdk.GCPhasePause --stack-depth 128 profile-4a-evidence/case20.jfr > profile-4a-evidence/events.json
+            python3 qa/unified-planner-research/math4a-verification/analyze-tie-profile.py profile-4a-evidence/events.json | tee profile-4a-evidence/profile-summary.txt
+          fi
+      - name: Preserve raw profiling evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-4a-original-case20
+          path: profile-4a-evidence/
