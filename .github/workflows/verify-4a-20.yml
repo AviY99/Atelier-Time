@@ -1,4 +1,5 @@
 name: 4A authorized 20-case mathematical implementation verification
+# Compile-only correction after initial attempt; zero cases had started.
 on:
   push:
     branches:

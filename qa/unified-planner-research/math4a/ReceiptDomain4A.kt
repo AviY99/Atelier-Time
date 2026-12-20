@@ -103,7 +103,7 @@ internal object ReceiptDomain4A {
             require(fixed.map{it.id}.distinct().size==fixed.size)
             return if(matches(q,fixed))Domain.Fixed(fixed,u0,M.z(b.nominal).pow(4))else Domain.Empty("Receipt mismatch")
         }
-        if(q.ending.grid!=1)return Domain.OutsideExactExtraction("§8.4 does not extend to a different grid")
+        if(q.ending.grid!=1L)return Domain.OutsideExactExtraction("§8.4 does not extend to a different grid")
         require(q.workIds.size==b.N&&q.ordinaryIdsByRank.size>=maxOf(0,b.N-1+b.lead-b.specials.size))
         val ids=q.workIds+q.ordinaryIdsByRank+b.specials.map{it.id}+(q.head+q.foot).map{it.id}
         require(ids.distinct().size==ids.size)

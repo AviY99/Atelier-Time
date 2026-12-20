@@ -15,7 +15,7 @@ internal class ClosedExtraction4A(
     val protectedUtilityNumerator:Z=Z.ZERO,
     private val reference:Boolean=false
 ){
-    init{require(ending.grid==1){"The §8.4 endpoint theorem applies to the exact-second domain only"}}
+    init{require(ending.grid==1L){"The §8.4 endpoint theorem applies to the exact-second domain only"}}
     val a=ExactAlgebra4A(budget.N,reference)
     private fun z(x:Int)=a.number(x)
     private fun z(x:Long)=a.number(x)
