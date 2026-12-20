@@ -259,9 +259,12 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     /** Section 9's named structural-key relation only. Section 8.5
      * continues to use the original n-only instance without these bits. */
     fun variable(i:Int):Int {require(i in 0 until variables);return node(i,no,yes)}
-    fun unsigned(offset:Int,width:Int):Integer{
-        require(offset>=0&&width>=0&&offset+width<=variables)
-        return canonical(List(width){variable(offset+it)}+no)
+    /** Exact numeric interpretation; stride changes only the named
+     * coordinate order, never the positional significance of a bit. */
+    fun unsigned(offset:Int,width:Int,stride:Int=1):Integer{
+        require(offset>=0&&width>=0&&stride>0&&offset<=variables&&
+            (width==0||offset.toLong()+(width-1L)*stride<variables))
+        return canonical(List(width){variable(offset+it*stride)}+no)
     }
     /** Substitution of the existing polynomial in coordinate bits.
      * No truth table is constructed. */
@@ -282,7 +285,7 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
      * E_y[f]=f(y_i=0) OR f(y_i=1), folded over named witness bits.
      * This is an algebraic operation on factored polynomials, not a
      * traversal of values of a structural key or a generated plan. */
-    fun exists(p:Int,remove:IntRange):Int{
+    fun exists(p:Int,remove:IntProgression):Int{
         val memo=HashMap<Int,Int>()
         fun e(x:Int):Int{
             if(x<=yes)return x

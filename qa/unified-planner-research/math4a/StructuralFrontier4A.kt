@@ -93,8 +93,12 @@ internal object StructuralFrontier4A {
             branches.maxOf{it.slice.boundary.budget.specials.size})
         val a=ExactAlgebra4A(0,structuralBits=Math.multiplyExact(2,layout.size))
         val zero=a.number(0);val one=a.number(1)
-        val yRange=layout.size until 2*layout.size
-        val xRange=0 until layout.size
+        // Isomorphic coordinate permutation: x_i=2i, y_i=2i+1.
+        // Corresponding bits are adjacent for exact two-side equality.
+        // A comparison is unchanged, but its ordered graph can be far smaller.
+        private fun xIndex(i:Int)=2*i
+        val yRange=1 until 2*layout.size step 2
+        val xRange=0 until 2*layout.size step 2
         val ids=branches.flatMap{w->val q=w.slice.boundary
             val N=(w.domain as? R.Domain.Alternating)?.model?.N?:0
             val ordinaryMax=(N-1+q.budget.lead-q.budget.specials.size).coerceAtLeast(0)
@@ -113,7 +117,7 @@ internal object StructuralFrontier4A {
                 it.slice.boundary.before==first.boundary.before&&it.slice.boundary.receipt==first.boundary.receipt})
             require(!context.freshEditor||!runtime)
         }
-        private fun field(f:Field)=a.unsigned(f.offset,f.width)
+        private fun field(f:Field)=a.unsigned(xIndex(f.offset),f.width,stride=2)
         private fun eq(x:I,y:I)=x.equal(y)
         private fun implies(x:Int,y:Int)=a.or(a.not(x),y)
         private fun select(p:Int,x:I,y:I)=a.choose(p,x,y)
@@ -174,8 +178,8 @@ internal object StructuralFrontier4A {
                     val local=d.a
                     val localWidth=Z.valueOf(d.N.toLong()).bitLength()
                     val mapping=IntArray(local.variableCount){i->
-                        if(i<localWidth)a.variable(layout.count(0).offset+i)
-                        else a.variable(layout.tail(0).offset+i-localWidth)
+                        if(i<localWidth)a.variable(xIndex(layout.count(0).offset+i))
+                        else a.variable(xIndex(layout.tail(0).offset+i-localWidth))
                     }
                     val lift=a.translate(local,mapping)
                     val t=local.referenceTail
@@ -346,7 +350,7 @@ internal object StructuralFrontier4A {
             return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits)
         }
         /** Rename x to y, preserving the same algebraic family. */
-        val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i<layout.size)i+layout.size else i)}}
+        val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i%2==0)i+1 else i)}}
         fun rename(x:Int)=a.translate(a,xyMapping).predicate(x)
         fun ySide(x:Side):Side{
             val tr=a.translate(a,xyMapping)
@@ -467,7 +471,7 @@ internal object StructuralFrontier4A {
             if(index<0||w.count !in 0..bound||w.tail !in 0..bound||w.slots.size!=branches[index].slice.boundary.budget.specials.size||
                 w.slots.any{it !in 0..bound})return false
             val bits=BooleanArray(a.variableCount)
-            fun put(f:Field,v:Int){for(i in 0 until f.width)bits[f.offset+i]=((v ushr i) and 1)==1}
+            fun put(f:Field,v:Int){for(i in 0 until f.width)bits[xIndex(f.offset+i)]=((v ushr i) and 1)==1}
             put(layout.slice(0),index);put(layout.count(0),w.count);put(layout.tail(0),w.tail)
             for(i in w.slots.indices)put(layout.slot(0,i),w.slots[i])
             return a.read(p,bits)
