@@ -1,0 +1,63 @@
+[2.238s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[2.238s][info][jfr,startup] 
+[2.238s][info][jfr,startup] Use jcmd 2175 JFR.dump name=1 to copy recording data to file.
+WORKLOAD 8 START minutes=600 special=4 mode=PRESERVE context=RUNTIME counts=1..100
+OPTIMIZE_READY ms=1367 U=20117831600040/656100000000
+WORKLOAD 8 FAIL ms=12127 reason=Java heap space
+[14.476s][error][jfr,system ] Error in Periodic task: java.lang.OutOfMemoryError
+java.lang.OutOfMemoryError: Java heap space
+	at atelier.research.math4a.ExactAlgebra4A.node(ExactAlgebra4A.kt:24)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:36)
+	at atelier.research.math4a.ExactAlgebra4A.operation(ExactAlgebra4A.kt:35)
+	at atelier.research.math4a.ExactAlgebra4A.and(ExactAlgebra4A.kt:39)
+	at atelier.research.math4a.ExactAlgebra4A.all(ExactAlgebra4A.kt:43)
+	at atelier.research.math4a.StructuralFrontier4A$Builder.phaseEquality(StructuralFrontier4A.kt:365)
+	at atelier.research.math4a.StructuralFrontier4A$Builder.sameK(StructuralFrontier4A.kt:364)
+	at atelier.research.math4a.StructuralFrontier4A.resolve(StructuralFrontier4A.kt:493)
+	at atelier.research.math4a.Decisions4A.nominate(Decisions4A.kt:89)
+	at atelier.research.math4a.Workload4AKt.main(Workload4A.kt:70)
+jdk.ExecutionSample 341 inclusive samples:
+atelier/research/math4a/ExactAlgebra4A.operation 324 95.01
+atelier/research/math4a/StructuralFrontier4A.resolve 249 73.02
+atelier/research/math4a/StructuralFrontier4A$Builder.sameK 234 68.62
+atelier/research/math4a/StructuralFrontier4A$Builder.phaseEquality 234 68.62
+atelier/research/math4a/ExactAlgebra4A.node 125 36.66
+atelier/research/math4a/ClosedExtraction4A.optimize 83 24.34
+atelier/research/math4a/ClosedExtraction4A.legal 67 19.65
+atelier.research.math4a.ClosedExtraction4A$$Lambda$94+0x00007f2530017698/835227336.invoke 56 16.42
+atelier/research/math4a/ClosedExtraction4A.and$lambda$1 56 16.42
+atelier.research.math4a.ClosedExtraction4A$$Lambda$90+0x00007f25300144c8/1882554559.invoke 54 15.84
+atelier/research/math4a/ClosedExtraction4A.interval$lambda$0 54 15.84
+atelier/research/math4a/ClosedExtraction4A.baseGraph 39 11.44
+atelier.research.math4a.ClosedExtraction4A$$Lambda$91+0x00007f25300148e8/386163331.invoke 20 5.87
+atelier/research/math4a/ClosedExtraction4A.scalarLegal 20 5.87
+jdk.ObjectAllocationSample 1568 inclusive samples:
+atelier/research/math4a/ExactAlgebra4A.operation 1471 93.81
+atelier/research/math4a/StructuralFrontier4A.resolve 1082 69.01
+atelier/research/math4a/StructuralFrontier4A$Builder.sameK 1026 65.43
+atelier/research/math4a/StructuralFrontier4A$Builder.phaseEquality 1026 65.43
+atelier/research/math4a/ExactAlgebra4A.node 547 34.89
+atelier/research/math4a/ClosedExtraction4A.optimize 368 23.47
+atelier/research/math4a/ClosedExtraction4A.legal 251 16.01
+atelier/research/math4a/ClosedExtraction4A.interval$lambda$0 217 13.84
+atelier.research.math4a.ClosedExtraction4A$$Lambda$90+0x00007f25300144c8/1882554559.invoke 217 13.84
+atelier/research/math4a/ClosedExtraction4A.and$lambda$1 215 13.71
+atelier.research.math4a.ClosedExtraction4A$$Lambda$94+0x00007f2530017698/835227336.invoke 215 13.71
+atelier/research/math4a/ClosedExtraction4A.baseGraph 159 10.14
+atelier/research/math4a/ClosedExtraction4A.S 96 6.12
+atelier.research.math4a.ClosedExtraction4A$$Lambda$91+0x00007f25300148e8/386163331.invoke 75 4.78
