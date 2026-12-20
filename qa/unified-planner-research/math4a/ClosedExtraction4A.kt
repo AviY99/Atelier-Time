@@ -127,7 +127,10 @@ internal class ClosedExtraction4A(
     fun lengthEq(h:Int,amount:Long)=and(lengthGe(h,amount),not(lengthGeAt(z(h),Z.valueOf(amount)+Z.ONE)))
     // §7. Thresholds X(j,i), including the two constant nodes.
     val top=0;val bottom=1
-    val size=Math.addExact(2,Math.multiplyExact((N-firstSlot).coerceAtLeast(0),m))
+    val physicalSize=Math.addExact(2,Math.multiplyExact((N-firstSlot).coerceAtLeast(0),m))
+    // Auxiliary nodes exist only for the independent reference min-cut
+    // adapter. Optimize and structural membership stay in compact coordinates.
+    val size get()=physicalSize+(if(reference)2*resetProjection.maxRules*(m+1)else 0)
     fun X(j:Int,i:Int):Int=when{
         i<=0->top
         i>m||j<firstSlot->bottom
@@ -149,6 +152,7 @@ internal class ClosedExtraction4A(
     private val b=if(budget.ordinary>=300)1 else 0
     private val G=IntArray(m+1).also{g->budget.specials.forEachIndexed{i,s->
         g[i+1]=g[i]+kotlin.math.abs((if(s.seconds>=300)1 else 0)-b)}}
+    private val resetProjection=ResetProjection4A(this)
     private fun inverse(v:Long):Int{
         if(v<=0)return 0
         if(v>G.last())return m+1
@@ -262,6 +266,24 @@ internal class ClosedExtraction4A(
         for((key,r) in records)if(r.required)
             requireCondition(if(key in applicable)occurrence(key.first,key.second,key.second)else constant(a.no))
     }
+    /** Edition 3 §5: necessary budget condition for the standard
+     * physical flexible work axis. All Special resets are counted without
+     * choosing their slots. This is an implication of 25/5, not a cap. */
+    fun workBudgetCap(exposures:List<Exposure>){
+        require(exposures.size==N)
+        val resets=z(b)*(n-z(1-budget.lead))+z((1-2*b)*G.last())
+        var allowance=zero
+        for((i,e) in exposures.withIndex())if(e.amount>0)
+            allowance+=a.choose(z(i+1).atMost(n),z(e.amount),zero)
+        requireCondition(constant(W.atMost(z(1500)*(resets+one)+allowance)))
+        if(b==0){
+            val total=exposures.fold(Z.ZERO){v,e->v+Z.valueOf(e.amount)}
+            val excess=budget.C-Z.valueOf(1500L)*(Z.valueOf(G.last().toLong())+Z.ONE)-total
+            val B=Z.valueOf(budget.ordinary)
+            val lower=-M.floor(-excess,B)
+            requireCondition(constant(z(lower).atMost(n)))
+        }
+    }
     /** §6.3: a receipt amount is a required positive equality; otherwise
      * the cap is min(previous,approved). The head and fixed work offset
      * are supplied by the mathematical boundary, not history guesses.
@@ -272,9 +294,9 @@ internal class ClosedExtraction4A(
     }
     fun law25(h:Int,head:Long,receipt:Exposure,workCorrection:((Int)->Long)?=null,resetCorrection:((Int)->Long)?=null){
         require(h in 1..N&&head>=0)
-        val exact=receipt.required!=null;val limitZ=Z.valueOf(1500)+Z.valueOf(receipt.amount);val lim=z(limitZ)
+        val exact=receipt.required!=null;val limitZ=Z.valueOf(1500)+Z.valueOf(receipt.amount)
         val act=active(h)
-        val wc=workCorrection?:{_:Int->0L};val rc=resetCorrection?:{_:Int->0L}
+        val wc=workCorrection?:{_:Int->0L}
         // If reset types are homogeneous, the last reset is known
         // algebraically, including the leading-gap and protected head.
         if(resetCorrection==null&&G.last()==0){
@@ -288,26 +310,7 @@ internal class ClosedExtraction4A(
             requireCondition(implies(act,condition))
             return
         }
-        val H=z(head)+z(wc(h))-z(wc(0))
-        val headLarge=spanGe(z(h),zero,lim-H+one)
-        if(exact)requireCondition(implies(act,not(spanLe(z(h),zero,lim-H-one))))
-        val acceptable=mutableListOf<Condition>()
-        // If ordinary gaps reset, at most G.last() consecutive
-        // gaps can be nonresetting. Older gaps cannot be the last reset.
-        val first=if(b==1&&workCorrection==null&&resetCorrection==null)maxOf(firstSlot,h-1-G.last())else firstSlot
-        for(r in first until h){
-            val limit=lim-z(wc(h))+z(wc(r))
-            val ok=if(exact)spanEq(z(h),z(r),limit)else spanLe(z(h),z(r),limit)
-            acceptable+=ok
-            if(exact){
-                resets(r-1,r,1,and(act,headLarge,ok),rc(r)-rc(r-1))
-                resets(r,r-1,0,and(act,spanLe(z(h),z(r),limit-one)),rc(r-1)-rc(r))
-            }else{
-                val firstEligible=if(r==first)constant(a.yes)else not(spanLe(z(h),z(r-1),lim-z(wc(h))+z(wc(r-1))))
-                resets(r-1,h-1,1,and(act,headLarge,ok,firstEligible),rc(h-1)-rc(r-1))
-            }
-        }
-        requireCondition(implies(and(act,headLarge),or(*acceptable.toTypedArray())))
+        resetProjection.add(ResetProjection4A.ExposureAt(h,head,0,receipt,workCorrection,resetCorrection))
     }
     /** Same exposure formula at a protected Pose after all flexible work,
      * before the next protected qualifying rest. End n is symbolic. */
@@ -326,26 +329,7 @@ internal class ClosedExtraction4A(
             requireCondition(and(implies(noReset,headOk),implies(not(noReset),lastOk)))
             return
         }
-        val headLarge=constant(lim.less(W+z(head)))
-        if(exact)requireCondition(constant(lim.atMost(W+z(head))))
-        val acceptable=mutableListOf<Condition>()
-        for(r in firstSlot until N){
-            val act=active(r+1)
-            val ok=and(act,if(exact)spanEq(n,z(r),lim)else spanLe(n,z(r),lim))
-            acceptable+=ok
-            if(exact){
-                resets(r-1,r,1,and(headLarge,ok))
-                resets(r,r-1,0,and(act,spanLe(n,z(r),lim-one)))
-            }else{
-                val first=if(r==firstSlot)constant(a.yes)else not(spanLe(n,z(r-1),lim))
-                val condition=and(headLarge,ok,first)
-                // R(n-1)-R(r-1)>=1 in prefix thresholds.
-                if(b==0)implication(X(r-1,inverse(G.last().toLong())),bottom,condition)
-                else for(i in 0..m)implication(top,X(r-1,i+1),
-                    and(condition,constant((n-z(r)-z(G.last())+z(G[i])).less(one))))
-            }
-        }
-        requireCondition(implies(headLarge,or(*acceptable.toTypedArray())))
+        resetProjection.add(ResetProjection4A.ExposureAt(null,head,added,receipt))
     }
     init{
         requireCondition(constant(a.all(listOf(a.countBound,one.atMost(n),z(m+1-budget.lead).atMost(n),(z(60)*n).atMost(W)))))
@@ -368,7 +352,70 @@ internal class ClosedExtraction4A(
         }
     }
     data class Arc(val u:Int,val v:Int,val enabled:Int)
-    fun graph(t:I):List<Arc> = edges.map{Arc(it.from,it.to,it.condition.at(t))}
+    fun baseGraph(t:I):List<Arc> = edges.map{Arc(it.from,it.to,it.condition.at(t))}
+    /**
+     * Independent min-cut reference adapter. One source and target hub per
+     * ordinal/range links the compact inequality to the existing threshold
+     * network. No (h,r) span/equality matrix or pair of endpoint slots.
+     */
+    fun graph(t:I):List<Arc>{
+        val result=baseGraph(t).toMutableList()
+        if(resetProjection.isEmpty)return result
+        require(reference){"Only reference materializes threshold routing hubs"}
+        val law=resetProjection.at(t)
+        fun arc(u:Int,v:Int,enabled:Int){
+            if(enabled!=a.no&&u!=bottom&&v!=top&&u!=v)result+=Arc(u,v,enabled)
+        }
+        fun source(x:I,i:Int,hub:Int,on:Int){
+            if(i==0){arc(top,hub,on);return}
+            val c=x.constantValue()
+            if(c!=null){arc(X(c.intValueExact(),i),hub,on);return}
+            arc(top,hub,a.and(on,z(N).atMost(x)))
+            for(j in firstSlot until N)arc(X(j,i),hub,a.and(on,x.equal(z(j))))
+        }
+        fun target(x:I,i:Int,hub:Int){
+            val c=x.constantValue()
+            if(c!=null){arc(hub,X(c.intValueExact(),i),a.yes);return}
+            arc(hub,bottom,x.less(z(firstSlot)))
+            for(j in firstSlot until N)arc(hub,X(j,i),x.equal(z(j)))
+        }
+        val G=resetProjection.prefix
+        for((r,rule) in law.rules.withIndex()){
+            val sourceBase=physicalSize+2*r*(m+1)
+            val targetBase=sourceBase+m+1
+            for(i in 0..m){
+                source(rule.from,i,sourceBase+i,rule.enabled)
+                val need=z(G[i])+rule.shift
+                arc(sourceBase+i,bottom,z(G.last()).less(need))
+                for(k in 1..m)if(G[k]!=G[k-1])
+                    arc(sourceBase+i,targetBase+k,need.equal(z(G[k])))
+            }
+            for(k in 1..m)if(G[k]!=G[k-1])target(rule.to,k,targetBase+k)
+        }
+        return result
+    }
+    fun compactPlacementLegal(t:I,target:ExactAlgebra4A,lift:ExactAlgebra4A.Translation,slots:List<I>):Int{
+        if(resetProjection.isEmpty)return target.yes
+        return resetProjection.membership(resetProjection.at(t),target,lift,slots)
+    }
+    /** The residual graph with routing hubs has an admissible extension
+     * iff no forced true physical bit reaches a forced false physical bit. */
+    fun graphWitness(arcs:List<Arc>,count:Int,tail:Int,slots:List<Int>):Boolean{
+        val state=BooleanArray(size);state[top]=true
+        for((i,j) in slots.withIndex())for(k in firstSlot until N)state[X(k,i+1)]=k>=j
+        val outgoing=Array(size){mutableListOf<Int>()}
+        for(e in arcs)if(a.holds(e.enabled,count,tail))outgoing[e.u]+=e.v
+        val queue=java.util.ArrayDeque<Int>()
+        for(i in 0 until physicalSize)if(state[i])queue.add(i)
+        while(queue.isNotEmpty()){
+            val u=queue.removeFirst()
+            for(v in outgoing[u])if(!state[v]){
+                if(v<physicalSize)return false
+                state[v]=true;queue.add(v)
+            }
+        }
+        return true
+    }
     fun reachable(arcs:List<Arc>,source:Int=top):List<Int>{
         val result=MutableList(size){a.no};result[source]=a.yes
         repeat(size-1){
@@ -390,16 +437,106 @@ internal class ClosedExtraction4A(
         for(g in guards){if(p==a.no)return a.no;p=a.and(p,g.at(t))}
         return p
     }
+    /** Edition 3 §6: greatest upper-bound fixed point. A coordinate is
+     * decreased only by a necessary consequence; it is not a chosen
+     * placement. All inequalities are retained for later nomination. */
+    private fun project(t:I,initial:Int,law:ResetProjection4A.Projected):Int{
+        var valid=a.and(initial,law.scalar)
+        if(valid==a.no)return valid
+        val U=MutableList(m){i->n-z(m-i)}
+        val static=baseGraph(t).filter{it.enabled!=a.no}
+        fun truth(x:Int):Int=when(x){
+            top->a.yes;bottom->a.no
+            else->{val index=x-2;U[index%m].atMost(z(firstSlot+index/m))}
+        }
+        var changed:Boolean
+        do{
+            changed=false
+            fun reduce(i:Int,bound:I,on:Int){
+                val next=a.choose(a.and(valid,on),U[i].min(bound),U[i])
+                if(next.bits!=U[i].bits){U[i]=next;changed=true}
+            }
+            for(e in static){
+                val trigger=a.and(e.enabled,truth(e.u))
+                if(e.v==bottom)valid=a.and(valid,a.not(trigger))
+                else if(e.v!=top){
+                    val i=e.v-2
+                    reduce(i%m,z(firstSlot+i/m),trigger)
+                }
+                if(valid==a.no)return valid
+            }
+            for(rule in law.rules){
+                val need=resetProjection.g(rule.from,U)+rule.shift
+                valid=a.and(valid,a.not(a.and(rule.enabled,z(resetProjection.prefix.last()).less(need))))
+                if(valid==a.no)return valid
+                for(i in U.indices)if(resetProjection.prefix[i+1]!=resetProjection.prefix[i])
+                    reduce(i,rule.to,a.and(rule.enabled,need.equal(z(resetProjection.prefix[i+1]))))
+            }
+            // Propagate strict order immediately. Original implications
+            // still apply, including domains with holes and fixed slots.
+            for(i in m-2 downTo 0)reduce(i,U[i+1]-one,a.yes)
+            for(u in U)valid=a.and(valid,z(firstSlot).atMost(u))
+            if(valid==a.no)return valid
+        }while(changed)
+        return valid
+    }
     fun legal(t:I):Int{
         val p=scalarLegal(t)
-        return if(p==a.no)p else a.and(p,a.not(reachable(graph(t))[bottom]))
+        if(p==a.no)return p
+        return if(resetProjection.isEmpty)a.and(p,a.not(reachable(baseGraph(t))[bottom]))
+            else project(t,p,resetProjection.at(t,mask=p))
     }
     fun quality(t:I)=if(ending.mode==M.Ending.EVEN)a.not(a.all(listOf(one.less(n),t.equal(one),a.not(W.equal(n*P)))))else a.yes
     /** §8.3 interval algebra produces endpoints only from primitive cuts. */
+    private fun fences(extra:Condition)=cuts(listOf(one,n+one,z(2))+
+        guards.flatMap{it.cuts}+edges.flatMap{it.condition.cuts}+extra.cuts)
     private fun boundaries(extra:Condition)=cuts(listOf(one,n,z(2))+
         (guards.flatMap{it.cuts}+edges.flatMap{it.condition.cuts}+extra.cuts).flatMap{listOf(it,it-one)})
+    private fun cell(t:I,cuts:List<I>):Pair<I,I>{
+        var lo=one;var hi=n
+        for(c in cuts){
+            val before=c.atMost(t)
+            lo=a.choose(before,lo.max(c),lo)
+            hi=a.choose(before,hi,hi.min(c-one))
+        }
+        return lo to hi
+    }
+    /** Edition 3 §7: move between exact interval certificates, with n
+     * retained as an algebraic variable and a mask of unresolved counts. */
+    private fun mixedEndpoint(preferred:Boolean?,extra:Condition,lower:Boolean):Pair<Int,I>{
+        val base=fences(extra)
+        var open=a.and(a.countBound,one.atMost(n))
+        var cursor=if(lower)one else n
+        var found=a.no
+        var endpoint=if(lower)n+one else zero
+        while(open!=a.no){
+            val t=cursor
+            val qual=when(preferred){true->quality(t);false->a.not(quality(t));null->a.yes}
+            val scalar=a.all(listOf(open,scalarLegal(t),extra.at(t),qual))
+            val projected=resetProjection.at(t,true,scalar)
+            val legal=if(scalar==a.no)a.no else project(t,scalar,projected)
+            endpoint=a.choose(legal,t,endpoint);found=a.or(found,legal)
+            open=a.and(open,a.not(legal))
+            if(open==a.no)break
+            val range=cell(t,base+projected.cuts)
+            val next=if(lower)range.second+one else range.first-one
+            open=a.all(listOf(open,one.atMost(next),next.atMost(n)))
+            cursor=a.choose(open,next,if(lower)one else n)
+        }
+        return found to endpoint
+    }
     private data class Extremes(val exists:Int,val low:I,val high:I)
     private fun extremes(preferred:Boolean?,extra:Condition):Extremes{
+        if(!resetProjection.isEmpty&&ending.mode==M.Ending.EVEN){
+            if(preferred==false){
+                val ok=a.all(listOf(legal(one),extra.at(one),a.not(quality(one))))
+                return Extremes(ok,one,one)
+            }
+            val (exists,low)=mixedEndpoint(preferred,extra,true)
+            val (existsHigh,high)=mixedEndpoint(preferred,extra,false)
+            check(exists==existsHigh)
+            return Extremes(exists,low,high)
+        }
         var e=a.no;var lo=n+one;var hi=zero
         val endpoints=if(ending.mode==M.Ending.EVEN)boundaries(extra)else listOf(ruleTail())
         for(t in endpoints){
@@ -422,9 +559,11 @@ internal class ClosedExtraction4A(
         fun witness(n:Int,t:Int,slots:List<Int>):Boolean{
             if(!contains(n,t)||slots.size!=model.m||slots.any{it !in model.firstSlot until n}||
                 !slots.zipWithNext().all{(x,y)->x<y})return false
-            val v=BooleanArray(model.size);v[model.top]=true
-            for((i,j) in slots.withIndex())for(k in model.firstSlot until model.N)v[model.X(k,i+1)]=k>=j
-            return model.graph(model.z(t)).all{e->!model.a.holds(e.enabled,n)||!v[e.u]||v[e.v]}
+            val tail=model.z(t)
+            if(!model.graphWitness(model.baseGraph(tail),n,0,slots))return false
+            val lift=model.a.translate(model.a,IntArray(model.a.variableCount){model.a.variable(it)})
+            val membership=model.compactPlacementLegal(tail,model.a,lift,slots.map{model.z(it)})
+            return model.a.holds(membership,n)
         }
         /** §8.4 Gamma: split only at primitive interval boundaries and
          * at the peak of the interpolated loss ratio. On either side the
@@ -440,6 +579,19 @@ internal class ClosedExtraction4A(
             val end=Z.valueOf(count.toLong()+1)
             val fences=(listOf(d.one,d.z(2),d.z(end))+d.guards.flatMap{it.cuts}+d.edges.flatMap{it.condition.cuts}+extra.cuts)
                 .map{a.value(it,count).max(Z.ONE).min(end).intValueExact()}.toMutableSet()
+            if(!d.resetProjection.isEmpty){
+                // Only cells on this explicitly requested count, not a
+                // scan of tail values. Intersect with the same certificates.
+                var cursor=1
+                val mask=d.n.equal(d.z(count))
+                while(cursor<=count){
+                    val t=d.z(cursor)
+                    val law=d.resetProjection.at(t,true,mask)
+                    val upper=a.value(d.cell(t,d.fences(extra)+law.cuts).second,count).intValueExact()
+                    check(upper>=cursor)
+                    fences+=cursor;fences+=upper+1;cursor=upper+1
+                }
+            }
             val delta=a.value(d.D,count)
             if(delta>Z.ZERO){
                 val p=Z.valueOf(d.budget.nominal)
@@ -488,13 +640,19 @@ internal class ClosedExtraction4A(
     fun optimize():Solution? {
         require(!reference);sealed=true
         val all=constant(a.yes)
-        var yes=Extremes(a.no,n+one,zero);var no=Extremes(a.no,n+one,zero)
-        val endpoints=if(ending.mode==M.Ending.EVEN)boundaries(all)else listOf(ruleTail())
-        fun include(e:Extremes,t:I,v:Int)=Extremes(a.or(e.exists,v),a.choose(v,e.low.min(t),e.low),a.choose(v,e.high.max(t),e.high))
-        for(t in endpoints){
-            val law=legal(t);if(law==a.no)continue
-            val q=quality(t)
-            yes=include(yes,t,a.and(law,q));no=include(no,t,a.and(law,a.not(q)))
+        val yes:Extremes;val no:Extremes
+        if(!resetProjection.isEmpty){
+            yes=extremes(true,all);no=extremes(false,all)
+        }else{
+            var y=Extremes(a.no,n+one,zero);var f=Extremes(a.no,n+one,zero)
+            val endpoints=if(ending.mode==M.Ending.EVEN)boundaries(all)else listOf(ruleTail())
+            fun include(e:Extremes,t:I,v:Int)=Extremes(a.or(e.exists,v),a.choose(v,e.low.min(t),e.low),a.choose(v,e.high.max(t),e.high))
+            for(t in endpoints){
+                val law=legal(t);if(law==a.no)continue
+                val q=quality(t)
+                y=include(y,t,a.and(law,q));f=include(f,t,a.and(law,a.not(q)))
+            }
+            yes=y;no=f
         }
         val eligible=a.or(yes.exists,no.exists)
         val lo=a.choose(yes.exists,yes.low,no.low)
@@ -528,3 +686,4 @@ internal class ClosedExtraction4A(
         return Solution(this,answer.predicate,answer.multiplicity,quality,a.value(utility,count),count,restriction)
     }
 }
+

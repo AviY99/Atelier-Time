@@ -160,8 +160,10 @@ internal object ReceiptDomain4A {
                 if(i<d.m)d.slotAtLeast(i+1,j+1)
             }
         }
+        val flexibleRisk=List(d.N){i->risk(q.workIds[i])}
+        d.workBudgetCap(flexibleRisk)
         for(h in 1..d.N){
-            val id=q.workIds[h-1];val r=risk(id)
+            val r=flexibleRisk[h-1]
             if(r.required!=null)d.requireCondition(d.active(h))
             d.law25(h,H,r)
         }
@@ -274,3 +276,4 @@ internal object ReceiptDomain4A {
         return after
     }
 }
+

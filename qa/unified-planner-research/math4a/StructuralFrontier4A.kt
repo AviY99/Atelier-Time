@@ -174,7 +174,8 @@ internal object StructuralFrontier4A {
                     // X(j,i) has the direct truth expression j_i<=j.
                     val X=MutableList(d.size){a.no};X[d.top]=a.yes
                     for(j in d.firstSlot until d.N)for(i in 1..d.m)X[d.X(j,i)]=slots[i-1].atMost(a.number(j))
-                    for(edge in d.graph(t))valid=a.and(valid,implies(a.and(lift.predicate(edge.enabled),X[edge.u]),X[edge.v]))
+                    for(edge in d.baseGraph(t))valid=a.and(valid,implies(a.and(lift.predicate(edge.enabled),X[edge.u]),X[edge.v]))
+                    valid=a.and(valid,d.compactPlacementLegal(t,a,lift,slots.take(d.m)))
                     branchUtility=lift.integer(d.S(t))
                     branchQuality=lift.predicate(d.quality(t))
                     flexN=lift.integer(d.n)
@@ -473,3 +474,4 @@ internal object StructuralFrontier4A {
         return Result(Status.SELECTED,"NOMINAL_STRUCTURE_NOMINATED",relation(G),witness,phases)
     }
 }
+

@@ -112,14 +112,14 @@ internal object Placement4A {
      * relation keeps all tied positions within it. */
     fun onProfile(q:ReceiptDomain4A.Boundary,c:Coordinates,answer:ClosedExtraction4A.Solution,n:Int,t:Int,tie:Tie=Tie.ALL,previousSlots:Map<String,Int> = emptyMap()):Outcome{
         require(answer.model.budget==q.budget&&answer.model.ending==q.ending&&answer.contains(n,t))
-        val d=ReceiptDomain4A.compile(q,true) as? ReceiptDomain4A.Domain.Alternating
+        val d=ReceiptDomain4A.compile(q.copy(countRange=n..n),true) as? ReceiptDomain4A.Domain.Alternating
             ?:return Outcome.OutsideExactExtraction("Profile not represented in the same domain")
         return solve(d.model,q,c,n to t,tie,previousSlots)
     }
     private fun solve(d:ClosedExtraction4A,q:ReceiptDomain4A.Boundary,c:Coordinates,only:Pair<Int,Int>?,tie:Tie,previousSlots:Map<String,Int>):Outcome{
-        val a=d.a;val n=d.n;val t=a.referenceTail;val b=q.budget
+        val a=d.a;val n=d.n;val t=only?.let{a.number(it.second)}?:a.referenceTail;val b=q.budget
         val zero=a.number(0);val one=a.number(1);val two=a.number(2)
-        val eligible=a.and(d.legal(t),only?.let{a.and(n.equal(a.number(it.first)),t.equal(a.number(it.second)))}?:a.yes)
+        val eligible=a.and(d.legal(t),only?.let{a.and(n.equal(a.number(it.first)),a.referenceTail.equal(a.number(it.second)))}?:a.yes)
         if(eligible==a.no)return Outcome.Empty("Empty exact reference relation")
         val s=a.number(c.s);val f=a.number(c.originalOrdinals.toLong()+1)
         val headW=a.number(sum(q.head,true));val headT=a.number(sum(q.head))
@@ -241,9 +241,7 @@ internal object Placement4A {
         fun contains(n:Int,t:Int,slots:List<Int>):Boolean{
             if(n !in 1..d.N||t !in 1..n||!a.holds(optimum,n,t)||slots.size!=d.m||
                 slots.any{it !in d.firstSlot until n}||!slots.zipWithNext().all{(x,y)->x<y})return false
-            val state=BooleanArray(d.size);state[d.top]=true
-            for((i,j) in slots.withIndex())for(k in d.firstSlot until d.N)state[d.X(k,i+1)]=k>=j
-            return residual.all{e->!a.holds(e.enabled,n,t)||!state[e.u]||state[e.v]}
+            return d.graphWitness(residual,n,t,slots)
         }
         fun objective():List<M.Ratio>{
             // Read the invariant normalized axes, not a product-selected
@@ -314,3 +312,4 @@ internal object Placement4A {
         }
     }
 }
+

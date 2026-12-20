@@ -1,3 +1,9 @@
+# CURRENT — 4A V3 implementation checkpoint, stage 35 still open (2026-12-20)
+
+The approved mathematical derivation in [V3](PHASE2_4A_MATHEMATICAL_MODEL_UPDATED_V3_2026_12_20.md) has been translated into new research source following checkpoint b83deb290a6c4300cacc0927047595877d403480. See [implementation mapping and verification limits](PHASE2_4A_V3_IMPLEMENTATION_2026_12_20.md). Prior 20/20 and 2/8 workload results refer to older source only. Source is not yet verified; compile-only workflow, no test/solver execution. Main and Stable22 remain untouched. Exact prior 1–5 sequence not located in repository; test authorization/sequence must be reconciled with owner. Do not restart closed mathematical derivations or claim implementation/performance completion.
+
+---
+
 # CURRENT CONTINUATION — Stage35 OPEN (first workload verified)
 # Stage35 first practical workload — verified, NOT CLOSED
 2026-12-18. Native research JVM; frozen D168 source 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd. Exact source f049be551bce558844d429bc1354d353b8350896; [run 50374579048](https://github.com/AviY99/Atelier-Time/actions/runs/50374579048), all four jobs report success, but this is NOT a complete workload pass. Four original ZIPs downloaded locally, SHA256 matches GitHub digest, ZIP CRC verified and workload logs inspected. Complete raw job logs and artifacts at [archive](https://github.com/AviY99/Atelier-Time/tree/d62924e5cd9e71b40d7bc1a968b175009bb44204/archives/Atelier-Time-Unified-Planner-Stage35-First-Workload).
