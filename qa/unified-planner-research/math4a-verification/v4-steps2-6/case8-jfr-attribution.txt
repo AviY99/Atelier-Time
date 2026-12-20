@@ -1,0 +1,18 @@
+jdk.ExecutionSample 465 inclusive samples:
+ClosedExtraction4A.preserve 416 89.46
+ClosedExtraction4A.extremes 404 86.88
+ClosedExtraction4A.mixedEndpoint 0 0.0
+ClosedExtraction4A.prefixAtLeast 1 0.22
+StructuralFrontier4A 41 8.82
+ExactAlgebra4A.operation 413 88.82
+sameK 0 0.0
+phaseEquality 0 0.0
+jdk.ObjectAllocationSample 1763 inclusive samples:
+ClosedExtraction4A.preserve 1549 87.86
+ClosedExtraction4A.extremes 1494 84.74
+ClosedExtraction4A.mixedEndpoint 0 0.0
+ClosedExtraction4A.prefixAtLeast 11 0.62
+StructuralFrontier4A 142 8.05
+ExactAlgebra4A.operation 1526 86.56
+sameK 0 0.0
+phaseEquality 0 0.0
