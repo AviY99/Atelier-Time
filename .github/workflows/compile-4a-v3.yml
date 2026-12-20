@@ -1,4 +1,5 @@
 name: 4A V3 Kotlin compilation only
+# Second compile-only checkpoint: event-driven bound propagation.
 on:
   push:
     branches:

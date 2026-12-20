@@ -287,7 +287,7 @@ internal class ClosedExtraction4A(
     /** §6.3: a receipt amount is a required positive equality; otherwise
      * the cap is min(previous,approved). The head and fixed work offset
      * are supplied by the mathematical boundary, not history guesses.
-     * Each r is a graph coordinate of a reset constraint. */
+     * Mixed cases register an exposure for the Edition 3 inverse. */
     data class Exposure(val previous:Long,val approved:Long,val required:Long?=null){
         init{require(previous>=0&&approved>=0&&(required==null||required>0))}
         val amount get()=required?:minOf(previous,approved)
@@ -445,39 +445,63 @@ internal class ClosedExtraction4A(
         if(valid==a.no)return valid
         val U=MutableList(m){i->n-z(m-i)}
         val static=baseGraph(t).filter{it.enabled!=a.no}
+        val G=resetProjection.prefix
+        val changedOrdinals=U.indices.filter{G[it+1]!=G[it]}
         fun truth(x:Int):Int=when(x){
             top->a.yes;bottom->a.no
             else->{val index=x-2;U[index%m].atMost(z(firstSlot+index/m))}
         }
-        var changed:Boolean
-        do{
-            changed=false
-            fun reduce(i:Int,bound:I,on:Int){
-                val next=a.choose(a.and(valid,on),U[i].min(bound),U[i])
-                if(next.bits!=U[i].bits){U[i]=next;changed=true}
+        // Worklist keyed by the changed source bound or changed
+        // requirement G_K(f)+shift. No reset rule is re-applied merely
+        // because another unrelated bound was reduced.
+        val bySource=Array(m){mutableListOf<Int>()}
+        for((i,e) in static.withIndex())if(e.u>=2)bySource[(e.u-2)%m]+=i
+        val flags=Array(law.rules.size){r->IntArray(m){i->
+            if(G[i+1]!=G[i])U[i].atMost(law.rules[r].from)else a.no
+        }}
+        val need=MutableList(law.rules.size){r->
+            changedOrdinals.fold(law.rules[r].shift){x,i->x+a.flag(flags[r][i])}
+        }
+        val queue=java.util.ArrayDeque<Int>()
+        val queued=BooleanArray(static.size+law.rules.size)
+        fun enqueue(i:Int){if(!queued[i]){queued[i]=true;queue.addLast(i)}}
+        for(i in queued.indices)enqueue(i)
+        fun changed(i:Int){
+            for(e in bySource[i])enqueue(e)
+            if(G[i+1]==G[i])return
+            for((r,rule) in law.rules.withIndex()){
+                val next=U[i].atMost(rule.from)
+                val old=flags[r][i]
+                if(old==next)continue
+                flags[r][i]=next
+                val required=need[r]-a.flag(old)+a.flag(next)
+                if(required.bits!=need[r].bits){need[r]=required;enqueue(static.size+r)}
             }
-            for(e in static){
-                val trigger=a.and(e.enabled,truth(e.u))
+        }
+        fun reduce(index:Int,bound:I,on:Int){
+            var i=index;var upper=bound;var condition=on
+            while(i>=0&&valid!=a.no){
+                val next=a.choose(a.and(valid,condition),U[i].min(upper),U[i])
+                if(next.bits==U[i].bits)break
+                U[i]=next;valid=a.and(valid,z(firstSlot).atMost(next))
+                changed(i)
+                // Equation U_(i-1) <- M_(i-1)(U_i-1). Domain holes
+                // are enforced by the existing threshold implications.
+                upper=next-one;condition=a.yes;i--
+            }
+        }
+        while(queue.isNotEmpty()&&valid!=a.no){
+            val event=queue.removeFirst();queued[event]=false
+            if(event<static.size){
+                val e=static[event];val trigger=a.and(e.enabled,truth(e.u))
                 if(e.v==bottom)valid=a.and(valid,a.not(trigger))
-                else if(e.v!=top){
-                    val i=e.v-2
-                    reduce(i%m,z(firstSlot+i/m),trigger)
-                }
-                if(valid==a.no)return valid
+                else if(e.v!=top){val i=e.v-2;reduce(i%m,z(firstSlot+i/m),trigger)}
+            }else{
+                val r=event-static.size;val rule=law.rules[r];val required=need[r]
+                valid=a.and(valid,a.not(a.and(rule.enabled,z(G.last()).less(required))))
+                for(i in changedOrdinals)reduce(i,rule.to,a.and(rule.enabled,required.equal(z(G[i+1]))))
             }
-            for(rule in law.rules){
-                val need=resetProjection.g(rule.from,U)+rule.shift
-                valid=a.and(valid,a.not(a.and(rule.enabled,z(resetProjection.prefix.last()).less(need))))
-                if(valid==a.no)return valid
-                for(i in U.indices)if(resetProjection.prefix[i+1]!=resetProjection.prefix[i])
-                    reduce(i,rule.to,a.and(rule.enabled,need.equal(z(resetProjection.prefix[i+1]))))
-            }
-            // Propagate strict order immediately. Original implications
-            // still apply, including domains with holes and fixed slots.
-            for(i in m-2 downTo 0)reduce(i,U[i+1]-one,a.yes)
-            for(u in U)valid=a.and(valid,z(firstSlot).atMost(u))
-            if(valid==a.no)return valid
-        }while(changed)
+        }
         return valid
     }
     fun legal(t:I):Int{
