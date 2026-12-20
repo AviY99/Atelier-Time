@@ -1,0 +1,140 @@
+package atelier.research.math4a
+
+import java.math.BigInteger
+
+/**
+ * Mathematical model §8.5. Each node represents f0+x_i(f1-f0), in the
+ * ring Z[x]/(x_i^2-x_i). Arithmetic predicates are exact bit vectors of
+ * these polynomials. No domain values, truth tables or plans are generated.
+ */
+internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false) {
+    private val length=BigInteger.valueOf(bound.toLong()).bitLength()
+    private val variables=length*(if(reference)2 else 1)
+    private data class Node(val i:Int,val lo:Int,val hi:Int)
+    private val nodes=mutableListOf(Node(variables,0,0),Node(variables,1,1))
+    private val unique=HashMap<Node,Int>()
+    private data class Op(val kind:Int,val a:Int,val b:Int)
+    private val computed=HashMap<Op,Int>()
+    private val integrals=HashMap<Int,BigInteger>()
+    val no=0
+    val yes=1
+    init {require(bound>=0)}
+    private fun node(i:Int,lo:Int,hi:Int):Int =
+        if(lo==hi)lo else unique.getOrPut(Node(i,lo,hi)){nodes.add(Node(i,lo,hi));nodes.lastIndex}
+    fun truth(v:Boolean)=if(v)yes else no
+    private fun operation(kind:Int,x:Int,y:Int):Int {
+        val a=minOf(x,y);val b=maxOf(x,y)
+        when(kind){
+            0->{if(a==no||a==b)return a;if(a==yes)return b}
+            1->{if(a==yes||a==b)return a;if(a==no)return b}
+            2->{if(a==no)return b;if(a==b)return no}
+        }
+        return computed.getOrPut(Op(kind,a,b)){
+            val l=nodes[a];val r=nodes[b];val i=minOf(l.i,r.i)
+            node(i,operation(kind,if(l.i==i)l.lo else a,if(r.i==i)r.lo else b),
+                operation(kind,if(l.i==i)l.hi else a,if(r.i==i)r.hi else b))
+        }
+    }
+    fun and(x:Int,y:Int)=operation(0,x,y)
+    fun or(x:Int,y:Int)=operation(1,x,y)
+    fun xor(x:Int,y:Int)=operation(2,x,y)
+    fun not(x:Int)=xor(x,yes)
+    fun all(xs:Iterable<Int>)=xs.fold(yes,::and)
+    fun any(xs:Iterable<Int>)=xs.fold(no,::or)
+    fun ifThen(g:Int,x:Int,y:Int)=or(and(g,x),and(not(g),y))
+    inner class Integer internal constructor(internal val bits:List<Int>){
+        val sign get()=bits.last()
+        fun bit(i:Int)=bits.getOrElse(i){sign}
+        operator fun plus(v:Integer):Integer {
+            var carry=no
+            return canonical(List(maxOf(bits.size,v.bits.size)+1){i->
+                val p=bit(i);val q=v.bit(i);val x=xor(p,q)
+                val z=xor(x,carry)
+                carry=or(and(p,q),and(carry,x));z
+            })
+        }
+        operator fun unaryMinus()=canonical(List(bits.size+1){not(bit(it))})+number(1)
+        operator fun minus(v:Integer)=this+(-v)
+        fun equal(v:Integer)=all((0 until maxOf(bits.size,v.bits.size)).map{not(xor(bit(it),v.bit(it)))})
+        fun less(v:Integer):Int {
+            var answer=no
+            for(i in 0 until maxOf(bits.size,v.bits.size))answer=ifThen(xor(bit(i),v.bit(i)),v.bit(i),answer)
+            return ifThen(xor(sign,v.sign),sign,answer)
+        }
+        fun atMost(v:Integer)=not(v.less(this))
+        fun abs()=choose(sign,-this,this)
+        fun min(v:Integer)=choose(atMost(v),this,v)
+        fun max(v:Integer)=choose(atMost(v),v,this)
+        operator fun times(v:Integer):Integer {
+            val x=abs();val y=v.abs()
+            var product=number(0)
+            for(i in 0 until y.bits.lastIndex)
+                product+=choose(y.bit(i),canonical(List(i){no}+x.bits),number(0))
+            return choose(xor(sign,v.sign),-product,product)
+        }
+        /** floor division; the positive denominator is part of the domain.
+         * Outside that domain a sentinel 1 keeps the bit expression total. */
+        fun floorDiv(v:Integer):Integer {
+            val d=v.max(number(1));val x=abs()
+            val q=MutableList(x.bits.size){no}
+            var rem=number(0)
+            for(i in x.bits.lastIndex-1 downTo 0){
+                rem=canonical(listOf(x.bit(i))+rem.bits)
+                val enough=d.atMost(rem)
+                q[i]=enough;rem=choose(enough,rem-d,rem)
+            }
+            val value=canonical(q)
+            return choose(sign,-value-flag(not(rem.equal(number(0)))),value)
+        }
+        fun mod(v:Integer)=this-floorDiv(v)*v
+        fun msb()=bits.dropLast(1).reversed()
+    }
+    private fun canonical(xs:List<Int>):Integer {
+        var k=xs.size
+        while(k>1&&xs[k-1]==xs[k-2])k--
+        return Integer(xs.take(k))
+    }
+    fun number(n:BigInteger)=canonical(List(n.bitLength()+1){truth(n.testBit(it))})
+    fun number(n:Long)=number(BigInteger.valueOf(n))
+    fun number(n:Int)=number(n.toLong())
+    fun flag(b:Int)=canonical(listOf(b,no))
+    fun choose(c:Int,x:Integer,y:Integer)=canonical(List(maxOf(x.bits.size,y.bits.size)){ifThen(c,x.bit(it),y.bit(it))})
+    val n=canonical(List(length){node(it,no,yes)}+no)
+    /** Only the independent reference relation has this second scalar.
+     * §8.5 Optimize uses n alone, eliminating t at interval boundaries. */
+    val referenceTail=if(reference)canonical(List(length){node(length+it,no,yes)}+no)else number(0)
+    val countBound=n.atMost(number(bound))
+    private fun lambdaAt(p:Int,level:Int):BigInteger {
+        if(p==no)return BigInteger.ZERO
+        if(p==yes)return BigInteger.ONE.shiftLeft(variables-level)
+        val q=nodes[p]
+        return integrals.getOrPut(p){lambdaAt(q.lo,q.i+1)+lambdaAt(q.hi,q.i+1)}.shiftLeft(q.i-level)
+    }
+    fun lambda(p:Int)=lambdaAt(p,0)
+    fun moment(v:Integer,p:Int)=v.bits.indices.fold(BigInteger.ZERO){s,i->
+        val x=lambda(and(p,v.bit(i))).shiftLeft(i)
+        if(i==v.bits.lastIndex)s-x else s+x
+    }
+    data class Maximum(val predicate:Int,val score:List<Boolean>,val multiplicity:BigInteger)
+    /** epsilon_j and G_j, exactly as in §8.5. Retain equality, not one winner. */
+    fun maximum(eligible:Int,msb:List<Int>):Maximum? {
+        var g=and(eligible,countBound)
+        if(lambda(g)==BigInteger.ZERO)return null
+        val score=mutableListOf<Boolean>()
+        for(b in msb){
+            val epsilon=lambda(and(g,b))>BigInteger.ZERO
+            g=and(g,if(epsilon)b else not(b));score+=epsilon
+        }
+        return Maximum(g,score,lambda(g))
+    }
+    fun holds(p:Int,count:Int,tail:Int=0):Boolean {
+        require(count in 0..bound&&tail in 0..bound)
+        var x=p
+        while(x>yes){val v=nodes[x];val bit=if(v.i<length)(count ushr v.i)and 1 else (tail ushr (v.i-length))and 1
+            x=if(bit==0)v.lo else v.hi}
+        return x==yes
+    }
+    fun value(v:Integer,count:Int,tail:Int=0):BigInteger=v.bits.indices.fold(BigInteger.ZERO){s,i->
+        if(!holds(v.bit(i),count,tail))s else if(i==v.bits.lastIndex)s-BigInteger.ONE.shiftLeft(i) else s+BigInteger.ONE.shiftLeft(i)
+    }
+}

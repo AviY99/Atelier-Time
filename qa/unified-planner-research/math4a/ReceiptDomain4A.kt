@@ -1,0 +1,251 @@
+package atelier.research.math4a
+
+import atelier.research.math4a.MathematicalModel4A as M
+import java.math.BigInteger as Z
+
+/**
+ * §6, exact F(c). The captured legal boundary supplies the identity
+ * namespace and protected phases; no old planner is read or called here.
+ * This mathematical input does not create a user approval or action.
+ */
+internal object ReceiptDomain4A {
+    data class Phase(val id:String,val kind:M.PhaseKind,val seconds:Long,
+        val regular:Boolean=false,val genuine:Boolean=false,val utilityIncluded:Boolean=regular){
+        init{require(seconds>=0&&id.isNotEmpty());require(!regular||kind==M.PhaseKind.POSE)}
+    }
+    enum class RiskState { NEW_OR_INCREASED, RETAINED_UNVERIFIED, RETAINED_APPROVED }
+    enum class RelationState { NEW, CHANGED, UNCHANGED_UNVERIFIED, UNCHANGED_APPROVED }
+    data class Risk(val id:String,val before:Long,val after:Long,val state:RiskState)
+    data class Key(val type:Char,val shortId:String,val laterId:String)
+    data class Relation(val key:Key,val shortSeconds:Long,val laterSeconds:Long,val nominal:Long)
+    data class RelationChange(val relation:Relation,val state:RelationState)
+    data class Actual(val history:List<M.Fragment>,val replayTarget:String,val replayExcess:Long,
+        val reentryId:String?=null,val reentryExcess:Long?=null,val historyReview:Boolean=false){
+        init{require(replayExcess>=0&&(reentryId==null)==(reentryExcess==null)&&(reentryExcess?:0L)>=0)}
+    }
+    data class Receipt(val risks:Set<Risk>,val relations:Set<RelationChange>,val actual:Actual?=null,
+        val exactEnding:Boolean=true)
+    data class Boundary(val budget:M.Budget,val ending:M.EndingRule,
+        val head:List<Phase>,val foot:List<Phase>,val before:List<Phase>,
+        val workIds:List<String>,val ordinaryIdsByRank:List<String>,val countRange:IntRange,
+        val fixedLengths:Map<String,Long> = emptyMap(),
+        val fixedOrdinaryIdentities:Map<Int,String> = emptyMap(),
+        val approvedRisk:Map<String,Long>,val approvedRelations:Set<Relation>,val receipt:Receipt,
+        // Exact F_legal constraints not described by the standard alternating
+        // shape are supplied as mathematical interval/implication conditions.
+        val legal:(ClosedExtraction4A)->Unit={}
+    )
+    sealed class Domain {
+        data class Alternating(val input:Boundary,val model:ClosedExtraction4A):Domain()
+        data class Fixed(val phases:List<Phase>,val score:Z,val denominator:Z):Domain()
+        data class Empty(val reason:String):Domain()
+        data class OutsideExactExtraction(val reason:String):Domain()
+    }
+    private fun resets(p:Phase)=p.kind in listOf(M.PhaseKind.ORDINARY_REST,M.PhaseKind.SPECIAL)&&p.seconds>=300
+    private fun exposure(p:List<Phase>):Map<String,Long>{
+        var w=0L;val result=linkedMapOf<String,Long>()
+        for(x in p)if(x.kind==M.PhaseKind.POSE){w=Math.addExact(w,x.seconds);result[x.id]=maxOf(0L,w-1500)}
+        else if(resets(x))w=0
+        return result
+    }
+    private fun relations(p:List<Phase>,P:Long):Map<Key,Relation>{
+        val result=linkedMapOf<Key,Relation>();val shorts=mutableListOf<Phase>()
+        for(x in p){
+            val type=when{ x.kind==M.PhaseKind.SPECIAL&&x.genuine->'A';x.regular&&x.seconds>=P->'B';else->null}
+            if(type!=null)for(s in shorts){val k=Key(type,s.id,x.id);result[k]=Relation(k,s.seconds,x.seconds,P)}
+            if(x.regular&&x.seconds<P)shorts+=x
+        }
+        return result
+    }
+    private fun riskState(x:Long,old:Long,approved:Long)=when{
+        x>old->RiskState.NEW_OR_INCREASED
+        x<=approved->RiskState.RETAINED_APPROVED
+        else->RiskState.RETAINED_UNVERIFIED
+    }
+    private fun relationState(r:Relation,old:Map<Key,Relation>,approved:Set<Relation>)=when{
+        r.key !in old->RelationState.NEW
+        r!=old[r.key]->RelationState.CHANGED
+        r in approved->RelationState.UNCHANGED_APPROVED
+        else->RelationState.UNCHANGED_UNVERIFIED
+    }
+    private fun actualMatches(r:Actual?,after:List<Phase>):Boolean{
+        if(r==null)return true
+        val replay=after.singleOrNull{it.id==r.replayTarget}?:return false
+        fun fragment(p:Phase)=M.Fragment(p.kind,p.seconds)
+        if(M.replay(r.history,fragment(replay))!=M.z(r.replayExcess))return false
+        if(r.reentryId!=null){
+            val future=after.dropWhile{it.id!=r.replayTarget}
+            val idx=future.indexOfFirst{it.id==r.reentryId&&it.regular}
+            if(idx<0||M.reentry(r.history,future.take(idx+1).map(::fragment))!=M.z(requireNotNull(r.reentryExcess)))return false
+        }
+        return true
+    }
+    fun matches(q:Boundary,after:List<Phase>):Boolean{
+        val P=q.budget.nominal
+        val old=exposure(q.before);val now=exposure(after);val oldRelations=relations(q.before,P)
+        val rr=now.filterValues{it>0}.map{(id,v)->Risk(id,old[id]?:0,v,riskState(v,old[id]?:0,q.approvedRisk[id]?:0))}
+            .filter{it.state!=RiskState.RETAINED_APPROVED}.toSet()
+        val rc=relations(after,P).values.map{RelationChange(it,relationState(it,oldRelations,q.approvedRelations))}
+            .filter{it.state!=RelationState.UNCHANGED_APPROVED}.toSet()
+        return rr==q.receipt.risks&&rc==q.receipt.relations&&actualMatches(q.receipt.actual,after)
+    }
+    /** Capture already immutable phases separately, including zero flexible
+     * count and special active-final/merge input measures. No theorem is
+     * extended to a different legacy grid or a mode-deviation profile. */
+    fun compile(q:Boundary,reference:Boolean=false):Domain{
+        val b=q.budget
+        require(q.head.sumOf{it.seconds}+q.foot.sumOf{it.seconds}==b.fixed)
+        require(q.approvedRisk.values.all{it>=0})
+        if(!q.receipt.exactEnding)return Domain.OutsideExactExtraction("Mode deviation is outside exact Optimize")
+        val u0=(q.head+q.foot).filter{it.utilityIncluded}.fold(Z.ZERO){s,v->s+M.utilityNumerator(M.z(b.nominal),M.z(v.seconds))}
+        if(b.T==Z.ZERO&&b.specials.isEmpty()&&0 in q.countRange){
+            val fixed=q.head+q.foot
+            require(fixed.map{it.id}.distinct().size==fixed.size)
+            return if(matches(q,fixed))Domain.Fixed(fixed,u0,M.z(b.nominal).pow(4))else Domain.Empty("Receipt mismatch")
+        }
+        if(q.ending.grid!=1)return Domain.OutsideExactExtraction("§8.4 does not extend to a different grid")
+        require(q.workIds.size==b.N&&q.ordinaryIdsByRank.size>=maxOf(0,b.N-1+b.lead-b.specials.size))
+        val ids=q.workIds+q.ordinaryIdsByRank+b.specials.map{it.id}+(q.head+q.foot).map{it.id}
+        require(ids.distinct().size==ids.size)
+        require(q.fixedLengths.keys.all{it in q.workIds})
+        val d=ClosedExtraction4A(b,q.ending,u0,reference);val a=d.a
+        d.countRange(q.countRange.first,q.countRange.last)
+        val old=exposure(q.before);val oldRelation=relations(q.before,b.nominal)
+        val rr=q.receipt.risks.associateBy{it.id};val rc=q.receipt.relations.associateBy{it.relation.key}
+        require(rr.size==q.receipt.risks.size&&rc.size==q.receipt.relations.size)
+        val usedRisk=mutableSetOf<String>();val usedRelation=mutableSetOf<Key>()
+        fun condition(v:Boolean)=d.requireCondition(d.constant(a.truth(v)))
+        fun risk(id:String):ClosedExtraction4A.Exposure{
+            val before=old[id]?:0;val approved=q.approvedRisk[id]?:0
+            val wanted=rr[id]
+            if(wanted==null)return ClosedExtraction4A.Exposure(before,approved)
+            usedRisk+=id
+            condition(wanted.before==before&&wanted.after>0&&wanted.state==riskState(wanted.after,before,approved)&&wanted.state!=RiskState.RETAINED_APPROVED)
+            return ClosedExtraction4A.Exposure(before,approved,wanted.after)
+        }
+        fun relation(k:Key):Pair<Relation?,Boolean>{
+            val r=rc[k]
+            if(r!=null){
+                usedRelation+=k
+                condition(r.relation.nominal==b.nominal&&r.state==relationState(r.relation,oldRelation,q.approvedRelations)&&r.state!=RelationState.UNCHANGED_APPROVED)
+                return r.relation to true
+            }
+            return oldRelation[k]?.takeIf{it in q.approvedRelations} to false
+        }
+        fun fixedRisk(id:String,v:Long){
+            val r=risk(id)
+            condition(if(r.required!=null)v==r.required else v<=r.amount)
+        }
+        fun fixedRelation(r:Relation){condition(relation(r.key).first==r)}
+        exposure(q.head).forEach(::fixedRisk)
+        relations(q.head+q.foot,b.nominal).values.forEach(::fixedRelation)
+        var H=0L
+        for(p in q.head)if(p.kind==M.PhaseKind.POSE)H=Math.addExact(H,p.seconds)else if(resets(p))H=0
+        var added=0L;var fixedReset=false
+        for(p in q.foot)if(p.kind==M.PhaseKind.POSE){
+            added=Math.addExact(added,p.seconds)
+            if(fixedReset)fixedRisk(p.id,maxOf(0L,added-1500))else d.law25AtEnd(H,added,risk(p.id))
+        }else if(resets(p)){added=0;fixedReset=true}
+        fun index(id:String)=q.workIds.indexOf(id)+1
+        for((id,v) in q.fixedLengths)d.fixedDuration(index(id),v)
+        for((j,id) in q.fixedOrdinaryIdentities){
+            val i=j-d.firstSlot-q.ordinaryIdsByRank.indexOf(id)
+            condition(j in d.firstSlot until d.N&&id in q.ordinaryIdsByRank&&i in 0..d.m)
+            if(j in d.firstSlot until d.N&&i in 0..d.m){
+                d.requireCondition(d.active(j+1))
+                if(i>0)d.slotAtMost(i,j-1)
+                if(i<d.m)d.slotAtLeast(i+1,j+1)
+            }
+        }
+        for(h in 1..d.N){
+            val id=q.workIds[h-1];val r=risk(id)
+            if(r.required!=null)d.requireCondition(d.active(h))
+            d.law25(h,H,r)
+            for(i in 1..d.m){
+                val(rq,required)=relation(Key('A',id,b.specials[i-1].id))
+                d.lawA(h,i,rq?.let{ClosedExtraction4A.Relation(it.shortSeconds,it.laterSeconds,required)})
+            }
+            for(v in h+1..d.N){
+                val(rq,required)=relation(Key('B',id,q.workIds[v-1]))
+                d.lawB(h,v,rq?.let{ClosedExtraction4A.Relation(it.shortSeconds,it.laterSeconds,required)})
+            }
+        }
+        // Cross-boundary A and B; fixed lengths remain fixed.
+        val shortHead=q.head.filter{it.regular&&it.seconds<b.nominal}
+        for(s in shortHead){
+            for(sp in b.specials.filter{it.genuine})fixedRelation(Relation(Key('A',s.id,sp.id),s.seconds,sp.seconds,b.nominal))
+            for(h in 1..d.N){
+                val(r,required)=relation(Key('B',s.id,q.workIds[h-1]))
+                val occurs=d.and(d.active(h),d.lengthGe(h,b.nominal))
+                val match=if(r!=null&&r.shortSeconds==s.seconds)d.lengthEq(h,r.laterSeconds)else d.constant(a.no)
+                d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
+            }
+        }
+        for(p in q.foot){
+            val type=when{p.kind==M.PhaseKind.SPECIAL&&p.genuine->'A';p.regular&&p.seconds>=b.nominal->'B';else->null}?:continue
+            for(h in 1..d.N){
+                val(r,required)=relation(Key(type,q.workIds[h-1],p.id))
+                val occurs=d.and(d.active(h),d.not(d.lengthGe(h,b.nominal)))
+                val match=if(r!=null&&r.laterSeconds==p.seconds)d.lengthEq(h,r.shortSeconds)else d.constant(a.no)
+                d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
+            }
+        }
+        // Actual Replay and Reentry are independent receipt coordinates.
+        val actual=q.receipt.actual
+        if(actual!=null){
+            val replay=q.head.singleOrNull{it.id==actual.replayTarget}
+                ?:return Domain.OutsideExactExtraction("Replay target must be a protected complete attempt")
+            condition(M.replay(actual.history,M.Fragment(replay.kind,replay.seconds))==M.z(actual.replayExcess))
+            if(actual.reentryId!=null){
+                val target=actual.reentryId
+                val amount=requireNotNull(actual.reentryExcess)
+                var head=M.observedWork(actual.history).longValueExact()
+                var found=false
+                for(p in q.head.dropWhile{it.id!=actual.replayTarget}){
+                    if(p.kind==M.PhaseKind.POSE)head=Math.addExact(head,p.seconds)else if(resets(p))head=0
+                    if(p.id==target){condition(p.regular&&maxOf(0L,head-1500)==amount);found=true;break}
+                }
+                if(!found){
+                    val h=index(target)
+                    val receipt=ClosedExtraction4A.Exposure(0,0,amount.takeIf{it>0})
+                    if(h>0){d.requireCondition(d.active(h));d.law25(h,head,receipt);found=true}
+                    else{
+                        var work=0L;var reset=false
+                        for(p in q.foot){
+                            if(p.kind==M.PhaseKind.POSE)work=Math.addExact(work,p.seconds)else if(resets(p)){work=0;reset=true}
+                            if(p.id==target){
+                                condition(p.regular)
+                                if(reset)condition(maxOf(0L,work-1500)==amount)else d.law25AtEnd(head,work,receipt)
+                                found=true;break
+                            }
+                        }
+                    }
+                }
+                if(!found)return Domain.OutsideExactExtraction("Reentry identity not supplied by the legal boundary")
+            }
+        }
+        condition(usedRisk==rr.keys&&usedRelation==rc.keys)
+        q.legal(d)
+        return Domain.Alternating(q,d)
+    }
+    /** Reconstruct only the requested proven tied witness, not a cohort. */
+    fun materialize(q:Boundary,answer:ClosedExtraction4A.Solution,n:Int,t:Int,slots:List<Int>):List<Phase>{
+        require(answer.witness(n,t,slots))
+        val b=q.budget;val durations=answer.durations(n,t)
+        val specials=b.specials.zip(slots).associate{(s,j)->j to s}
+        fun rest(j:Int):Phase{
+            val sp=specials[j]
+            if(sp!=null)return Phase(sp.id,M.PhaseKind.SPECIAL,sp.seconds,genuine=sp.genuine)
+            val rank=j-(1-b.lead)-slots.count{it<j}
+            return Phase(q.ordinaryIdsByRank[rank],M.PhaseKind.ORDINARY_REST,b.ordinary)
+        }
+        val flex=buildList{
+            if(b.leadingRest)add(rest(0))
+            for(h in 1..n){add(Phase(q.workIds[h-1],M.PhaseKind.POSE,durations[h-1],regular=true));if(h<n)add(rest(h))}
+        }
+        val after=q.head+flex+q.foot
+        require(after.sumOf{it.seconds}==b.remaining&&after.map{it.id}.distinct().size==after.size)
+        require(matches(q,after))
+        return after
+    }
+}
