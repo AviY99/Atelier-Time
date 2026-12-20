@@ -1,4 +1,4 @@
-name: 4A authorized performance diagnosis (one original tie case)
+name: 4A authorized single-case placement reduction verification
 on:
   push:
     branches:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
-      - name: Compile unchanged mathematical engine and unchanged case 20
+      - name: Compile reduced placement engine and unchanged case 20
         run: |
           set -o pipefail
           mkdir -p profile-4a-evidence
@@ -41,5 +41,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: profile-4a-original-case20
+          name: profile-4a-reduced-case20
           path: profile-4a-evidence/
