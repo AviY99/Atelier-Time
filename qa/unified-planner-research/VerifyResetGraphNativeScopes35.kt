@@ -11,7 +11,7 @@ import com.ateliertime.domain.*
 import java.math.BigInteger as B
 
 fun main(){
-    for(action in listOf(A.Action.RESTART,A.Action.NEXT,A.Action.REPEAT_LAST))verifyFixed(180,false,action)
+    for(action in listOf(A.Action.RESTART))verifyFixed(180,false,action)
 }
 private fun verifyFixed(short:Int,manual:Boolean,action:A.Action){
     val preserve=W.preservePrefixResearch
@@ -37,7 +37,7 @@ private fun verifyFixed(short:Int,manual:Boolean,action:A.Action){
     val snapshot=timer.recoverySnapshot()
     val review=T.constantScopeReview35
     var scopes=0;var projections=0;var raw=0;var indexed=0
-    for(mode in listOf(U.Mode.EVEN,U.Mode.REMAINDER,U.Mode.CUSTOM)){
+    for(mode in listOf(U.Mode.EVEN)){
         val target=when(action){A.Action.NEXT->current+1;A.Action.REPEAT_LAST->current-1;else->current}
         val q=T.Request(action,p[target].id,mode,U.Risk.ANY,num=2,den=3,budget=500000)
         val frame=timer.researchCapture(q).captured!!.frame

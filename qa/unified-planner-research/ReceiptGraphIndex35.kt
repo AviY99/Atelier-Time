@@ -6,7 +6,7 @@ import java.math.BigInteger as B
  * Labels along a single native path are disjoint by phase/ordinal identity.
  * Canonical zero-suppressed set diagrams merge duplicate receipts without
  * listing placements or receipts. Rank is an address, never a preference. */
-internal class ReceiptGraphIndex35<A>(private val graphs:List<Graph<A>>){
+internal class ReceiptGraphIndex35<A>(private val graphs:List<Graph<A>>,order:Comparator<A>?=null){
     data class Graph<A>(val id:Int,val slots:Int,val specials:Int,val base:Set<A>,
         val edge:(Int,Int,Int)->Set<A>,val tail:(Int)->Set<A>)
     data class Entry<A>(val id:Int,val slots:List<Int>,val receipt:Set<A>)
@@ -48,7 +48,9 @@ internal class ReceiptGraphIndex35<A>(private val graphs:List<Graph<A>>){
             }
         }
     }
-    private fun add(root:Int,label:Set<A>):Int=label.fold(root){a,v->insert(a,atom(v))}
+    // Insert largest variable first, so earlier labels prepend rather
+    // than repeatedly reconstructing the same prefix nodes.
+    private fun add(root:Int,label:Set<A>):Int=label.map(::atom).sortedDescending().fold(root){a,v->insert(a,v)}
     private fun count(root:Int):B=counts.getOrPut(root){val n=nodes[root];count(n.low)+count(n.high)}
     private fun contains(root:Int,receipt:Set<A>):Boolean{
         val ids=receipt.map{atoms[it]?:return false}.sorted()
@@ -66,7 +68,7 @@ internal class ReceiptGraphIndex35<A>(private val graphs:List<Graph<A>>){
             if(i==graph.specials)add(1,graph.tail(last))
             else{
                 var r=0
-                for(j in last+1..graph.slots-(graph.specials-i)){
+                for(j in graph.slots-(graph.specials-i) downTo last+1){
                     r=union(r,add(suffix(i+1,j),graph.edge(i,last,j)))
                 }
                 r
@@ -88,8 +90,36 @@ internal class ReceiptGraphIndex35<A>(private val graphs:List<Graph<A>>){
             return Entry(graph.id,out,receipt)
         }
     }
-    private val families=graphs.map{g->require(g.specials>0&&g.slots>=g.specials);Family(g)}
-    private val root=families.fold(0){a,f->union(a,f.root)}
+    init{
+        require(graphs.all{it.specials>0&&it.slots>=it.specials})
+        if(order!=null){
+            // Collect only labels of reachable graph transitions, not paths.
+            // A deterministic absolute atom order permits structural sharing.
+            val universe=mutableSetOf<A>()
+            for(g in graphs){
+                universe+=g.base
+                for(i in 0 until g.specials){
+                    val lasts=if(i==0)-1..-1 else i-1..g.slots-(g.specials-i)-1
+                    for(last in lasts)for(j in last+1..g.slots-(g.specials-i))universe+=g.edge(i,last,j)
+                }
+                for(last in g.specials-1 until g.slots)universe+=g.tail(last)
+            }
+            universe.sortedWith(order).forEach{atom(it)}
+        }
+    }
+    private val families=graphs.map{Family(it)}
+    private fun join(from:Int,to:Int):Int{
+        if(from==to)return 0
+        if(to==from+1)return families[from].root
+        val mid=(from+to)/2
+        return union(join(from,mid),join(mid,to))
+    }
+    private val root=join(0,families.size)
+    init{
+        // All reachable suffix roots have been built. Rank/witness queries
+        // only read the diagram and memoized suffix roots.
+        unique.clear();unions.clear();insertions.clear()
+    }
     val receipts:B get()=count(root)
     val states:Int get()=nodes.size
     fun at(rank:B):Entry<A>{

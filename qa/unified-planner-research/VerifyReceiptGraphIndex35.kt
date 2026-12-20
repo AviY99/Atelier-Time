@@ -19,7 +19,7 @@ fun main(){
             for(j in last+1..g.slots-(g.specials-i))enumerate(g,i+1,j,scope+g.edge(i,last,j))
         }
         for(g in gs)enumerate(g,0,-1,g.base)
-        val index=ReceiptGraphIndex35(gs)
+        val index=ReceiptGraphIndex35(gs,Comparator.naturalOrder<String>())
         check(index.receipts==B.valueOf(expected.size.toLong())){"count case=$case"}
         val actual=mutableSetOf<Set<String>>()
         for(i in expected.indices){
@@ -31,9 +31,9 @@ fun main(){
         check(actual==expected);total+=actual.size
     }
     fun choose(n:Int,k:Int):B=(1..k).fold(B.ONE){a,i->a*B.valueOf((n-i+1).toLong())/B.valueOf(i.toLong())}
-    val big=ReceiptGraphIndex35(listOf(ReceiptGraphIndex35.Graph(0,32,8,emptySet<String>(),
-        {i,_,j->setOf("i:"+i+":"+j)},{emptySet()})))
-    check(big.receipts==choose(32,8))
-    for(rank in listOf(B.ZERO,big.receipts/B.TWO,big.receipts-B.ONE))check(big.at(rank).receipt.size==8)
+    val big=ReceiptGraphIndex35(listOf(ReceiptGraphIndex35.Graph(0,80,20,emptySet<String>(),
+        {i,_,j->setOf("i:"+i.toString().padStart(3,'0')+":"+j.toString().padStart(3,'0'))},{emptySet()})),Comparator.naturalOrder<String>())
+    check(big.receipts==choose(80,20))
+    for(rank in listOf(B.ZERO,big.receipts/B.TWO,big.receipts-B.ONE))check(big.at(rank).receipt.size==20)
     println("EXACT_RESET_GRAPH_RECEIPT_INDEX_OK cases=420 paths=$paths distinct=$total large="+big.receipts+" nodes="+big.states)
 }

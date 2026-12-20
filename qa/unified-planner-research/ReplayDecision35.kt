@@ -170,7 +170,12 @@ internal object ReplayDecision35 {
                     if(prof.targets.any{it<b(60)||it>b(work)})continue
                     val ds=prof.targets.map{it.longValueExact()};ck(ds.sum()==work,"budget")
                     val tokens=ds.mapIndexed{i,d->S.Token(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),d)}
-                    val slots=(0 until slotCount).map{j->if(fixedDomain)emptyList()else headShort+tokens.take(j+1-lead).filter{it.seconds<rules.poseSeconds}}
+                    // All slot memberships are prefixes of the same immutable token
+                    // vector. Share views instead of copying O(n^2) token lists.
+                    val shortCounts=IntArray(n+1)
+                    for(i in tokens.indices)shortCounts[i+1]=shortCounts[i]+if(tokens[i].seconds<rules.poseSeconds)1 else 0
+                    val allShort=headShort+tokens.filter{it.seconds<rules.poseSeconds}
+                    val slots=(0 until slotCount).map{j->if(fixedDomain)emptyList()else allShort.subList(0,headShort.size+shortCounts[j+1-lead])}
                     fun timeline(chosen:List<Int>):List<C.Phase>{
                         val map=chosen.withIndex().associate{it.value to special[it.index]}
                         var ordinary=0
@@ -226,14 +231,20 @@ internal object ReplayDecision35 {
                 val prefix=LongArray(n+1);ds.forEachIndexed{i,v->prefix[i+1]=prefix[i]+v}
                 val premiumBefore=LongArray(sp.size+1);sp.forEachIndexed{i,v->premiumBefore[i+1]=premiumBefore[i]+v.durationSeconds-rules.shortBreakSeconds}
                 val netTotal=b(coords.netOffset)+b(headWork+ds.sum())*scale
-                val costs=sp.indices.map{i->(0 until slotCount).map{j->
+                fun cost(i:Int,j:Int):D.Cost{
                     val ordinal=b(coords.scored.getValue(sp[i].id).toLong())
                     val k=j+1-lead
                     val time=headTime+prefix[k]+j.toLong()*rules.shortBreakSeconds+premiumBefore[i]
                     val en=((b(coords.netOffset)+b(headWork+prefix[k])*scale)*ordFactor-netTotal*ordinal).abs()
                     val eg=((b(coords.grossOffset)*B.TWO+b(time)*scale*B.TWO+b(sp[i].durationSeconds.toLong())*scale)*ordFactor-grossTotal*ordinal).abs()
-                    D.Cost(en,eg)
-                }}
+                    return D.Cost(en,eg)
+                }
+                val costs=sp.indices.map{i->
+                    if(scopeOnly)object:AbstractList<D.Cost>(){
+                        override val size=slotCount
+                        override fun get(index:Int):D.Cost{require(index in indices);return cost(i,index)}
+                    }else List(slotCount){j->cost(i,j)}
+                }
                 val nextReg=(headReg+List(n){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}).toSet()
                 val nextOrd=(headOrd+List(slotCount-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
                 val edits=Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
@@ -312,23 +323,29 @@ internal object ReplayDecision35 {
                     val ids=d.ds.mapIndexed{i,_->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}
                     val idSet=ids.toSet()
                     val prefix=LongArray(d.ds.size+1).also{a->d.ds.forEachIndexed{i,v->a[i+1]=a[i]+v}}
-                    val segments=mutableMapOf<Pair<Int,Int>,Set<Atom>>()
+                    val riskAtoms=mutableMapOf<Pair<Int,Int>,RiskAtom?>()
                     val specials=mutableMapOf<Pair<Int,Int>,Set<Atom>>()
                     fun range(last:Int,end:Int)= (if(last<0)0 else last+1-lead) until
                         (if(end==slotCount)d.ds.size else end+1-lead)
-                    fun segment(last:Int,end:Int):Set<Atom> = segments.getOrPut(last to end){
-                        val r=range(last,end)
-                        r.mapNotNull{k->
-                            val work=when{
-                                rules.shortBreakSeconds>=300->d.ds[k]+(if(k==0&&!leading)headCarry else 0L)
-                                rules.specialBreakSeconds>=300->prefix[k+1]-prefix[r.first]+(if(last<0)headCarry else 0L)
-                                else->prefix[k+1]+headCarry
-                            }
-                            val v=(work-1500).coerceAtLeast(0L);val before=oldRisk[ids[k]]?:0L
-                            if(v==0L||v<=before&&(frame.scope.risk[ids[k]]?:0L)>=v)null
+                    // Cache exposure per reset and pose, not one copied set for
+                    // every possible end of a segment. Exact prefix subtraction.
+                    fun riskAt(last:Int,k:Int):RiskAtom?{
+                        val reset=if(rules.shortBreakSeconds>=300||rules.specialBreakSeconds<300)-1 else last
+                        val key=reset to k
+                        if(riskAtoms.containsKey(key))return riskAtoms[key]
+                        val from=if(reset<0)0 else reset+1-lead
+                        val work=when{
+                            rules.shortBreakSeconds>=300->d.ds[k]+(if(k==0&&!leading)headCarry else 0L)
+                            rules.specialBreakSeconds>=300->prefix[k+1]-prefix[from]+(if(reset<0)headCarry else 0L)
+                            else->prefix[k+1]+headCarry
+                        }
+                        val v=(work-1500).coerceAtLeast(0L);val before=oldRisk[ids[k]]?:0L
+                        val a=if(v==0L||v<=before&&(frame.scope.risk[ids[k]]?:0L)>=v)null
                             else RiskAtom(C.RiskChange(ids[k],before,v,if(v>before)"NEW_OR_INCREASED" else "RETAINED_UNVERIFIED"))
-                        }.toSet()
+                        riskAtoms[key]=a
+                        return a
                     }
+                    fun segment(last:Int,end:Int):Set<Atom> = range(last,end).mapNotNull{k->riskAt(last,k)}.toSet()
                     fun a(i:Int,j:Int):Set<Atom> = specials.getOrPut(i to j){
                         d.profile.slots[j].mapNotNull{tok->
                             val key=C.Key('A',tok.id,special[i].id)
@@ -353,7 +370,25 @@ internal object ReplayDecision35 {
                     }
                 }
                 val graphs=if(graphDomain)data.associate{it.profile.id to RiskGraph(it)}else emptyMap()
-                val graphIndex=if(graphDomain)G(graphs.values.map{it.graph()})else null
+                // A known-receipt nomination does not require constructing the
+                // global receipt count/index. Rank access builds it lazily.
+                val graphIndex by lazy {
+                    if(!graphDomain)null else{
+                        val ids=head.map{it.id}+List(data.maxOfOrNull{it.ds.size}?:0){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}
+                        val positions=ids.withIndex().associate{it.value to it.index}
+                        val specialPositions=sp.withIndex().associate{it.value.id to it.index}
+                        val order=compareBy<Atom>({a->when(a){
+                            is RiskAtom->if(a.value.id in headIds)0 else 1
+                            is RelationAtom->if(a.value.relation.key.type=='A'&&a.value.relation.key.laterId in spIds)2 else 0
+                            is ReentryAtom->0
+                        }},{a->when(a){
+                            is RiskAtom->positions[a.value.id]?:Int.MAX_VALUE
+                            is RelationAtom->specialPositions[a.value.relation.key.laterId]?:positions[a.value.relation.key.laterId]?:Int.MAX_VALUE
+                            is ReentryAtom->0
+                        }},{it.toString()})
+                        G(graphs.values.map{it.graph()},order)
+                    }
+                }
                 val table=data.map{d->
                     val n=d.ds.size
                     val future=fw+d.ds.map{it.toInt()}
@@ -367,7 +402,7 @@ internal object ReplayDecision35 {
                 // Fixed placement: one path per feasible canonical duration profile.
                 // Group only the exact receipt keys, retaining all same-receipt profiles
                 // in `table`; there is no enumeration of unused placement slots.
-                val index=if(fixedSlots==null&&!graphDomain)I(profiles,sp.size)else null
+                val index by lazy {if(fixedSlots==null&&!graphDomain)I(profiles,sp.size)else null}
                 val fixedEntries=if(fixedSlots==null)emptyList()else profiles.map{profile->
                     I.Entry(Q.Scope(profile.fixed,fixedSlots.map{profile.slots[it].toSet()}),profile.id,fixedSlots)
                 }.distinctBy{it.scope}

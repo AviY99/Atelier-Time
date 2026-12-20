@@ -21,9 +21,9 @@ for p in (w/'frozen').glob('*.kt'):
 PY
 python3 "$R/build_timer_owner31d.py" "$WORK/normalized" "$WORK/owner"
 mapfile -t sources < <(find "$R" -maxdepth 1 -name '*.kt' ! -name 'Verify*.kt' -print | sort)
-kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" "$R/VerifyFixedTerminalReceipts35.kt" "$R/VerifyRestActionNativeScopes35.kt" -include-runtime -d "$WORK/focused.jar"
-java -Xmx768m -Xss8m -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyFixedTerminalReceipts35Kt
-java -Xmx768m -Xss8m -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyFixedTerminalReceipts35Kt
-
-java -Xmx768m -Xss8m -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyRestActionNativeScopes35Kt
-java -Xmx768m -Xss8m -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyRestActionNativeScopes35Kt
+kotlinc -J-Xmx2g "$WORK"/owner/*.kt "${sources[@]}" "$R/VerifyReceiptGraphIndex35.kt" "$R/VerifyResetGraphNativeScopes35.kt" "$R/VerifyLargeKnownReceipt35.kt" -include-runtime -d "$WORK/focused.jar"
+java -Xmx768m -Xss8m -cp "$WORK/focused.jar" atelier.research.unified.VerifyReceiptGraphIndex35Kt
+java -Xmx768m -Xss8m -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyResetGraphNativeScopes35Kt
+java -Xmx768m -Xss8m -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyResetGraphNativeScopes35Kt
+java -Xmx768m -Xss8m -Datelier.research.directProfiles=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyLargeKnownReceipt35Kt
+java -Xmx768m -Xss8m -Datelier.research.directProfiles=true -Datelier.research.planning=preserve-prefix -Datelier.research.preserveCompact35=true -cp "$WORK/focused.jar" atelier.research.nativebridge.VerifyLargeKnownReceipt35Kt

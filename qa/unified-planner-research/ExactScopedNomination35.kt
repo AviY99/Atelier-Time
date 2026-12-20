@@ -80,7 +80,10 @@ internal object ExactScopedNomination35 {
         peers:List<Constraints> = emptyList(),accept:(B)->Boolean={true}):Family{
         val allowed=rule.slots
         val all=B.ONE.shiftLeft(peers.size)-B.ONE
-        val cost=x.costs.mapIndexed{i,row->row.mapIndexed{j,c->Score(c.net,c.gross,if(moves)x.moved[i][j] else 0)}}
+        val cost=x.costs.mapIndexed{i,row->object:AbstractList<Score>(){
+            override val size=row.size
+            override fun get(index:Int):Score{val c=row[index];return Score(c.net,c.gross,if(moves)x.moved[i][index] else 0)}
+        }}
         val bits=allowed.mapIndexed{i,row->row.mapIndexed{j,_->peers.indices.fold(B.ZERO){a,k->if(peers[k].slots[i][j])a.setBit(k)else a}}}
         return Family(allowed,cost,bits,all,accept,rule.edge,rule.final,
             {i,last,j->peers.indices.fold(all){a,k->if(peers[k].dynamic&&a.testBit(k)&&!peers[k].edge(i,last,j))a.clearBit(k)else a}},
@@ -107,7 +110,9 @@ internal object ExactScopedNomination35 {
         dominates:(E,E)->Boolean):Selection<K,L,E>{
         require(input.all{it.allowed.size==scope.tokens.size})
         val raw=input.mapNotNull{x->
-            val a=masks(x,scope);val f=family(x,a,false)
+            val a=masks(x,scope)
+            if(a.slots.any{row->row.none{it}})return@mapNotNull null
+            val f=family(x,a,false)
             if(f.count.signum()==0)null else Slice(x,f,true) to a
         }
         if(raw.isEmpty())return Selection(null,emptyList(),emptyList(),false)
