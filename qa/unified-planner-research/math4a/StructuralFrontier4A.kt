@@ -58,7 +58,7 @@ internal object StructuralFrontier4A {
     private data class Side(val eligible:Int,val optimized:Int,val utility:I,val ell:I,
         val nominal:I,val single:I,val ordinary:I,val regularWork:I,
         val phases:Map<String,PhaseExpr>,val edits:Map<Pair<String,Int>,Int>,
-        val net:RatioExpr,val gross:RatioExpr,val joint:RatioExpr,val slots:Map<String,I>)
+        val net:RatioExpr,val gross:RatioExpr,val slots:Map<String,I>)
     private class Builder(val optimum:D.Optimize.Ready,val context:Context){
         data class Branch(val slice:D.Slice,val domain:R.Domain)
         // Keep the entire original E(c,z), not only slices containing an
@@ -108,9 +108,6 @@ internal object StructuralFrontier4A {
             a.ifThen(g,x.regular,y.regular),a.ifThen(g,x.ordinary,y.ordinary),a.ifThen(g,x.pose,y.pose))
         private fun chooseRatio(g:Int,x:RatioExpr,y:RatioExpr)=RatioExpr(select(g,x.num,y.num),select(g,x.den,y.den))
         private fun ratioZero()=RatioExpr(zero,one)
-        private fun add(x:RatioExpr,y:RatioExpr)=RatioExpr(x.num*y.den+y.num*x.den,x.den*y.den)
-        private fun ratioLt(x:RatioExpr,y:RatioExpr)=(x.num*y.den).less(y.num*x.den)
-        private fun ratioEq(x:RatioExpr,y:RatioExpr)=eq(x.num*y.den,y.num*x.den)
         /** Build x from the already approved implication graph and its
          * original scalar formula. This loop is over supplied boundary
          * shapes/identity coordinates, never over feasible values. */
@@ -267,7 +264,7 @@ internal object StructuralFrontier4A {
                 edits[id to 2]=if(ordinaryBefore)a.no else v.ordinary
                 edits[id to 3]=if(ordinaryBefore)a.not(v.ordinary)else a.no
             }
-            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits,net,gross,add(net,gross),slotValues)
+            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits,net,gross,slotValues)
         }
         /** Rename x to y, preserving the same algebraic family. */
         val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i<layout.size)i+layout.size else i)}}
@@ -279,7 +276,7 @@ internal object StructuralFrontier4A {
             fun r(v:RatioExpr)=RatioExpr(i(v.num),i(v.den))
             return Side(p(x.eligible),p(x.optimized),i(x.utility),i(x.ell),i(x.nominal),i(x.single),i(x.ordinary),i(x.regularWork),
                 x.phases.mapValues{(_,v)->PhaseExpr(p(v.present),i(v.pos),i(v.seconds),i(v.signature),p(v.regular),p(v.ordinary),p(v.pose))},
-                x.edits.mapValues{p(it.value)},r(x.net),r(x.gross),r(x.joint),x.slots.mapValues{i(it.value)})
+                x.edits.mapValues{p(it.value)},r(x.net),r(x.gross),x.slots.mapValues{i(it.value)})
         }
         /** Exact K (all fixed phase/identity/order metadata, regular
          * budget, nonregular lengths and begun Resume). Phase durations
@@ -299,26 +296,47 @@ internal object StructuralFrontier4A {
             return a.all(listOf(y.nominal.atMost(x.nominal),x.single.atMost(y.single),allowed,a.not(sameStructure(x,y))))
         }
         fun preserveBetter(y:Side,x:Side)=a.or(x.ell.less(y.ell),a.and(x.ell.equal(y.ell),x.utility.less(y.utility)))
-        private fun tieBetter(x:Side,y:Side):Int{
-            if(!context.automaticPlacement||ordinals.isEmpty())return a.no
-            return if(!runtime){
-                var equal=a.yes;var less=a.no
-                for(id in ordinals){
-                    val l=x.slots.getValue(id);val r=y.slots.getValue(id)
-                    less=a.or(less,a.and(equal,l.less(r)));equal=a.and(equal,l.equal(r))
-                }
-                less
-            }else{
-                if(!ordinals.all{it in context.previousSlots})return a.no
-                fun moves(s:Side)=sum(ordinals.map{id->a.flag(a.not(s.slots.getValue(id).equal(a.number(context.previousSlots.getValue(id)))) )})
-                moves(x).less(moves(y))
-            }
+        /** Exact scalar minimum on the existing legal relation, retaining
+         * every minimizer. Maximum of complemented unsigned bits is the
+         * minimum of the original nonnegative integer. No schedule values
+         * are enumerated, and the already certified frontier is unchanged. */
+        private fun minimum(p:Int,value:I):Int {
+            check(a.and(p,value.sign)==a.no)
+            return checkNotNull(a.maximum(p,value.msb().map(a::not))).predicate
         }
-        fun placementBetter(x:Side,y:Side):Int {
-            if(!context.automaticPlacement||ordinals.isEmpty())return a.no
-            return if(!runtime)a.or(ratioLt(x.gross,y.gross),a.and(ratioEq(x.gross,y.gross),tieBetter(x,y)))
-            else a.or(ratioLt(x.net,y.net),a.and(ratioEq(x.net,y.net),
-                a.or(ratioLt(x.joint,y.joint),a.and(ratioEq(x.joint,y.joint),tieBetter(x,y)))))
+        /** Denominators are positive on p. With D=max den on p, distinct
+         * fractions differ by at least 1/D^2; consequently integer
+         * floor(D^2*num/den) preserves strictly ordered and equal ratios
+         * exactly. In the constant-denominator case minimize num directly.
+         * This is a single-side integer extraction, not a two-side product. */
+        private fun ratioMinimum(p:Int,r:RatioExpr):Int {
+            check(a.and(p,r.den.atMost(zero))==a.no)
+            check(a.and(p,r.num.sign)==a.no)
+            val maxDen=checkNotNull(a.maximum(p,r.den.msb()))
+            val D=maxDen.score.fold(Z.ZERO){v,bit->v.shiftLeft(1)+if(bit)Z.ONE else Z.ZERO}
+            check(D.signum()>0)
+            if(a.and(p,a.not(r.den.equal(a.number(D))))==a.no)
+                return minimum(p,r.num)
+            val num=select(p,r.num,zero)
+            val den=select(p,r.den,one)
+            return minimum(p,(num*a.number(D*D)).floorDiv(den))
+        }
+        /** Same lexicographic placement objective as the original relation.
+         * For runtime, once the net ratio is minimized and held equal, the
+         * second component net+gross has exactly the ordering of gross.
+         * Preserve every tie through each original tie-break component. */
+        fun placementMinimum(frontier:Int,x:Side):Int {
+            if(!context.automaticPlacement||ordinals.isEmpty())return frontier
+            var g=frontier
+            if(runtime)g=ratioMinimum(g,x.net)
+            g=ratioMinimum(g,x.gross)
+            if(!runtime){
+                for(id in ordinals)g=minimum(g,x.slots.getValue(id))
+            }else if(ordinals.all{it in context.previousSlots}){
+                val moves=sum(ordinals.map{id->a.flag(a.not(x.slots.getValue(id).equal(a.number(context.previousSlots.getValue(id)))) )})
+                g=minimum(g,moves)
+            }
+            return g
         }
         fun chooseWitness(p:Int):Witness{
             val opt=checkNotNull(a.maximum(p,xRange.reversed().map(a::variable)))
@@ -371,8 +389,7 @@ internal object StructuralFrontier4A {
         val Fy=b.rename(F)
         val incomparable=a.all(listOf(F,Fy,a.not(b.sameStructure(x,y))))
         if(incomparable!=a.no)return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
-        val better=a.exists(a.and(Fy,b.placementBetter(y,x)),b.yRange)
-        val G=a.and(F,a.not(better))
+        val G=b.placementMinimum(F,x)
         if(G==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_PLACEMENT",relation(G))
         val Gy=b.rename(G)
         if(a.all(listOf(G,Gy,a.not(b.phaseEquality(x,y,true))))!=a.no)
