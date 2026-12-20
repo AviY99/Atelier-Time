@@ -35,7 +35,7 @@ private fun verify(session:ApprovedSession,current:Int,target:Int,action:A.Actio
     val p=session.phases;val r=session.rules;val start=100_000L;val deadline=start+r.totalSeconds*1000L
     if(now<start+cursor||now>=deadline)return
     val seed=NativeIdentityLedger31.start(p).ledger!!
-    val cap=A.Capture.of(r,p,history,A.Clock(now,start,deadline,cursor,0),A.State.PAUSED,null,0,identityLedger=seed)
+    val cap=A.Capture.of(r,p,history,A.Clock(now,start,deadline,cursor,0),A.State.PAUSED,null,0,historicalGaps=history.any{!it.observed},identityLedger=seed)
     val consent=A.consentPhases(r,p)
     val f=T.Frame(cap,T.Scope(C.exposure(consent).filterValues{it>0},C.relations(consent,r.poseSeconds.toLong()).values.toSet()),setOf(p[target].id))
     val review=T.constantScopeReview35;val preserve=W.preservePrefixResearch

@@ -86,7 +86,7 @@ internal object ReplayDecision35 {
         val freshReentry=q.action==A.Action.REPEAT_LAST&&current>=0&&regular(p[current])
         val lock=if(freshReentry)current-1 else current
         if(current<0||target<0||last<=current||
-            (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||(!scopeOnly&&boundary.replayExcess<=0)))||
+            (q.action==A.Action.RESTART&&(target!=current||(!scopeOnly&&(!regular(p[current])||boundary.replayExcess<=0))))||
             (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||(!scopeOnly&&NativeHistoryEvidence.assess(cap.history).unresolvedGap)||
             (!fixedPlacement&&!graphScope&&(!rules.placement.automatic||rules.shortBreakSeconds<300))||(rules.specialBreakCount>0&&rules.specialBreakSeconds<=rules.shortBreakSeconds)||
             cap.identityLedger?.collapses?.isNotEmpty()==true)return null
@@ -106,7 +106,7 @@ internal object ReplayDecision35 {
             val old=A.consentPhases(rules,p);val oldRel=C.relations(old,rules.poseSeconds.toLong())
             val ch=A.consentPhases(rules,head);val cf=A.consentPhases(rules,foot)
             val special=A.consentPhases(rules,sp)
-            if(!((if(freshReentry)first==current&&target<first&&!leading else first>maxOf(current,target))&&(scopeOnly||leading)&&(scopeOnly||sp.isNotEmpty())&&foot.all{it.kind==PhaseKind.SUMMARY}&&
+            if(!((if(freshReentry)first==current&&target<first&&!leading else first>maxOf(current,target)||scopeOnly&&q.action==A.Action.NEXT&&first==target&&regular(p[target])&&!leading)&&(scopeOnly||leading)&&(scopeOnly||sp.isNotEmpty())&&foot.all{it.kind==PhaseKind.SUMMARY}&&
                 (fixedDomain||graphDomain||rules.shortBreakSeconds>=300)&&(sp.isEmpty()||rules.specialBreakSeconds>rules.shortBreakSeconds)&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
                 special.all{it.genuine}&&cap.identityLedger?.collapses?.isNotEmpty()!=true&&
                 NativeTopology31.audit(rules,p,p.last().endSeconds).matches))return null
