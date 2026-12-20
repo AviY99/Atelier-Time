@@ -109,28 +109,39 @@ internal object ExactScopedNomination35 {
     fun <K,L,E> select(input:List<Input<K,L,E>>,scope:Scope<K>,preserve:Boolean,placement:Boolean,
         dominates:(E,E)->Boolean):Selection<K,L,E>{
         require(input.all{it.allowed.size==scope.tokens.size})
-        val raw=input.mapNotNull{x->
+        val raw=mutableListOf<Pair<Input<K,L,E>,Constraints>>()
+        val references=mutableListOf<Slice<K,L,E>>()
+        // Reference minima are a streaming exact reduction. Keep every tie,
+        // but not memo tables of profiles already proven inferior.
+        for(x in input){
             val a=masks(x,scope)
-            if(a.slots.any{row->row.none{it}})return@mapNotNull null
+            if(a.slots.any{row->row.none{it}})continue
             val f=family(x,a,false)
-            if(f.count.signum()==0)null else Slice(x,f,true) to a
+            if(f.count.signum()==0)continue
+            raw+=x to a
+            if(placement){
+                val s=Slice(x,f,true)
+                val cmp=if(references.isEmpty())-1 else compare(s,references.first())
+                if(cmp<0)references.clear()
+                if(cmp<=0)references+=s
+            }
         }
         if(raw.isEmpty())return Selection(null,emptyList(),emptyList(),false)
-        val mode=raw.minOf{it.first.input.profile.single}
-        val eligible=raw.filter{it.first.input.profile.single==mode}
-        val max=eligible.maxOf{it.first.input.profile.utility}
-        val preferred=eligible.mapNotNull{(q,a)->
-            val x=q.input
+        val mode=raw.minOf{it.first.profile.single}
+        val eligible=raw.filter{it.first.profile.single==mode}
+        val max=eligible.maxOf{it.first.profile.utility}
+        val preferred=eligible.mapNotNull{(x,a)->
             // Preserve uses the existing experimental selection, only within
             // a layout realized by an Optimize winner in this exact scope.
             val f=if(!preserve){
                 if(x.profile.utility!=max)return@mapNotNull null
                 family(x,a,true)
             }else{
-                val peers=eligible.filter{it.first.input.layout==x.layout}
+                val peers=eligible.filter{it.first.layout==x.layout}
                 require(peers.all{it.second.slots.firstOrNull()?.size==a.slots.firstOrNull()?.size})
-                val optimized=peers.indices.filter{peers[it].first.input.profile.utility==max}
-                val better=peers.indices.filter{val y=peers[it].first.input
+                val optimized=peers.indices.filter{peers[it].first.profile.utility==max}
+                if(optimized.isEmpty())return@mapNotNull null
+                val better=peers.indices.filter{val y=peers[it].first
                     y.prefix>x.prefix||y.prefix==x.prefix&&y.profile.utility>x.profile.utility}
                 family(x,a,true,peers.map{it.second}){mask->
                     optimized.any{mask.testBit(it)}&&better.none{mask.testBit(it)}
@@ -141,7 +152,7 @@ internal object ExactScopedNomination35 {
         val frontier=preferred.filter{b->preferred.none{a->dominates(a.input.structure,b.input.structure)}}
         val tradeoff=frontier.map{it.input.structure}.distinct().size>1
         val nominated=if(tradeoff||!placement)frontier else best(frontier.map{it.copy(optimal=true)})
-        return Selection(mode,nominated,if(placement)best(raw.map{it.first})else emptyList(),tradeoff)
+        return Selection(mode,nominated,references.toList(),tradeoff)
     }
     /** Exact 8pp opposite-side test for the existing materiality decision.
      * Aggregate deviation is fixed within each equal-cost reference family;

@@ -166,7 +166,7 @@ internal object ReplayDecision35 {
             else Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet(),reentry)
             for(nl in min..max){
                 val n=nl.toInt();val slotCount=n-1+lead;val work=remaining-slotCount.toLong()*rules.shortBreakSeconds-premium
-                for(prof in U.exactProfiles(context,n,work)){
+                for(prof in U.exactProfiles(context,n,work,exactMin=scopeOnly)){
                     if(prof.targets.any{it<b(60)||it>b(work)})continue
                     val ds=prof.targets.map{it.longValueExact()};ck(ds.sum()==work,"budget")
                     val tokens=ds.mapIndexed{i,d->S.Token(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),d)}
@@ -226,6 +226,7 @@ internal object ReplayDecision35 {
             // profile. No choice or rank between different consent scopes.
             val beforeReg=p.filter(::regular).map{it.id}.toSet();val beforeOrd=p.filter(::ordinary).map{it.id}.toSet()
             val headReg=head.filter(::regular).map{it.id};val headOrd=head.filter(::ordinary).map{it.id}
+            val editCache=mutableMapOf<Int,Edits>()
             val data=(if(scopeOnly)profiles else relevant).map{profile->
                 val ds=durations[profile.id];val n=ds.size;val slotCount=profile.slots.size
                 val prefix=LongArray(n+1);ds.forEachIndexed{i,v->prefix[i+1]=prefix[i]+v}
@@ -245,9 +246,11 @@ internal object ReplayDecision35 {
                         override fun get(index:Int):D.Cost{require(index in indices);return cost(i,index)}
                     }else List(slotCount){j->cost(i,j)}
                 }
+                val edits=editCache.getOrPut(n){
                 val nextReg=(headReg+List(n){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}).toSet()
                 val nextOrd=(headOrd+List(slotCount-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
-                val edits=Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
+                Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
+                }
                 val fixedCosts=headScored.map{v->
                     val ordinal=b(coords.scored.getValue(v.id).toLong())
                     val completed=head.filter{it.kind==PhaseKind.POSE&&it.endSeconds<=v.startSeconds}.sumOf{it.durationSeconds.toLong()}
@@ -318,10 +321,12 @@ internal object ReplayDecision35 {
                 // each ordered segment with the exact unapproved exposure at
                 // its planned pose ends. Prefix differences replace layouts.
                 val spIds=sp.map{it.id}.toSet()
+                val idsByCount=mutableMapOf<Int,List<String>>()
+                val idsSetByCount=mutableMapOf<Int,Set<String>>()
                 class RiskGraph(val d:Data){
                     val slotCount=d.profile.slots.size
-                    val ids=d.ds.mapIndexed{i,_->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}
-                    val idSet=ids.toSet()
+                    val ids=idsByCount.getOrPut(d.ds.size){d.ds.mapIndexed{i,_->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}}
+                    val idSet=idsSetByCount.getOrPut(d.ds.size){ids.toSet()}
                     val prefix=LongArray(d.ds.size+1).also{a->d.ds.forEachIndexed{i,v->a[i+1]=a[i]+v}}
                     val riskAtoms=mutableMapOf<Pair<Int,Int>,RiskAtom?>()
                     val specials=mutableMapOf<Pair<Int,Int>,Set<Atom>>()
@@ -362,14 +367,61 @@ internal object ReplayDecision35 {
                         val valid=(f.risk.all{it.id in headIds||it.id in idSet}&&
                             Fixed(f.risk.filter{it.id in headIds}.toSet(),
                                 f.relations.filter{it.relation.key.type!='A'||it.relation.key.laterId !in spIds}.toSet(),f.reentry)==d.profile.fixed)
+                        if(!valid)return Q.Constraints(List(sp.size){List(slotCount){false}},final={false},dynamic=true)
                         val risk=f.risk.associateBy{it.id}
                         val relation=f.relations.filter{it.relation.key.type=='A'&&it.relation.key.laterId in spIds}.groupBy{it.relation.key.laterId}
-                        fun match(last:Int,end:Int)=segment(last,end)==range(last,end).mapNotNull{k->risk[ids[k]]?.let(::RiskAtom)}.toSet()
-                        return Q.Constraints(List(sp.size){i->List(slotCount){j->valid&&a(i,j)==relation[special[i].id].orEmpty().map(::RelationAtom).toSet()}},
-                            {_,last,j->match(last,j)},{last->match(last,slotCount)},true)
+                        // A membership is a prefix test, NOT a stored set per
+                        // (profile, ordinal, slot). Each included token occurs once.
+                        val eligible=List(sp.size){i->
+                            val wanted=relation[special[i].id].orEmpty().toSet()
+                            var seen=0;var extra=0;var k=0
+                            List(slotCount){j->
+                                val tokens=d.profile.slots[j]
+                                while(k<tokens.size){
+                                    val tok=tokens[k++]
+                                    val key=C.Key('A',tok.id,special[i].id)
+                                    val r=C.Relation(key,tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
+                                    val before=oldRel[key]
+                                    if(before!=r||r !in frame.scope.relations){
+                                        val c=C.RelationChange(r,if(before==null)"NEW" else if(before!=r)"CHANGED" else "UNCHANGED_UNVERIFIED")
+                                        if(c in wanted)seen++ else extra++
+                                    }
+                                }
+                                seen==wanted.size&&extra==0
+                            }
+                        }
+                        // Exact risk membership along a reset segment is valid
+                        // through its first mismatch with the requested receipt.
+                        // Store a single integer per possible previous reset,
+                        // never a collection of risk objects per candidate edge.
+                        val bad=IntArray(slotCount+1){-2}
+                        fun match(last:Int,end:Int):Boolean{
+                            val idx=last+1
+                            if(bad[idx]==-2){
+                                val reset=if(rules.shortBreakSeconds>=300||rules.specialBreakSeconds<300)-1 else last
+                                val from=if(reset<0)0 else reset+1-lead
+                                var firstBad=d.ds.size
+                                for(k in range(last,slotCount)){
+                                    val work=when{
+                                        rules.shortBreakSeconds>=300->d.ds[k]+(if(k==0&&!leading)headCarry else 0L)
+                                        rules.specialBreakSeconds>=300->prefix[k+1]-prefix[from]+(if(reset<0)headCarry else 0L)
+                                        else->prefix[k+1]+headCarry
+                                    }
+                                    val id=ids[k];val v=(work-1500).coerceAtLeast(0L);val before=oldRisk[id]?:0L
+                                    val wanted=risk[id]
+                                    val same=if(v==0L||v<=before&&(frame.scope.risk[id]?:0L)>=v)wanted==null
+                                        else wanted!=null&&wanted.before==before&&wanted.after==v&&wanted.state==(if(v>before)"NEW_OR_INCREASED" else "RETAINED_UNVERIFIED")
+                                    if(!same){firstBad=k;break}
+                                }
+                                bad[idx]=firstBad
+                            }
+                            return (if(end==slotCount)d.ds.size else end+1-lead)<=bad[idx]
+                        }
+                        return Q.Constraints(eligible,{_,last,j->match(last,j)},{last->match(last,slotCount)},true)
                     }
                 }
-                val graphs=if(graphDomain)data.associate{it.profile.id to RiskGraph(it)}else emptyMap()
+                val graphs=mutableMapOf<Int,RiskGraph>()
+                fun graph(d:Data)=graphs.getOrPut(d.profile.id){RiskGraph(d)}
                 // A known-receipt nomination does not require constructing the
                 // global receipt count/index. Rank access builds it lazily.
                 val graphIndex by lazy {
@@ -386,7 +438,7 @@ internal object ReplayDecision35 {
                             is RelationAtom->specialPositions[a.value.relation.key.laterId]?:positions[a.value.relation.key.laterId]?:Int.MAX_VALUE
                             is ReentryAtom->0
                         }},{it.toString()})
-                        G(graphs.values.map{it.graph()},order)
+                        G(data.map{graph(it).graph()},order)
                     }
                 }
                 val table=data.map{d->
@@ -396,7 +448,7 @@ internal object ReplayDecision35 {
                     Q.Input(d.profile,List(sp.size){i->List(d.profile.slots.size){j->fixedSlots==null||fixedSlots[i]==j}},n,prefix,
                         Structure(headNominal+d.ds.count{it==rules.poseSeconds.toLong()},d.profile.single,d.edits),
                         d.costs,d.nd,d.gd,sp.map{v->List(d.profile.slots.size){j->if(v.breakOrdinal==headSlots+j+1)0 else 1}},
-                        graphs[d.profile.id]?.let{g->{scope:Q.Scope<Fixed>->g.constraints(scope)}},d.fixedCosts)
+                        if(graphDomain){scope:Q.Scope<Fixed>->graph(d).constraints(scope)}else null,d.fixedCosts)
                 }
                 val byProfile=data.associateBy{it.profile.id}
                 // Fixed placement: one path per feasible canonical duration profile.

@@ -46,3 +46,5 @@ jobs:
 # Focus: ordered atom index and larger known receipt scope (no global rank indexing for known receipts).
 
 # Correct large known-scope fixture: provide exact approved material receipt, as required by original solver.
+
+# Exact known-scope prefix membership and streaming reference ties; same 768 MiB heap.

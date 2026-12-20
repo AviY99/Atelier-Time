@@ -48,8 +48,10 @@ fun main(){
         val anchor=T.Choice(q,frame,b,point,T.requirements(point,review))
         val v=X.runtime(anchor)
         val anchorMs=(System.nanoTime()-begin)/1_000_000
+        println("LARGE_NATIVE_ANCHOR hours=$hours anchor_ms=$anchorMs")
         val query=ReplayDecision35.proveScopes(frame,q,review)?:error("known scope guard hours=$hours")
         val preparedMs=(System.nanoTime()-begin)/1_000_000-anchorMs
+        println("LARGE_NATIVE_PREPARED hours=$hours prepare_ms=$preparedMs")
         val selectStart=System.nanoTime()
         val got=query.select(anchor,W.preservePrefixResearch)
         val ng=got.nominations?:error("empty nomination hours=$hours")

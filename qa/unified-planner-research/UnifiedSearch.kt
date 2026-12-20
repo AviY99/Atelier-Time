@@ -89,8 +89,8 @@ object UnifiedSearch {
      * compression; same function as search, no new ending formula. */
     internal fun zeroLossTargets(n:Int,w:Long,mode:Mode,nominal:Long,num:Long,den:Long):List<List<B>> =
         profiles(Context(w,nominal,mode,num,den),n,w).map{it.targets}.distinct()
-    internal fun exactProfiles(c:Context,n:Int,w:Long):List<Profile> =
-        profiles(c,n,w).groupBy{it.targets}.values.map{same->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
+    internal fun exactProfiles(c:Context,n:Int,w:Long,exactMin:Boolean=false):List<Profile> =
+        profiles(c,n,w,exactMin).groupBy{it.targets}.values.map{same->same.minWithOrNull(compareBy({it.single},{it.tail}))!!}
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
         exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
