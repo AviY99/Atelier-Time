@@ -1,3 +1,8 @@
+# CURRENT — V3 C2 exact case 8 rerun FAILED; stop before stage 5 (2026-12-20)
+Owner explicitly approved C2 representation-only and exactly one rerun of case 8. At b2c8f2233041afc416e32a657556709dced91aab compile PASS, case 8 [run 50670650120](https://github.com/AviY99/Atelier-Time/actions/runs/50670650120) OOM after 10092ms, peak 910644 KiB; Optimize 1029ms and identical U. JFR still attributes 66.92% of execution samples to sameK/phaseEquality. [C2 full report](PHASE2_4A_V3_C2_INTERLEAVED_COORDINATES_2026_12_20.md). Stage 4 remains 7/8 on C, last case rerun failed. No stage 5, no D implementation, no additional tests. Owner decision needed about direct mathematical equivalence/canonical key and elimination for Preserve. No change in authoritative formulas/rules or prior editions. Stable22 and Main unchanged.
+
+---
+
 # CURRENT — 4A V3 after A+B+C / stage 4: 7 of 8 (2026-12-20)
 Owner approved A+B, then C if needed; D requires separate discussion. A+B checkpoint 6ee0b6e168549265d2944844e785b86f5dd4350c: Optimize 1162ms, structural OOM. C checkpoint a5cd8792260a19bf268308951ce779ec22fa0b0a: [stage 3 mixed PASS](PHASE2_4A_V3_C_COMPACT_ARITHMETIC_2026_12_20.md), 1117ms total and 350292 KiB peak RSS. [Stage 4 evidence](PHASE2_4A_V3_STAGE4_EIGHT_WORKLOADS_2026_12_20.md): exactly 8 original workloads, 7 SELECTED, case 8 failed at sameK/phaseEquality after Optimize 1367ms. Stage 5 (20 earlier correctness cases) NOT executed; stages 6–8 not authorized. [V3 status and full unchanged model](PHASE2_4A_MATHEMATICAL_MODEL_V3_IMPLEMENTATION_STATUS_AB_C_2026_12_20.md). Owner has approved C representation refinement and exactly one isolated rerun of case 8; no other rerun authorized at this point. No D/model redesign. Stable22 and main unchanged.
 
