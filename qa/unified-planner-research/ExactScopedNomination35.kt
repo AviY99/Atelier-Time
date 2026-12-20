@@ -10,7 +10,11 @@ import atelier.research.unified.OrderedPlacementBounds35 as D
 internal object ExactScopedNomination35 {
     data class Input<K,L,E>(val profile:S.Profile<K>,val allowed:List<List<Boolean>>,
         val layout:L,val prefix:Int,val structure:E,val costs:List<List<D.Cost>>,
-        val nd:B,val gd:B,val moved:List<List<Int>>)
+        val nd:B,val gd:B,val moved:List<List<Int>>,
+        val constraints:((Scope<K>)->Constraints)?=null)
+    /** Exact per-edge receipt membership: preceding reset slot or -1 at root. */
+    data class Constraints(val slots:List<List<Boolean>>,val edge:(Int,Int,Int)->Boolean={_,_,_->true},
+        val final:(Int)->Boolean={true},val dynamic:Boolean=false)
     data class Scope<K>(val fixed:K,val tokens:List<Set<S.Token>>)
     data class Score(val net:B,val gross:B,val moves:Int):Comparable<Score>{
         operator fun plus(o:Score)=Score(net+o.net,gross+o.gross,moves+o.moves)
@@ -23,18 +27,20 @@ internal object ExactScopedNomination35 {
      * bitset, not a list of the paths they realize. */
     class Family internal constructor(private val allowed:List<List<Boolean>>,
         private val costs:List<List<Score>>,private val masks:List<List<B>>,
-        private val initial:B,private val accept:(B)->Boolean){
+        private val initial:B,private val accept:(B)->Boolean,
+        private val edge:(Int,Int,Int)->Boolean,private val terminal:(Int)->Boolean,
+        private val peerEdges:(Int,Int,Int)->B,private val peerTerminal:(Int)->B){
         private val m=allowed.size
         private val n=allowed.first().size
         private val memo=mutableMapOf<State,Node>()
         private val root=State(0,-1,initial)
         private val empty=Node(B.ZERO,null,B.ZERO)
-        private fun next(s:State,j:Int)=State(s.i+1,j,s.mask.and(masks[s.i][j]))
+        private fun next(s:State,j:Int)=State(s.i+1,j,s.mask.and(masks[s.i][j]).and(peerEdges(s.i,s.last,j)))
         private fun solve(s:State):Node{
-            if(s.i==m)return if(accept(s.mask))Node(B.ONE,zero,B.ONE)else empty
+            if(s.i==m)return if(terminal(s.last)&&accept(s.mask.and(peerTerminal(s.last))))Node(B.ONE,zero,B.ONE)else empty
             return memo.getOrPut(s){
                 var all=B.ZERO;var best:Score?=null;var ties=B.ZERO
-                for(j in s.last+1..n-(m-s.i))if(allowed[s.i][j]){
+                for(j in s.last+1..n-(m-s.i))if(allowed[s.i][j]&&edge(s.i,s.last,j)){
                     val q=solve(next(s,j));all+=q.all
                     val v=q.best?.let{costs[s.i][j]+it}?:continue
                     if(best==null||v<best){best=v;ties=q.ties}else if(v==best)ties+=q.ties
@@ -51,14 +57,14 @@ internal object ExactScopedNomination35 {
             var s=root;var r=rank;val out=mutableListOf<Int>()
             while(s.i<m){
                 val bestHere=solve(s).best;var found=false
-                for(j in s.last+1..n-(m-s.i))if(allowed[s.i][j]){
+                for(j in s.last+1..n-(m-s.i))if(allowed[s.i][j]&&edge(s.i,s.last,j)){
                     val q=next(s,j);val node=solve(q)
                     val size=if(!optimal)node.all else if(node.best!=null&&costs[s.i][j]+node.best==bestHere)node.ties else B.ZERO
                     if(r<size){out+=j;s=q;found=true;break};r-=size
                 }
                 check(found)
             }
-            check(accept(s.mask)&&r==B.ZERO);return out
+            check(terminal(s.last)&&accept(s.mask.and(peerTerminal(s.last)))&&r==B.ZERO);return out
         }
     }
     data class Slice<K,L,E>(val input:Input<K,L,E>,val family:Family,val optimal:Boolean){
@@ -67,15 +73,18 @@ internal object ExactScopedNomination35 {
     }
     data class Selection<K,L,E>(val mode:Int?,val nomination:List<Slice<K,L,E>>,
         val reference:List<Slice<K,L,E>>,val structuralTradeoff:Boolean)
-    private fun <K,L,E> masks(x:Input<K,L,E>,scope:Scope<K>)=x.allowed.mapIndexed{i,row->
+    private fun <K,L,E> masks(x:Input<K,L,E>,scope:Scope<K>):Constraints=x.constraints?.invoke(scope)?:Constraints(x.allowed.mapIndexed{i,row->
         row.mapIndexed{j,a->a&&x.profile.fixed==scope.fixed&&x.profile.slots[j].toSet()==scope.tokens[i]}
-    }
-    private fun <K,L,E> family(x:Input<K,L,E>,allowed:List<List<Boolean>>,moves:Boolean,
-        peers:List<List<List<Boolean>>> = emptyList(),accept:(B)->Boolean={true}):Family{
+    })
+    private fun <K,L,E> family(x:Input<K,L,E>,rule:Constraints,moves:Boolean,
+        peers:List<Constraints> = emptyList(),accept:(B)->Boolean={true}):Family{
+        val allowed=rule.slots
         val all=B.ONE.shiftLeft(peers.size)-B.ONE
         val cost=x.costs.mapIndexed{i,row->row.mapIndexed{j,c->Score(c.net,c.gross,if(moves)x.moved[i][j] else 0)}}
-        val bits=allowed.mapIndexed{i,row->row.mapIndexed{j,_->peers.indices.fold(B.ZERO){a,k->if(peers[k][i][j])a.setBit(k)else a}}}
-        return Family(allowed,cost,bits,all,accept)
+        val bits=allowed.mapIndexed{i,row->row.mapIndexed{j,_->peers.indices.fold(B.ZERO){a,k->if(peers[k].slots[i][j])a.setBit(k)else a}}}
+        return Family(allowed,cost,bits,all,accept,rule.edge,rule.final,
+            {i,last,j->peers.indices.fold(all){a,k->if(peers[k].dynamic&&a.testBit(k)&&!peers[k].edge(i,last,j))a.clearBit(k)else a}},
+            {last->peers.indices.fold(all){a,k->if(peers[k].dynamic&&a.testBit(k)&&!peers[k].final(last))a.clearBit(k)else a}})
     }
     /** Runtime normalized net, then joint, then fewer moves for nomination
      * only. The reference ignores moves and keeps every exact optimal tie. */
@@ -113,7 +122,7 @@ internal object ExactScopedNomination35 {
                 family(x,a,true)
             }else{
                 val peers=eligible.filter{it.first.input.layout==x.layout}
-                require(peers.all{it.second.first().size==a.first().size})
+                require(peers.all{it.second.slots.first().size==a.slots.first().size})
                 val optimized=peers.indices.filter{peers[it].first.input.profile.utility==max}
                 val better=peers.indices.filter{val y=peers[it].first.input
                     y.prefix>x.prefix||y.prefix==x.prefix&&y.profile.utility>x.profile.utility}
@@ -142,11 +151,12 @@ internal object ExactScopedNomination35 {
         for(s in ref){
             val x=s.input;val v=s.family.best!!
             if(over(an,anchor.nd,v.net,x.nd)||over(ag,anchor.gd,v.gross,x.gd)){present+=s.count;continue}
-            val allowed=masks(x,scope).mapIndexed{i,row->row.mapIndexed{j,a->
+            val rule=masks(x,scope)
+            val allowed=rule.slots.mapIndexed{i,row->row.mapIndexed{j,a->
                 val c=x.costs[i][j]
                 a&&!over(ax[i].net,anchor.nd,c.net,x.nd)&&!over(ax[i].gross,anchor.gd,c.gross,x.gd)
             }}
-            val f=family(x,allowed,false)
+            val f=family(x,rule.copy(slots=allowed),false)
             val good=if(f.best==v)f.bestCount else B.ZERO
             keep+=good;present+=s.count-good
         }
