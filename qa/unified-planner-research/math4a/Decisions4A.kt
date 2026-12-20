@@ -11,7 +11,8 @@ internal object Decisions4A {
     data class Slice(val key:String,val boundary:R.Boundary,val balance:P.Coordinates)
     data class Winner(val slice:Slice,val solution:ClosedExtraction4A.Solution?,val fixed:R.Domain.Fixed?)
     sealed class Optimize {
-        data class Ready(val winners:List<Winner>,val numerator:Z,val denominator:Z,val quality:Boolean):Optimize()
+        data class Ready(val winners:List<Winner>,val numerator:Z,val denominator:Z,val quality:Boolean,
+            val domainSlices:List<Slice>):Optimize()
         data class Empty(val reason:String):Optimize()
         data class OutsideExactExtraction(val reason:String):Optimize()
     }
@@ -43,7 +44,7 @@ internal object Decisions4A {
             if(cmp>0){winners.clear();best=v;denom=den;quality=q}
             if(cmp>=0)winners+=w
         }
-        return best?.let{Optimize.Ready(winners.toList(),it,denom,quality)}?:Optimize.Empty("No exact receipt witness")
+        return best?.let{Optimize.Ready(winners.toList(),it,denom,quality,slices.toList())}?:Optimize.Empty("No exact receipt witness")
     }
     /** Preserve is kept as an implicit family over K. The specified K
      * belongs to O iff its exact constrained Optimize score equals O.
@@ -82,15 +83,10 @@ internal object Decisions4A {
         }else if(a.edits==null||b.edits==null||!a.edits.subsetOf(b.edits))return false
         return !sameStructure(a,b)
     }
-    /** The frontier remains a relation: not dominated by another element
-     * of the exact optimal family. The completeness bit may only come
-     * from a symbolic certificate over that family, not a sampled list. */
-    enum class Frontier { MEMBER, DOMINATED, REVIEW }
-    fun frontier(candidateEligible:Boolean,dominatorExists:Boolean,complete:Boolean)=when{
-        !complete||!candidateEligible->Frontier.REVIEW
-        dominatorExists->Frontier.DOMINATED
-        else->Frontier.MEMBER
-    }
+    /** Complete §9 nomination directly from the closed optimal relation,
+     * not a boolean certificate supplied by a caller. */
+    fun nominate(optimum:Optimize.Ready,strategy:StructuralFrontier4A.Strategy,
+        context:StructuralFrontier4A.Context)=StructuralFrontier4A.resolve(optimum,strategy,context)
     private fun compare(a:List<M.Ratio>,b:List<M.Ratio>):Int{
         require(a.size==b.size)
         for(k in a.indices){val v=a[k].compareTo(b[k]);if(v!=0)return v}

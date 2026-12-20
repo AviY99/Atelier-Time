@@ -231,7 +231,14 @@ internal object ReceiptDomain4A {
     /** Reconstruct only the requested proven tied witness, not a cohort. */
     fun materialize(q:Boundary,answer:ClosedExtraction4A.Solution,n:Int,t:Int,slots:List<Int>):List<Phase>{
         require(answer.witness(n,t,slots))
-        val b=q.budget;val durations=answer.durations(n,t)
+        return materializeCertified(q,n,slots,answer.durations(n,t))
+    }
+    /** Output reconstruction for a witness certified by the complete
+     * structural relation; no search, and no authorization. */
+    internal fun materializeCertified(q:Boundary,n:Int,slots:List<Int>,durations:List<Long>):List<Phase>{
+        val b=q.budget
+        require(n in 1..b.N&&durations.size==n&&slots.size==b.specials.size&&
+            durations.all{it>=60}&&slots.all{it in (1-b.lead) until n}&&slots.zipWithNext().all{(x,y)->x<y})
         val specials=b.specials.zip(slots).associate{(s,j)->j to s}
         fun rest(j:Int):Phase{
             val sp=specials[j]

@@ -1,0 +1,393 @@
+package atelier.research.math4a
+
+import java.math.BigInteger as Z
+import atelier.research.math4a.ExactAlgebra4A.Integer as I
+import atelier.research.math4a.MathematicalModel4A as M
+import atelier.research.math4a.ReceiptDomain4A as R
+import atelier.research.math4a.Placement4A as P
+import atelier.research.math4a.Decisions4A as D
+
+/**
+ * Section 9 / accumulated derivation 8d(d), exactly:
+ *
+ * J(K) = exists y [O(y) and K(y)=K]
+ * Pres(x) = E(x) and J(K(x)) and not exists y [E(y) and K(y)=K(x)
+ *                  and (ell(y),U(y)) >lex (ell(x),U(x))]
+ * F(x) = A(x) and not exists y [A(y) and dominates(y,x)].
+ *
+ * The second witness is bound in those predicates only. No candidates are
+ * listed. Counts/utility are already solved by the n-only §8.5 extractor;
+ * the only additional symbolic coordinates are the original structural
+ * key (boundary, n, ordered Special slots) and its scalar tail. Durations,
+ * edits, phase identities/order and all scores are derived expressions,
+ * never separate search variables. No generic allocation projection.
+ */
+internal object StructuralFrontier4A {
+    enum class Strategy { OPTIMIZE, PRESERVE }
+    enum class Status { SELECTED, REVIEW, EMPTY }
+    /** Immutable boundary facts in the approved comparison domain.
+     * Metadata tokens are canonical source/opening-group/ordinal facts,
+     * not rankings. A begun Resume is excluded from ell and its full
+     * planned duration is included in K. Ordinary opening-group breaks
+     * are excluded from ordinary topology edits. */
+    data class Context(
+        val freshEditor:Boolean,
+        val automaticPlacement:Boolean,
+        val prefixExcludedIds:Set<String> = emptySet(),
+        val begunResumeIds:Set<String> = emptySet(),
+        val ordinaryExcludedIds:Set<String> = emptySet(),
+        val metadataBySlice:Map<String,Map<String,String>> = emptyMap(),
+        val previousSlots:Map<String,Int> = emptyMap(),
+        val fixedSlotsBySlice:Map<String,Map<String,Int>> = emptyMap()
+    )
+    data class Witness(val sliceKey:String,val count:Int,val tail:Int,val slots:List<Int>)
+    data class Result(val status:Status,val reason:String,val relation:Relation,val selected:Witness?=null,val selectedPhases:List<R.Phase>?=null)
+
+    private data class Field(val offset:Int,val width:Int)
+    private class Layout(val sliceWidth:Int,val scalarWidth:Int,val specialCount:Int){
+        val size=sliceWidth+scalarWidth*(2+specialCount)
+        fun slice(base:Int)=Field(base,sliceWidth)
+        fun count(base:Int)=Field(base+sliceWidth,scalarWidth)
+        fun tail(base:Int)=Field(base+sliceWidth+scalarWidth,scalarWidth)
+        fun slot(base:Int,i:Int)=Field(base+sliceWidth+scalarWidth*(2+i),scalarWidth)
+        fun bits()=(0 until size)
+    }
+    private data class PhaseExpr(val present:Int,val pos:I,val seconds:I,val signature:I,
+        val regular:Int,val ordinary:Int,val pose:Int)
+    private data class RatioExpr(val num:I,val den:I)
+    private data class Side(val eligible:Int,val optimized:Int,val utility:I,val ell:I,
+        val nominal:I,val single:I,val ordinary:I,val regularWork:I,
+        val phases:Map<String,PhaseExpr>,val edits:Map<Pair<String,Int>,Int>,
+        val net:RatioExpr,val gross:RatioExpr,val joint:RatioExpr,val slots:Map<String,I>)
+    private class Builder(val optimum:D.Optimize.Ready,val context:Context){
+        data class Branch(val slice:D.Slice,val domain:R.Domain)
+        // Keep the entire original E(c,z), not only slices containing an
+        // Optimize winner: Preserve can share K across boundary shapes.
+        val branches=optimum.domainSlices.mapNotNull{s->
+            when(val domain=R.compile(s.boundary,true)){
+                is R.Domain.Empty->null
+                is R.Domain.OutsideExactExtraction->error("Original exact domain not represented: "+domain.reason)
+                else->Branch(s,domain)
+            }
+        }
+        val bound=branches.maxOf{it.slice.boundary.budget.N}
+        val width=maxOf(1,Z.valueOf(bound.toLong()).bitLength())
+        val layout=Layout(maxOf(1,Z.valueOf((branches.size-1).toLong()).bitLength()),width,
+            branches.maxOf{it.slice.boundary.budget.specials.size})
+        val a=ExactAlgebra4A(0,structuralBits=Math.multiplyExact(2,layout.size))
+        val zero=a.number(0);val one=a.number(1)
+        val yRange=layout.size until 2*layout.size
+        val xRange=0 until layout.size
+        val ids=branches.flatMap{w->val q=w.slice.boundary
+            q.workIds+q.ordinaryIdsByRank+q.budget.specials.map{it.id}+(q.head+q.foot+q.before).map{it.id}
+        }.distinct()
+        private val signatureCodes=linkedMapOf<String,Int>()
+        val first=branches.first().slice
+        val runtime=first.balance.context==P.Context.RUNTIME
+        val scoring=first.balance.ordinals
+        val ordinals=scoring.entries.sortedBy{it.value}.map{it.key}
+        init{
+            require(branches.isNotEmpty())
+            require(branches.all{it.slice.balance.context==first.balance.context&&it.slice.balance.ordinals==scoring&&
+                it.slice.boundary.before==first.boundary.before&&it.slice.boundary.receipt==first.boundary.receipt})
+            require(!context.freshEditor||!runtime)
+        }
+        private fun field(f:Field)=a.unsigned(f.offset,f.width)
+        private fun eq(x:I,y:I)=x.equal(y)
+        private fun implies(x:Int,y:Int)=a.or(a.not(x),y)
+        private fun select(p:Int,x:I,y:I)=a.choose(p,x,y)
+        private fun sum(xs:Iterable<I>)=xs.fold(zero){s,v->s+v}
+        private fun code(slice:D.Slice,id:String,kind:M.PhaseKind,regular:Boolean,genuine:Boolean,ordinal:Int?):I{
+            val meta=context.metadataBySlice[slice.key]?.get(id).orEmpty()
+            val name=listOf(kind.name,regular.toString(),genuine.toString(),ordinal?.toString().orEmpty(),meta).joinToString("|")
+            return a.number(signatureCodes.getOrPut(name){signatureCodes.size+1})
+        }
+        private fun emptyPhase()=PhaseExpr(a.no,zero,zero,zero,a.no,a.no,a.no)
+        private fun choosePhase(g:Int,x:PhaseExpr,y:PhaseExpr)=PhaseExpr(a.ifThen(g,x.present,y.present),
+            select(g,x.pos,y.pos),select(g,x.seconds,y.seconds),select(g,x.signature,y.signature),
+            a.ifThen(g,x.regular,y.regular),a.ifThen(g,x.ordinary,y.ordinary),a.ifThen(g,x.pose,y.pose))
+        private fun chooseRatio(g:Int,x:RatioExpr,y:RatioExpr)=RatioExpr(select(g,x.num,y.num),select(g,x.den,y.den))
+        private fun ratioZero()=RatioExpr(zero,one)
+        private fun add(x:RatioExpr,y:RatioExpr)=RatioExpr(x.num*y.den+y.num*x.den,x.den*y.den)
+        private fun ratioLt(x:RatioExpr,y:RatioExpr)=(x.num*y.den).less(y.num*x.den)
+        private fun ratioEq(x:RatioExpr,y:RatioExpr)=eq(x.num*y.den,y.num*x.den)
+        /** Build x from the already approved implication graph and its
+         * original scalar formula. This loop is over supplied boundary
+         * shapes/identity coordinates, never over feasible values. */
+        fun xSide():Side{
+            val selector=field(layout.slice(0));val n=field(layout.count(0));val tail=field(layout.tail(0))
+            val slots=List(layout.specialCount){field(layout.slot(0,it))}
+            var eligible=a.no;var optimized=a.no;var utility=zero;var ell=zero;var nominal=zero;var single=zero
+            var ordinary=zero;var regularWork=zero
+            val phases=ids.associateWith{emptyPhase()}.toMutableMap()
+            var net=ratioZero();var gross=ratioZero()
+            val slotValues=ordinals.associateWith{zero}.toMutableMap()
+            for((index,winner) in branches.withIndex()){
+                val slice=winner.slice;val q=slice.boundary;val b=q.budget;val c=slice.balance
+                val chosen=selector.equal(a.number(index))
+                val p=linkedMapOf<String,PhaseExpr>()
+                val fixed=winner.domain as? R.Domain.Fixed
+                val Pn=a.number(b.nominal)
+                var valid=chosen
+                val workDurations=mutableListOf<Pair<String,Pair<Int,I>>>()
+                val branchUtility:I
+                val branchQuality:Int
+                val flexSize:I
+                fun phase(id:String,kind:M.PhaseKind,regular:Boolean,genuine:Boolean,ordinal:Int?,present:Int,pos:I,seconds:I){
+                    require(id !in p)
+                    p[id]=PhaseExpr(present,pos,seconds,code(slice,id,kind,regular,genuine,ordinal),
+                        if(regular)present else a.no,
+                        if(kind==M.PhaseKind.ORDINARY_REST&&id !in context.ordinaryExcludedIds)present else a.no,
+                        if(kind==M.PhaseKind.POSE)present else a.no)
+                }
+                fun protected(x:R.Phase,pos:I){
+                    phase(x.id,x.kind,x.regular,x.genuine,c.ordinals[x.id],a.yes,pos,a.number(x.seconds))
+                    if(x.regular&&x.utilityIncluded)workDurations+=x.id to (a.yes to a.number(x.seconds))
+                }
+                q.head.forEachIndexed{i,v->protected(v,a.number(i))}
+                if(fixed!=null){
+                    valid=a.all(listOf(valid,n.equal(zero),tail.equal(zero))+slots.map{it.equal(zero)})
+                    branchUtility=a.number(fixed.score);branchQuality=a.yes;flexSize=zero
+                }else{
+                    // Existing 8c/8d relation, lifted, not rederived.
+                    val d=(winner.domain as? R.Domain.Alternating)?.model
+                        ?:error("Winning boundary not represented in the exact receipt")
+                    val local=d.a
+                    val localWidth=Z.valueOf(d.N.toLong()).bitLength()
+                    val mapping=IntArray(local.variableCount){i->
+                        if(i<localWidth)a.variable(layout.count(0).offset+i)
+                        else a.variable(layout.tail(0).offset+i-localWidth)
+                    }
+                    val lift=a.translate(local,mapping)
+                    val t=local.referenceTail
+                    val slotDomain=mutableListOf<Int>()
+                    for(i in slots.indices){
+                        if(i<d.m){
+                            slotDomain+=a.number(d.firstSlot).atMost(slots[i])
+                            slotDomain+=slots[i].less(n)
+                            if(i>0)slotDomain+=slots[i-1].less(slots[i])
+                        }else slotDomain+=slots[i].equal(zero)
+                    }
+                    valid=a.all(listOf(valid,n.atMost(a.number(d.N)),tail.atMost(n),lift.predicate(d.legal(t)))+slotDomain)
+                    // X(j,i) has the direct truth expression j_i<=j.
+                    val X=MutableList(d.size){a.no};X[d.top]=a.yes
+                    for(j in d.firstSlot until d.N)for(i in 1..d.m)X[d.X(j,i)]=slots[i-1].atMost(a.number(j))
+                    for(edge in d.graph(t))valid=a.and(valid,implies(a.and(lift.predicate(edge.enabled),X[edge.u]),X[edge.v]))
+                    branchUtility=lift.integer(d.S(t))
+                    branchQuality=lift.predicate(d.quality(t))
+                    flexSize=a.number(2)*n-a.number(1-b.lead)
+                    for(h in 1..d.N){
+                        val id=q.workIds[h-1]
+                        val present=a.number(h).atMost(n)
+                        val len=lift.integer(d.Q(t,local.number(h))-d.Q(t,local.number(h-1)))
+                        phase(id,M.PhaseKind.POSE,true,false,null,present,a.number(q.head.size+b.lead+2*(h-1)),len)
+                        workDurations+=id to (present to len)
+                    }
+                    for((i,sp) in b.specials.withIndex()){
+                        val j=slots[i]
+                        phase(sp.id,M.PhaseKind.SPECIAL,false,sp.genuine,sp.ordinal,a.yes,
+                            a.number(q.head.size-d.firstSlot)+a.number(2)*j,a.number(sp.seconds))
+                    }
+                    // Ordinary identities are in the approved ordinary-rank
+                    // namespace. j(rank)=first+rank+#Special before rank.
+                    // The rank formula has one term per Special, no
+                    // physical-position or placement search.
+                    val ordinaryCount=n-a.number(d.firstSlot+d.m)
+                    for((rank,id) in q.ordinaryIdsByRank.withIndex()){
+                        var j=a.number(d.firstSlot+rank)
+                        for(i in 0 until d.m){
+                            val ordinaryBefore=slots[i]-a.number(d.firstSlot+i)
+                            j+=a.flag(ordinaryBefore.atMost(a.number(rank)))
+                        }
+                        phase(id,M.PhaseKind.ORDINARY_REST,false,false,null,a.number(rank).less(ordinaryCount),
+                            a.number(q.head.size-d.firstSlot)+a.number(2)*j,a.number(b.ordinary))
+                    }
+                }
+                q.foot.forEachIndexed{i,v->protected(v,a.number(q.head.size+i)+flexSize)}
+                // E(c,z) with the SAME ending quality e*(c) as Optimize.
+                valid=a.and(valid,if(optimum.quality)branchQuality else a.not(branchQuality))
+                eligible=a.or(eligible,valid)
+                val target=branchUtility*a.number(optimum.denominator)
+                val expected=a.number(optimum.numerator)*a.number(M.z(b.nominal).pow(4))
+                optimized=a.or(optimized,a.and(valid,target.equal(expected)))
+                var prefix=zero;var open=a.yes
+                for((id,item) in workDurations)if(id !in context.prefixExcludedIds&&id !in context.begunResumeIds){
+                    val (present,len)=item;val nominalLength=len.equal(Pn)
+                    prefix+=a.flag(a.all(listOf(open,present,nominalLength)))
+                    open=a.and(open,a.or(a.not(present),nominalLength))
+                }
+                val branchNominal=sum(p.values.map{a.flag(a.and(it.regular,it.seconds.equal(Pn)))})
+                val branchOrdinary=sum(p.values.map{a.flag(it.ordinary)})
+                val branchWork=sum(p.values.map{select(it.regular,it.seconds,zero)})
+                utility=select(chosen,branchUtility,utility)
+                ell=select(chosen,prefix,ell);nominal=select(chosen,branchNominal,nominal)
+                single=select(chosen,a.flag(a.not(branchQuality)),single)
+                ordinary=select(chosen,branchOrdinary,ordinary);regularWork=select(chosen,branchWork,regularWork)
+                for((id,expr) in p)phases[id]=choosePhase(chosen,expr,phases.getValue(id))
+                if(ordinals.isNotEmpty()&&context.automaticPlacement){
+                    val scale=a.number(c.s);val factor=a.number(c.originalOrdinals.toLong()+1)
+                    val DN=a.number(c.eta)+scale*sum(p.values.map{select(it.pose,it.seconds,zero)})
+                    val DG=a.number(M.z(c.grossLength)*M.z(2))
+                    require(a.and(valid,DN.atMost(zero))==a.no)
+                    var en=zero;var eg=zero
+                    for(id in ordinals){
+                        val special=p[id]?:error("Scored identity absent from legal boundary")
+                        require(a.and(valid,a.not(special.present))==a.no)
+                        var work=zero;var time=zero;var regularCount=zero
+                        for(v in p.values){
+                            val before=a.and(v.present,v.pos.less(special.pos))
+                            time+=select(before,v.seconds,zero)
+                            work+=select(a.and(before,v.pose),v.seconds,zero)
+                            regularCount+=a.flag(a.and(before,v.regular))
+                        }
+                        val specialIndex=b.specials.indexOfFirst{it.id==id}
+                        if(fixed==null&&specialIndex>=0){
+                            var correction=zero
+                            for((slot,v) in c.fixedRestCorrection)correction=select(slots[specialIndex].equal(a.number(slot)),a.number(v),correction)
+                            time+=correction
+                        }
+                        val o=a.number(scoring.getValue(id))
+                        en+=((a.number(c.eta)+scale*work)*factor-DN*o).abs()
+                        eg+=((a.number(2)*(a.number(c.gamma)+scale*time)+scale*special.seconds)*factor-DG*o).abs()
+                        val slot=context.fixedSlotsBySlice[slice.key]?.get(id)?.let{a.number(it)}?:regularCount
+                        slotValues[id]=select(chosen,slot,slotValues.getValue(id))
+                    }
+                    net=chooseRatio(chosen,RatioExpr(en,DN*factor),net)
+                    gross=chooseRatio(chosen,RatioExpr(eg,DG*factor),gross)
+                }
+            }
+            val old=first.boundary.before.associateBy{it.id}
+            val edits=linkedMapOf<Pair<String,Int>,Int>()
+            for(id in ids){
+                val v=phases.getValue(id);val prior=old[id]
+                val regular=prior?.regular==true
+                val ordinaryBefore=prior?.kind==M.PhaseKind.ORDINARY_REST&&id !in context.ordinaryExcludedIds
+                edits[id to 0]=if(regular)a.no else v.regular
+                edits[id to 1]=if(regular)a.not(v.regular)else a.no
+                edits[id to 2]=if(ordinaryBefore)a.no else v.ordinary
+                edits[id to 3]=if(ordinaryBefore)a.not(v.ordinary)else a.no
+            }
+            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits,net,gross,add(net,gross),slotValues)
+        }
+        /** Rename x to y, preserving the same algebraic family. */
+        val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i<layout.size)i+layout.size else i)}}
+        fun rename(x:Int)=a.translate(a,xyMapping).predicate(x)
+        fun ySide(x:Side):Side{
+            val tr=a.translate(a,xyMapping)
+            fun p(v:Int)=tr.predicate(v)
+            fun i(v:I)=tr.integer(v)
+            fun r(v:RatioExpr)=RatioExpr(i(v.num),i(v.den))
+            return Side(p(x.eligible),p(x.optimized),i(x.utility),i(x.ell),i(x.nominal),i(x.single),i(x.ordinary),i(x.regularWork),
+                x.phases.mapValues{(_,v)->PhaseExpr(p(v.present),i(v.pos),i(v.seconds),i(v.signature),p(v.regular),p(v.ordinary),p(v.pose))},
+                x.edits.mapValues{p(it.value)},r(x.net),r(x.gross),r(x.joint),x.slots.mapValues{i(it.value)})
+        }
+        /** Exact K (all fixed phase/identity/order metadata, regular
+         * budget, nonregular lengths and begun Resume). Phase durations
+         * of other regular sessions are not part of K. */
+        fun sameK(x:Side,y:Side):Int=a.and(x.regularWork.equal(y.regularWork),phaseEquality(x,y,false))
+        fun phaseEquality(x:Side,y:Side,allDurations:Boolean):Int=a.all(ids.map{id->
+            val l=x.phases.getValue(id);val r=y.phases.getValue(id)
+            val lengths=if(allDurations||id in context.begunResumeIds)l.seconds.equal(r.seconds)
+                else implies(a.not(l.regular),l.seconds.equal(r.seconds))
+            a.and(a.not(a.xor(l.present,r.present)),implies(l.present,a.all(listOf(l.pos.equal(r.pos),l.signature.equal(r.signature),lengths))))
+        })
+        fun sameStructure(x:Side,y:Side):Int=a.all(listOf(x.nominal.equal(y.nominal),x.single.equal(y.single),
+            if(context.freshEditor)x.ordinary.equal(y.ordinary)else a.all(x.edits.keys.map{a.not(a.xor(x.edits.getValue(it),y.edits.getValue(it))) })))
+        fun dominates(x:Side,y:Side):Int{
+            val allowed=if(context.freshEditor)implies(x.nominal.equal(y.nominal),x.ordinary.atMost(y.ordinary))
+                else a.all(x.edits.keys.map{implies(x.edits.getValue(it),y.edits.getValue(it))})
+            return a.all(listOf(y.nominal.atMost(x.nominal),x.single.atMost(y.single),allowed,a.not(sameStructure(x,y))))
+        }
+        fun preserveBetter(y:Side,x:Side)=a.or(x.ell.less(y.ell),a.and(x.ell.equal(y.ell),x.utility.less(y.utility)))
+        private fun tieBetter(x:Side,y:Side):Int{
+            if(!context.automaticPlacement||ordinals.isEmpty())return a.no
+            return if(!runtime){
+                var equal=a.yes;var less=a.no
+                for(id in ordinals){
+                    val l=x.slots.getValue(id);val r=y.slots.getValue(id)
+                    less=a.or(less,a.and(equal,l.less(r)));equal=a.and(equal,l.equal(r))
+                }
+                less
+            }else{
+                if(!ordinals.all{it in context.previousSlots})return a.no
+                fun moves(s:Side)=sum(ordinals.map{id->a.flag(a.not(s.slots.getValue(id).equal(a.number(context.previousSlots.getValue(id)))) )})
+                moves(x).less(moves(y))
+            }
+        }
+        fun placementBetter(x:Side,y:Side):Int {
+            if(!context.automaticPlacement||ordinals.isEmpty())return a.no
+            return if(!runtime)a.or(ratioLt(x.gross,y.gross),a.and(ratioEq(x.gross,y.gross),tieBetter(x,y)))
+            else a.or(ratioLt(x.net,y.net),a.and(ratioEq(x.net,y.net),
+                a.or(ratioLt(x.joint,y.joint),a.and(ratioEq(x.joint,y.joint),tieBetter(x,y)))))
+        }
+        fun chooseWitness(p:Int):Witness{
+            val opt=checkNotNull(a.maximum(p,xRange.reversed().map(a::variable)))
+            // At this point all surviving representations have the same
+            // physical phase sequence. Choose coordinates only for output.
+            fun read(f:Field):Int=a.moment(field(f),opt.predicate).divide(opt.multiplicity).intValueExact()
+            val index=read(layout.slice(0));val w=branches[index]
+            return Witness(w.slice.key,read(layout.count(0)),read(layout.tail(0)),
+                List(w.slice.boundary.budget.specials.size){read(layout.slot(0,it))})
+        }
+        fun evaluate(p:Int,w:Witness):Boolean{
+            val index=branches.indexOfFirst{it.slice.key==w.sliceKey}
+            if(index<0||w.count !in 0..bound||w.tail !in 0..bound||w.slots.size!=branches[index].slice.boundary.budget.specials.size||
+                w.slots.any{it !in 0..bound})return false
+            val bits=BooleanArray(a.variableCount)
+            fun put(f:Field,v:Int){for(i in 0 until f.width)bits[f.offset+i]=((v ushr i) and 1)==1}
+            put(layout.slice(0),index);put(layout.count(0),w.count);put(layout.tail(0),w.tail)
+            for(i in w.slots.indices)put(layout.slot(0,i),w.slots[i])
+            return a.read(p,bits)
+        }
+    }
+
+    /** Exact membership, including all unresolved ties; no collection of
+     * matching plans is returned. The selected witness exists only after
+     * the physical phase-equality decision has been proved. */
+    class Relation internal constructor(
+        private val frontierMember:(Witness)->Boolean,
+        private val finalMember:(Witness)->Boolean
+    ){
+        fun containsFrontier(w:Witness)=frontierMember(w)
+        fun containsFinal(w:Witness)=finalMember(w)
+    }
+    fun resolve(optimum:D.Optimize.Ready,strategy:Strategy,context:Context):Result{
+        val b=Builder(optimum,context);val a=b.a
+        val x=b.xSide();val y=b.ySide(x)
+        val Ax=when(strategy){
+            Strategy.OPTIMIZE->x.optimized
+            Strategy.PRESERVE->{
+                val K=b.sameK(x,y)
+                val J=a.exists(a.and(y.optimized,K),b.yRange)
+                val superior=a.exists(a.all(listOf(y.eligible,K,b.preserveBetter(y,x))),b.yRange)
+                a.all(listOf(x.eligible,J,a.not(superior)))
+            }
+        }
+        val Ay=b.rename(Ax)
+        val dominated=a.exists(a.and(Ay,b.dominates(y,x)),b.yRange)
+        val F=a.and(Ax,a.not(dominated))
+        fun relation(final:Int)=Relation({w->b.evaluate(F,w)},{w->b.evaluate(final,w)})
+        if(F==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_STRUCTURE",relation(F))
+        val Fy=b.rename(F)
+        val incomparable=a.all(listOf(F,Fy,a.not(b.sameStructure(x,y))))
+        if(incomparable!=a.no)return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
+        val better=a.exists(a.and(Fy,b.placementBetter(y,x)),b.yRange)
+        val G=a.and(F,a.not(better))
+        if(G==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_PLACEMENT",relation(G))
+        val Gy=b.rename(G)
+        if(a.all(listOf(G,Gy,a.not(b.phaseEquality(x,y,true))))!=a.no)
+            return Result(Status.REVIEW,"EXACT_STRUCTURAL_TIE_UNRESOLVED",relation(G))
+        val witness=b.chooseWitness(G)
+        val branch=b.branches.single{it.slice.key==witness.sliceKey}
+        val phases=when(val domain=branch.domain){
+            is R.Domain.Fixed->domain.phases
+            is R.Domain.Alternating->{
+                val q=branch.slice.boundary
+                val p=M.profile(q.budget,q.ending,witness.count,witness.tail)
+                R.materializeCertified(q,witness.count,witness.slots,(1..witness.count).map{p.duration(it).longValueExact()})
+            }
+            else->error("Selected relation has no exact mathematical boundary")
+        }
+        return Result(Status.SELECTED,"NOMINAL_STRUCTURE_NOMINATED",relation(G),witness,phases)
+    }
+}

@@ -7,9 +7,10 @@ import java.math.BigInteger
  * ring Z[x]/(x_i^2-x_i). Arithmetic predicates are exact bit vectors of
  * these polynomials. No domain values, truth tables or plans are generated.
  */
-internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false) {
+internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, structuralBits:Int=0) {
     private val length=BigInteger.valueOf(bound.toLong()).bitLength()
-    private val variables=length*(if(reference)2 else 1)
+    private val variables=Math.addExact(length*(if(reference)2 else 1),structuralBits)
+    val variableCount get()=variables
     private data class Node(val i:Int,val lo:Int,val hi:Int)
     private val nodes=mutableListOf(Node(variables,0,0),Node(variables,1,1))
     private val unique=HashMap<Node,Int>()
@@ -18,7 +19,7 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false) {
     private val integrals=HashMap<Int,BigInteger>()
     val no=0
     val yes=1
-    init {require(bound>=0)}
+    init {require(bound>=0&&structuralBits>=0)}
     private fun node(i:Int,lo:Int,hi:Int):Int =
         if(lo==hi)lo else unique.getOrPut(Node(i,lo,hi)){nodes.add(Node(i,lo,hi));nodes.lastIndex}
     fun truth(v:Boolean)=if(v)yes else no
@@ -126,6 +127,53 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false) {
             g=and(g,if(epsilon)b else not(b));score+=epsilon
         }
         return Maximum(g,score,lambda(g))
+    }
+    /** Section 9's named structural-key relation only. Section 8.5
+     * continues to use the original n-only instance without these bits. */
+    fun variable(i:Int):Int {require(i in 0 until variables);return node(i,no,yes)}
+    fun unsigned(offset:Int,width:Int):Integer{
+        require(offset>=0&&width>=0&&offset+width<=variables)
+        return canonical(List(width){variable(offset+it)}+no)
+    }
+    /** Substitution of the existing polynomial in coordinate bits.
+     * No truth table is constructed. */
+    inner class Translation(private val source:ExactAlgebra4A,private val bits:IntArray){
+        private val mapped=HashMap<Int,Int>()
+        init{require(bits.size==source.variableCount)}
+        fun predicate(p:Int):Int{
+            if(p<=yes)return p
+            return mapped.getOrPut(p){
+                val q=source.nodes[p]
+                ifThen(bits[q.i],predicate(q.hi),predicate(q.lo))
+            }
+        }
+        fun integer(x:Integer)=canonical(x.bits.map(::predicate))
+    }
+    fun translate(source:ExactAlgebra4A,bits:IntArray)=Translation(source,bits)
+    /** The literal existential operator of §9:
+     * E_y[f]=f(y_i=0) OR f(y_i=1), folded over named witness bits.
+     * This is an algebraic operation on factored polynomials, not a
+     * traversal of values of a structural key or a generated plan. */
+    fun exists(p:Int,remove:IntRange):Int{
+        val memo=HashMap<Int,Int>()
+        fun e(x:Int):Int{
+            if(x<=yes)return x
+            return memo.getOrPut(x){
+                val q=nodes[x]
+                val l=e(q.lo);val h=e(q.hi)
+                if(q.i in remove)or(l,h)else node(q.i,l,h)
+            }
+        }
+        return e(p)
+    }
+    fun read(p:Int,values:BooleanArray):Boolean{
+        require(values.size==variables)
+        var x=p
+        while(x>yes){val q=nodes[x];x=if(values[q.i])q.hi else q.lo}
+        return x==yes
+    }
+    fun read(v:Integer,values:BooleanArray):BigInteger=v.bits.indices.fold(BigInteger.ZERO){s,i->
+        if(!read(v.bit(i),values))s else if(i==v.bits.lastIndex)s-BigInteger.ONE.shiftLeft(i) else s+BigInteger.ONE.shiftLeft(i)
     }
     fun holds(p:Int,count:Int,tail:Int=0):Boolean {
         require(count in 0..bound&&tail in 0..bound)

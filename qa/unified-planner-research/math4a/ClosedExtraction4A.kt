@@ -360,16 +360,17 @@ internal class ClosedExtraction4A(
         require(!reference&&optimizeWitness.model===this)
         require(optimizeWitness.uniqueCount==count)
         sealed=true
-        val ext=extremes(null,constant(a.yes))
+        val quality=checkNotNull(optimizeWitness.quality)
+        val ext=extremes(quality,constant(a.yes))
         if(!a.holds(ext.exists,count))return null
         val low=a.value(ext.low,count).intValueExact()
         val deviation=a.value(D,count)
         val upper=if(!nominalPrefixDependsOnTail||ending.mode!=M.Ending.EVEN||deviation==Z.ZERO||
             a.holds(elongated,count)&&deviation<=Z.valueOf(low.toLong()))count else low
         val restriction=interval(one,z(upper))
-        val ex=extremes(null,restriction);val valid=a.and(ex.exists,n.equal(z(count)))
+        val ex=extremes(quality,restriction);val valid=a.and(ex.exists,n.equal(z(count)))
         val utility=S(ex.low).max(S(ex.high))
         val answer=a.maximum(valid,utility.msb())?:return null
-        return Solution(this,answer.predicate,answer.multiplicity,null,a.value(utility,count),count,restriction)
+        return Solution(this,answer.predicate,answer.multiplicity,quality,a.value(utility,count),count,restriction)
     }
 }
