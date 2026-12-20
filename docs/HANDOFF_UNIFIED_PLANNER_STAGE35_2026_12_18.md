@@ -1,3 +1,9 @@
+# CURRENT — 4A V3 stage 35 / continuation stage 3 FAILED (2026-12-20)
+
+Exact approved stages recovered from owner screenshot: 1 mathematical model complete; 2 V3 Kotlin source implemented and compiled at d5e22a39251e2724f4b0fc5d3d32da73b689ff1d; 3 repeat exactly the mixed 25/5 workload, [run 50665336408](https://github.com/AviY99/Atelier-Time/actions/runs/50665336408) FAILED Java heap space at 26,639ms, Peak RSS 955,436 KiB before Optimize ready. [Evidence and diagnostic report](PHASE2_4A_V3_STAGE3_MIXED_PERFORMANCE_2026_12_20.md); stage 4 (8 workloads) and 5 (20 correctness) NOT EXECUTED after failure. No Android integration or release (stages 6–8). Prior math remains approved unchanged; [current model with implementation status](PHASE2_4A_MATHEMATICAL_MODEL_V3_IMPLEMENTATION_STATUS_2026_12_20.md). Next recommended narrow deterministic computational correction to certificate generation and temporary symbolic floor division, not another model redesign or scan. Further test requires owner approval. Stable22 and Main unchanged.
+
+---
+
 # CURRENT — 4A V3 implementation checkpoint, stage 35 still open (2026-12-20)
 
 The approved mathematical derivation in [V3](PHASE2_4A_MATHEMATICAL_MODEL_UPDATED_V3_2026_12_20.md) has been translated into new research source following checkpoint b83deb290a6c4300cacc0927047595877d403480. See [implementation mapping and verification limits](PHASE2_4A_V3_IMPLEMENTATION_2026_12_20.md). Prior 20/20 and 2/8 workload results refer to older source only. Source is not yet verified; compile-only workflow, no test/solver execution. Main and Stable22 remain untouched. Exact prior 1–5 sequence not located in repository; test authorization/sequence must be reconciled with owner. Do not restart closed mathematical derivations or claim implementation/performance completion.
