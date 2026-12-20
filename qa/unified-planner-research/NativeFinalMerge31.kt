@@ -46,7 +46,7 @@ object NativeFinalMerge31 {
         // The identity of the first survivor is a function of count alone.
         // Existing target/reentry preservation already rejects every other
         // count after layout generation. Validate it before generation.
-        val countCheck=if(java.lang.Boolean.getBoolean("atelier.research.terminalArithmetic35")&&
+        val countCheck=if((request.directSingleton||java.lang.Boolean.getBoolean("atelier.research.terminalArithmetic35"))&&
             requiredFirstId!=null&&request.fixedWork.isEmpty()&&request.fixedRest.isEmpty()){
             {n:Int,w:Long->
                 val first=if(n==1)c.survivorId else earlier.firstOrNull()?.id?:request.workId(1)

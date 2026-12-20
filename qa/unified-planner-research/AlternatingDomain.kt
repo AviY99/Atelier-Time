@@ -14,7 +14,7 @@ object AlternatingDomain {
         // Optional mathematical necessary condition, only for a separately
         // proven exact clean scope. Null result rules out this count.
         val cleanSlotLimit:((Int,Long)->Int?)?=null,
-        val exactCountFeasible:((Int,Long)->Boolean)?=null)
+        val exactCountFeasible:((Int,Long)->Boolean)?=null,val directSingleton:Boolean=false)
     data class Domain(val status:String,val topologies:List<U.Topology>,val steps:Long)
     private fun b(v:Long)=B.valueOf(v)
     fun generate(r:Request):Domain{
@@ -29,7 +29,7 @@ object AlternatingDomain {
         val remain=b(r.seconds)-fixed
         val premium=r.specials.fold(B.ZERO){a,s->a+b(s.seconds)-b(r.ordinary)}+r.fixedRest.values.fold(B.ZERO){a,p->a+b(p.lo)-b(r.ordinary)}
         val max=(remain+b(r.ordinary)*b(1L-lead)-premium)/(b(60)+b(r.ordinary))
-        val singletonSlots=if(java.lang.Boolean.getBoolean("atelier.research.fixedSlots35")&&r.specials.all{it.allowedSlots?.size==1})
+        val singletonSlots=if((r.directSingleton||java.lang.Boolean.getBoolean("atelier.research.fixedSlots35"))&&r.specials.all{it.allowedSlots?.size==1})
             r.specials.map{it.allowedSlots!!.single()} else null
         // Every fixed special has one legal location. There is either
         // precisely one ordered vector or none, irrespective of work count.

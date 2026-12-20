@@ -94,7 +94,7 @@ object UnifiedSearch {
     fun solve(c:Context,domain:List<Topology>,before:List<C.Phase>,risk:Risk,structure:Structure,
         approvedRisk:Map<String,Long> = emptyMap(),approvedRelations:Set<C.Relation> = emptySet(),clockAudit:ClockAudit?=null,
         exactScope:ExactExposure33?=null,topologyWinners:Boolean=false,profileWinners:Boolean=false,
-        directProfiles:Boolean=java.lang.Boolean.getBoolean("atelier.research.directProfiles")):Result {
+        directProfiles:Boolean=java.lang.Boolean.getBoolean("atelier.research.directProfiles"),fixedArithmeticProof:Boolean=false):Result {
         // Scope-constrained search is a fresh exact reference, not a relaxed
         // clock proof or a new risk/structure tier.
         require(exactScope==null||clockAudit==null)
@@ -123,7 +123,7 @@ object UnifiedSearch {
         // Editor, clock/band/stabilization routes stay unchanged.
         val directExact=directProfiles&&c.runtime&&!c.editorMinuteGrid&&!c.stabilizeSingle&&clockAudit==null&&c.policy!=Policy.BAND&&
             (profileWinners||exactScope?.modeDeviation==false)
-        val fixedArithmetic=directExact&&java.lang.Boolean.getBoolean("atelier.research.fixedProfileArithmetic35")
+        val fixedArithmetic=directExact&&(fixedArithmeticProof||java.lang.Boolean.getBoolean("atelier.research.fixedProfileArithmetic35"))
         val byTargetsCache=mutableMapOf<Pair<Int,Long>,Map<List<B>,List<Profile>>>()
         fun canonicalProfiles(n:Int,w:Long)=profileCache.getOrPut(n to w){profiles(c,n,w,exactMin=fixedArithmetic)}
         fun byTargets(n:Int,w:Long)=byTargetsCache.getOrPut(n to w){canonicalProfiles(n,w).groupBy{it.targets}}

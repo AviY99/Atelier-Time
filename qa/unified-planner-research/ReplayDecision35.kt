@@ -54,7 +54,7 @@ internal object ReplayDecision35 {
     }
     private data class Structure(val nominal:Int,val single:Int,val edits:Edits)
     fun proveScopes(frame:T.Frame,q:T.Request,review:T.Review):ScopeQuery?=
-        prove(frame,q,review,scopeOnly=true)?.scopes
+        prove(frame,q,review,scopeOnly=true)?.scopes?:NativeFixedReceiptQuery35.prove(frame,q,review)
     private fun b(x:Long)=B.valueOf(x)
     private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
     private fun ordinary(p:SchedulePhase)=p.kind==PhaseKind.SHORT_BREAK&&p.openingGroupId==null
@@ -87,7 +87,7 @@ internal object ReplayDecision35 {
         val lock=if(freshReentry)current-1 else current
         if(current<0||target<0||last<=current||
             (q.action==A.Action.RESTART&&(target!=current||!regular(p[current])||(!scopeOnly&&boundary.replayExcess<=0)))||
-            (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
+            (q.action==A.Action.NEXT&&(target!=current+1||boundary.replayExcess!=0L))||(!scopeOnly&&NativeHistoryEvidence.assess(cap.history).unresolvedGap)||
             (!fixedPlacement&&!graphScope&&(!rules.placement.automatic||rules.shortBreakSeconds<300))||(rules.specialBreakCount>0&&rules.specialBreakSeconds<=rules.shortBreakSeconds)||
             cap.identityLedger?.collapses?.isNotEmpty()==true)return null
         fun ck(v:Boolean,m:String){check(v){"replay direct proof: "+m}}
@@ -97,6 +97,9 @@ internal object ReplayDecision35 {
             val leading=rules.placement.automatic&&q.action!=A.Action.RESUME&&first>=2&&first-1>maxOf(current,target)&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
             if(leading)first--
             val head=p.take(first);val foot=p.drop(last+1);val tail=p.subList(first,last+1)
+            val unresolved=NativeHistoryEvidence.assess(cap.history).unresolvedGap
+            val historyReviewExpected=unresolved&&((q.action in listOf(A.Action.RESTART,A.Action.REPEAT_LAST)&&p[target].kind==PhaseKind.POSE)||
+                (freshReentry&&head.drop(target).none{it.kind in listOf(PhaseKind.SHORT_BREAK,PhaseKind.SPECIAL_BREAK)&&it.durationSeconds>=300}))
             val sp=tail.filter{it.kind==PhaseKind.SPECIAL_BREAK}
             val fixedDomain=scopeOnly&&(fixedPlacement||sp.isEmpty())
             val graphDomain=graphScope&&!fixedDomain
@@ -279,7 +282,7 @@ internal object ReplayDecision35 {
                     point.reentryRisk?.excess==d.profile.fixed.reentry,"projected exact risk/identity/replay/reentry")
                 val choice=T.Choice(q,frame,boundary,point,T.requirements(point,review))
                 val v=X.runtime(choice)
-                ck(choice.required.replay==(boundary.replayExcess>0L)&&!choice.historyReviewRequired&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
+                ck(choice.required.replay==(boundary.replayExcess>0L)&&choice.historyReviewRequired==historyReviewExpected&&v.score.single==d.profile.single&&v.coordinates==coords,"projected scope and frozen coordinates")
                 val c=N.Candidate(v,point.phases,choice)
                 val u=W.utility(rules,c)
                 ck(u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den==d.profile.utility,"projected utility")

@@ -38,8 +38,8 @@ internal object CleanDomain35 {
         val a=(rem*b(num)+b(den/2))/b(den)
         return k to listOf(a,rem-a)
     }
-    fun exactCount(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long):Boolean {
-        if(!arithmetic(n,work,nominal,num,den))return exactCountVector(n,work,mode,nominal,num,den)
+    fun exactCount(n:Int,work:Long,mode:UnifiedSearch.Mode,nominal:Long,num:Long,den:Long,forceArithmetic:Boolean=false):Boolean {
+        if(!arithmetic(n,work,nominal,num,den)&&!(forceArithmetic&&n>0&&work>=0&&nominal>=60&&den>0&&num in 1 until den))return exactCountVector(n,work,mode,nominal,num,den)
         val w=b(work);val p=b(nominal)
         if(w<min*b(n.toLong()))return false
         // Equal distribution with zero nominal prefix suffices for Even

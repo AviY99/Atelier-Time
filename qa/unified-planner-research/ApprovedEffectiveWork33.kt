@@ -56,7 +56,7 @@ object ApprovedEffectiveWork33 {
      * and exposure/receipt. Honor actual selected-ending quality first.
      * Return all equal utility witnesses; existing nominal/topology and
      * placement proofs resolve ties, not a synthetic arbitrary tiebreak. */
-    fun best(rules:SessionRules,candidates:List<N.Candidate>):List<N.Candidate>{
+    fun best(rules:SessionRules,candidates:List<N.Candidate>,preserve:Boolean=preservePrefixResearch):List<N.Candidate>{
         if(candidates.isEmpty())return emptyList()
         val a=candidates.first()
         require(candidates.all{it.vector.input==a.vector.input&&it.vector.exposure==a.vector.exposure&&
@@ -79,14 +79,14 @@ object ApprovedEffectiveWork33 {
                 val oldBest=old.values.maxOrNull()!!
                 check(result==eligible.filter{old[it]==oldBest}){"utility memo changed ordered cohort"}
             }
-            if(!preservePrefixResearch)return result
+            if(!preserve)return result
             val values=scored.toMap()
             return PreservePrefixExperiment.select(eligible,result,{layoutKey(rules,it)},{prefix(rules,it)},{c->values.getValue(c)})
         }
         val values=eligible.associateWith{utility(rules,it)}
         val best=values.values.maxOrNull()!!
         val optimized=eligible.filter{values[it]==best}
-        if(!preservePrefixResearch)return optimized
+        if(!preserve)return optimized
         return PreservePrefixExperiment.select(eligible,optimized,{layoutKey(rules,it)},{prefix(rules,it)},{c->values.getValue(c)})
     }
 }
