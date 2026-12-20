@@ -61,11 +61,14 @@ private fun coords(q:R.Boundary,runtime:Boolean=false,eta:Long=0):P.Coordinates 
 }
 private fun reference(q:R.Boundary,c:P.Coordinates):P.Reference=
     (P.reference(q,c) as? P.Outcome.Ready)?.relation?:error("Expected complete independent placement reference")
-private fun optimize(q:R.Boundary,c:P.Coordinates=coords(q)):D.Optimize.Ready=
-    D.optimize(listOf(D.Slice("fixed-boundary",q,c))) as? D.Optimize.Ready ?:error("Expected Optimize relation")
 private fun nominate(q:R.Boundary,strategy:F.Strategy,c:P.Coordinates=coords(q),automatic:Boolean=false):F.Result{
-    val x=optimize(q,c)
-    return D.nominate(x,strategy,F.Context(freshEditor=c.context==P.Context.EDITOR,automaticPlacement=automatic))
+    val slices=listOf(D.Slice("fixed-boundary",q,c))
+    val ctx=F.Context(freshEditor=c.context==P.Context.EDITOR,automaticPlacement=automatic)
+    val ranked:D.Ranked=when(strategy){
+        F.Strategy.OPTIMIZE->D.optimize(slices) as? D.Optimize.Ready?:error("Expected Optimize relation")
+        F.Strategy.PRESERVE->D.preserve(slices,ctx) as? D.Preserve.Ready?:error("Expected independent Preserve relation")
+    }
+    return D.nominate(ranked,ctx)
 }
 private fun selectedWork(r:F.Result,expected:List<Long>){
     eq(r.status,F.Status.SELECTED,"structure status")

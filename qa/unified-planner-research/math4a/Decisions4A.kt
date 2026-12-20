@@ -10,9 +10,19 @@ import atelier.research.math4a.Placement4A as P
 internal object Decisions4A {
     data class Slice(val key:String,val boundary:R.Boundary,val balance:P.Coordinates)
     data class Winner(val slice:Slice,val solution:ClosedExtraction4A.Solution?,val fixed:R.Domain.Fixed?)
+    /** Rank results are created independently by the selected strategy. */
+    sealed interface Ranked {
+        val winners:List<Winner>
+        val numerator:Z
+        val denominator:Z
+        val quality:Boolean
+        val nominalPrefix:Int?
+    }
     sealed class Optimize {
-        data class Ready(val winners:List<Winner>,val numerator:Z,val denominator:Z,val quality:Boolean,
-            val domainSlices:List<Slice>):Optimize()
+        data class Ready(override val winners:List<Winner>,override val numerator:Z,override val denominator:Z,override val quality:Boolean,
+            val domainSlices:List<Slice>):Optimize(),Ranked {
+            override val nominalPrefix:Int? get()=null
+        }
         data class Empty(val reason:String):Optimize()
         data class OutsideExactExtraction(val reason:String):Optimize()
     }
@@ -46,25 +56,52 @@ internal object Decisions4A {
         }
         return best?.let{Optimize.Ready(winners.toList(),it,denom,quality,slices.toList())}?:Optimize.Empty("No exact receipt witness")
     }
-    /** Preserve is kept as an implicit family over K. The specified K
-     * belongs to O iff its exact constrained Optimize score equals O.
-     * Then maximize ell and utility only inside that same K.
-     * The fixed structure is identified by n and Special slots inside
-     * the supplied boundary shape (fixed nonregular phases unchanged).
-     */
-    fun preserve(w:Winner,n:Int,slots:List<Int>,prefixDependsOnFlexibleTail:Boolean):ClosedExtraction4A.Solution?{
-        val optimized=w.solution?:return null
-        if(n !in 1..optimized.model.N||!optimized.model.a.holds(optimized.counts,n)||slots.size!=optimized.model.m||
-            !slots.zipWithNext().all{(a,b)->a<b}||slots.any{it !in optimized.model.firstSlot until n})return null
-        val q=w.slice.boundary
-        val fixed=q.copy(countRange=n..n,legal={d->
-            q.legal(d)
-            for((i,j) in slots.withIndex())d.fixedSlot(i+1,j)
-        })
-        val d=(R.compile(fixed) as? R.Domain.Alternating)?.model?:return null
-        val witness=d.optimize()?:return null
-        if(witness.quality!=optimized.quality||witness.utility!=optimized.utility)return null
-        return d.preserveInFixedStructure(n,prefixDependsOnFlexibleTail,witness)
+    sealed class Preserve {
+        data class Ready(override val winners:List<Winner>,override val numerator:Z,override val denominator:Z,
+            override val quality:Boolean,override val nominalPrefix:Int,val excludedIds:Set<String>):Preserve(),Ranked
+        data class Empty(val reason:String):Preserve()
+        data class OutsideExactExtraction(val reason:String):Preserve()
+    }
+    /** Same eligibility and ending quality, independent lexicographic
+     * preference (ell,U) on the complete legal domain. No call to Optimize.
+     * The prefix exclusions match the existing StructuralFrontier rule. */
+    fun preserve(slices:List<Slice>,context:StructuralFrontier4A.Context):Preserve{
+        sameReceipt(slices)
+        var best:Z?=null;var denom=Z.ONE;var quality=false;var prefix=0
+        val winners=mutableListOf<Winner>()
+        val excluded=context.prefixExcludedIds+context.begunResumeIds
+        fun included(id:String)=id !in excluded
+        for(s in slices){
+            val q=s.boundary
+            fun fixedNominal(ps:List<R.Phase>)=ps.filter{it.regular&&it.utilityIncluded&&included(it.id)}
+                .map{it.seconds==q.budget.nominal}
+            val d=R.compile(q)
+            val w:Winner;val ell:Int
+            when(d){
+                is R.Domain.Fixed->{w=Winner(s,null,d);ell=fixedNominal(d.phases).takeWhile{it}.size}
+                is R.Domain.Alternating->{
+                    val model=d.model
+                    val ids=q.workIds.take(model.N).mapIndexedNotNull{i,id->(i+1).takeIf{included(id)}}
+                    val result=model.preserve(fixedNominal(q.head),ids,fixedNominal(q.foot))?:continue
+                    ell=result.prefix;w=Winner(s,result.solution,null)
+                }
+                is R.Domain.Empty->continue
+                is R.Domain.OutsideExactExtraction->return Preserve.OutsideExactExtraction(d.reason)
+            }
+            val v=w.solution?.utility?:requireNotNull(w.fixed).score
+            val den=w.solution?.model?.denominator?:requireNotNull(w.fixed).denominator
+            val qual=w.solution?.quality?:true
+            val old=best
+            val cmp=when{
+                old==null->1
+                qual!=quality->if(qual)1 else -1
+                ell!=prefix->ell.compareTo(prefix)
+                else->(v*denom).compareTo(old*den)
+            }
+            if(cmp>0){winners.clear();best=v;denom=den;quality=qual;prefix=ell}
+            if(cmp>=0)winners+=w
+        }
+        return best?.let{Preserve.Ready(winners.toList(),it,denom,quality,prefix,excluded.toSet())}?:Preserve.Empty("No exact receipt witness")
     }
     data class Edits(val addedRegular:Set<String>,val removedRegular:Set<String>,
         val addedOrdinary:Set<String>,val removedOrdinary:Set<String>){
@@ -85,8 +122,10 @@ internal object Decisions4A {
     }
     /** Complete §9 nomination directly from the closed optimal relation,
      * not a boolean certificate supplied by a caller. */
-    fun nominate(optimum:Optimize.Ready,strategy:StructuralFrontier4A.Strategy,
-        context:StructuralFrontier4A.Context)=StructuralFrontier4A.resolve(optimum,strategy,context)
+    fun nominate(ranked:Ranked,context:StructuralFrontier4A.Context):StructuralFrontier4A.Result{
+        if(ranked is Preserve.Ready)require(ranked.excludedIds==context.prefixExcludedIds+context.begunResumeIds)
+        return StructuralFrontier4A.resolve(ranked,context)
+    }
     private fun compare(a:List<M.Ratio>,b:List<M.Ratio>):Int{
         require(a.size==b.size)
         for(k in a.indices){val v=a[k].compareTo(b[k]);if(v!=0)return v}
@@ -143,3 +182,4 @@ internal object Decisions4A {
             withinBand(candidate.net,raw.net,4)&&withinBand(candidate.gross,raw.gross,4)&&
             withinBand(candidate.joint,jointReference.joint,8)
 }
+

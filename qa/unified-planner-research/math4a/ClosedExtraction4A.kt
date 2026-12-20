@@ -735,27 +735,61 @@ internal class ClosedExtraction4A(
         val count=if(answer.multiplicity==Z.ONE)a.moment(n,answer.predicate).intValueExact()else null
         return Solution(this,answer.predicate,answer.multiplicity,answer.score.first(),utility,count,all)
     }
-    /** §9 Preserve within an already fixed K. The caller fixes K and
-     * supplies an Optimize witness in that K, not a different receipt.
-     * The nominal prefix of Even is n-t (shortening), n-min(t,D)
-     * (lengthening), n when D=0; hence nonincreasing in t.
-     * For other endings there is only the specified tail. */
-    fun preserveInFixedStructure(count:Int,nominalPrefixDependsOnTail:Boolean,optimizeWitness:Solution):Solution?{
-        require(!reference&&optimizeWitness.model===this)
-        require(optimizeWitness.uniqueCount==count)
+    /** Independent Preserve. The prefix counts only the existing
+     * eligible nominal-duration session sequence: protected head, active
+     * nonexcluded flexible ids, protected foot. Each Boolean says whether
+     * the corresponding protected session has exactly nominal length.
+     *
+     * For ell>=L the first L PRESENT sessions must exist and have P.
+     * A flexible identity h is present iff h<=n; its prefix rank among
+     * included flexible ids is fixed whenever present. Foot rank depends
+     * on the included flexible count, not on Special placement or tail.
+     * All duration conditions expose their existing exact t interval cuts. */
+    private fun prefixAtLeast(L:Int,head:List<Boolean>,flexible:List<Int>,foot:List<Boolean>):Condition{
+        require(L>=0)
+        if(L<=head.size)return constant(a.truth(head.take(L).all{it}))
+        if(head.any{!it})return constant(a.no)
+        val required=L-head.size
+        val present=flexible.fold(zero){v,h->v+a.flag(z(h).atMost(n))}
+        val terms=mutableListOf<Condition>()
+        terms+=constant(z(required).atMost(present+z(foot.size)))
+        for((rank,h) in flexible.withIndex()){
+            if(rank>=required)break
+            terms+=implies(active(h),lengthEq(h,budget.nominal))
+        }
+        for((rank,nominal) in foot.withIndex())if(!nominal)
+            terms+=constant(z(required).atMost(present+z(rank)))
+        return and(*terms.toTypedArray())
+    }
+    data class PrefixSolution(val prefix:Int,val solution:Solution)
+    /** First ending quality, then maximal contiguous original prefix,
+     * then the SAME exact utility. No Optimize winner/key is an input.
+     * Feasibility of ell>=L is monotone in L even if legal t have holes.
+     * Binary search is on the score threshold, not on plans or n/t/slots.
+     * Once L* is known, §8.4 still applies on the restricted legal t set:
+     * the utility maximum is at one of its two actual extreme endpoints.
+     * The n-only extraction retains every tied count and profile. */
+    fun preserve(head:List<Boolean>,flexible:List<Int>,foot:List<Boolean>):PrefixSolution?{
+        require(!reference&&flexible.zipWithNext().all{(x,y)->x<y}&&flexible.all{it in 1..N})
         sealed=true
-        val quality=checkNotNull(optimizeWitness.quality)
-        val ext=extremes(quality,constant(a.yes))
-        if(!a.holds(ext.exists,count))return null
-        val low=a.value(ext.low,count).intValueExact()
-        val deviation=a.value(D,count)
-        val upper=if(!nominalPrefixDependsOnTail||ending.mode!=M.Ending.EVEN||deviation==Z.ZERO||
-            a.holds(elongated,count)&&deviation<=Z.valueOf(low.toLong()))count else low
-        val restriction=interval(one,z(upper))
-        val ex=extremes(quality,restriction);val valid=a.and(ex.exists,n.equal(z(count)))
-        val utility=S(ex.low).max(S(ex.high))
-        val answer=a.maximum(valid,utility.msb())?:return null
-        return Solution(this,answer.predicate,answer.multiplicity,quality,a.value(utility,count),count,restriction)
+        val all=constant(a.yes)
+        val preferred=extremes(true,all)
+        val quality=preferred.exists!=a.no
+        var winning=if(quality)preferred else extremes(false,all)
+        if(winning.exists==a.no)return null
+        var low=0
+        var high=Math.addExact(Math.addExact(head.size,flexible.size),foot.size)
+        var restriction=all
+        while(low<high){
+            val L=low+(high-low)/2+(high-low)%2
+            val constraint=prefixAtLeast(L,head,flexible,foot)
+            val domain=extremes(quality,constraint)
+            if(domain.exists!=a.no){low=L;winning=domain;restriction=constraint}else high=L-1
+        }
+        val score=a.choose(winning.exists,S(winning.low).max(S(winning.high)),zero)
+        val answer=checkNotNull(a.maximum(winning.exists,score.msb()))
+        val utility=answer.score.fold(Z.ZERO){v,b->v.shiftLeft(1)+if(b)Z.ONE else Z.ZERO}
+        val count=if(answer.multiplicity==Z.ONE)a.moment(n,answer.predicate).intValueExact()else null
+        return PrefixSolution(low,Solution(this,answer.predicate,answer.multiplicity,quality,utility,count,restriction))
     }
 }
-

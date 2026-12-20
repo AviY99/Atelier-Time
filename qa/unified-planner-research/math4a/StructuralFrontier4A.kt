@@ -8,27 +8,22 @@ import atelier.research.math4a.Placement4A as P
 import atelier.research.math4a.Decisions4A as D
 
 /**
- * Section 9 / accumulated derivation 8d(d), exactly:
- *
- * J(K) = exists y [O(y) and K(y)=K]
- * Pres(x) = E(x) and J(K(x)) and not exists y [E(y) and K(y)=K(x)
- *                  and (ell(y),U(y)) >lex (ell(x),U(x))]
+ * Section 9, independent strategy ranking (V4).
+ * A(x) is the complete tied relation from the selected scalar ranking:
+ * Optimize maximizes (quality,U); Preserve maximizes (quality,ell,U).
+ * There is no Optimize-conditioned structural key in Preserve.
  * F(x) = A(x) and not exists y [A(y) and dominates(y,x)].
- *
- * The second witness is bound in those predicates only. No candidates are
- * listed. Counts/utility are already solved by the n-only §8.5 extractor;
- * the only additional symbolic coordinates are the original structural
- * key (boundary, n, ordered Special slots) and its scalar tail. Durations,
- * edits, phase identities/order and all scores are derived expressions,
- * never separate search variables. No generic allocation projection.
+ * The second witness is used only for the unchanged within-strategy
+ * structural Pareto relation. No lesson-plan list is generated. Counts
+ * and scores are already extracted on the n-only legal projection.
  */
 internal object StructuralFrontier4A {
     enum class Strategy { OPTIMIZE, PRESERVE }
     enum class Status { SELECTED, REVIEW, EMPTY }
     /** Immutable boundary facts in the approved comparison domain.
      * Metadata tokens are canonical source/opening-group/ordinal facts,
-     * not rankings. A begun Resume is excluded from ell and its full
-     * planned duration is included in K. Ordinary opening-group breaks
+     * not rankings. A begun Resume is excluded from ell; its full
+     * planned duration remains protected by the original boundary and receipt. Ordinary opening-group breaks
      * are excluded from ordinary topology edits. */
     data class Context(
         val freshEditor:Boolean,
@@ -53,38 +48,26 @@ internal object StructuralFrontier4A {
         fun bits()=(0 until size)
     }
     private data class PhaseExpr(val present:Int,val pos:I,val seconds:I,val signature:I,
-        val regular:Int,val ordinary:Int,val pose:Int)
+        val regular:Int,val ordinary:Int)
     private data class RatioExpr(val num:I,val den:I)
-    private data class Side(val eligible:Int,val optimized:Int,val utility:I,val ell:I,
-        val nominal:I,val single:I,val ordinary:I,val regularWork:I,
-        val phases:Map<String,PhaseExpr>,val edits:Map<Pair<String,Int>,Int>)
+    private data class StructureExpr(val nominal:I,val single:I,val ordinary:I,val edits:Map<Pair<String,Int>,Int>)
+    private data class Side(val selected:Int,val structure:StructureExpr,val phases:Map<String,PhaseExpr>)
     private data class PlacementScore(val net:RatioExpr,val gross:RatioExpr,val slots:Map<String,I>)
     private data class PendingPlacement(val chosen:Int,val compute:(Int)->PlacementScore)
-    private class Builder(val optimum:D.Optimize.Ready,val context:Context){
-        data class Branch(val slice:D.Slice,val domain:R.Domain)
-        // Keep the entire original E(c,z), not only slices containing an
-        // Optimize winner: Preserve can share K across boundary shapes.
-        private fun fixedRegular(q:R.Boundary)=(q.head+q.foot).count{it.regular}
-        // K preserves every phase identity/signature/presence. Therefore
-        // the total regular count is invariant under equality of K, even
-        // across boundary slices. If all Optimize winners have the same
-        // proven total count, substitute that count in every compatible
-        // slice. This is not a new eligibility criterion.
-        private val winnerTotals=optimum.winners.map{w->
-            w.fixed?.phases?.count{it.regular}?:w.solution?.uniqueCount?.let{it+fixedRegular(w.slice.boundary)}
+    private class Builder(val ranked:D.Ranked,val context:Context){
+        data class Branch(val winner:D.Winner,val domain:R.Domain){
+            val slice get()=winner.slice
         }
-        private val commonTotal=winnerTotals.firstOrNull()?.takeIf{k->winnerTotals.all{it==k}}
-        val branches=optimum.domainSlices.mapNotNull{s->
-            val q=s.boundary
-            val input=if(commonTotal==null)q else{
-                val flexible=commonTotal-fixedRegular(q)
-                if(flexible !in q.countRange)return@mapNotNull null
-                q.copy(countRange=flexible..flexible)
-            }
+        // Only branches that actually tied in the SELECTED strategy can
+        // contain its winners. Each proven unique flexible count is
+        // substituted from that strategy, never from an Optimize control.
+        val branches=ranked.winners.map{w->
+            val q=w.slice.boundary
+            val input=w.solution?.uniqueCount?.let{q.copy(countRange=it..it)}?:q
             when(val domain=R.compile(input,true)){
-                is R.Domain.Empty->null
+                is R.Domain.Empty->error("Proven tied boundary unexpectedly empty")
                 is R.Domain.OutsideExactExtraction->error("Original exact domain not represented: "+domain.reason)
-                else->Branch(s,domain)
+                else->Branch(w,domain)
             }
         }
         val bound=branches.maxOf{(it.domain as? R.Domain.Alternating)?.model?.N?:0}
@@ -127,10 +110,10 @@ internal object StructuralFrontier4A {
             val name=listOf(kind.name,regular.toString(),genuine.toString(),ordinal?.toString().orEmpty(),meta).joinToString("|")
             return a.number(signatureCodes.getOrPut(name){signatureCodes.size+1})
         }
-        private fun emptyPhase()=PhaseExpr(a.no,zero,zero,zero,a.no,a.no,a.no)
+        private fun emptyPhase()=PhaseExpr(a.no,zero,zero,zero,a.no,a.no)
         private fun choosePhase(g:Int,x:PhaseExpr,y:PhaseExpr)=PhaseExpr(a.ifThen(g,x.present,y.present),
             select(g,x.pos,y.pos),select(g,x.seconds,y.seconds),select(g,x.signature,y.signature),
-            a.ifThen(g,x.regular,y.regular),a.ifThen(g,x.ordinary,y.ordinary),a.ifThen(g,x.pose,y.pose))
+            a.ifThen(g,x.regular,y.regular),a.ifThen(g,x.ordinary,y.ordinary))
         private fun chooseRatio(g:Int,x:RatioExpr,y:RatioExpr)=RatioExpr(select(g,x.num,y.num),select(g,x.den,y.den))
         private fun ratioZero()=RatioExpr(zero,one)
         /** Build x from the already approved implication graph and its
@@ -139,8 +122,8 @@ internal object StructuralFrontier4A {
         fun xSide():Side{
             val selector=field(layout.slice(0));val n=field(layout.count(0));val tail=field(layout.tail(0))
             val slots=List(layout.specialCount){field(layout.slot(0,it))}
-            var eligible=a.no;var optimized=a.no;var utility=zero;var ell=zero;var nominal=zero;var single=zero
-            var ordinary=zero;var regularWork=zero
+            var selected=a.no;var nominal=zero;var single=zero
+            var ordinary=zero
             val phases=ids.associateWith{emptyPhase()}.toMutableMap()
             check(pendingPlacement.isEmpty())
             for((index,winner) in branches.withIndex()){
@@ -160,8 +143,7 @@ internal object StructuralFrontier4A {
                     require(id !in p)
                     p[id]=PhaseExpr(present,pos,seconds,code(slice,id,kind,regular,genuine,ordinal),
                         if(regular)present else a.no,
-                        if(kind==M.PhaseKind.ORDINARY_REST&&id !in context.ordinaryExcludedIds)present else a.no,
-                        if(kind==M.PhaseKind.POSE)present else a.no)
+                        if(kind==M.PhaseKind.ORDINARY_REST&&id !in context.ordinaryExcludedIds)present else a.no)
                 }
                 fun protected(x:R.Phase,pos:I){
                     phase(x.id,x.kind,x.regular,x.genuine,c.ordinals[x.id],a.yes,pos,a.number(x.seconds))
@@ -182,6 +164,14 @@ internal object StructuralFrontier4A {
                         else a.variable(xIndex(layout.tail(0).offset+i-localWidth))
                     }
                     val lift=a.translate(local,mapping)
+                    val scalar=checkNotNull(winner.winner.solution)
+                    val source=scalar.model.a
+                    // Scalar source is n-only. If the selected count
+                    // narrowed the structural width, higher bits are 0.
+                    val countMap=IntArray(source.variableCount){i->
+                        if(i<layout.scalarWidth)a.variable(xIndex(layout.count(0).offset+i))else a.no
+                    }
+                    valid=a.and(valid,a.translate(source,countMap).predicate(scalar.counts))
                     val t=local.referenceTail
                     val slotDomain=mutableListOf<Int>()
                     for(i in slots.indices){
@@ -264,26 +254,29 @@ internal object StructuralFrontier4A {
                     }
                 }
                 q.foot.forEachIndexed{i,v->protected(v,a.number(q.head.size+i)+flexSize)}
-                // E(c,z) with the SAME ending quality e*(c) as Optimize.
-                valid=a.and(valid,if(optimum.quality)branchQuality else a.not(branchQuality))
-                eligible=a.or(eligible,valid)
-                val target=branchUtility*a.number(optimum.denominator)
-                val expected=a.number(optimum.numerator)*a.number(M.z(b.nominal).pow(4))
-                optimized=a.or(optimized,a.and(valid,target.equal(expected)))
-                var prefix=zero;var open=a.yes
-                for((id,item) in workDurations)if(id !in context.prefixExcludedIds&&id !in context.begunResumeIds){
-                    val (present,len)=item;val nominalLength=len.equal(Pn)
-                    prefix+=a.flag(a.all(listOf(open,present,nominalLength)))
-                    open=a.and(open,a.or(a.not(present),nominalLength))
+                // Exact tied score chosen by the selected strategy.
+                // Preserve has its own ell* and U*, never an Optimize
+                // result. Retain all physical layouts attaining them.
+                valid=a.and(valid,if(ranked.quality)branchQuality else a.not(branchQuality))
+                val target=branchUtility*a.number(ranked.denominator)
+                val expected=a.number(ranked.numerator)*a.number(M.z(b.nominal).pow(4))
+                valid=a.and(valid,target.equal(expected))
+                ranked.nominalPrefix?.let{bestPrefix->
+                    var prefix=zero;var open=a.yes
+                    for((id,item) in workDurations)if(id !in context.prefixExcludedIds&&id !in context.begunResumeIds){
+                        val (present,len)=item;val nominalLength=len.equal(Pn)
+                        prefix+=a.flag(a.all(listOf(open,present,nominalLength)))
+                        open=a.and(open,a.or(a.not(present),nominalLength))
+                    }
+                    valid=a.and(valid,prefix.equal(a.number(bestPrefix)))
                 }
+                selected=a.or(selected,valid)
                 val fixedPhases=q.head+q.foot
                 val branchNominal=a.number(fixedPhases.count{it.regular&&it.seconds==b.nominal})+flexNominal
                 val branchOrdinary=sum(p.values.map{a.flag(it.ordinary)})
-                val branchWork=a.number(fixedPhases.filter{it.regular}.sumOf{it.seconds})+flexWork
-                utility=select(chosen,branchUtility,utility)
-                ell=select(chosen,prefix,ell);nominal=select(chosen,branchNominal,nominal)
+                nominal=select(chosen,branchNominal,nominal)
                 single=select(chosen,a.flag(a.not(branchQuality)),single)
-                ordinary=select(chosen,branchOrdinary,ordinary);regularWork=select(chosen,branchWork,regularWork)
+                ordinary=select(chosen,branchOrdinary,ordinary)
                 for((id,expr) in p)phases[id]=choosePhase(chosen,expr,phases.getValue(id))
                 if(ordinals.isNotEmpty()&&context.automaticPlacement){
                     pendingPlacement+=PendingPlacement(chosen){care->
@@ -347,49 +340,24 @@ internal object StructuralFrontier4A {
                 edits[id to 2]=if(ordinaryBefore)a.no else v.ordinary
                 edits[id to 3]=if(ordinaryBefore)a.not(v.ordinary)else a.no
             }
-            return Side(eligible,optimized,utility,ell,nominal,single,ordinary,regularWork,phases,edits)
+            return Side(selected,StructureExpr(nominal,single,ordinary,edits),phases)
         }
         /** Rename x to y, preserving the same algebraic family. */
         val xyMapping by lazy {IntArray(a.variableCount){i->a.variable(if(i%2==0)i+1 else i)}}
         fun rename(x:Int)=a.translate(a,xyMapping).predicate(x)
-        fun ySide(x:Side):Side{
+        /** Translate only the fields needed by the unchanged structural
+         * Pareto comparison; no two copies of complete physical phases. */
+        fun yStructure(x:StructureExpr):StructureExpr{
             val tr=a.translate(a,xyMapping)
-            fun p(v:Int)=tr.predicate(v)
-            fun i(v:I)=tr.integer(v)
-            // Placement is extracted solely on x; no y-side ratio
-            // translation is needed by K, dominance or equality.
-            return Side(p(x.eligible),p(x.optimized),i(x.utility),i(x.ell),i(x.nominal),i(x.single),i(x.ordinary),i(x.regularWork),
-                x.phases.mapValues{(_,v)->PhaseExpr(p(v.present),i(v.pos),i(v.seconds),i(v.signature),p(v.regular),p(v.ordinary),p(v.pose))},
-                x.edits.mapValues{p(it.value)})
+            return StructureExpr(tr.integer(x.nominal),tr.integer(x.single),tr.integer(x.ordinary),
+                x.edits.mapValues{tr.predicate(it.value)})
         }
-        /** Exact K (all fixed phase/identity/order metadata, regular
-         * budget, nonregular lengths and begun Resume). Phase durations
-         * of other regular sessions are not part of K. */
-        fun sameK(x:Side,y:Side):Int=a.and(x.regularWork.equal(y.regularWork),phaseEquality(x,y,false))
-        fun phaseEquality(x:Side,y:Side,allDurations:Boolean):Int=a.all(ids.map{id->
-            val l=x.phases.getValue(id);val r=y.phases.getValue(id)
-            val lengths=if(allDurations||id in context.begunResumeIds)l.seconds.equal(r.seconds)
-                else implies(a.not(l.regular),l.seconds.equal(r.seconds))
-            a.and(a.not(a.xor(l.present,r.present)),implies(l.present,a.all(listOf(l.pos.equal(r.pos),l.signature.equal(r.signature),lengths))))
-        })
-        fun sameStructure(x:Side,y:Side):Int=a.all(listOf(x.nominal.equal(y.nominal),x.single.equal(y.single),
+        fun sameStructure(x:StructureExpr,y:StructureExpr):Int=a.all(listOf(x.nominal.equal(y.nominal),x.single.equal(y.single),
             if(context.freshEditor)x.ordinary.equal(y.ordinary)else a.all(x.edits.keys.map{a.not(a.xor(x.edits.getValue(it),y.edits.getValue(it))) })))
-        fun dominates(x:Side,y:Side):Int{
+        fun dominates(x:StructureExpr,y:StructureExpr):Int{
             val allowed=if(context.freshEditor)implies(x.nominal.equal(y.nominal),x.ordinary.atMost(y.ordinary))
                 else a.all(x.edits.keys.map{implies(x.edits.getValue(it),y.edits.getValue(it))})
             return a.all(listOf(y.nominal.atMost(x.nominal),x.single.atMost(y.single),allowed,a.not(sameStructure(x,y))))
-        }
-        /** Per-K lexicographic maximum by exact bit projection:
-         * retain bit=1 in a K iff some admissible member of that K has
-         * bit=1. Equality retains all ties; no two-score comparison. */
-        fun preserveMaximum(eligible:Int,k:Int,x:Side):Int{
-            var g=eligible
-            check(a.and(g,x.ell.sign)==a.no&&a.and(g,x.utility.sign)==a.no)
-            for(bit in x.ell.msb()+x.utility.msb()){
-                val prefer=a.exists(a.all(listOf(rename(g),k,rename(bit))),yRange)
-                g=a.and(g,a.not(a.xor(bit,prefer)))
-            }
-            return g
         }
         private fun invariant(p:Int,v:Int):Boolean{
             val on=a.and(p,v);return on==a.no||on==p
@@ -397,7 +365,7 @@ internal object StructuralFrontier4A {
         private fun invariant(p:Int,v:I)=v.bits.all{invariant(p,it)}
         /** All members of a nonempty relation share the same structure
          * iff every component of its comparison key is invariant. */
-        fun structureInvariant(p:Int,x:Side)=invariant(p,x.nominal)&&invariant(p,x.single)&&
+        fun structureInvariant(p:Int,x:StructureExpr)=invariant(p,x.nominal)&&invariant(p,x.single)&&
             if(context.freshEditor)invariant(p,x.ordinary)else x.edits.values.all{invariant(p,it)}
         /** Exact physical uniqueness without a second full solution. */
         fun phaseInvariant(p:Int,x:Side)=x.phases.values.all{q->
@@ -488,23 +456,20 @@ internal object StructuralFrontier4A {
         fun containsFrontier(w:Witness)=frontierMember(w)
         fun containsFinal(w:Witness)=finalMember(w)
     }
-    fun resolve(optimum:D.Optimize.Ready,strategy:Strategy,context:Context):Result{
-        val b=Builder(optimum,context);val a=b.a
-        val x=b.xSide();val y=b.ySide(x)
-        val Ax=when(strategy){
-            Strategy.OPTIMIZE->x.optimized
-            Strategy.PRESERVE->{
-                val K=b.sameK(x,y)
-                val J=a.exists(a.and(y.optimized,K),b.yRange)
-                b.preserveMaximum(a.and(x.eligible,J),K,x)
-            }
+    fun resolve(ranked:D.Ranked,context:Context):Result{
+        val b=Builder(ranked,context);val a=b.a
+        val x=b.xSide();val Ax=x.selected
+        // If the entire strategy cohort already has an invariant
+        // comparison key, strict structural dominance is impossible.
+        val F=if(Ax==a.no||b.structureInvariant(Ax,x.structure))Ax else{
+            val Ay=b.rename(Ax)
+            val y=b.yStructure(x.structure)
+            val dominated=a.exists(a.and(Ay,b.dominates(y,x.structure)),b.yRange)
+            a.and(Ax,a.not(dominated))
         }
-        val Ay=b.rename(Ax)
-        val dominated=a.exists(a.and(Ay,b.dominates(y,x)),b.yRange)
-        val F=a.and(Ax,a.not(dominated))
         fun relation(final:Int)=Relation({w->b.evaluate(F,w)},{w->b.evaluate(final,w)})
         if(F==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_STRUCTURE",relation(F))
-        if(!b.structureInvariant(F,x))return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
+        if(!b.structureInvariant(F,x.structure))return Result(Status.REVIEW,"NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED",relation(F))
         val G=b.placementMinimum(F)
         if(G==a.no)return Result(Status.EMPTY,"NO_ELIGIBLE_PLACEMENT",relation(G))
         if(!b.phaseInvariant(G,x))

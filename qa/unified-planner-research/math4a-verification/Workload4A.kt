@@ -7,8 +7,9 @@ import atelier.research.math4a.Decisions4A as D
 import atelier.research.math4a.Placement4A as P
 import atelier.research.math4a.StructuralFrontier4A as F
 
-/** Exactly eight predeclared workloads. One complete Optimize + nominate
- * per isolated process. No random generation, alternative solver, or retries. */
+/** Exactly the eight predeclared workload inputs. One selected strategy
+ * + nominate per isolated process (V4 independent Preserve).
+ * No random generation, alternative solver, or retries. */
 private data class Workload(val minutes:Int,val n:Int,val m:Int,val runtime:Boolean,val strategy:F.Strategy)
 private val cases=listOf(
     Workload(60,3,1,false,F.Strategy.OPTIMIZE),
@@ -62,12 +63,17 @@ fun main(args:Array<String>){
     println("WORKLOAD $id START minutes=${w.minutes} special=${w.m} mode=${w.strategy} context=${c.context} counts=$counts")
     val start=System.nanoTime()
     try{
-        val opt=D.optimize(listOf(D.Slice("workload",q,c))) as? D.Optimize.Ready
-            ?:error("Expected nonempty Optimize domain (nominal construction is legal)")
-        val tOpt=(System.nanoTime()-start)/1_000_000
-        println("OPTIMIZE_READY ms=$tOpt U=${opt.numerator}/${opt.denominator}")
-        if(!w.runtime)eq(opt.numerator,Z.valueOf(nominal).pow(4)*Z.valueOf(w.n.toLong()),"exact nominal utility")
-        val result=D.nominate(opt,w.strategy,ctx)
+        val slices=listOf(D.Slice("workload",q,c))
+        val ranked:D.Ranked=when(w.strategy){
+            F.Strategy.OPTIMIZE->D.optimize(slices) as? D.Optimize.Ready
+                ?:error("Expected nonempty Optimize domain (nominal construction is legal)")
+            F.Strategy.PRESERVE->D.preserve(slices,ctx) as? D.Preserve.Ready
+                ?:error("Expected nonempty independent Preserve domain")
+        }
+        val tRank=(System.nanoTime()-start)/1_000_000
+        println("${w.strategy}_READY ms=$tRank U=${ranked.numerator}/${ranked.denominator} ell=${ranked.nominalPrefix}")
+        if(!w.runtime)eq(ranked.numerator,Z.valueOf(nominal).pow(4)*Z.valueOf(w.n.toLong()),"exact nominal utility")
+        val result=D.nominate(ranked,ctx)
         val elapsed=(System.nanoTime()-start)/1_000_000
         when(result.status){
             F.Status.SELECTED->{
@@ -80,8 +86,9 @@ fun main(args:Array<String>){
                 eq(phases.filter{it.kind==M.PhaseKind.SPECIAL}.map{it.id to it.seconds},sp.map{it.id to it.seconds},"special identities and lengths")
                 eq(result.relation.containsFrontier(selected),true,"frontier witness")
                 eq(result.relation.containsFinal(selected),true,"final witness")
-                if(w.strategy==F.Strategy.OPTIMIZE)
-                    eq(utility(regular)*opt.denominator,opt.numerator*Z.valueOf(nominal).pow(4),"independent materialized score")
+                eq(utility(regular)*ranked.denominator,ranked.numerator*Z.valueOf(nominal).pow(4),"independent materialized score")
+                if(w.strategy==F.Strategy.PRESERVE)
+                    eq(regular.takeWhile{it==nominal}.size,ranked.nominalPrefix,"independent nominal prefix")
                 if(!w.runtime){
                     eq(regular,List(w.n){nominal},"nominal duration vector")
                     eq(selected.slots,editorSlots(w,sp),"direct exact editor minimum and earlier tie")
