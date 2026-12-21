@@ -95,9 +95,8 @@ internal object InitialFinishBoundary4A {
             oldSlots.getOrNull(j-(1-lead))?.takeIf{it.kind==PhaseKind.SHORT_BREAK}?.id
                 ?:"${tag}rest-$j"
         }
-        val (risk,relations)=R.approvedBaseline(before.map{
-            NativePhase4A.toMath(it,r.shortBreakSeconds,r.specialBreakSeconds)
-        },r.poseSeconds.toLong())
+        val scope=NativeConsent4A.Scope.approved(input.session,PresetCatalog.signature(input.session))
+            ?:return Capture.Review("APPROVED_REVISION_SCOPE_REVIEW")
         val scoring=specials.associate{it.id to checkNotNull(it.ordinal)}
         val coordinates=P.Coordinates(1,0,0,total-r.summarySeconds,specials.size,
             P.Context.RUNTIME,ordinals=scoring)
@@ -106,7 +105,7 @@ internal object InitialFinishBoundary4A {
             before=before,head=head,foot=foot,leadingRest=leading,specials=specials,
             workIdsByRank=prefixIds,ordinaryIdsByRank=emptyList(),countRange=minimum..budget.N,
             fixedLengths=emptyMap(),fixedOrdinaryIdentities=emptyMap(),
-            protectedUtilityIncludedIds=emptySet(),approvedRisk=risk,approvedRelations=relations,
+            protectedUtilityIncludedIds=emptySet(),approvedRisk=scope.risk,approvedRelations=scope.relations,
             exactReceipt=input.exactReceipt,coordinates=coordinates,
             workEndIds=endIds,ordinaryIdsBySlot=slotIds))
         val previousSlots=scoring.keys.associateWith{id->

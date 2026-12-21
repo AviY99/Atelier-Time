@@ -65,11 +65,17 @@ internal object AlternatingRuntimeBoundary4A {
         val freshReentry = input.action == Action.REPEAT_LAST && regular(p[current])
         val actual = input.exactReceipt.actual
         if (input.action == Action.RESTART || input.action == Action.REPEAT_LAST) {
-            if (actual == null || actual.replayTarget != input.targetId ||
-                actual.history != RuntimeCoordinates4A.history(input.history) ||
-                (freshReentry && actual.reentryId != input.currentId))
+            val expectedReentry=input.currentId.takeIf{freshReentry}
+            val protected=NativeConsent4A.actual(RuntimeCoordinates4A.history(input.history),
+                NativeConsent4A.math(r,p),input.targetId,expectedReentry)
+            if (actual == null || protected == null ||
+                actual.replayTarget != input.targetId || actual.reentryId != expectedReentry ||
+                actual.history != protected.history || actual.replayExcess != protected.replayExcess ||
+                actual.historyReview != protected.historyReview)
                 return Capture.Review("EXACT_ACTUAL_REPLAY_RECEIPT_REQUIRED")
-        }
+            // Only reentry's full revised length/excess can depend on the
+            // chosen tail. Its exact required value is compiled by V4.
+        }else if(actual!=null)return Capture.Review("ACTUAL_RECEIPT_OUTSIDE_REPLAY_ACTION")
         if (input.nowMs >= input.physicalDeadlineMs ||
             input.physicalDeadlineMs-input.originalStartMs-r.summarySeconds*1000L <= 0L)
             return Capture.Review("PHYSICAL_CLOCK_BOUNDARY_REQUIRED")

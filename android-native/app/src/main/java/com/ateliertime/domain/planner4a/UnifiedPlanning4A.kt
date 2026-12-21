@@ -13,9 +13,11 @@ internal object UnifiedPlanning4A {
         data class Proposed(
             val selection: ExactPlannerPort4A.Nomination.Selected,
             val phases: List<SchedulePhase>,
+            val consent: NativeConsent4A.Evidence,
         ) : Preview
         data class UnchangedApproved(val phases: List<SchedulePhase>) : Preview
         data class Review(val reason: String) : Preview
+        data class ActualReview(val evidence: NativeConsent4A.Clean.ActualReview) : Preview
         data class EmptyReceipt(val reason: String) : Preview
         data class OutsideDomain(val reason: String) : Preview
     }
@@ -24,7 +26,7 @@ internal object UnifiedPlanning4A {
         rules: SessionRules,
         ending: FinalPoseChoice,
         mode: PlanningMode,
-        exactReceipt: R.Receipt,
+        exactReceipt: R.Receipt = NativeConsent4A.cleanEditor(),
     ): Preview = when (val captured = FreshEditorBoundary4A.capture(rules, ending, exactReceipt)) {
         is FreshEditorBoundary4A.Capture.Review -> Preview.Review(captured.reason)
         is FreshEditorBoundary4A.Capture.Ready ->
@@ -42,6 +44,17 @@ internal object UnifiedPlanning4A {
                 capturedBoundary(mode,listOf(c.slice),captured.context,
                     mapOf(c.slice.key to c.protectedMetadata))
             }
+        }
+
+    /** First attempt in the existing clean/accepted receipt. Positive
+     * protected replay exposure or unresolved actual evidence is shown
+     * separately; it cannot be solved away by a different tail. */
+    fun cleanRuntime(mode:PlanningMode,input:AlternatingRuntimeBoundary4A.Input):Preview =
+        when(val clean=NativeConsent4A.cleanRuntime(input.action,input.history,input.rules,
+            input.before,input.currentId,input.targetId)){
+            is NativeConsent4A.Clean.Ready->alternatingRuntime(mode,input.copy(exactReceipt=clean.receipt))
+            is NativeConsent4A.Clean.ActualReview->Preview.ActualReview(clean)
+            is NativeConsent4A.Clean.Review->Preview.Review(clean.reason)
         }
 
     /** Standard alternating runtime boundary. Still a proposal, and must
@@ -95,8 +108,12 @@ internal object UnifiedPlanning4A {
         context: F.Context,
         protectedMetadataBySlice: Map<String, Map<String, SchedulePhase>>,
     ): Preview = when (val result = ExactPlannerPort4A.nominate(mode, slices, context)) {
-        is ExactPlannerPort4A.Nomination.Selected -> Preview.Proposed(result,
-            NativePhase4A.materialize(result, protectedMetadataBySlice.getValue(result.slice.key)))
+        is ExactPlannerPort4A.Nomination.Selected -> {
+            val consent=NativeConsent4A.evidence(result.slice.boundary,result.phases)
+            if(consent==null)Preview.Review("NATIVE_EXACT_CONSENT_PROJECTION_REVIEW")
+            else Preview.Proposed(result,
+                NativePhase4A.materialize(result, protectedMetadataBySlice.getValue(result.slice.key)),consent)
+        }
         is ExactPlannerPort4A.Nomination.Review -> Preview.Review(result.reason)
         is ExactPlannerPort4A.Nomination.EmptyReceipt -> Preview.EmptyReceipt(result.reason)
         is ExactPlannerPort4A.Nomination.OutsideDomain -> Preview.OutsideDomain(result.reason)
