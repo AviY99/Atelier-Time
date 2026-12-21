@@ -31,6 +31,49 @@ internal object UnifiedPlanning4A {
                 mapOf(captured.slice.key to captured.protectedMetadata))
     }
 
+    /** Standard alternating runtime boundary. Still a proposal, and must
+     * receive complete exact receipt/placement/owner review before commit. */
+    fun alternatingRuntime(
+        mode: PlanningMode,
+        input: AlternatingRuntimeBoundary4A.Input,
+    ): Preview = when (val captured = AlternatingRuntimeBoundary4A.capture(input)) {
+        is AlternatingRuntimeBoundary4A.Capture.Review -> Preview.Review(captured.reason)
+        is AlternatingRuntimeBoundary4A.Capture.Ready -> {
+            val c = captured.boundary
+            val proposal = capturedBoundary(mode, listOf(c.slice), captured.context,
+                mapOf(c.slice.key to c.protectedMetadata))
+            if (proposal !is Preview.Proposed) proposal
+            else {
+                val before = input.before
+                val a = before.single { it.id == input.currentId }
+                val t = before.single { it.id == input.targetId }
+                val current = before.indexOf(a)
+                val activeFinal = input.action == AlternatingRuntimeBoundary4A.Action.RESUME &&
+                    a.kind == PhaseKind.POSE && a.poseSource == PoseSource.REGULAR &&
+                    current == before.indexOfLast { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR }
+                val reentry = input.action == AlternatingRuntimeBoundary4A.Action.REPEAT_LAST &&
+                    a.kind == PhaseKind.POSE && a.poseSource == PoseSource.REGULAR
+                val protectedThrough = if (activeFinal || reentry) current-1 else current
+                val after = proposal.phases
+                val chosen = after.singleOrNull { it.id == t.id }
+                val replay = input.action in listOf(AlternatingRuntimeBoundary4A.Action.RESTART,
+                    AlternatingRuntimeBoundary4A.Action.REPEAT_LAST)
+                val targetOk = chosen != null && chosen.kind == t.kind &&
+                    chosen.startSeconds == t.startSeconds && chosen.poseNumber == t.poseNumber &&
+                    chosen.breakOrdinal == t.breakOrdinal &&
+                    (!replay || chosen == t) &&
+                    (input.action != AlternatingRuntimeBoundary4A.Action.RESUME ||
+                        input.targetCursorMs < chosen.endSeconds*1000L)
+                val reentryOk = !reentry || after.any { it.id == a.id &&
+                    it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR && it.poseNumber == a.poseNumber }
+                if (!targetOk || !reentryOk ||
+                    after.take(protectedThrough+1) != before.take(protectedThrough+1)) {
+                    Preview.Review("NATIVE_PROTECTED_TARGET_PROJECTION_REVIEW")
+                } else proposal
+            }
+        }
+    }
+
     /** The same port for initial Finish and all Runtime action boundaries.
      * No new rule to reduce the lawful caller-supplied shape/receipt domain.
      * Must run off the main thread once wired into the launch/timer controller. */
