@@ -1,5 +1,6 @@
 package com.ateliertime.domain.planner4a
 
+import atelier.research.math4a.IdentityCoordinates4A
 import atelier.research.math4a.MathematicalModel4A as M
 import atelier.research.math4a.ReceiptDomain4A as R
 import atelier.research.math4a.StructuralFrontier4A as F
@@ -11,11 +12,9 @@ import com.ateliertime.domain.*
  * the native action owner has established eligibility, target, correction
  * and exact receipt. This is a boundary builder, not a replacement owner.
  *
- * The existing count-dependent non-genuine replacement terminal collapse is
- * NOT represented by this standard rank-ID family. Return Review rather than
- * falsely asserting the standard slice exhausts the domain. The normal
- * unchanged target, terminal zero, and permitted active-final Resize have
- * explicit boundary representations. D169 placement stabilization and the
+ * The existing count-dependent non-genuine terminal replacement collapse
+ * is a separate symbolic slice alongside the ordinary rank-ID family.
+ * Terminal zero and permitted active-final Resize are fixed boundaries. D169 placement stabilization and the
  * independent reference/receipt decision still belong to the controller.
  */
 internal object AlternatingRuntimeBoundary4A {
@@ -43,7 +42,7 @@ internal object AlternatingRuntimeBoundary4A {
     )
 
     sealed interface Capture {
-        data class Ready(val boundary: NativeCapturedBoundary4A.Captured, val context: F.Context): Capture
+        data class Ready(val boundaries: List<NativeCapturedBoundary4A.Captured>, val context: F.Context): Capture
         data class Review(val reason: String): Capture
     }
 
@@ -95,13 +94,11 @@ internal object AlternatingRuntimeBoundary4A {
 
         // NativeFinalMerge31 eligible() rule for a non-genuine terminal
         // replacement, exactly the missing count-dependent identity family.
-        // Do not allow a standard-only result to hide that alternative.
-        if (!activeFinal && !terminalZero && last >= 2 && regular(p[last-2]) &&
+        val collapseEligible = !activeFinal && !terminalZero && last >= 2 && regular(p[last-2]) &&
             p[last-1].kind == PhaseKind.SPECIAL_BREAK && p[last-1].openingGroupId == null &&
             p[last-1].durationSeconds <= r.shortBreakSeconds && last-2 > lock &&
             target != last-1 && target != last && !(freshReentry && current == last) &&
-            template.any { it.id == p[last-1].id })
-            return Capture.Review("TERMINAL_REPLACEMENT_COLLAPSE_BOUNDARY_REQUIRED")
+            template.any { it.id == p[last-1].id }
 
         val genuine = p.filter { it.kind == PhaseKind.SPECIAL_BREAK && r.specialBreakSeconds > r.shortBreakSeconds }
         val scoring = genuine.mapIndexedNotNull { i,v ->
@@ -133,19 +130,11 @@ internal object AlternatingRuntimeBoundary4A {
         val isFixed = terminalZero || activeFinal
         val budget = M.Budget(input.correctedTotalSeconds, fixed.sumOf { it.durationSeconds.toLong() },
             r.poseSeconds.toLong(), r.shortBreakSeconds.toLong(), leading && !isFixed, replacements)
-        val min = maxOf(1, replacements.size + 1 - budget.lead)
         if (isFixed && budget.T.signum()!=0) return Capture.Review("FIXED_BOUNDARY_BUDGET_REVIEW")
-        if (!isFixed && budget.N < min) return Capture.Review("EMPTY_ALTERNATING_BUDGET")
         fun fresh(kind:String, i:Int):String {
             var id = "unified-special-$kind-$i"
             while (id in input.reservedIds) id += "-new"
             return id
-        }
-        val workIds = if (isFixed) emptyList() else (1..budget.N).map {
-            originalWork.getOrNull(it-1)?.id ?: fresh("pose",it)
-        }
-        val restIds = if (isFixed) emptyList() else (1..(budget.N-1+budget.lead-replacements.size).coerceAtLeast(0)).map {
-            originalOrdinary.getOrNull(it-1)?.id ?: fresh("rest",it)
         }
         val coordinates = RuntimeCoordinates4A.coordinates(p,input.history,input.originalStartMs,
             input.physicalDeadlineMs,input.nowMs,input.targetCursorMs,r.summarySeconds,genuine.size,scoring)
@@ -158,20 +147,68 @@ internal object AlternatingRuntimeBoundary4A {
             val at = p.indexOfFirst { it.id == id }
             beforeRegular.count { q -> p.indexOfFirst { it.id == q.id } < at }
         }
-        val capture = NativeCapturedBoundary4A.transfer(NativeCapturedBoundary4A.Shape(
-            key="native-runtime-alternating",rules=r,correctedTotalSeconds=input.correctedTotalSeconds,
-            ending=input.ending,before=p,head=head,foot=foot,leadingRest=leading&&!isFixed,
-            specials=replacements,workIdsByRank=workIds,ordinaryIdsByRank=restIds,
-            countRange=if(isFixed)0..0 else min..budget.N,
-            fixedLengths=emptyMap(),fixedOrdinaryIdentities=emptyMap(),
-            protectedUtilityIncludedIds=fixedFutureRegular,approvedRisk=input.approvedRisk,
-            approvedRelations=input.approvedRelations,exactReceipt=input.exactReceipt,coordinates=coordinates))
+        val captures = mutableListOf<NativeCapturedBoundary4A.Captured>()
+        fun addSlice(key:String, sliceBudget:M.Budget, sliceSpecials:List<M.Special>,
+                     prefix:List<SchedulePhase>, endIds:List<String> = emptyList(),
+                     requiredFirst:String? = null, fixed:Boolean = false) {
+            val minimum = maxOf(1, sliceSpecials.size + 1 - sliceBudget.lead)
+            if (!fixed && sliceBudget.N < minimum) return
+            val workIds = if(fixed) emptyList() else (1..sliceBudget.N).map {
+                prefix.getOrNull(it-1)?.id ?: fresh("pose",it)
+            }
+            val restIds = if(fixed) emptyList() else
+                (1..(sliceBudget.N-1+sliceBudget.lead-sliceSpecials.size).coerceAtLeast(0)).map {
+                    originalOrdinary.getOrNull(it-1)?.id ?: fresh("rest",it)
+                }
+            captures += NativeCapturedBoundary4A.transfer(NativeCapturedBoundary4A.Shape(
+                key=key,rules=r,correctedTotalSeconds=input.correctedTotalSeconds,
+                ending=input.ending,before=p,head=head,foot=foot,leadingRest=leading&&!fixed,
+                specials=sliceSpecials,workIdsByRank=workIds,ordinaryIdsByRank=restIds,
+                countRange=if(fixed)0..0 else minimum..sliceBudget.N,
+                fixedLengths=emptyMap(),fixedOrdinaryIdentities=emptyMap(),
+                protectedUtilityIncludedIds=fixedFutureRegular,approvedRisk=input.approvedRisk,
+                approvedRelations=input.approvedRelations,exactReceipt=input.exactReceipt,
+                coordinates=coordinates,workEndIds=endIds,legal={ d ->
+                    if(endIds.isNotEmpty()){
+                        val roles=IdentityCoordinates4A.roles(workIds,endIds,d.N)
+                        val survivor=roles.single{it.id==endIds.last()}
+                        d.requireCondition(d.rolePresent(survivor))
+                        d.requireCondition(d.not(d.roleLengthGe(survivor,r.poseSeconds.toLong()+1)))
+                        if(requiredFirst!=null){
+                            val firstRole=roles.singleOrNull{it.id==requiredFirst}
+                            d.requireCondition(if(firstRole==null)d.constant(d.a.no)else d.roleFirst(firstRole))
+                        }
+                    }
+                }))
+        }
+        addSlice("native-runtime-alternating",budget,replacements,originalWork,fixed=isFixed)
+        if(collapseEligible){
+            val survivor=p[last-2].id
+            val removed=p[last-1].id
+            // A scored Special that has been resized to the ordinary length
+            // still needs the owner's explicit comparable-ordinal boundary.
+            // Never silently omit its score or its legal alternative.
+            if(removed in scoring)return Capture.Review("COLLAPSE_SCORED_SPECIAL_SCOPE_REVIEW")
+            val remaining=replacements.filter{it.id!=removed}
+            val mergedBudget=M.Budget(input.correctedTotalSeconds, fixed.sumOf{it.durationSeconds.toLong()},
+                r.poseSeconds.toLong(),r.shortBreakSeconds.toLong(),leading,remaining)
+            // NativeFinalMerge31: unchanged leading IDs, new reserved IDs only
+            // for growth; the existing penultimate session is always last.
+            val requiredFirst=when{
+                freshReentry->input.currentId
+                originalWork.any{it.id==input.targetId}->input.targetId
+                else->null
+            }
+            addSlice("native-runtime-terminal-collapse",mergedBudget,remaining,
+                originalWork.dropLast(2),listOf(survivor),requiredFirst)
+        }
+        if(captures.isEmpty())return Capture.Review("EMPTY_ALTERNATING_BUDGET")
         val context = F.Context(freshEditor=false, automaticPlacement=r.placement.automatic,
             prefixExcludedIds=excluded,
             begunResumeIds=if(input.action==Action.RESUME && regular(p[current])) setOf(input.currentId) else emptySet(),
             ordinaryExcludedIds=p.filter { it.openingGroupId!=null }.map { it.id }.toSet(),
-            metadataBySlice=mapOf(capture.slice.key to p.associate { it.id to (it.openingGroupId?:"") }),
+            metadataBySlice=captures.associate { c -> c.slice.key to p.associate { it.id to (it.openingGroupId?:"") } },
             previousSlots=previousSlots)
-        return Capture.Ready(capture,context)
+        return Capture.Ready(captures,context)
     }
 }

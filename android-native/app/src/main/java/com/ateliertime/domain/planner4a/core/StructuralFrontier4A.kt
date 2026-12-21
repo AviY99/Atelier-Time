@@ -85,7 +85,8 @@ internal object StructuralFrontier4A {
         val ids=branches.flatMap{w->val q=w.slice.boundary
             val N=(w.domain as? R.Domain.Alternating)?.model?.N?:0
             val ordinaryMax=(N-1+q.budget.lead-q.budget.specials.size).coerceAtLeast(0)
-            q.workIds.take(N)+q.ordinaryIdsByRank.take(ordinaryMax)+q.budget.specials.map{it.id}+
+            q.workRoles(N).map{it.id}+(q.ordinaryIdsBySlot?.take((N-1+q.budget.lead).coerceAtLeast(0))
+                ?:q.ordinaryIdsByRank.take(ordinaryMax))+q.budget.specials.map{it.id}+
                 (q.head+q.foot+q.before).map{it.id}
         }.distinct()
         private val signatureCodes=linkedMapOf<String,Int>()
@@ -226,11 +227,13 @@ internal object StructuralFrontier4A {
                                 Pn*J.min(K)+select((N-one).atMost(J),C,zero)+select(J.equal(N),R-C,zero))
                         }
                     }
-                    for(h in 1..d.N){
-                        val id=q.workIds[h-1]
-                        val present=a.number(h).atMost(flexN)
-                        val len=lift.integer(d.Q(t,local.number(h))-d.Q(t,local.number(h-1)))
-                        phase(id,M.PhaseKind.POSE,true,false,null,present,a.number(q.head.size+b.lead+2*(h-1)),len)
+                    for(role in q.workRoles(d.N)){
+                        val id=role.id
+                        val h=role.at(local,d.n)
+                        val present=lift.predicate(role.present(local,d.n))
+                        val len=lift.integer(d.Q(t,h)-d.Q(t,h-local.number(1)))
+                        val position=a.number(q.head.size+b.lead)+a.number(2)*(lift.integer(h)-one)
+                        phase(id,M.PhaseKind.POSE,true,false,null,present,position,len)
                         workDurations+=id to (present to len)
                     }
                     for((i,sp) in b.specials.withIndex()){
@@ -242,15 +245,25 @@ internal object StructuralFrontier4A {
                     // namespace. j(rank)=first+rank+#Special before rank.
                     // The rank formula has one term per Special, no
                     // physical-position or placement search.
-                    val ordinaryCount=flexN-a.number(d.firstSlot+d.m)
-                    for((rank,id) in q.ordinaryIdsByRank.take((d.N-d.firstSlot-d.m).coerceAtLeast(0)).withIndex()){
-                        var j=a.number(d.firstSlot+rank)
-                        for(i in 0 until d.m){
-                            val ordinaryBefore=slots[i]-a.number(d.firstSlot+i)
-                            j+=a.flag(ordinaryBefore.atMost(a.number(rank)))
+                    val slotIds=q.ordinaryIdsBySlot
+                    if(slotIds!=null){
+                        for(j in d.firstSlot until d.N){
+                            val J=a.number(j)
+                            val present=a.and(J.less(flexN),a.all(slots.take(d.m).map{a.not(it.equal(J))}))
+                            phase(slotIds[j-d.firstSlot],M.PhaseKind.ORDINARY_REST,false,false,null,present,
+                                a.number(q.head.size-d.firstSlot)+a.number(2)*J,a.number(b.ordinary))
                         }
-                        phase(id,M.PhaseKind.ORDINARY_REST,false,false,null,a.number(rank).less(ordinaryCount),
-                            a.number(q.head.size-d.firstSlot)+a.number(2)*j,a.number(b.ordinary))
+                    }else{
+                        val ordinaryCount=flexN-a.number(d.firstSlot+d.m)
+                        for((rank,id) in q.ordinaryIdsByRank.take((d.N-d.firstSlot-d.m).coerceAtLeast(0)).withIndex()){
+                            var j=a.number(d.firstSlot+rank)
+                            for(i in 0 until d.m){
+                                val ordinaryBefore=slots[i]-a.number(d.firstSlot+i)
+                                j+=a.flag(ordinaryBefore.atMost(a.number(rank)))
+                            }
+                            phase(id,M.PhaseKind.ORDINARY_REST,false,false,null,a.number(rank).less(ordinaryCount),
+                                a.number(q.head.size-d.firstSlot)+a.number(2)*j,a.number(b.ordinary))
+                        }
                     }
                 }
                 q.foot.forEachIndexed{i,v->protected(v,a.number(q.head.size+i)+flexSize)}

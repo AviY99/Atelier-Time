@@ -14,6 +14,7 @@ internal object UnifiedPlanning4A {
             val selection: ExactPlannerPort4A.Nomination.Selected,
             val phases: List<SchedulePhase>,
         ) : Preview
+        data class UnchangedApproved(val phases: List<SchedulePhase>) : Preview
         data class Review(val reason: String) : Preview
         data class EmptyReceipt(val reason: String) : Preview
         data class OutsideDomain(val reason: String) : Preview
@@ -31,6 +32,18 @@ internal object UnifiedPlanning4A {
                 mapOf(captured.slice.key to captured.protectedMetadata))
     }
 
+    /** Initial Finish preview; unchanged approval is distinct from V4 ranking. */
+    fun initialFinish(mode:PlanningMode,input:InitialFinishBoundary4A.Input):Preview =
+        when(val captured=InitialFinishBoundary4A.capture(input)){
+            is InitialFinishBoundary4A.Capture.Review->Preview.Review(captured.reason)
+            is InitialFinishBoundary4A.Capture.UnchangedApproved->Preview.UnchangedApproved(captured.phases)
+            is InitialFinishBoundary4A.Capture.Ready->{
+                val c=captured.boundary
+                capturedBoundary(mode,listOf(c.slice),captured.context,
+                    mapOf(c.slice.key to c.protectedMetadata))
+            }
+        }
+
     /** Standard alternating runtime boundary. Still a proposal, and must
      * receive complete exact receipt/placement/owner review before commit. */
     fun alternatingRuntime(
@@ -39,9 +52,8 @@ internal object UnifiedPlanning4A {
     ): Preview = when (val captured = AlternatingRuntimeBoundary4A.capture(input)) {
         is AlternatingRuntimeBoundary4A.Capture.Review -> Preview.Review(captured.reason)
         is AlternatingRuntimeBoundary4A.Capture.Ready -> {
-            val c = captured.boundary
-            val proposal = capturedBoundary(mode, listOf(c.slice), captured.context,
-                mapOf(c.slice.key to c.protectedMetadata))
+            val proposal = capturedBoundary(mode, captured.boundaries.map { it.slice }, captured.context,
+                captured.boundaries.associate { it.slice.key to it.protectedMetadata })
             if (proposal !is Preview.Proposed) proposal
             else {
                 val before = input.before

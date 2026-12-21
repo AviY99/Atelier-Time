@@ -81,8 +81,16 @@ internal object Decisions4A {
                 is R.Domain.Fixed->{w=Winner(s,null,d);ell=fixedNominal(d.phases).takeWhile{it}.size}
                 is R.Domain.Alternating->{
                     val model=d.model
-                    val ids=q.workIds.take(model.N).mapIndexedNotNull{i,id->(i+1).takeIf{included(id)}}
-                    val result=model.preserve(fixedNominal(q.head),ids,fixedNominal(q.foot))?:continue
+                    val result=if(q.workEndIds.isEmpty()){
+                        val ids=q.workIds.take(model.N).mapIndexedNotNull{i,id->(i+1).takeIf{included(id)}}
+                        model.preserve(fixedNominal(q.head),ids,fixedNominal(q.foot))
+                    }else{
+                        val roles=q.workRoles(model.N)
+                        // If every active regular role is included, the original
+                        // verified positional prefix threshold remains identical.
+                        if(roles.all{included(it.id)})model.preserve(fixedNominal(q.head),(1..model.N).toList(),fixedNominal(q.foot))
+                        else model.preserveRoles(fixedNominal(q.head),roles.filter{included(it.id)},fixedNominal(q.foot))
+                    }?:continue
                     ell=result.prefix;w=Winner(s,result.solution,null)
                 }
                 is R.Domain.Empty->continue

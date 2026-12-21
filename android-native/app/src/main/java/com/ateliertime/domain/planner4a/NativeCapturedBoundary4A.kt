@@ -33,6 +33,8 @@ internal object NativeCapturedBoundary4A {
         val approvedRelations: Set<R.Relation>,
         val exactReceipt: R.Receipt,
         val coordinates: P.Coordinates,
+        val workEndIds: List<String> = emptyList(),
+        val ordinaryIdsBySlot: List<String>? = null,
         val legal: (ClosedExtraction4A) -> Unit = {},
     )
     data class Captured(
@@ -55,7 +57,8 @@ internal object NativeCapturedBoundary4A {
             shape.head.map(::protected), shape.foot.map(::protected), shape.before.map(::convert),
             shape.workIdsByRank.toList(), shape.ordinaryIdsByRank.toList(), shape.countRange,
             shape.fixedLengths.toMap(), shape.fixedOrdinaryIdentities.toMap(),
-            shape.approvedRisk.toMap(), shape.approvedRelations.toSet(), shape.exactReceipt, shape.legal)
+            shape.approvedRisk.toMap(), shape.approvedRelations.toSet(), shape.exactReceipt, shape.legal,
+            shape.workEndIds.toList(), shape.ordinaryIdsBySlot?.toList())
         return Captured(D.Slice(shape.key, boundary, shape.coordinates),
             fixed.associateBy { it.id })
     }

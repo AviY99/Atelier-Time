@@ -172,6 +172,13 @@ internal class ClosedExtraction4A(
     }
     fun lengthGe(h:Int,amount:Long)=lengthGeAt(z(h),Z.valueOf(amount))
     fun lengthEq(h:Int,amount:Long)=and(lengthGe(h,amount),not(lengthGeAt(z(h),Z.valueOf(amount)+Z.ONE)))
+    /** Native end-relative IDs use the same length predicates at a
+     * symbolic position. These are not new eligibility or scoring rules. */
+    fun rolePresent(role:IdentityCoordinates4A.Work)=constant(role.present(a,n))
+    fun roleLengthGe(role:IdentityCoordinates4A.Work,amount:Long)=lengthGeAt(role.at(a,n),Z.valueOf(amount))
+    fun roleLengthEq(role:IdentityCoordinates4A.Work,amount:Long)=and(
+        roleLengthGe(role,amount),not(lengthGeAt(role.at(a,n),Z.valueOf(amount)+Z.ONE)))
+    fun roleFirst(role:IdentityCoordinates4A.Work)=and(rolePresent(role),constant(role.at(a,n).equal(one)))
     // §7. Thresholds X(j,i), including the two constant nodes.
     val top=0;val bottom=1
     val physicalSize=Math.addExact(2,Math.multiplyExact((N-firstSlot).coerceAtLeast(0),m))
@@ -312,6 +319,107 @@ internal class ClosedExtraction4A(
         }
         for((key,r) in records)if(r.required)
             requireCondition(if(key in applicable)occurrence(key.first,key.second,key.second)else constant(a.no))
+    }
+    /** The existing A relation with an end-relative identity. Fixed
+     * ranks still use a single threshold; end-relative roles address the
+     * same graph by guarded coordinate, never by candidate plan. */
+    fun lawAAtRole(role:IdentityCoordinates4A.Work,i:Int,record:Relation?){
+        require(i in 1..m)
+        val s=budget.specials[i-1]
+        val occurs=and(rolePresent(role),not(roleLengthGe(role,budget.nominal)),constant(a.truth(s.genuine)))
+        val match=if(record==null||record.laterSeconds!=s.seconds)constant(a.no)else roleLengthEq(role,record.shortSeconds)
+        val fail=and(occurs,not(match))
+        if(record?.required==true)requireCondition(and(occurs,match))
+        fun wire(h:Int,guard:Condition){
+            slotAtMost(i,h-1,and(guard,fail))
+            if(record?.required==true)slotAtLeast(i,h,guard)
+        }
+        val rank=role.rank
+        if(rank!=null)wire(rank,constant(a.yes))
+        else for(h in 1..N)wire(h,constant(role.at(a,n).equal(z(h))))
+    }
+    /** B uses the same two authorized ending groups. For each ordered role
+     * row, apply the original interval-complement test to runs of forbidden
+     * later roles; each run's active rank endpoints are symbolic. Sparse
+     * approved/required pairs are checked individually. No pair matrix or
+     * enumeration of counts is built. */
+    fun lawBAtRoles(roles:List<IdentityCoordinates4A.Work>,records:Map<Pair<String,String>,Relation>){
+        val p=budget.nominal
+        if(ending.mode==M.Ending.REMAINDER){
+            if(records.values.any{it.required})requireCondition(constant(a.no))
+            return
+        }
+        val index=roles.withIndex().associate{it.value.id to it.index}
+        val applicable=records.filter{(key,r)->
+            val h=index[key.first];val v=index[key.second]
+            h!=null&&v!=null&&h<v&&(ending.mode!=M.Ending.EVEN||r.shortSeconds==p-1&&r.laterSeconds==p)
+        }
+        if(records.any{(k,r)->r.required&&k !in applicable})requireCondition(constant(a.no))
+        val byRow=applicable.entries.groupBy{it.key.first}
+        val short=a.all(listOf(a.not(elongated),one.atMost(D)))
+        fun occurrence(h:IdentityCoordinates4A.Work,run:IdentityCoordinates4A.Run):Condition{
+            val H=h.at(a,n)
+            val live=a.and(h.present(a,n),run.present)
+            if(ending.mode==M.Ending.CUSTOM){
+                val q=profile(n.min(z(2)));val first=q.firstCustom;val last=q.R-first
+                return constant(a.all(listOf(live,one.less(n),H.equal(n-one),
+                    run.first.atMost(n),n.atMost(run.last),first.less(P),P.atMost(last))))
+            }
+            val lower=(n-H+one).max(n+D-run.last+one).max(D+one)
+            return interval(lower,(n-H+D).min(n),a.all(listOf(live,short)))
+        }
+        for((i,h) in roles.withIndex()){
+            if(i==roles.lastIndex)break
+            val allowed=byRow[h.id].orEmpty().sortedBy{index.getValue(it.key.second)}
+            var lo=i+1
+            fun forbid(l:Int,u:Int){
+                if(l<=u)requireCondition(not(occurrence(h,IdentityCoordinates4A.run(a,n,roles,l,u))))
+            }
+            for((key,r) in allowed){
+                val v=index.getValue(key.second)
+                forbid(lo,v-1)
+                val later=roles[v]
+                val occurs=occurrence(h,IdentityCoordinates4A.run(a,n,roles,v,v))
+                val match=and(roleLengthEq(h,r.shortSeconds),roleLengthEq(later,r.laterSeconds))
+                requireCondition(implies(occurs,match))
+                if(r.required)requireCondition(and(occurs,match))
+                lo=v+1
+            }
+            forbid(lo,roles.lastIndex)
+        }
+    }
+    /** Same cumulative-work predicate as law25, with the work position
+     * read from an identity coordinate and exact active mask. */
+    fun law25AtRole(role:IdentityCoordinates4A.Work,head:Long,receipt:Exposure){
+        require(head>=0)
+        val h=role.at(a,n)
+        val active=role.present(a,n)
+        val act=constant(active)
+        val exact=receipt.required!=null
+        val limit=Z.valueOf(1500)+Z.valueOf(receipt.amount)
+        if(G.last()==0){
+            val reset=if(b==1)constant(z(firstSlot+1).atMost(h))else constant(a.no)
+            val lastLe=not(lengthGeAt(h,limit+Z.ONE))
+            val lastOk=if(exact)and(lengthGeAt(h,limit),lastLe)else lastLe
+            val H=limit-Z.valueOf(head)
+            val headOk=if(exact)spanEq(h,zero,z(H))else spanLe(h,zero,z(H))
+            requireCondition(implies(act,and(implies(reset,lastOk),implies(not(reset),headOk))))
+            return
+        }
+        resetProjection.add(ResetProjection4A.ExposureAt(null,head,0,receipt,position=h,enabled=active))
+    }
+    fun workBudgetCapRoles(exposures:List<Pair<IdentityCoordinates4A.Work,Exposure>>){
+        val resets=z(b)*(n-z(1-budget.lead))+z((1-2*b)*G.last())
+        var allowance=zero
+        for((role,e) in exposures)if(e.amount>0)
+            allowance+=a.choose(role.present(a,n),z(e.amount),zero)
+        requireCondition(constant(W.atMost(z(1500)*(resets+one)+allowance)))
+        if(b==0){
+            val total=exposures.fold(Z.ZERO){v,e->v+Z.valueOf(e.second.amount)}
+            val excess=budget.C-Z.valueOf(1500L)*(Z.valueOf(G.last().toLong())+Z.ONE)-total
+            val B=Z.valueOf(budget.ordinary)
+            requireCondition(constant(z(-M.floor(-excess,B)).atMost(n)))
+        }
     }
     /** Edition 3 §5: necessary budget condition for the standard
      * physical flexible work axis. All Special resets are counted without
@@ -761,6 +869,22 @@ internal class ClosedExtraction4A(
             terms+=constant(z(required).atMost(present+z(rank)))
         return and(*terms.toTypedArray())
     }
+    private fun prefixAtLeastRoles(L:Int,head:List<Boolean>,roles:List<IdentityCoordinates4A.Work>,foot:List<Boolean>):Condition{
+        if(L<=head.size)return constant(a.truth(head.take(L).all{it}))
+        if(head.any{!it})return constant(a.no)
+        val required=L-head.size
+        var seen=zero
+        val terms=mutableListOf<Condition>()
+        for(role in roles){
+            val active=role.present(a,n)
+            terms+=implies(constant(a.and(active,seen.less(z(required)))),roleLengthEq(role,budget.nominal))
+            seen+=a.flag(active)
+        }
+        terms+=constant(z(required).atMost(seen+z(foot.size)))
+        for((rank,nominal) in foot.withIndex())if(!nominal)
+            terms+=constant(z(required).atMost(seen+z(rank)))
+        return and(*terms.toTypedArray())
+    }
     data class PrefixSolution(val prefix:Int,val solution:Solution)
     /** First ending quality, then maximal contiguous original prefix,
      * then the SAME exact utility. No Optimize winner/key is an input.
@@ -771,6 +895,13 @@ internal class ClosedExtraction4A(
      * The n-only extraction retains every tied count and profile. */
     fun preserve(head:List<Boolean>,flexible:List<Int>,foot:List<Boolean>):PrefixSolution?{
         require(!reference&&flexible.zipWithNext().all{(x,y)->x<y}&&flexible.all{it in 1..N})
+        return preserveWithThreshold(Math.addExact(Math.addExact(head.size,flexible.size),foot.size)){L->prefixAtLeast(L,head,flexible,foot)}
+    }
+    fun preserveRoles(head:List<Boolean>,roles:List<IdentityCoordinates4A.Work>,foot:List<Boolean>):PrefixSolution?{
+        require(!reference)
+        return preserveWithThreshold(Math.addExact(Math.addExact(head.size,roles.size),foot.size)){L->prefixAtLeastRoles(L,head,roles,foot)}
+    }
+    private fun preserveWithThreshold(maxPrefix:Int,threshold:(Int)->Condition):PrefixSolution?{
         sealed=true
         val all=constant(a.yes)
         val preferred=extremes(true,all)
@@ -778,11 +909,11 @@ internal class ClosedExtraction4A(
         var winning=if(quality)preferred else extremes(false,all)
         if(winning.exists==a.no)return null
         var low=0
-        var high=Math.addExact(Math.addExact(head.size,flexible.size),foot.size)
+        var high=maxPrefix
         var restriction=all
         while(low<high){
             val L=low+(high-low)/2+(high-low)%2
-            val constraint=prefixAtLeast(L,head,flexible,foot)
+            val constraint=threshold(L)
             val domain=extremes(quality,constraint)
             if(domain.exists!=a.no){low=L;winning=domain;restriction=constraint}else high=L-1
         }
