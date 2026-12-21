@@ -1,6 +1,7 @@
 package com.ateliertime.domain.planner4a
 
 import atelier.research.math4a.IdentityCoordinates4A
+import atelier.research.nativebridge.NativeFinalMerge31
 import atelier.research.math4a.MathematicalModel4A as M
 import atelier.research.math4a.ReceiptDomain4A as R
 import atelier.research.math4a.StructuralFrontier4A as F
@@ -98,13 +99,12 @@ internal object AlternatingRuntimeBoundary4A {
         var foot = p.drop(last+1)
         val template = p.subList(first,last+1)
 
-        // NativeFinalMerge31 eligible() rule for a non-genuine terminal
-        // replacement, exactly the missing count-dependent identity family.
-        val collapseEligible = !activeFinal && !terminalZero && last >= 2 && regular(p[last-2]) &&
-            p[last-1].kind == PhaseKind.SPECIAL_BREAK && p[last-1].openingGroupId == null &&
-            p[last-1].durationSeconds <= r.shortBreakSeconds && last-2 > lock &&
-            target != last-1 && target != last && !(freshReentry && current == last) &&
-            template.any { it.id == p[last-1].id }
+        // Reuse the original pure eligibility rule with the same native
+        // protected boundary. The legacy topology generator is not linked.
+        val collapse = if(!activeFinal&&!terminalZero)
+            NativeFinalMerge31.eligible(r,p,lock,input.targetId,input.currentId.takeIf{freshReentry})
+                ?.takeIf{c->c.restKind==PhaseKind.SPECIAL_BREAK&&template.any{it.id==c.restId}}
+            else null
 
         val genuine = p.filter { it.kind == PhaseKind.SPECIAL_BREAK && r.specialBreakSeconds > r.shortBreakSeconds }
         val scoring = genuine.mapIndexedNotNull { i,v ->
@@ -188,9 +188,9 @@ internal object AlternatingRuntimeBoundary4A {
                 }))
         }
         addSlice("native-runtime-alternating",budget,replacements,originalWork,fixed=isFixed)
-        if(collapseEligible){
-            val survivor=p[last-2].id
-            val removed=p[last-1].id
+        if(collapse!=null){
+            val survivor=collapse.survivorId
+            val removed=collapse.restId
             // A scored Special that has been resized to the ordinary length
             // still needs the owner's explicit comparable-ordinal boundary.
             // Never silently omit its score or its legal alternative.

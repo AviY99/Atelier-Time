@@ -4,6 +4,7 @@ import atelier.research.math4a.MathematicalModel4A as M
 import atelier.research.math4a.Placement4A as P
 import atelier.research.math4a.ReceiptDomain4A as R
 import atelier.research.math4a.StructuralFrontier4A as F
+import atelier.research.nativebridge.NativeTopology31 as T
 import com.ateliertime.domain.*
 
 /**
@@ -53,7 +54,9 @@ internal object InitialFinishBoundary4A {
         val pair=before.indices.filter{regular(before[it])}.takeLast(2)
         if(pair.size!=2||pair[1]!=pair[0]+2||!slot(before[pair[0]+1]))
             return Capture.Review("LEGACY_CHANGED_FINISH_NO_PAIR")
-        if(!input.sourceTopologyAudited)return Capture.Review("SOURCE_TOPOLOGY_REVIEW")
+        val auditRules=if(r.specialBreakCount==0)r.copy(placement=SpecialBreakPlacement())else r
+        if(!input.sourceTopologyAudited||!T.audit(auditRules,before).matches)
+            return Capture.Review("SOURCE_TOPOLOGY_REVIEW")
         val head=before.takeWhile(::fixed)
         val foot=before.takeLastWhile{it.kind==PhaseKind.SUMMARY}
         val oldSlots=before.filter(::slot)

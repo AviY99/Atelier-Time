@@ -27,6 +27,7 @@ internal object ExactPlannerPort4A {
             val phases: List<R.Phase>,
             val receipt: R.Receipt,
             val witness: F.Witness,
+            val endingQuality: Boolean,
         ) : Nomination
         data class Review(val reason: String) : Nomination
         data class EmptyReceipt(val reason: String) : Nomination
@@ -62,7 +63,7 @@ internal object ExactPlannerPort4A {
                 check(result.relation.containsFinal(witness))
                 check(R.matches(slice.boundary, phases))
                 check(phases.sumOf { it.seconds } == slice.boundary.budget.remaining)
-                Nomination.Selected(mode, slice, phases.toList(), slice.boundary.receipt, witness)
+                Nomination.Selected(mode, slice, phases.toList(), slice.boundary.receipt, witness, ranked.quality)
             }
         }
     }
@@ -104,8 +105,10 @@ internal object NativePhase4A {
     fun materialize(
         nomination: ExactPlannerPort4A.Nomination.Selected,
         protectedMetadata: Map<String, SchedulePhase>,
-    ): List<SchedulePhase> {
-        val q = nomination.slice.boundary
+    ): List<SchedulePhase> = materialize(nomination.slice.boundary,nomination.phases,protectedMetadata)
+
+    fun materialize(q:R.Boundary,phases:List<R.Phase>,
+        protectedMetadata:Map<String,SchedulePhase>):List<SchedulePhase> {
         check(protectedMetadata.keys == (q.head + q.foot).map { it.id }.toSet())
         check((q.head + q.foot).all { p ->
             protectedMetadata[p.id]?.let { native ->
@@ -122,7 +125,7 @@ internal object NativePhase4A {
         var cursor = 0
         var pose = 0
         var rest = 0
-        val result = nomination.phases.map { p ->
+        val result = phases.map { p ->
             val fixed = protectedMetadata[p.id]
             val kind = when (p.kind) {
                 M.PhaseKind.POSE -> PhaseKind.POSE

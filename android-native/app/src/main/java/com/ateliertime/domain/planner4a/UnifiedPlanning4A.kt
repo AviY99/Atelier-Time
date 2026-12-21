@@ -3,17 +3,23 @@ package com.ateliertime.domain.planner4a
 import atelier.research.math4a.Decisions4A as D
 import atelier.research.math4a.ReceiptDomain4A as R
 import atelier.research.math4a.StructuralFrontier4A as F
+import atelier.research.nativebridge.NativeTopology31 as T
+import atelier.research.nativebridge.NativeIdentityCheckpoint31 as C
 import com.ateliertime.domain.*
 
 /** Native app-facing preview port. Does not call a legacy optimizer or
  * create ApprovedSession. A complete decision/receipt transaction must
  * own the returned preview before it can replace a live timeline. */
 internal object UnifiedPlanning4A {
+    data class Domain(val slices:List<D.Slice>,val context:F.Context,
+        val protectedMetadata:Map<String,Map<String,SchedulePhase>>)
+
     sealed interface Preview {
         data class Proposed(
             val selection: ExactPlannerPort4A.Nomination.Selected,
             val phases: List<SchedulePhase>,
             val consent: NativeConsent4A.Evidence,
+            val domain: Domain,
         ) : Preview
         data class UnchangedApproved(val phases: List<SchedulePhase>) : Preview
         data class Review(val reason: String) : Preview
@@ -29,9 +35,11 @@ internal object UnifiedPlanning4A {
         exactReceipt: R.Receipt = NativeConsent4A.cleanEditor(),
     ): Preview = when (val captured = FreshEditorBoundary4A.capture(rules, ending, exactReceipt)) {
         is FreshEditorBoundary4A.Capture.Review -> Preview.Review(captured.reason)
-        is FreshEditorBoundary4A.Capture.Ready ->
-            capturedBoundary(mode, listOf(captured.slice), captured.context,
+        is FreshEditorBoundary4A.Capture.Ready -> {
+            val proposed=capturedBoundary(mode,listOf(captured.slice),captured.context,
                 mapOf(captured.slice.key to captured.protectedMetadata))
+            auditInitialOrEditor(rules,emptyList(),proposed)
+        }
     }
 
     /** Initial Finish preview; unchanged approval is distinct from V4 ranking. */
@@ -41,10 +49,20 @@ internal object UnifiedPlanning4A {
             is InitialFinishBoundary4A.Capture.UnchangedApproved->Preview.UnchangedApproved(captured.phases)
             is InitialFinishBoundary4A.Capture.Ready->{
                 val c=captured.boundary
-                capturedBoundary(mode,listOf(c.slice),captured.context,
+                val proposed=capturedBoundary(mode,listOf(c.slice),captured.context,
                     mapOf(c.slice.key to c.protectedMetadata))
+                auditInitialOrEditor(input.session.rules,input.session.phases,proposed)
             }
         }
+
+    private fun auditInitialOrEditor(rules:SessionRules,before:List<SchedulePhase>,v:Preview):Preview{
+        if(v !is Preview.Proposed)return v
+        val r=if(rules.specialBreakCount==0)rules.copy(placement=SpecialBreakPlacement())else rules
+        val audit=T.audit(r,v.phases,Math.toIntExact(v.selection.slice.boundary.budget.remaining))
+        val identities=C.initial(if(before.isEmpty())v.phases else before,v.phases)
+        return if(!audit.matches||identities==null)Preview.Review("NATIVE_INITIAL_OR_EDITOR_TOPOLOGY_REVIEW:"+audit.issues.joinToString(","))
+            else v
+    }
 
     /** First attempt in the existing clean/accepted receipt. Positive
      * protected replay exposure or unresolved actual evidence is shown
@@ -112,7 +130,8 @@ internal object UnifiedPlanning4A {
             val consent=NativeConsent4A.evidence(result.slice.boundary,result.phases)
             if(consent==null)Preview.Review("NATIVE_EXACT_CONSENT_PROJECTION_REVIEW")
             else Preview.Proposed(result,
-                NativePhase4A.materialize(result, protectedMetadataBySlice.getValue(result.slice.key)),consent)
+                NativePhase4A.materialize(result, protectedMetadataBySlice.getValue(result.slice.key)),consent,
+                Domain(slices.toList(),context,protectedMetadataBySlice.toMap()))
         }
         is ExactPlannerPort4A.Nomination.Review -> Preview.Review(result.reason)
         is ExactPlannerPort4A.Nomination.EmptyReceipt -> Preview.EmptyReceipt(result.reason)
