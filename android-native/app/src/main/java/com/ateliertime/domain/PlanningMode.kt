@@ -14,6 +14,11 @@ enum class PlanningMode(val storageKey: String, val label: String) {
 
 /** Immutable value to be captured by the launch transaction, not read live
  * from the preference during runtime planning or recovery. */
-internal data class RunPlanningSelection(val presetId: String, val mode: PlanningMode) {
-    init { require(presetId.isNotBlank()) }
+internal data class RunPlanningSelection(
+    val presetId: String,
+    val mode: PlanningMode,
+    // Generation identifies the committed launch, not the stored preference.
+    val generation: String = java.util.UUID.randomUUID().toString(),
+) {
+    init { require(presetId.isNotBlank()); java.util.UUID.fromString(generation) }
 }
