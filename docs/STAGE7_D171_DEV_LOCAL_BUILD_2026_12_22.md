@@ -41,3 +41,7 @@ Owner supplied a terminal screenshot at approximately 00:39 Israel time confirmi
 - Log: `/storage/emulated/0/Download/Atelier-Time-D171-Code66-DEV-b8ccf7e9-build-20261223-002527.log`.
 
 Step 1 (compile and assemble isolated DEV) is complete. This is an observed build success, not execution or correctness evidence for V4 on Android. No tests, installation, AAB signing, Play upload or release performed. The next step requires explicit approval for integrated verification at the already proposed scope (122 scenarios, 158 planned user planning requests, up to 200 actual planner calls), with the 8 performance scenarios included in that scope, not extra. Stable22 remains frozen; DEV is not promoted. Preserve the built commit identity even as subsequent documentation-only commits advance the branch.
+
+## First installation and startup blocker — 2026-12-23
+
+Owner reports D171 DEV installed successfully but crashes a few seconds after opening. This is the user's observed startup failure; exception type, cause and exact startup path are not yet known. Request the existing Termux wireless ADB crash-buffer excerpt scoped to process `com.ateliertime.android.dev`. Do not clear logs/data, uninstall, change the model, or run broader tests to diagnose this report. No separate QA scenario execution or performance results claimed. Step 1 build PASS remains valid; Android runtime acceptance is blocked pending crash diagnosis and a focused correction.

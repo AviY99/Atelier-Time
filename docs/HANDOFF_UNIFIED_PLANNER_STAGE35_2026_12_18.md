@@ -384,3 +384,6 @@ See [D171 build log observation and UI reference correction](STAGE7_D171_DEV_LOC
 
 ## Stage 7 — D171 / Code66 local DEV build PASSED, 23.12.2026
 Owner's phone screenshot reports successful `:app:assembleDebug` at built commit `b8ccf7e950a2b0339e888da2f17f0163ffaab66f`, including DEV package/version and approved splash checks. APK `Atelier-Time-D171-Code66-DEV-b8ccf7e9.apk`, reported SHA256 `1d49c605820f67563f039d00e36349e1dc02267252902eabf45eab4947668f9b`. See [build evidence and artifact paths](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Step 1 completed; no installation, tests, runtime/performance proof, promotion or release. The next integrated verification step requires owner approval; Stable22 and verified V4 research preserved. Raw log/manifest/APK are still on the owner's phone.
+
+## Stage 7 — D171 DEV startup blocker, 23.12.2026
+Owner installed the successful DEV APK, but reports a crash a few seconds after opening. Await the existing Termux ADB crash trace. No cause established, no source changes, no broader test execution, no data removal or stable change. See [local build and startup record](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md).
