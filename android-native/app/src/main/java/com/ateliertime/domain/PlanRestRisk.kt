@@ -7,7 +7,7 @@ package com.ateliertime.domain
  * D144 actual-observed Restart/Repeat Last safety remains independent.
  */
 object PlanRestRisk {
-    private fun excess(phases: List<SchedulePhase>): Map<String, Long> {
+    internal fun excess(phases: List<SchedulePhase>): Map<String, Long> {
         var work = 0L
         val result = mutableMapOf<String, Long>()
         for (phase in phases) {

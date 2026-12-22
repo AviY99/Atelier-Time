@@ -24,7 +24,7 @@ class AndroidPresetStore(
             // contain a non-String preference value, not only invalid JSON.
             val source = preferences.getString(KEY, null) ?: return PresetCollection()
             val root = JSONObject(source)
-            check(root.getInt("version") == VERSION) {
+            check(root.getInt("version") in 1..VERSION) {
                 "Unsupported saved-session version. Data was not changed."
             }
             val array = root.getJSONArray("presets")
@@ -45,7 +45,7 @@ class AndroidPresetStore(
         // caller uses this adapter directly instead of PresetCatalog.state().
         read()
         val root = JSONObject()
-            .put("version", VERSION)
+            .put("version", if (value.entries.any { it.approvedPhases != null }) VERSION else 1)
             .put("activeId", value.activeId ?: JSONObject.NULL)
             .put("presets", JSONArray().apply {
                 value.entries.forEach { put(encodePreset(it)) }
@@ -69,6 +69,33 @@ class AndroidPresetStore(
         })
         .put("acknowledgedRestWarnings", preset.acknowledgedRestWarnings)
         .put("timelineSignature", preset.timelineSignature)
+        .apply {
+            preset.approvedPhases?.let { phases ->
+                put("planningVersion", 4)
+                put("approvedPhases", JSONArray().apply { phases.forEach { put(encodePhase(it)) } })
+                put("approvedIssues", JSONArray().apply { preset.approvedIssues.forEach { issue ->
+                    put(JSONObject().put("severity", issue.severity.name).put("code", issue.code)
+                        .put("message", issue.message).put("offsetSeconds", issue.offsetSeconds ?: JSONObject.NULL))
+                } })
+            }
+        }
+
+    private fun encodePhase(p: SchedulePhase) = JSONObject()
+        .put("id", p.id).put("kind", p.kind.name)
+        .put("startSeconds", p.startSeconds).put("endSeconds", p.endSeconds)
+        .put("poseNumber", p.poseNumber ?: JSONObject.NULL)
+        .put("poseSource", p.poseSource?.name ?: JSONObject.NULL)
+        .put("openingGroupId", p.openingGroupId ?: JSONObject.NULL)
+        .put("breakOrdinal", p.breakOrdinal ?: JSONObject.NULL)
+
+    private fun decodePhase(j: JSONObject) = SchedulePhase(
+        j.getString("id"), PhaseKind.valueOf(j.getString("kind")),
+        j.getInt("startSeconds"), j.getInt("endSeconds"),
+        if (j.isNull("poseNumber")) null else j.getInt("poseNumber"),
+        if (j.isNull("poseSource")) null else PoseSource.valueOf(j.getString("poseSource")),
+        if (j.isNull("openingGroupId")) null else j.getString("openingGroupId"),
+        if (j.isNull("breakOrdinal")) null else j.getInt("breakOrdinal"),
+    )
 
     private fun decodePreset(json: JSONObject): StoredPreset {
         val ending = when {
@@ -83,6 +110,19 @@ class AndroidPresetStore(
                 }
             }
         }
+        val version = json.optInt("planningVersion", 0)
+        check(version == 0 || version == 4)
+        check(version == 4 || (!json.has("approvedPhases") && !json.has("approvedIssues")))
+        val phases = if (version == 4) json.getJSONArray("approvedPhases").let { a ->
+            List(a.length()) { decodePhase(a.getJSONObject(it)) }
+        } else null
+        val issues = if (version == 4) json.getJSONArray("approvedIssues").let { a ->
+            List(a.length()) { i ->
+                val j = a.getJSONObject(i)
+                ScheduleIssue(IssueSeverity.valueOf(j.getString("severity")), j.getString("code"),
+                    j.getString("message"), if (j.isNull("offsetSeconds")) null else j.getInt("offsetSeconds"))
+            }
+        } else emptyList()
         return StoredPreset(
             id = json.getString("id"),
             title = json.getString("title"),
@@ -90,6 +130,8 @@ class AndroidPresetStore(
             ending = ending,
             acknowledgedRestWarnings = json.getBoolean("acknowledgedRestWarnings"),
             timelineSignature = json.getString("timelineSignature"),
+            approvedPhases = phases,
+            approvedIssues = issues,
         )
     }
 
@@ -168,6 +210,6 @@ class AndroidPresetStore(
 
     private companion object {
         const val KEY = "library_v1"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

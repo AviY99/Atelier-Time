@@ -11,6 +11,8 @@ data class StoredPreset(
     val ending: FinalPoseChoice?,
     val acknowledgedRestWarnings: Boolean,
     val timelineSignature: String,
+    val approvedPhases: List<SchedulePhase>? = null,
+    val approvedIssues: List<ScheduleIssue> = emptyList(),
 )
 
 data class PresetCollection(
@@ -59,7 +61,9 @@ class PresetCatalog(
             "Generated preset ID is already used."
         }
         val rules = approved.rules.copy(id = id, name = clean)
-        val candidate = engine.generate(rules, approved.selectedChoice)
+        val candidate = if (approved.planningVersion == 4)
+            exactCandidate(rules, approved.selectedChoice, approved.phases, approved.acknowledgedWarnings)
+        else engine.generate(rules, approved.selectedChoice)
         require(!candidate.hasBlockingIssues && candidate.canApprove) {
             "Cannot save an invalid or unresolved schedule."
         }
@@ -74,6 +78,8 @@ class PresetCatalog(
             ending = approved.selectedChoice,
             acknowledgedRestWarnings = acknowledged,
             timelineSignature = signature(checked),
+            approvedPhases = checked.phases.takeIf { checked.planningVersion == 4 },
+            approvedIssues = checked.acknowledgedWarnings.takeIf { checked.planningVersion == 4 } ?: emptyList(),
         )
         val entries = if (overwriteId == null) old.entries + record else
             old.entries.map { if (it.id == overwriteId) record else it }
@@ -113,7 +119,9 @@ class PresetCatalog(
             preset.rules.id == preset.id && preset.rules.name == preset.title) {
             "Saved session metadata is damaged; no data was overwritten."
         }
-        val candidate = engine.generate(preset.rules, preset.ending)
+        val candidate = preset.approvedPhases?.let {
+            exactCandidate(preset.rules, preset.ending, it, preset.approvedIssues)
+        } ?: engine.generate(preset.rules, preset.ending)
         check(candidate.canApprove &&
             !candidate.hasBlockingIssues &&
             (!candidate.needsSafetyAcknowledgement ||
@@ -128,6 +136,19 @@ class PresetCatalog(
             "Saved session differs from the originally approved timeline."
         }
         return approved
+    }
+
+    private fun exactCandidate(rules: SessionRules, choice: FinalPoseChoice?,
+                               phases: List<SchedulePhase>, issues: List<ScheduleIssue>): ScheduleCandidate {
+        check(phases.isNotEmpty() && phases.first().startSeconds == 0 &&
+            phases.last().endSeconds == rules.totalSeconds &&
+            phases.all { it.durationSeconds > 0 } &&
+            phases.zipWithNext().all { (a,b) -> a.endSeconds == b.startSeconds } &&
+            phases.map { it.id }.distinct().size == phases.size &&
+            issues.all { it.severity == IssueSeverity.WARNING }) {
+            "Saved V4 timeline is damaged; data was not overwritten."
+        }
+        return ScheduleCandidate(rules, phases, issues, false, false, choice, planningVersion = 4)
     }
 
     companion object {
@@ -178,6 +199,7 @@ class PresetCatalog(
             if (rules.tailPoseExtensionSeconds > 0) {
                 fields.addAll(listOf("tail_pose_extension", rules.tailPoseExtensionSeconds))
             }
+            if (session.planningVersion == 4) fields.add("planner-v4")
             fields.add(session.acknowledgedWarnings.size)
             session.acknowledgedWarnings.forEach {
                 fields.addAll(listOf(it.code, it.offsetSeconds))

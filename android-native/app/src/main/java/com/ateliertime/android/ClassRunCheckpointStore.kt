@@ -61,7 +61,7 @@ internal class ClassRunCheckpointStore(
         val data = prefs.getString(KEY, null) ?: return null
         try {
             val json = JSONObject(data)
-            require(json.getInt("version") == VERSION) {
+            require(json.getInt("version") in 1..VERSION) {
                 "Unsupported active-run checkpoint format."
             }
             val stored = StoredClassRunCheckpoint(
@@ -101,7 +101,7 @@ internal class ClassRunCheckpointStore(
         val nowEpoch = System.currentTimeMillis()
         val nowMono = SystemClock.elapsedRealtime()
         val root = JSONObject()
-            .put("version", VERSION)
+            .put("version", if (timer.planningMode != null) VERSION else 1)
             .put("presetId", id)
             .put("presetSignature", signature)
             .put("classStartEpochMs", classStartEpochMs)
@@ -150,6 +150,10 @@ internal class ClassRunCheckpointStore(
         })
         .put("fragmentStartMs", s.fragmentStartMs)
         .put("pauseRemainderMs", s.pauseRemainderMs)
+        .apply { s.planningMode?.let {
+            put("planningMode", it.name)
+            put("issuedPhaseIds", JSONArray().apply { s.issuedPhaseIds.forEach { id -> put(id) } })
+        } }
 
     private fun phaseJson(p: SchedulePhase) = JSONObject()
         .put("id", p.id)
@@ -214,11 +218,15 @@ internal class ClassRunCheckpointStore(
             },
             fragmentStartMs = j.getLong("fragmentStartMs"),
             pauseRemainderMs = j.getLong("pauseRemainderMs"),
+            planningMode = optionalString("planningMode")?.let { PlanningMode.valueOf(it) },
+            issuedPhaseIds = j.optJSONArray("issuedPhaseIds")?.let { a ->
+                (0 until a.length()).map { a.getString(it) }.toSet()
+            } ?: emptySet(),
         )
     }
 
     private companion object {
         const val KEY = "checkpoint_v1"
-        const val VERSION = 1
+        const val VERSION = 2
     }
 }

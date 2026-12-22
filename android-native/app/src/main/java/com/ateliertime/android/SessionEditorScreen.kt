@@ -51,6 +51,8 @@ import java.util.Locale
 import com.ateliertime.domain.DesignClock
 import com.ateliertime.domain.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Offline Editor is the final-authoring and Save interface.
@@ -74,6 +76,11 @@ fun SessionEditorScreen(
 ) {
     val engine = remember { ScheduleEngine() }
     val context = LocalContext.current
+    val modePreferences = remember(context, presetStoreOverride) {
+        context.applicationContext.getSharedPreferences(
+            if (presetStoreOverride == null) "atelier_time_planning_mode"
+            else "atelier_time_planning_mode_isolated", Context.MODE_PRIVATE)
+    }
     val classStatusNotification = remember(context) { ActiveClassStatusNotification(context) }
     val freeStatusNotification = remember(context) { ActiveFreeStatusNotification(context) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -209,6 +216,8 @@ fun SessionEditorScreen(
     var runStartTargetEpochMs by remember { mutableStateOf<Long?>(null) }
     var runFollowSuggestedFinish by remember { mutableStateOf(false) }
     var runStartRestAcknowledged by remember { mutableStateOf(false) }
+    var runStartMode by remember { mutableStateOf<PlanningMode?>(null) }
+    var runStartPlan by remember { mutableStateOf<RunEndTimePlan?>(null) }
     var pendingRunApproval by remember { mutableStateOf<PendingRunApproval?>(null) }
     var pendingRecovery by remember { mutableStateOf<StoredClassRunCheckpoint?>(null) }
     var restoringCheckpoint by remember { mutableStateOf<StoredClassRunCheckpoint?>(null) }
@@ -615,22 +624,35 @@ fun SessionEditorScreen(
         approved = restored
     }
 
-    var parseError: String? = null
-    val candidate = try {
-        val rules = EditorInput(
-            name, total, summary, pose, normal, special, count,
-            opening.toList(), cycle, automatic, manualOrdinals,
-            tailExtensionMinutes = tailExtensionMinutes,
-        ).toRules()
-        val firstPass = engine.generate(rules, ending)
-        // Default to Even only when a legal split exists; saved approvals remain unchanged.
-        if (ending == null && firstPass.finalPoseIsShort &&
-            firstPass.canSplitFinalTwo && !firstPass.hasBlockingIssues
-        ) engine.generate(rules, FinalPoseChoice.even()) else firstPass
-    } catch (error: IllegalArgumentException) {
-        parseError = error.message
-        null
+    val draftInput = remember(name, total, summary, pose, normal, special, count,
+        opening.toList(), cycle, automatic, manualOrdinals, tailExtensionMinutes) {
+        runCatching {
+            EditorInput(name, total, summary, pose, normal, special, count,
+                opening.toList(), cycle, automatic, manualOrdinals,
+                tailExtensionMinutes = tailExtensionMinutes).toRules()
+        }
     }
+    val parseError = if (approved == null) draftInput.exceptionOrNull()?.message else null
+    val draftRules = draftInput.getOrNull()
+    val savedApproval = approved
+    // A saved, unchanged approval is shown verbatim; only changed drafts solve.
+    val draftKey = draftRules to ending
+    val computed by produceState<Pair<Pair<SessionRules?, FinalPoseChoice?>, ScheduleCandidate>?>(null,
+        draftKey, savedApproval) {
+        value = null
+        if (savedApproval == null && draftRules != null) {
+            val proposal = withContext(Dispatchers.Default) {
+                V4Planning.editor(draftRules, draftKey.second)
+            }
+            value = draftKey to proposal
+        }
+    }
+    val candidate = savedApproval?.let { existing ->
+        val regular = existing.phases.filter { it.poseSource == PoseSource.REGULAR }
+        ScheduleCandidate(existing.rules, existing.phases, existing.acknowledgedWarnings,
+            regular.any { it.durationSeconds != existing.rules.poseSeconds },
+            regular.size >= 2, existing.selectedChoice, planningVersion = existing.planningVersion)
+    } ?: computed?.takeIf { it.first == draftKey }?.second
 
     // Run starts only AFTER explicit end-clock approval. Never auto-start
     // while the approval dialog is visible or after its cancellation.
@@ -696,15 +718,27 @@ fun SessionEditorScreen(
                 else selectedTarget
                 // Re-evaluate at ACTUAL start, not button press, to keep the
                 // accepted wall-clock deadline after UI/scheduling latency.
-                val actualPlan = RunEndTimePlanner.plan(session, startEpochMs, target)
+                val mode = requireNotNull(runStartMode)
+                val confirmed = requireNotNull(runStartPlan)
+                val actualSeconds = (target - startEpochMs) / 1000L
+                require(actualSeconds == confirmed.adjustedDurationSeconds.toLong()) {
+                    "Class finish changed after the preview. Confirm the updated plan."
+                }
+                val actualPlan = confirmed
                 require(!PlanRestRisk.increased(session.phases, actualPlan.adjusted.phases) ||
                     runStartRestAcknowledged) {
                     "25/5 warning changed. Confirm the revised Class finish and warning."
                 }
                 val view = clock.start(actualPlan.correctionSeconds,
-                    physicalDurationMillis = target - startEpochMs)
+                    physicalDurationMillis = target - startEpochMs, mode = mode,
+                    approvedPlan = actualPlan.adjusted)
                 eventHistory.clear()
                 diagnosticError = null
+                // Store by immutable preset ID only after the timer starts.
+                selectedPresetId?.let { id ->
+                    if (!modePreferences.edit().putString(id, mode.name).commit())
+                        diagnosticError = "Could not save the planning mode preference."
+                }
                 // D165: only a confirmed NEW Class resets these defaults.
                 // Resume, process recovery and Free Timer start never force Max.
                 keepScreenAwake = true
@@ -768,6 +802,8 @@ fun SessionEditorScreen(
                 runStartTargetEpochMs = null
                 runFollowSuggestedFinish = false
                 runStartRestAcknowledged = false
+                runStartMode = null
+                runStartPlan = null
             }
         }
     }
@@ -1442,6 +1478,8 @@ fun SessionEditorScreen(
         }
         if (parseError != null) {
             Text(parseError ?: "", color = atelierErrorTextColor())
+        } else if (candidate == null) {
+            Text("Calculating Class plan…")
         } else if (candidate != null) {
             candidate.issues.filter { it.severity == IssueSeverity.ERROR }.forEach {
                 Text(it.message, color = atelierErrorTextColor())
@@ -1701,6 +1739,9 @@ fun SessionEditorScreen(
                 // the matching Android Media/Alarm volume.
                 if (runningClass) {
                     val volumes = deviceVolumes
+                    clock?.planningMode?.let { Text(it.displayName,
+                        modifier = Modifier.testTag("active_planning_mode"),
+                        style = MaterialTheme.typography.labelMedium) }
                     RunningClassQuickControls(
                         keepScreenAwake = keepScreenAwake,
                         onKeepScreenAwakeChange = { keepScreenAwake = it },
@@ -1941,14 +1982,14 @@ fun SessionEditorScreen(
             val revised = rules.copy(openingGroups = rules.openingGroups.mapIndexed { i, group ->
                 if (i == index) group.copy(breakAfterSeconds = old + residual) else group
             })
-            val trial = engine.generate(revised)
+            val trial = V4Planning.editor(revised, null)
             if (!trial.hasBlockingIssues) Triple(index, old / 60, (old + residual) / 60)
             else null
         }
-        val extended = engine.generate(rules.copy(tailPoseExtensionSeconds = residual))
+        val extended = V4Planning.editor(rules.copy(tailPoseExtensionSeconds = residual), null)
         val newSummary = rules.summarySeconds.toLong() + residual
         val reallocated = if (newSummary >= 0 && newSummary < rules.totalSeconds) {
-            engine.generate(rules.copy(summarySeconds = newSummary.toInt()))
+            V4Planning.editor(rules.copy(summarySeconds = newSummary.toInt()), null)
         } else null
         val validExtension = !extended.hasBlockingIssues
         val validSummary = reallocated != null && !reallocated.hasBlockingIssues
@@ -2131,6 +2172,11 @@ fun SessionEditorScreen(
     }
 
     pendingRunApproval?.let { request ->
+        var chosenMode by remember(request) {
+            mutableStateOf(modePreferences.getString(request.presetId, null)?.let { saved ->
+                PlanningMode.entries.firstOrNull { it.name == saved }
+            } ?: PlanningMode.OPTIMIZE)
+        }
         val clockFormat = remember { SimpleDateFormat("dd/MM HH:mm:ss", Locale.getDefault()) }
         val now = wallClockMillis
         val calculatedFinish = RunEndTimePlanner.suggestedEndEpochMs(request.session, now)
@@ -2144,11 +2190,13 @@ fun SessionEditorScreen(
                 "%02d:%02d".format(Locale.US, hour, minute), now
             )
         } else calculatedFinish
-        val trial = runCatching { RunEndTimePlanner.plan(request.session, now, chosen) }
+        val trial = remember(request, chosenMode, (chosen - now) / 1000L) {
+            runCatching { RunEndTimePlanner.plan(request.session, now, chosen, chosenMode) }
+        }
         val plan = trial.getOrNull()
         val isValid = plan != null
         val newRestWarning = plan?.let { PlanRestRisk.increased(request.session.phases, it.adjusted.phases) } == true
-        var acceptRunRestWarning by remember(request.presetId, chosen) { mutableStateOf(false) }
+        var acceptRunRestWarning by remember(request.presetId, chosenMode, (chosen - now) / 1000L) { mutableStateOf(false) }
         // Validate each ADJACENT hour/minute step. Invalid (red) candidates
         // are visible at the wheel edge but cannot become selected, even by a
         // long swipe. The actual Run is revalidated again at confirmation.
@@ -2158,7 +2206,7 @@ fun SessionEditorScreen(
                     "%02d:%02d".format(Locale.US, candidateHour, candidateMinute),
                     now,
                 )
-                RunEndTimePlanner.plan(request.session, now, candidate)
+                RunEndTimePlanner.plan(request.session, now, candidate, chosenMode)
             }
         fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
             checkClock(candidateHour, candidateMinute).isSuccess
@@ -2196,6 +2244,20 @@ fun SessionEditorScreen(
                             color = atelierErrorTextColor(),
                             style = MaterialTheme.typography.bodySmall)
                     }
+                    Text("Planning mode", style = MaterialTheme.typography.titleMedium)
+                    PlanningMode.entries.forEach { option ->
+                        Row(Modifier.fillMaxWidth().selectable(
+                            selected = chosenMode == option, onClick = {
+                                chosenMode = option
+                                runApprovalError = null
+                            }, role = Role.RadioButton),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = chosenMode == option, onClick = null)
+                            Text(option.displayName)
+                        }
+                    }
+                    Text("An unchanged approved Class uses its saved timeline. The selected mode applies to new planning.",
+                        style = MaterialTheme.typography.bodySmall)
                     // Restore the original uniform D158 Calculated finish line.
                     Text(
                         "Calculated finish: " + clockFormat.format(Date(calculatedFinish)),
@@ -2388,18 +2450,26 @@ fun SessionEditorScreen(
                             else RunEndTimePlanner.suggestedEndEpochMs(
                                 request.session, actualNow
                             )
-                            val approvedPlan = RunEndTimePlanner.plan(
-                                request.session, actualNow, actualTarget
-                            )
+                            val approvedPlan = requireNotNull(plan)
+                            require((actualTarget - actualNow) / 1000L ==
+                                approvedPlan.adjustedDurationSeconds.toLong()) {
+                                "The finish time changed. Review the updated proposal."
+                            }
                             require(!PlanRestRisk.increased(request.session.phases,
                                 approvedPlan.adjusted.phases) || (newRestWarning && acceptRunRestWarning)) {
                                 "25/5 warning changed. Review the new plan before confirming."
                             }
                             runStartRestAcknowledged = newRestWarning && acceptRunRestWarning
                             // Never activate/run an invalid finish.
+                            val checkedSession = catalog.open(request.presetId)
+                            require(PresetCatalog.signature(checkedSession) == PresetCatalog.signature(request.session)) {
+                                "The saved Class changed. Review the new approved revision."
+                            }
                             val activatedSession = catalog.activate(request.presetId)
                             selectedPresetId = request.presetId
-                            runStartTargetEpochMs = approvedPlan.targetEndEpochMs
+                            runStartTargetEpochMs = actualTarget
+                            runStartMode = chosenMode
+                            runStartPlan = approvedPlan
                             runFollowSuggestedFinish = !customFinishEnabled
                             playingSession = activatedSession
                             launchRunRequested = true

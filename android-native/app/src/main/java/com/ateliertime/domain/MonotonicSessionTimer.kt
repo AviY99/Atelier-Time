@@ -47,6 +47,8 @@ data class ClassTimerSnapshot(
     val observedFragments: List<RuntimeTimelineSegment>,
     val fragmentStartMs: Long,
     val pauseRemainderMs: Long,
+    val planningMode: PlanningMode? = null,
+    val issuedPhaseIds: Set<String> = emptySet(),
 )
 
 class MonotonicSessionTimer(
@@ -77,6 +79,28 @@ class MonotonicSessionTimer(
     /** Virtual position where this visible attempt started (after Next/Restart/Pause). */
     private var fragmentStartMs = 0L
     private var pauseRemainderMs = 0L
+    var planningMode: PlanningMode? = null
+        private set
+    private val issuedPhaseIds = linkedSetOf<String>()
+
+    private fun planFuture(
+        session: ApprovedSession, active: List<SchedulePhase>, correctionSeconds: Int,
+        allowExtraRegular: Boolean = false, boundary: ReflowBoundary,
+        action: V4Planning.Action, now: Long, replayAcknowledged: Boolean = false,
+    ): CompensatedTimeline {
+        val mode = planningMode ?: return FinalPairCompensation.reflow(
+            session, active, correctionSeconds, allowExtraRegular, boundary)
+        val current = view().phase
+        val currentIndex = active.indexOfFirst { it.id == current?.id }
+        val history = observedFragments.toMutableList()
+        current?.let {
+            val seconds = ((elapsedMs() - fragmentStartMs).coerceAtLeast(0L) / 1000L).toInt()
+            if (seconds > 0) history += RuntimeTimelineSegment(it.id, it.kind, seconds, true)
+        }
+        return V4Planning.runtime(session, active, correctionSeconds, boundary, mode,
+            action, currentIndex, history, issuedPhaseIds + active.map { it.id }, now,
+            requireNotNull(originalStartMs), requireNotNull(physicalDeadlineMs), replayAcknowledged)
+    }
 
     private fun correctionSeconds(exactMillis: Long): Int {
         // Ceil once over the accumulated signed amount, never once per action.
@@ -146,7 +170,7 @@ class MonotonicSessionTimer(
     /** A proposed, not-yet-committed timeline may only reposition FUTURE specials. */
     private fun recenterFutureSpecials(
         phases: List<SchedulePhase>, enteredIndex: Int,
-    ): List<SchedulePhase> = SpecialBreakRebalancer.rebalanceByWork(
+    ): List<SchedulePhase> = if (planningMode != null) phases else SpecialBreakRebalancer.rebalanceByWork(
         phases = phases,
         activeIndex = enteredIndex,
         firstUnstartedIndex = enteredIndex + 1,
@@ -205,6 +229,8 @@ class MonotonicSessionTimer(
     fun start(
         initialCorrectionSeconds: Int = 0,
         physicalDurationMillis: Long? = null,
+        mode: PlanningMode? = planningMode,
+        approvedPlan: CompensatedTimeline? = null,
     ): TimerView {
         if (status == TimerStatus.STOPPED) {
             require(initialCorrectionSeconds == 0) { "Resume an existing Class before changing its end time." }
@@ -215,7 +241,12 @@ class MonotonicSessionTimer(
         }
         // Compute the entire adjusted plan before mutating timer state.
         // A rejected deadline leaves the Class READY, never half-started.
-        val revised = if (initialCorrectionSeconds == 0)
+        val revised = if (mode != null) {
+            val proposal = requireNotNull(approvedPlan) { "Confirm the V4 Run plan before starting." }
+            require(proposal.recoveredSeconds == initialCorrectionSeconds &&
+                proposal.totalSeconds.toLong() == session.rules.totalSeconds.toLong() - initialCorrectionSeconds)
+            proposal
+        } else if (initialCorrectionSeconds == 0)
             runCatching { FinalPairCompensation.reflowInitialFinish(session, 0) }.getOrNull()
         else FinalPairCompensation.reflowInitialFinish(session, initialCorrectionSeconds)
         val adjustedTotalMs = (revised?.totalSeconds ?: session.rules.totalSeconds).toLong() * 1_000L
@@ -229,6 +260,9 @@ class MonotonicSessionTimer(
         lostSeconds = initialCorrectionSeconds
         lostMillis = initialCorrectionSeconds.toLong() * 1_000L
         activePhases = revised?.phases ?: session.phases
+        planningMode = mode
+        issuedPhaseIds.clear()
+        issuedPhaseIds.addAll(activePhases.map { it.id })
         activeTotalMs = adjustedTotalMs
         runningFromMs = nowMillis()
         originalStartMs = runningFromMs
@@ -250,7 +284,7 @@ class MonotonicSessionTimer(
         status = TimerStatus.READY
         runningFromMs = null
         suspendedFromMs = null
-        return start()
+        return start(approvedPlan = planningMode?.let { V4Planning.initial(session, 0) })
     }
 
     /**
@@ -269,10 +303,11 @@ class MonotonicSessionTimer(
         }
         val correctionMs = correctionAtCursor(now, 0L)
         val combinedCorrection = correctionSeconds(correctionMs)
-        val adjusted = FinalPairCompensation.reflow(session, session.phases,
+        val adjusted = planFuture(session, session.phases,
             combinedCorrection,
             allowExtraRegular = nextHasOccurred,
             boundary = budgetBoundary(now, 0L, locked = -1),
+            action = V4Planning.Action.RESTART_CLASS, now = now,
         )
         // Seal the old attempt only AFTER successful feasibility validation.
         view().phase?.let { appendFragment(it, elapsedMs()) }
@@ -280,6 +315,7 @@ class MonotonicSessionTimer(
             appendPause((now - (suspendedFromMs ?: now)).coerceAtLeast(0L))
         }
         activePhases = adjusted.phases
+        issuedPhaseIds.addAll(activePhases.map { it.id })
         activeTotalMs = adjusted.totalSeconds.toLong() * 1000L
         lostSeconds = adjusted.recoveredSeconds
         lostMillis = correctionMs
@@ -351,11 +387,13 @@ class MonotonicSessionTimer(
         val targetCursor = current.startSeconds.toLong() * 1_000L
         val correctionMs = correctionAtCursor(now, targetCursor)
         val correction = correctionSeconds(correctionMs)
-        val revised = FinalPairCompensation.reflow(
+        val revised = planFuture(
             session, activePhases, correction, allowExtraRegular = nextHasOccurred,
             boundary = budgetBoundary(now, targetCursor, locked = index,
                 preserveExistingTail = nextHasOccurred,
                 noActiveTailRebuild = true),
+            action = V4Planning.Action.RESTART, now = now,
+            replayAcknowledged = acknowledgeRestWarning,
         )
         val relocated = recenterFutureSpecials(revised.phases, index)
         val target = relocated[index]
@@ -367,6 +405,7 @@ class MonotonicSessionTimer(
         appendFragment(current, elapsedMs())
         if (status == TimerStatus.PAUSED) appendPause(pausedMs)
         activePhases = relocated
+        issuedPhaseIds.addAll(activePhases.map { it.id })
         activeTotalMs = revised.totalSeconds.toLong() * 1_000L
         lostSeconds = revised.recoveredSeconds
         lostMillis = correctionMs
@@ -473,7 +512,7 @@ class MonotonicSessionTimer(
             (now - (suspendedFromMs ?: now)).coerceAtLeast(0L) else 0L
         val targetCursor = target.startSeconds.toLong() * 1_000L
         val correctedMs = correctionAtCursor(now, targetCursor)
-        val revised = FinalPairCompensation.reflow(
+        val revised = planFuture(
             session, activePhases, correctionSeconds(correctedMs),
             allowExtraRegular = nextHasOccurred,
             // Repeat Last can need both UNSTARTED final Sessions to absorb
@@ -484,6 +523,8 @@ class MonotonicSessionTimer(
             boundary = budgetBoundary(now, targetCursor, locked = targetIndex,
                 preserveExistingTail = false,
                 noActiveTailRebuild = true),
+            action = V4Planning.Action.REPEAT_LAST, now = now,
+            replayAcknowledged = acknowledgeRestWarning,
         )
         val relocated = recenterFutureSpecials(revised.phases, targetIndex)
         val checked = relocated.getOrNull(targetIndex)
@@ -497,6 +538,7 @@ class MonotonicSessionTimer(
         appendFragment(current, elapsedMs())
         if (status == TimerStatus.PAUSED) appendPause(pausedMs)
         activePhases = relocated
+        issuedPhaseIds.addAll(activePhases.map { it.id })
         activeTotalMs = revised.totalSeconds.toLong() * 1_000L
         lostSeconds = revised.recoveredSeconds
         lostMillis = correctedMs
@@ -577,12 +619,13 @@ class MonotonicSessionTimer(
                     "Stay paused until the approved end, or use Exit to end early."
             }
             val revised = try {
-                FinalPairCompensation.reflow(
+                planFuture(
                     session, activePhases, nextLost, allowExtraRegular = nextHasOccurred,
                     boundary = budgetBoundary(now, elapsedBeforeRunMs,
                         locked = activeIndex, lastOnly = late || activeFinal,
                         preserveExistingTail = nextHasOccurred || activeFinal,
                         noActiveTailRebuild = true, resumeActiveFinal = activeFinal),
+                    action = V4Planning.Action.RESUME, now = now,
                 )
             } catch (error: IllegalArgumentException) {
                 if (!activeFinal) throw error
@@ -597,6 +640,7 @@ class MonotonicSessionTimer(
                     activePhases[index] == revised.phases[index]
             }) { "A previously completed Session or Break cannot be changed." }
             activePhases = revised.phases
+            issuedPhaseIds.addAll(activePhases.map { it.id })
             activeTotalMs = revised.totalSeconds.toLong() * 1_000L
             lostSeconds = revised.recoveredSeconds
         }
@@ -657,6 +701,8 @@ class MonotonicSessionTimer(
             observedFragments = observedFragments.toList(),
             fragmentStartMs = fragmentStartMs,
             pauseRemainderMs = pauseRemainderMs,
+            planningMode = planningMode,
+            issuedPhaseIds = issuedPhaseIds.toSet(),
         )
     }
 
@@ -703,6 +749,10 @@ class MonotonicSessionTimer(
         observedFragments.addAll(snapshot.observedFragments)
         fragmentStartMs = snapshot.fragmentStartMs
         pauseRemainderMs = snapshot.pauseRemainderMs
+        planningMode = snapshot.planningMode
+        issuedPhaseIds.clear()
+        issuedPhaseIds.addAll(snapshot.issuedPhaseIds)
+        issuedPhaseIds.addAll(activePhases.map { it.id })
 
         if (status == TimerStatus.PAUSED || status == TimerStatus.STOPPED) {
             // A recovered Class continues from current real time, not from its
@@ -786,10 +836,11 @@ class MonotonicSessionTimer(
      */
     private fun proposeNext(now: Long, nextIndex: Int, corrected: Int): Pair<CompensatedTimeline, List<SchedulePhase>> {
         val targetCursor = activePhases[nextIndex].startSeconds.toLong() * 1_000L
-        val revision = FinalPairCompensation.reflow(
+        val revision = planFuture(
             session, activePhases, corrected, allowExtraRegular = true,
             boundary = budgetBoundary(now, targetCursor,
                 locked = nextIndex - 1, next = nextIndex),
+            action = V4Planning.Action.NEXT, now = now,
         )
         return revision to recenterFutureSpecials(revision.phases, nextIndex)
     }
@@ -862,7 +913,7 @@ class MonotonicSessionTimer(
         // Never modify a final Session the user has already entered.
         val proposal = if (!enteringSummary) runCatching {
             proposeNext(now, nextIndex, corrected)
-        }.getOrNull() else null
+        }.getOrElse { failure -> if (planningMode != null) throw failure else null } else null
         val revision = proposal?.first
         check(revision != null || enteringSummary) {
             "Next cannot preserve the approved Class finish with the remaining " +
@@ -889,6 +940,7 @@ class MonotonicSessionTimer(
         appendFragment(current, elapsedMs())
         if (status == TimerStatus.PAUSED) appendPause(pausedMs)
         activePhases = updatedFuture
+        issuedPhaseIds.addAll(activePhases.map { it.id })
         if (revision != null) {
             activeTotalMs = revision.totalSeconds.toLong() * 1000L
             lostSeconds = revision.recoveredSeconds

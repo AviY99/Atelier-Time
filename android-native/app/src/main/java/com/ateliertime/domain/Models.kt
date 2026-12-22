@@ -91,6 +91,7 @@ class ScheduleCandidate internal constructor(
     val canSplitFinalTwo: Boolean,
     val selectedChoice: FinalPoseChoice?,
     val tailBreakRemainder: TailBreakRemainder? = null,
+    val planningVersion: Int = 0,
 ) {
     val phases: List<SchedulePhase> = phases.toList()
     val issues: List<ScheduleIssue> = issues.toList()
@@ -103,6 +104,7 @@ class ApprovedSession internal constructor(candidate: ScheduleCandidate) {
     val rules: SessionRules = candidate.rules
     val phases = candidate.phases.toList()
     val selectedChoice = candidate.selectedChoice
+    val planningVersion = candidate.planningVersion
     val acknowledgedWarnings =
         candidate.issues.filter { it.severity == IssueSeverity.WARNING }.toList()
 }
