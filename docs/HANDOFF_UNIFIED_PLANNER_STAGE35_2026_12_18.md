@@ -390,3 +390,6 @@ Owner installed the successful DEV APK, but reports a crash a few seconds after 
 
 ## Stage 7 — D171 Android startup crash diagnosed, 23.12.2026
 Actual Android bug report contains three DEV OOM crashes. 256 MiB heap cap; device larger heap configuration 512 MiB. Stack identifies exact Special-break independent-reference calculation in Editor startup, in the existing V4 algebra/network computation. See [filtered crash evidence](STAGE7_D171_STARTUP_CRASH_EXCERPT_2026_12_23.txt) and [diagnosis/next action](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Only process-scoped crash records retained, not full private device report. Proposed first DEV-only manifest largeHeap experiment and one startup retest require approval; no source changes, math changes, tests or release performed. Stable22/research unchanged.
+
+## Stage 7 — owner rejected larger heap, 23.12.2026
+The app must remain within ordinary Android heap settings. Prior largeHeap proposal superseded. Proposed alternative is exact-preserving compact internal storage in the existing algebra and investigation of retention/overlap, not a planning rule/model/input change. Actual savings remain unmeasured; seek approval before changes or tests. See [D171 diagnosis and proposed approach](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md).
