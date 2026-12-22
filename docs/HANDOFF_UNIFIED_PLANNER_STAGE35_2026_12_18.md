@@ -378,3 +378,6 @@ See [STAGE7_V4_ACTION_AND_DECISION_INTEGRATION_2026_12_22.md](STAGE7_V4_ACTION_A
 
 ## Stage 7 — D171 local build preflight correction, 22.12.2026
 See [D171 DEV local-build procedure and phone evidence](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Phone fetch/switch succeeded, but the script stopped before Gradle on the known missing tracked approved splash file. The D171 helper omitted the D168/D169 missing-artwork restore step. Restore that procedure before checking tracked edits; preserve every other local change. Same DEV version, app source, model and authorization; no tests, build success, Stable promotion or release claimed. The user executes the corrected helper in CoGo.
+
+## Stage 7 — D171 first Android compilation, 22.12.2026
+See [D171 build log observation and UI reference correction](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). The phone reached compileDebugKotlin; failure was localized to the active planning mode UI label (out-of-scope clock at line 1835). Use the existing timer-tab timer reference; update build helper app-tree pin to `013c457867c1aeee26511fe4aad7655fc55a834a`. No planner or rule changes, Stable22 unchanged. Await the user's next local build; no APK success or QA results claimed.

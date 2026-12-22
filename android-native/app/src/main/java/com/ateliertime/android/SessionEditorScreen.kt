@@ -1832,7 +1832,7 @@ fun SessionEditorScreen(
                 // the matching Android Media/Alarm volume.
                 if (runningClass) {
                     val volumes = deviceVolumes
-                    clock?.planningMode?.let { Text(it.displayName,
+                    timer?.planningMode?.let { Text(it.displayName,
                         modifier = Modifier.testTag("active_planning_mode"),
                         style = MaterialTheme.typography.labelMedium) }
                     RunningClassQuickControls(
