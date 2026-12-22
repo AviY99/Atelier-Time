@@ -19,3 +19,7 @@ Download directory outputs:
 - `Atelier-Time-D171-Code66-DEV-<shortSHA>-build-<timestamp>.log`.
 
 No automatic overwrite/cleanup/push. User returns local success/error output and log/manifest details. Do not report a successful APK or move to step 2 until actual evidence. Step 2 integrated verification, step 3 performance, step 4 documented closure remain separate approval gates. Existing 122/158 proposed verification scope unchanged; zero tests authorized in build step.
+
+## Phone-build preflight correction (2026-12-22)
+
+The user's terminal screenshot showed successful Git fetch/switch to the DEV branch, then `D android-native/app/src/main/assets/atelier_splash_approved_d139.png` and `STOP: Tracked phone-side source edits; preserve them before building.` Gradle was not reached; no compilation outcome or APK was observed. The D171 script had omitted the approved-app-artwork recovery step already present in D168 and D169. Restore that established order: verify the artwork Git object, restore only the missing approved file from HEAD (without replacing existing files or symlinks), verify its hash, then check for any other tracked edits. Keep all other tracked changes protected. The correction changes only the local-build helper and documentation, not Android app source, V4, release state or test authorization. Resume from the already-selected DEV branch with `git pull --ff-only && bash tools/build_d171_v4_dev_on_phone.sh`. No new QA run or cloud build.

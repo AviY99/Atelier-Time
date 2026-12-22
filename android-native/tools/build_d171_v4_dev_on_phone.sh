@@ -10,14 +10,23 @@ stable="07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd"
 [[ "$(git branch --show-current)" == "$branch" ]] || fail "Wrong branch; switch to $branch."
 git merge-base --is-ancestor "$stable" HEAD || fail "Missing frozen Stable22 ancestor."
 [[ "$(git rev-parse HEAD:android-native/app)" == "$expected_app_tree" ]] || fail "Unexpected Android app source tree."
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || fail "Tracked phone-side source edits; preserve them before building."
 for marker in 'versionCode = 66' 'versionName = "D-171"' 'applicationIdSuffix = ".dev"' 'applicationId = "com.ateliertime.android"' 'targetSdk = 36' 'compileSdk = 36'; do
   grep -Fq "$marker" app/build.gradle.kts || fail "Missing package/version guard: $marker"
 done
 art="app/src/main/assets/atelier_splash_approved_d139.png"
 expected_art_git="8950a9c509bbc2c2bac02d18c0b9bfdfca06eabc"
 expected_art_sha="c7d69a52c53a86738cc416b4c29eb621f8792cf367539732ce0ffa3639d8460d"
-[[ -f "$art" && ! -L "$art" && "$(git hash-object "$art")" == "$expected_art_git" ]] || fail "Approved splash missing/changed."
+# Preserve the D168/D169 phone build procedure: restore only the approved artwork
+# when absent, from the verified Git object, before checking tracked edits.
+[[ "$(git rev-parse "HEAD:android-native/$art" 2>/dev/null || true)" == "$expected_art_git" ]] || fail "Approved artwork Git object changed."
+if [[ ! -e "$art" && ! -L "$art" ]]; then
+  git restore --source=HEAD --worktree -- "$art"
+fi
+[[ -f "$art" && ! -L "$art" && "$(git hash-object "$art")" == "$expected_art_git" ]] || fail "Approved splash source missing/changed."
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
+  git status --short --untracked-files=no
+  fail "Unexpected tracked local source edits; preserve them before building."
+fi
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 [[ -n "$sdk" ]] || fail "Open the existing Samsung CoGo project terminal (Android SDK environment missing)."
 gradle="$HOME/.cg/gradle-dists/gradle-9.6.1/bin/gradle"
