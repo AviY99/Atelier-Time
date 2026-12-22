@@ -1,7 +1,5 @@
 package com.ateliertime.domain
 
-import com.ateliertime.domain.planner4a.*
-
 /**
  * Monotonic elapsed-time engine. The approved plan is immutable; a separate
  * runtime copy compensates for pauses/stops before its last two regular poses.
@@ -79,156 +77,6 @@ class MonotonicSessionTimer(
     /** Virtual position where this visible attempt started (after Next/Restart/Pause). */
     private var fragmentStartMs = 0L
     private var pauseRemainderMs = 0L
-
-    // DEV V4 owner entry points. Legacy runs have no V4 state and retain
-    // every original route. The UI must choose one generation at launch;
-    // all mutation/capture/install for that generation is owner-thread only.
-    private var unifiedRun: NativeRunState4A? = null
-    private var unifiedOwner: Thread? = null
-    private var unifiedWriteInProgress = false
-
-    private fun requireUnifiedOwner() {
-        check(!unifiedWriteInProgress && (unifiedOwner == null || unifiedOwner === Thread.currentThread())) {
-            "Unified Class owner thread required."
-        }
-    }
-
-    private fun requireLegacyPlanning() {
-        requireUnifiedOwner()
-        check(unifiedRun == null) { "This Class requires its captured unified planning mode." }
-    }
-
-    internal sealed interface UnifiedCommit {
-        data class Applied(val tick: TimerTick) : UnifiedCommit
-        data class Review(val reason: String) : UnifiedCommit
-    }
-
-    /** A committed generation is recoverable as one timer/state value.
-     * The callback must durably compare/write that one checkpoint before
-     * returning; throwing leaves the in-memory timer and cues unchanged. */
-    internal fun interface UnifiedCheckpointWriter {
-        fun write(sampledMs: Long, snapshot: ClassTimerSnapshot, state: NativeRunState4A)
-    }
-
-    internal data class UnifiedCheckpoint(
-        val sampledMs: Long, val snapshot: ClassTimerSnapshot, val state: NativeRunState4A,
-    )
-
-    internal fun unifiedCheckpoint(): UnifiedCheckpoint? {
-        requireUnifiedOwner()
-        val state = unifiedRun ?: return null
-        val snapshot = recoverySnapshot()
-        val now = nowMillis()
-        check(NativeRunRecovery4A.valid(session,snapshot,now,state)) { "Unified checkpoint boundary pending." }
-        return UnifiedCheckpoint(now, snapshot, state)
-    }
-
-    /** No FinalPairCompensation call: install precisely the approved start. */
-    internal fun startUnified(
-        confirmed: NativeLaunch4A.Confirmed, writer: UnifiedCheckpointWriter,
-    ): UnifiedCommit {
-        requireUnifiedOwner()
-        if (status != TimerStatus.READY && status != TimerStatus.FINISHED)
-            return UnifiedCommit.Review("OUTSIDE_START_STATE")
-        if (unifiedRun?.selection?.generation == confirmed.offer.selection.generation)
-            return UnifiedCommit.Review("GENERATION_REUSED")
-        val now = nowMillis()
-        val (snapshot, state) = NativeLaunch4A.prepare(session, confirmed, now)
-            ?: return UnifiedCommit.Review("FRESH_START_APPROVAL_REQUIRED")
-        persistUnified(writer,now,snapshot,state)
-        installUnified(snapshot, state)
-        return UnifiedCommit.Applied(TimerTick(view()))
-    }
-
-    /** Main owner captures; worker calculates using only the frozen frame. */
-    internal fun captureUnified(request: RuntimeActionFrame4A.Request): RuntimeActionFrame4A.Read {
-        requireUnifiedOwner()
-        val state = unifiedRun ?: return RuntimeActionFrame4A.Read.Review("UNIFIED_RUN_NOT_ACTIVE")
-        if(status !in listOf(TimerStatus.RUNNING, TimerStatus.PAUSED, TimerStatus.STOPPED))
-            return RuntimeActionFrame4A.Read.Review("OUTSIDE_ACTIVE_STATE")
-        return RuntimeActionFrame4A.capture(session, state.selection, recoverySnapshot(), nowMillis(),
-            state.revision,state.scope,state.ledger,request)
-    }
-
-    /** Compare and install on the existing owner. The worker never changes
-     * live state. Sample once; only the exact existing clock-invariance
-     * path can transfer a confirmed plan to that sample. */
-    internal fun commitUnified(
-        intent: RuntimeActionFrame4A.Intent, writer: UnifiedCheckpointWriter,
-    ): UnifiedCommit {
-        requireUnifiedOwner()
-        val state = unifiedRun ?: return UnifiedCommit.Review("UNIFIED_RUN_NOT_ACTIVE")
-        if(status !in listOf(TimerStatus.RUNNING, TimerStatus.PAUSED, TimerStatus.STOPPED))
-            return UnifiedCommit.Review("OUTSIDE_ACTIVE_STATE")
-        val live = recoverySnapshot()
-        val now = nowMillis()
-        val rebased = NativeClockRebase4A.rebase(session,state.selection,live,now,
-            state.revision,state.scope,state.ledger,intent)
-        if(rebased !is NativeClockRebase4A.Result.Ready)
-            return UnifiedCommit.Review((rebased as NativeClockRebase4A.Result.Review).reason)
-        val prepared = NativeRuntimeTransition4A.prepare(session,state.selection,live,now,
-            state.revision,state.scope,state.ledger,rebased.intent)
-        if(prepared !is NativeRuntimeTransition4A.Prepared.Ready)
-            return UnifiedCommit.Review((prepared as NativeRuntimeTransition4A.Prepared.Review).reason)
-        val u = prepared.update
-        val next = state.copy(revision=u.revision,scope=u.scope,ledger=u.ledger)
-        if(u.selection!=state.selection||!next.valid(session,u.snapshot))
-            return UnifiedCommit.Review("INVALID_RUN_STATE")
-        // Only this synchronous owner thread can mutate the current
-        // generation; no timer updates can interleave the durable write.
-        persistUnified(writer,now,u.snapshot,next)
-        installUnified(u.snapshot,next)
-        return UnifiedCommit.Applied(TimerTick(view(),u.cue))
-    }
-
-    /** Recovery of a versioned V4 checkpoint, never legacy auto-Resume.
-     * Controller must explicitly authorize Continue and claim the stored
-     * generation before supplying this writer. No missed cue is emitted. */
-    internal fun restoreUnified(checkpoint:UnifiedCheckpoint,clockShiftMs:Long,
-        writer:UnifiedCheckpointWriter):UnifiedCommit {
-        requireUnifiedOwner()
-        if(status!=TimerStatus.READY||unifiedRun!=null)return UnifiedCommit.Review("RECOVERY_REQUIRES_UNUSED_TIMER")
-        val now=nowMillis()
-        val restored=NativeRunRecovery4A.restore(session,checkpoint.snapshot,checkpoint.sampledMs,
-            checkpoint.state,now,clockShiftMs)?:return UnifiedCommit.Review("RECOVERY_REVIEW")
-        val next=checkpoint.state.copy(revision=Math.addExact(checkpoint.state.revision,1))
-        persistUnified(writer,now,restored,next)
-        installUnified(restored,next)
-        return UnifiedCommit.Applied(TimerTick(view()))
-    }
-
-    private fun persistUnified(writer:UnifiedCheckpointWriter,now:Long,s:ClassTimerSnapshot,state:NativeRunState4A) {
-        check(NativeRunRecovery4A.valid(session,s,now,state)) { "Invalid unified checkpoint." }
-        unifiedWriteInProgress=true
-        try { writer.write(now,s,state) }
-        finally { unifiedWriteInProgress=false }
-    }
-
-    /** Apply already validated native state. No clock reflow, generated
-     * phase identities, history append or cue delivery inside installation. */
-    private fun installUnified(s:ClassTimerSnapshot,state:NativeRunState4A) {
-        status=s.status
-        originalStartMs=s.originalStartMs
-        elapsedBeforeRunMs=s.elapsedBeforeRunMs
-        runningFromMs=s.runningFromMs
-        suspendedFromMs=s.suspendedFromMs
-        lostSeconds=s.lostSeconds
-        lostMillis=s.lostMillis
-        initialEndCorrectionSeconds=s.initialEndCorrectionSeconds
-        physicalDeadlineMs=s.physicalDeadlineMs
-        activePhases=s.activePhases.toList()
-        activeTotalMs=s.activeTotalMs
-        lastPhaseIndex=s.lastPhaseIndex
-        classFinishCueIssued=s.classFinishCueIssued
-        nextHasOccurred=s.nextHasOccurred
-        repeatLockedPhaseId=s.repeatLockedPhaseId
-        observedFragments.clear()
-        observedFragments.addAll(s.observedFragments)
-        fragmentStartMs=s.fragmentStartMs
-        pauseRemainderMs=s.pauseRemainderMs
-        unifiedRun=state
-        unifiedOwner=Thread.currentThread()
-    }
 
     private fun correctionSeconds(exactMillis: Long): Int {
         // Ceil once over the accumulated signed amount, never once per action.
@@ -358,7 +206,6 @@ class MonotonicSessionTimer(
         initialCorrectionSeconds: Int = 0,
         physicalDurationMillis: Long? = null,
     ): TimerView {
-        requireLegacyPlanning()
         if (status == TimerStatus.STOPPED) {
             require(initialCorrectionSeconds == 0) { "Resume an existing Class before changing its end time." }
             return resume()
@@ -400,7 +247,6 @@ class MonotonicSessionTimer(
 
     /** Explicitly abandon old progress/deadline and begin a new full session. */
     fun restartFromBeginning(): TimerView {
-        requireLegacyPlanning()
         status = TimerStatus.READY
         runningFromMs = null
         suspendedFromMs = null
@@ -414,7 +260,6 @@ class MonotonicSessionTimer(
      * Reject impossible compression without altering the live timer.
      */
     fun restartKeepingEndTime(): TimerView {
-        requireLegacyPlanning()
         val startAt = originalStartMs ?: return start()
         val now = nowMillis()
         val goneMs = (now - startAt).coerceAtLeast(0L)
@@ -465,7 +310,6 @@ class MonotonicSessionTimer(
     fun restartCurrentSegmentKeepingEndTime(
         acknowledgeRestWarning: Boolean = false,
     ): TimerView {
-        requireLegacyPlanning()
         check(status == TimerStatus.RUNNING || status == TimerStatus.PAUSED) {
             "Start the class before restarting a Session or Break."
         }
@@ -609,7 +453,6 @@ class MonotonicSessionTimer(
         acknowledgeRestWarning: Boolean = false,
         targetPhaseId: String? = null,
     ): TimerView {
-        requireLegacyPlanning()
         val current = view().phase ?: error("No current Session or Break.")
         val target = repeatLastTargets().firstOrNull {
             targetPhaseId == null || it.id == targetPhaseId
@@ -679,7 +522,6 @@ class MonotonicSessionTimer(
     }
 
     fun pause(): TimerView {
-        requireUnifiedOwner()
         if (status == TimerStatus.RUNNING) {
             val current = view().phase
             if (current != null) appendFragment(current, elapsedMs())
@@ -697,14 +539,12 @@ class MonotonicSessionTimer(
      * No approved/saved rules are rewritten.
      */
     fun stop(): TimerView {
-        requireUnifiedOwner()
         if (status == TimerStatus.RUNNING) pause()
         if (status == TimerStatus.PAUSED) status = TimerStatus.STOPPED
         return view()
     }
 
     fun resume(): TimerView {
-        requireLegacyPlanning()
         if (status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return view()
         val now = nowMillis()
         val interruptionMs = (now - (suspendedFromMs ?: now)).coerceAtLeast(0L)
@@ -796,7 +636,6 @@ class MonotonicSessionTimer(
      * Android adapter; this domain engine is independent of storage.
      */
     fun recoverySnapshot(): ClassTimerSnapshot {
-        requireUnifiedOwner()
         check(status == TimerStatus.RUNNING || status == TimerStatus.PAUSED ||
             status == TimerStatus.STOPPED) { "Only an active Class can be checkpointed." }
         return ClassTimerSnapshot(
@@ -828,7 +667,6 @@ class MonotonicSessionTimer(
      * Missed phase cues are NOT replayed as a burst.
      */
     fun restoreRecovery(snapshot: ClassTimerSnapshot, clockShiftMs: Long): TimerView {
-        requireLegacyPlanning()
         check(status == TimerStatus.READY) { "Recovery requires an unused timer." }
         require(snapshot.status == TimerStatus.RUNNING ||
             snapshot.status == TimerStatus.PAUSED ||
@@ -957,23 +795,19 @@ class MonotonicSessionTimer(
     }
 
     /** Read-only preview. The actual action recomputes and enforces consent. */
-    fun nextRequiresRestWarning(): Boolean {
-        requireLegacyPlanning()
-        return runCatching {
-            val current = view().phase ?: return@runCatching false
-            val nextIndex = activePhases.indexOfFirst { it.id == current.id } + 1
-            val target = activePhases.getOrNull(nextIndex) ?: return@runCatching false
-            if (target.kind == PhaseKind.SUMMARY) return@runCatching false
-            val now = nowMillis()
-            val correction = correctionSeconds(correctionAtCursor(now,
-                target.startSeconds.toLong() * 1_000L))
-            val (_, proposed) = proposeNext(now, nextIndex, correction)
-            PlanRestRisk.increased(activePhases, proposed)
-        }.getOrDefault(false)
-    }
+    fun nextRequiresRestWarning(): Boolean = runCatching {
+        val current = view().phase ?: return@runCatching false
+        val nextIndex = activePhases.indexOfFirst { it.id == current.id } + 1
+        val target = activePhases.getOrNull(nextIndex) ?: return@runCatching false
+        if (target.kind == PhaseKind.SUMMARY) return@runCatching false
+        val now = nowMillis()
+        val correction = correctionSeconds(correctionAtCursor(now,
+            target.startSeconds.toLong() * 1_000L))
+        val (_, proposed) = proposeNext(now, nextIndex, correction)
+        PlanRestRisk.increased(activePhases, proposed)
+    }.getOrDefault(false)
 
     fun nextPhase(acknowledgeRestWarning: Boolean = false): TimerTick {
-        requireLegacyPlanning()
         check(status == TimerStatus.RUNNING || status == TimerStatus.PAUSED) {
             "Start or resume the session before using Next."
         }
@@ -1085,7 +919,6 @@ class MonotonicSessionTimer(
 
     /** Finish a running Class when its original wall-time deadline is reached. */
     fun finishAtDeadline(): TimerTick {
-        requireUnifiedOwner()
         if (status != TimerStatus.RUNNING && status != TimerStatus.PAUSED) {
             return TimerTick(view())
         }
@@ -1106,7 +939,6 @@ class MonotonicSessionTimer(
 
     /** One alert per observed phase transition; no stale multi-phase replay. */
     fun update(): TimerTick {
-        requireUnifiedOwner()
         lastSuppressedCueReason = null
         if (status != TimerStatus.RUNNING) return TimerTick(view())
         val current = view()

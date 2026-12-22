@@ -652,11 +652,6 @@ fun SessionEditorScreen(
                 val shift = recovery.clockShift(nowEpoch,
                     SystemClock.elapsedRealtime(),
                     classCheckpointStore?.bootCount() ?: -1)
-                // DEV V4 checkpoints must enter the unified owner, never
-                // legacy recovery/auto-Resume. No V4 launcher is mounted yet.
-                check(recovery.unified == null) {
-                    "Unified Class recovery requires the unified action controller."
-                }
                 val view = clock.restoreRecovery(recovery.timer, shift)
                 classClockTimes = classClockTracker.recoverClass(view,
                     recovery.classStartEpochMs, recovery.classDeadlineEpochMs, nowEpoch)

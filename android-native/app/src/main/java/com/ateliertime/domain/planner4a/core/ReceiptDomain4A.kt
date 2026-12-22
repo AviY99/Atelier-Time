@@ -33,15 +33,8 @@ internal object ReceiptDomain4A {
         val approvedRisk:Map<String,Long>,val approvedRelations:Set<Relation>,val receipt:Receipt,
         // Exact F_legal constraints not described by the standard alternating
         // shape are supplied as mathematical interval/implication conditions.
-        val legal:(ClosedExtraction4A)->Unit={},
-        // Optional native end roles and physical-slot rest IDs. Policy
-        // remains with the native caller; the default V4 shape is unchanged.
-        val workEndIds:List<String> = emptyList(),
-        val ordinaryIdsBySlot:List<String>? = null
-    ){
-        fun workRoles(maxCount:Int)=IdentityCoordinates4A.roles(workIds,workEndIds,maxCount)
-        fun workId(n:Int,h:Int)=IdentityCoordinates4A.workId(workIds,workEndIds,n,h)
-    }
+        val legal:(ClosedExtraction4A)->Unit={}
+    )
     sealed class Domain {
         data class Alternating(val input:Boundary,val model:ClosedExtraction4A):Domain()
         data class Fixed(val phases:List<Phase>,val score:Z,val denominator:Z):Domain()
@@ -64,9 +57,6 @@ internal object ReceiptDomain4A {
         }
         return result
     }
-    /** The immutable approved initial revision's exact receipt baseline. */
-    fun approvedBaseline(before:List<Phase>,nominal:Long)=
-        exposure(before) to relations(before,nominal).values.toSet()
     private fun riskState(x:Long,old:Long,approved:Long)=when{
         x>old->RiskState.NEW_OR_INCREASED
         x<=approved->RiskState.RETAINED_APPROVED
@@ -90,26 +80,14 @@ internal object ReceiptDomain4A {
         }
         return true
     }
-    /** Expose the original classification for the app's consent display
-     * and committed scope. The exact-domain matcher consumes this same
-     * report; there is no second calculation of planned exposure. */
-    data class Report(val risks:Set<Risk>,val relations:Set<RelationChange>,val removed:Set<Key>){
-        fun pending(actual:Actual?=null,exactEnding:Boolean=true)=Receipt(
-            risks.filter{it.state!=RiskState.RETAINED_APPROVED}.toSet(),
-            relations.filter{it.state!=RelationState.UNCHANGED_APPROVED}.toSet(),actual,exactEnding)
-    }
-    fun report(before:List<Phase>,after:List<Phase>,nominal:Long,
-        approvedRisk:Map<String,Long>,approvedRelations:Set<Relation>):Report{
-        val old=exposure(before);val now=exposure(after)
-        val oldRelations=relations(before,nominal);val nextRelations=relations(after,nominal)
-        val rr=now.filterValues{it>0}.map{(id,v)->Risk(id,old[id]?:0,v,riskState(v,old[id]?:0,approvedRisk[id]?:0))}.toSet()
-        val rc=nextRelations.values.map{RelationChange(it,relationState(it,oldRelations,approvedRelations))}.toSet()
-        return Report(rr,rc,oldRelations.keys-nextRelations.keys)
-    }
     fun matches(q:Boundary,after:List<Phase>):Boolean{
-        val expected=report(q.before,after,q.budget.nominal,q.approvedRisk,q.approvedRelations)
-            .pending(q.receipt.actual,q.receipt.exactEnding)
-        return expected==q.receipt&&actualMatches(q.receipt.actual,after)
+        val P=q.budget.nominal
+        val old=exposure(q.before);val now=exposure(after);val oldRelations=relations(q.before,P)
+        val rr=now.filterValues{it>0}.map{(id,v)->Risk(id,old[id]?:0,v,riskState(v,old[id]?:0,q.approvedRisk[id]?:0))}
+            .filter{it.state!=RiskState.RETAINED_APPROVED}.toSet()
+        val rc=relations(after,P).values.map{RelationChange(it,relationState(it,oldRelations,q.approvedRelations))}
+            .filter{it.state!=RelationState.UNCHANGED_APPROVED}.toSet()
+        return rr==q.receipt.risks&&rc==q.receipt.relations&&actualMatches(q.receipt.actual,after)
     }
     /** Capture already immutable phases separately, including zero flexible
      * count and special active-final/merge input measures. No theorem is
@@ -126,14 +104,10 @@ internal object ReceiptDomain4A {
             return if(matches(q,fixed))Domain.Fixed(fixed,u0,M.z(b.nominal).pow(4))else Domain.Empty("Receipt mismatch")
         }
         if(q.ending.grid!=1L)return Domain.OutsideExactExtraction("§8.4 does not extend to a different grid")
-        require(q.workIds.size==b.N)
-        val ordinaryMax=maxOf(0,b.N-1+b.lead-b.specials.size)
-        require(if(q.ordinaryIdsBySlot==null)q.ordinaryIdsByRank.size>=ordinaryMax
-            else q.ordinaryIdsBySlot.size>=maxOf(0,b.N-1+b.lead))
-        val restIds=q.ordinaryIdsBySlot?:q.ordinaryIdsByRank
-        val ids=q.workIds+q.workEndIds+restIds+b.specials.map{it.id}+(q.head+q.foot).map{it.id}
+        require(q.workIds.size==b.N&&q.ordinaryIdsByRank.size>=maxOf(0,b.N-1+b.lead-b.specials.size))
+        val ids=q.workIds+q.ordinaryIdsByRank+b.specials.map{it.id}+(q.head+q.foot).map{it.id}
         require(ids.distinct().size==ids.size)
-        require(q.fixedLengths.keys.all{it in q.workIds||it in q.workEndIds})
+        require(q.fixedLengths.keys.all{it in q.workIds})
         val lower=maxOf(1,q.countRange.first)
         val upper=minOf(b.N,q.countRange.last)
         if(lower>upper)return Domain.Empty("No flexible count in the supplied range")
@@ -176,147 +150,64 @@ internal object ReceiptDomain4A {
             if(fixedReset)fixedRisk(p.id,maxOf(0L,added-1500))else d.law25AtEnd(H,added,risk(p.id))
         }else if(resets(p)){added=0;fixedReset=true}
         fun index(id:String)=q.workIds.indexOf(id)+1
-        val roles=q.workRoles(d.N)
-        val rolesById=roles.associateBy{it.id}
-        for((id,v) in q.fixedLengths){
-            if(q.workEndIds.isEmpty()){
-                val h=index(id)
-                if(h in 1..d.N)d.fixedDuration(h,v) else condition(false)
-            }else{
-                val role=rolesById[id]
-                if(role==null)condition(false)
-                else d.requireCondition(d.and(d.rolePresent(role),d.roleLengthEq(role,v)))
-            }
-        }
+        for((id,v) in q.fixedLengths)d.fixedDuration(index(id),v)
         for((j,id) in q.fixedOrdinaryIdentities){
-            val slotIds=q.ordinaryIdsBySlot
-            if(slotIds!=null){
-                condition(j in d.firstSlot until d.N&&slotIds.getOrNull(j-d.firstSlot)==id)
-                if(j in d.firstSlot until d.N){
-                    d.requireCondition(d.active(j+1))
-                    for(i in 1..d.m)d.forbidSlot(i,j)
-                }
-            }else{
-                val i=j-d.firstSlot-q.ordinaryIdsByRank.indexOf(id)
-                condition(j in d.firstSlot until d.N&&id in q.ordinaryIdsByRank&&i in 0..d.m)
-                if(j in d.firstSlot until d.N&&i in 0..d.m){
-                    d.requireCondition(d.active(j+1))
-                    if(i>0)d.slotAtMost(i,j-1)
-                    if(i<d.m)d.slotAtLeast(i+1,j+1)
-                }
+            val i=j-d.firstSlot-q.ordinaryIdsByRank.indexOf(id)
+            condition(j in d.firstSlot until d.N&&id in q.ordinaryIdsByRank&&i in 0..d.m)
+            if(j in d.firstSlot until d.N&&i in 0..d.m){
+                d.requireCondition(d.active(j+1))
+                if(i>0)d.slotAtMost(i,j-1)
+                if(i<d.m)d.slotAtLeast(i+1,j+1)
             }
         }
-        if(q.workEndIds.isEmpty()){
-            val flexibleRisk=List(d.N){i->risk(q.workIds[i])}
-            d.workBudgetCap(flexibleRisk)
+        val flexibleRisk=List(d.N){i->risk(q.workIds[i])}
+        d.workBudgetCap(flexibleRisk)
+        for(h in 1..d.N){
+            val r=flexibleRisk[h-1]
+            if(r.required!=null)d.requireCondition(d.active(h))
+            d.law25(h,H,r)
+        }
+        // Only submitted/unchanged-approved B records are indexed. All
+        // missing pairs are excluded by the exact group-level relation.
+        val workIndex=q.workIds.withIndex().associate{it.value to it.index+1}
+        val B=linkedMapOf<Pair<Int,Int>,ClosedExtraction4A.Relation>()
+        val A=List(d.m){linkedMapOf<Int,ClosedExtraction4A.Relation>()}
+        val specialIndex=b.specials.withIndex().associate{it.value.id to it.index}
+        val keys=rc.keys+oldRelation.keys
+        for(key in keys)if(key.type=='A'){
+            val h=workIndex[key.shortId];val i=specialIndex[key.laterId]
+            if(h!=null&&i!=null&&h in 1..d.N){
+                val(rq,required)=relation(key)
+                if(rq!=null)A[i][h]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
+            }
+        }
+        for(i in 1..d.m)d.lawAAll(i,A[i-1])
+        for(key in keys)if(key.type=='B'){
+            val h=workIndex[key.shortId];val v=workIndex[key.laterId]
+            if(h!=null&&v!=null&&h in 1 until v&&v<=d.N){
+                val(rq,required)=relation(key)
+                if(rq!=null)B[h to v]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
+            }
+        }
+        d.lawBAll(B)
+        // Cross-boundary A and B; fixed lengths remain fixed.
+        val shortHead=q.head.filter{it.regular&&it.seconds<b.nominal}
+        for(s in shortHead){
+            for(sp in b.specials.filter{it.genuine})fixedRelation(Relation(Key('A',s.id,sp.id),s.seconds,sp.seconds,b.nominal))
             for(h in 1..d.N){
-                val r=flexibleRisk[h-1]
-                if(r.required!=null)d.requireCondition(d.active(h))
-                d.law25(h,H,r)
+                val(r,required)=relation(Key('B',s.id,q.workIds[h-1]))
+                val occurs=d.and(d.active(h),d.lengthGe(h,b.nominal))
+                val match=if(r!=null&&r.shortSeconds==s.seconds)d.lengthEq(h,r.laterSeconds)else d.constant(a.no)
+                d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
             }
-            // Only submitted/unchanged-approved B records are indexed. All
-            // missing pairs are excluded by the exact group-level relation.
-            val workIndex=q.workIds.withIndex().associate{it.value to it.index+1}
-            val B=linkedMapOf<Pair<Int,Int>,ClosedExtraction4A.Relation>()
-            val A=List(d.m){linkedMapOf<Int,ClosedExtraction4A.Relation>()}
-            val specialIndex=b.specials.withIndex().associate{it.value.id to it.index}
-            val keys=rc.keys+oldRelation.keys
-            for(key in keys)if(key.type=='A'){
-                val h=workIndex[key.shortId];val i=specialIndex[key.laterId]
-                if(h!=null&&i!=null&&h in 1..d.N){
-                    val(rq,required)=relation(key)
-                    if(rq!=null)A[i][h]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
-                }
-            }
-            for(i in 1..d.m)d.lawAAll(i,A[i-1])
-            for(key in keys)if(key.type=='B'){
-                val h=workIndex[key.shortId];val v=workIndex[key.laterId]
-                if(h!=null&&v!=null&&h in 1 until v&&v<=d.N){
-                    val(rq,required)=relation(key)
-                    if(rq!=null)B[h to v]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
-                }
-            }
-            d.lawBAll(B)
-            // Cross-boundary A and B; fixed lengths remain fixed.
-            val shortHead=q.head.filter{it.regular&&it.seconds<b.nominal}
-            for(s in shortHead){
-                for(sp in b.specials.filter{it.genuine})fixedRelation(Relation(Key('A',s.id,sp.id),s.seconds,sp.seconds,b.nominal))
-                for(h in 1..d.N){
-                    val(r,required)=relation(Key('B',s.id,q.workIds[h-1]))
-                    val occurs=d.and(d.active(h),d.lengthGe(h,b.nominal))
-                    val match=if(r!=null&&r.shortSeconds==s.seconds)d.lengthEq(h,r.laterSeconds)else d.constant(a.no)
-                    d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
-                }
-            }
-            for(p in q.foot){
-                val type=when{p.kind==M.PhaseKind.SPECIAL&&p.genuine->'A';p.regular&&p.seconds>=b.nominal->'B';else->null}?:continue
-                for(h in 1..d.N){
-                    val(r,required)=relation(Key(type,q.workIds[h-1],p.id))
-                    val occurs=d.and(d.active(h),d.not(d.lengthGe(h,b.nominal)))
-                    val match=if(r!=null&&r.laterSeconds==p.seconds)d.lengthEq(h,r.shortSeconds)else d.constant(a.no)
-                    d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
-                }
-            }
-        }else{
-            // Same exact ID-scoped receipt rules, with existing native
-            // leading/end-relative coordinates in place of constant ranks.
-            val flexibleRisk=roles.map{it to risk(it.id)}
-            // When all active roles share a non-required cap, use the
-            // original position-only path exactly as in verified V4.
-            val sameCap=flexibleRisk.map{it.second.amount}.distinct().singleOrNull()
-            if(sameCap!=null&&flexibleRisk.none{it.second.required!=null}){
-                val r=ClosedExtraction4A.Exposure(sameCap,sameCap)
-                d.workBudgetCap(List(d.N){r})
-                for(h in 1..d.N)d.law25(h,H,r)
-            }else{
-                d.workBudgetCapRoles(flexibleRisk)
-                for((role,r) in flexibleRisk){
-                    if(r.required!=null)d.requireCondition(d.rolePresent(role))
-                    d.law25AtRole(role,H,r)
-                }
-            }
-            val keys=rc.keys+oldRelation.keys
-            val A=List(d.m){linkedMapOf<String,ClosedExtraction4A.Relation>()}
-            val B=linkedMapOf<Pair<String,String>,ClosedExtraction4A.Relation>()
-            val specialIndex=b.specials.withIndex().associate{it.value.id to it.index}
-            for(key in keys){
-                val h=rolesById[key.shortId]?:continue
-                when(key.type){
-                    'A'->{
-                        val i=specialIndex[key.laterId]?:continue
-                        val(rq,required)=relation(key)
-                        if(rq!=null)A[i][h.id]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
-                    }
-                    'B'->{
-                        val v=rolesById[key.laterId]?:continue
-                        val(rq,required)=relation(key)
-                        if(rq!=null)B[h.id to v.id]=ClosedExtraction4A.Relation(rq.shortSeconds,rq.laterSeconds,required)
-                    }
-                }
-            }
-            for(i in 1..d.m){
-                if(A[i-1].isEmpty())d.lawAAll(i,emptyMap())
-                else for(role in roles)d.lawAAtRole(role,i,A[i-1][role.id])
-            }
-            if(B.isEmpty())d.lawBAll(emptyMap())else d.lawBAtRoles(roles,B)
-            val shortHead=q.head.filter{it.regular&&it.seconds<b.nominal}
-            for(s in shortHead){
-                for(sp in b.specials.filter{it.genuine})fixedRelation(Relation(Key('A',s.id,sp.id),s.seconds,sp.seconds,b.nominal))
-                for(role in roles){
-                    val(r,required)=relation(Key('B',s.id,role.id))
-                    val occurs=d.and(d.rolePresent(role),d.roleLengthGe(role,b.nominal))
-                    val match=if(r!=null&&r.shortSeconds==s.seconds)d.roleLengthEq(role,r.laterSeconds)else d.constant(a.no)
-                    d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
-                }
-            }
-            for(p in q.foot){
-                val type=when{p.kind==M.PhaseKind.SPECIAL&&p.genuine->'A';p.regular&&p.seconds>=b.nominal->'B';else->null}?:continue
-                for(role in roles){
-                    val(r,required)=relation(Key(type,role.id,p.id))
-                    val occurs=d.and(d.rolePresent(role),d.not(d.roleLengthGe(role,b.nominal)))
-                    val match=if(r!=null&&r.laterSeconds==p.seconds)d.roleLengthEq(role,r.shortSeconds)else d.constant(a.no)
-                    d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
-                }
+        }
+        for(p in q.foot){
+            val type=when{p.kind==M.PhaseKind.SPECIAL&&p.genuine->'A';p.regular&&p.seconds>=b.nominal->'B';else->null}?:continue
+            for(h in 1..d.N){
+                val(r,required)=relation(Key(type,q.workIds[h-1],p.id))
+                val occurs=d.and(d.active(h),d.not(d.lengthGe(h,b.nominal)))
+                val match=if(r!=null&&r.laterSeconds==p.seconds)d.lengthEq(h,r.shortSeconds)else d.constant(a.no)
+                d.requireCondition(d.implies(occurs,match));if(required)d.requireCondition(d.and(occurs,match))
             }
         }
         // Actual Replay and Reentry are independent receipt coordinates.
@@ -336,13 +227,9 @@ internal object ReceiptDomain4A {
                 }
                 if(!found){
                     val h=index(target)
-                    val role=rolesById[target]
                     val receipt=ClosedExtraction4A.Exposure(0,0,amount.takeIf{it>0})
-                    if(q.workEndIds.isNotEmpty()&&role!=null){
-                        d.requireCondition(d.rolePresent(role));d.law25AtRole(role,head,receipt);found=true
-                    }else if(q.workEndIds.isEmpty()&&h>0){
-                        d.requireCondition(d.active(h));if(h<=d.N)d.law25(h,head,receipt);found=true
-                    }else{
+                    if(h>0){d.requireCondition(d.active(h));if(h<=d.N)d.law25(h,head,receipt);found=true}
+                    else{
                         var work=0L;var reset=false
                         for(p in q.foot){
                             if(p.kind==M.PhaseKind.POSE)work=Math.addExact(work,p.seconds)else if(resets(p)){work=0;reset=true}
@@ -377,11 +264,11 @@ internal object ReceiptDomain4A {
             val sp=specials[j]
             if(sp!=null)return Phase(sp.id,M.PhaseKind.SPECIAL,sp.seconds,genuine=sp.genuine)
             val rank=j-(1-b.lead)-slots.count{it<j}
-            return Phase(q.ordinaryIdsBySlot?.get(j-(1-b.lead))?:q.ordinaryIdsByRank[rank],M.PhaseKind.ORDINARY_REST,b.ordinary)
+            return Phase(q.ordinaryIdsByRank[rank],M.PhaseKind.ORDINARY_REST,b.ordinary)
         }
         val flex=buildList{
             if(b.leadingRest)add(rest(0))
-            for(h in 1..n){add(Phase(q.workId(n,h),M.PhaseKind.POSE,durations[h-1],regular=true));if(h<n)add(rest(h))}
+            for(h in 1..n){add(Phase(q.workIds[h-1],M.PhaseKind.POSE,durations[h-1],regular=true));if(h<n)add(rest(h))}
         }
         val after=q.head+flex+q.foot
         require(after.sumOf{it.seconds}==b.remaining&&after.map{it.id}.distinct().size==after.size)

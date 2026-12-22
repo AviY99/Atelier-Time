@@ -23,8 +23,7 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
     data class ExposureAt(val h:Int?,val head:Long,val added:Long,
         val receipt:ClosedExtraction4A.Exposure,
         val workCorrection:((Int)->Long)?=null,
-        val resetCorrection:((Int)->Long)?=null,
-        val position:I?=null,val enabled:Int?=null)
+        val resetCorrection:((Int)->Long)?=null)
     private val exposures=mutableListOf<ExposureAt>()
     fun add(e:ExposureAt){exposures+=e}
     val isEmpty get()=exposures.isEmpty()
@@ -97,9 +96,9 @@ internal class ResetProjection4A(private val d:ClosedExtraction4A) {
         }
         fun lambda(x:I)=(x.min(n-one)-first+one).max(zero)
         for(e in exposures){
-            val h=e.position?:e.h?.let(::value)?:n
+            val h=e.h?.let(::value)?:n
             val v=h-one
-            val active=e.enabled?:e.h?.let{value(it).atMost(n)}?:a.yes
+            val active=e.h?.let{value(it).atMost(n)}?:a.yes
             val activeMask=a.and(mask,active)
             if(activeMask==a.no)continue
             val exact=e.receipt.required!=null

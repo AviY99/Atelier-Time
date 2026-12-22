@@ -99,17 +99,6 @@ internal object Placement4A {
         return Outcome.Fixed(M.Balance(v.values.fold(zero){a,b->a+b.net},v.values.fold(zero){a,b->a+b.gross}),v)
     }
 
-    /** Reuse the existing exact balance computation for a concrete
-     * nominated/native witness. This is not another planner invocation. */
-    fun nominal(phases:List<ReceiptDomain4A.Phase>,c:Coordinates,automatic:Boolean,comparable:Boolean):Nominal{
-        if(c.ordinals.isEmpty()||!automatic){
-            val zero=M.Ratio(Z.ZERO,Z.ONE)
-            return Nominal(M.Balance(zero,zero),emptyMap(),comparable,automatic)
-        }
-        val v=fixed(phases,c)
-        return Nominal(v.total,v.perOrdinal,comparable,automatic)
-    }
-
     /** Independent reference: same exact receipt, no utility filter. */
     fun reference(q:ReceiptDomain4A.Boundary,c:Coordinates):Outcome{
         return when(val v=ReceiptDomain4A.compile(q,true)){
@@ -253,41 +242,6 @@ internal object Placement4A {
             if(n !in 1..d.N||t !in 1..n||!a.holds(optimum,n,t)||slots.size!=d.m||
                 slots.any{it !in d.firstSlot until n}||!slots.zipWithNext().all{(x,y)->x<y})return false
             return d.graphWitness(residual,n,t,slots)
-        }
-        data class Witness(val n:Int,val t:Int,val slots:List<Int>)
-        /** A supplied reference witness must belong to the exact optimal
-         * relation. Materialize only that witness, never a cohort. */
-        fun materialize(q:ReceiptDomain4A.Boundary,w:Witness):List<ReceiptDomain4A.Phase>?{
-            if(q.budget!=d.budget||q.ending!=d.ending||!contains(w.n,w.t,w.slots))return null
-            val p=M.profile(d.budget,d.ending,w.n,w.t)
-            return ReceiptDomain4A.materializeCertified(q,w.n,w.slots,
-                (1..w.n).map{p.duration(it).longValueExact()})
-        }
-        /** Read a unique optimal coordinate and unique physical cut only.
-         * The existing residual graph already represents every optimal cut:
-         * reachable from true = forced true; can reach false = forced false.
-         * When either coordinate or physical assignment has a tie, retain
-         * the full relation and return no arbitrary representative. */
-        fun uniqueWitness():Witness?{
-            if(a.lambda(optimum)!=Z.ONE)return null
-            val n=a.moment(d.n,optimum).intValueExact()
-            val t=a.moment(a.referenceTail,optimum).intValueExact()
-            val yes=d.reachable(residual)
-            val no=d.reachable(residual.map{Arc(it.v,it.u,it.enabled)},d.bottom)
-            val slots=mutableListOf<Int>()
-            for(i in 1..d.m){
-                var slot:Int?=null
-                for(j in d.firstSlot until d.N){
-                    val x=d.X(j,i)
-                    val forcedTrue=a.holds(yes[x],n,t)
-                    val forcedFalse=a.holds(no[x],n,t)
-                    if(forcedTrue==forcedFalse)return null
-                    if(forcedTrue&&slot==null)slot=j
-                }
-                slots+=slot?:return null
-            }
-            val w=Witness(n,t,slots.toList())
-            return w.takeIf{contains(it.n,it.t,it.slots)}
         }
         fun objective():List<M.Ratio>{
             // Read the invariant normalized axes, not a product-selected
