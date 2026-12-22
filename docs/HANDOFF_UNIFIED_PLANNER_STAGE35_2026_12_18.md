@@ -1,3 +1,9 @@
+# CURRENT — Stage 7 step 1 of 4: D171/Code66 local DEV build preparation, 2026-12-22
+
+Owner approved build only and reconfirmed the previous on-phone development workflow, not cloud/research infrastructure. See [D171/Code66 local build](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Dedicated DEV only, D171/Code66 metadata to distinguish the new candidate from D168 Stable/D169 previous DEV/D170 research; no algorithm or app behavior change. CoGo Samsung Gradle 9.6.1/native AAPT2, helper runs only assembleDebug, saves APK/hash/manifest/log to Download; user runs it and returns evidence. No GitHub-hosted Android build, tests, install, AAB, upload, Stable promotion or Stage 8. The 4 phases are DEV build; integrated verification (existing approval-gated scope); measured device performance; corrections/documentation/Stage7 closure. Stable22, main and V4 research unchanged. Build result pending on the user's phone.
+
+---
+
 # CURRENT — Stage 7 continuation plan, 2026-12-22
 
 The active source integration checkpoint is `4b7b91480413cfa6ecf3b9a5818bd60224e86758` on DEV; see [integration checkpoint](STAGE7_V4_DIRECT_CONNECTION_CLOSURE_2026_12_22.md) and [Hebrew continuation plan](STAGE7_V4_CONTINUATION_PLAN_HE_2026_12_22.md). Documentation only: next approval gate compile and isolated debug APK using the existing .dev package; then a separately authorized physical-device verification in the existing 122-scenario/158-planned-request proposal, maximum 200 actual planner calls. First eight are a subset of that proposal, not extra cases; performance eight also within it. Preserve V4 math, no supplemental planner or recertification in the app, original model evidence, exact engine outcomes, and all native infrastructure. Record any concrete failures and obtain approval before model/rule changes. No test, compilation, solver execution, APK, release, Stable22/main/research change or Stage 8 authorized or executed by this documentation checkpoint.
