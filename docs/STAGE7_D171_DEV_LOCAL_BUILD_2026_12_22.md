@@ -27,3 +27,17 @@ The user's terminal screenshot showed successful Git fetch/switch to the DEV bra
 ## First Kotlin compilation result and UI-only correction (2026-12-22)
 
 Phone build at `223cf6142aa45500d91e56e663bd8028273a3ea8` reached `:app:compileDebugKotlin` and failed after 2m 28s. The screenshot reported unresolved `clock` at SessionEditorScreen.kt:1835 followed by type-inference and `displayName` errors on the same expression. The timer tab already declares `val timer = liveTimer`; the active planning mode label must read `timer?.planningMode`, not the out-of-scope `clock` variable. The single-line UI correction does not alter calculation, mode choice, persistence or timer behavior. The corrected app tree is `013c457867c1aeee26511fe4aad7655fc55a834a`; update only the existing build helper's pinned app-tree hash. D171/Code66 stays unchanged, no new testing or CI build. Re-run from the existing phone terminal using the same pull/build command; Android compilation remains unverified until a successful user build.
+
+## Successful local Android DEV build — 2026-12-23
+
+Owner supplied a terminal screenshot at approximately 00:39 Israel time confirming the corrected D171/Code66 build on the Samsung Code on the Go environment. Evidence transcribed from the screenshot (the raw APK, log and manifest remain on the device and were not independently downloaded):
+
+- Built commit: `b8ccf7e950a2b0339e888da2f17f0163ffaab66f` (app tree `013c457867c1aeee26511fe4aad7655fc55a834a`).
+- Build: Gradle 9.6.1 / SDK 36 / `:app:assembleDebug`.
+- Output: `DEV PACKAGE/VERSION METADATA AND APPROVED SPLASH PASS`; `D171 LOCAL DEV BUILD PASS`.
+- APK: `/storage/emulated/0/Download/Atelier-Time-D171-Code66-DEV-b8ccf7e9.apk`.
+- Reported APK SHA256: `1d49c605820f67563f039d00e36349e1dc02267252902eabf45eab4947668f9b`.
+- Manifest: `/storage/emulated/0/Download/Atelier-Time-D171-Code66-DEV-b8ccf7e9-manifest.txt`.
+- Log: `/storage/emulated/0/Download/Atelier-Time-D171-Code66-DEV-b8ccf7e9-build-20261223-002527.log`.
+
+Step 1 (compile and assemble isolated DEV) is complete. This is an observed build success, not execution or correctness evidence for V4 on Android. No tests, installation, AAB signing, Play upload or release performed. The next step requires explicit approval for integrated verification at the already proposed scope (122 scenarios, 158 planned user planning requests, up to 200 actual planner calls), with the 8 performance scenarios included in that scope, not extra. Stable22 remains frozen; DEV is not promoted. Preserve the built commit identity even as subsequent documentation-only commits advance the branch.

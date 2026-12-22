@@ -381,3 +381,6 @@ See [D171 DEV local-build procedure and phone evidence](STAGE7_D171_DEV_LOCAL_BU
 
 ## Stage 7 — D171 first Android compilation, 22.12.2026
 See [D171 build log observation and UI reference correction](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). The phone reached compileDebugKotlin; failure was localized to the active planning mode UI label (out-of-scope clock at line 1835). Use the existing timer-tab timer reference; update build helper app-tree pin to `013c457867c1aeee26511fe4aad7655fc55a834a`. No planner or rule changes, Stable22 unchanged. Await the user's next local build; no APK success or QA results claimed.
+
+## Stage 7 — D171 / Code66 local DEV build PASSED, 23.12.2026
+Owner's phone screenshot reports successful `:app:assembleDebug` at built commit `b8ccf7e950a2b0339e888da2f17f0163ffaab66f`, including DEV package/version and approved splash checks. APK `Atelier-Time-D171-Code66-DEV-b8ccf7e9.apk`, reported SHA256 `1d49c605820f67563f039d00e36349e1dc02267252902eabf45eab4947668f9b`. See [build evidence and artifact paths](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Step 1 completed; no installation, tests, runtime/performance proof, promotion or release. The next integrated verification step requires owner approval; Stable22 and verified V4 research preserved. Raw log/manifest/APK are still on the owner's phone.
