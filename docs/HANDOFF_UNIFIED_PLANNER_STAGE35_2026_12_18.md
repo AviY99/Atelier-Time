@@ -393,3 +393,6 @@ Actual Android bug report contains three DEV OOM crashes. 256 MiB heap cap; devi
 
 ## Stage 7 — owner rejected larger heap, 23.12.2026
 The app must remain within ordinary Android heap settings. Prior largeHeap proposal superseded. Proposed alternative is exact-preserving compact internal storage in the existing algebra and investigation of retention/overlap, not a planning rule/model/input change. Actual savings remain unmeasured; seek approval before changes or tests. See [D171 diagnosis and proposed approach](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md).
+
+## Stage 7 — D171 exact storage optimization implementation, 23.12.2026
+Owner approved compact existing implementation under normal Android heap, no largeHeap. See [implementation and verification plan](STAGE7_D171_EXACT_ALGEBRA_MEMORY_COMPACTION_2026_12_23.md). One Android core file changed; app tree `6b9a8e97e7069306b4fa357819cecf58f46b12f6`; normal heap, same rules and D171/Code66, same CoGo build script except source pin. No model changes, no QA runs, no asserted memory savings or new APK. Verification requires owner approval, starting with one unchanged fresh-start scenario. Pinned V4 research/Stable22 unchanged.

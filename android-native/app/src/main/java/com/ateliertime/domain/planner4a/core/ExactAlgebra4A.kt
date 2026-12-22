@@ -11,17 +11,113 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     private val length=BigInteger.valueOf(bound.toLong()).bitLength()
     private val variables=Math.addExact(length*(if(reference)2 else 1),structuralBits)
     val variableCount get()=variables
-    private data class Node(val i:Int,val lo:Int,val hi:Int)
-    private val nodes=mutableListOf(Node(variables,0,0),Node(variables,1,1))
-    private val unique=HashMap<Node,Int>()
-    private data class Op(val kind:Int,val a:Int,val b:Int)
-    private val computed=HashMap<Op,Int>()
+    /**
+     * Exact node interning with stable, append-only integer identifiers.
+     * Three primitive words per node; the open-addressed unique table
+     * contains identifiers only. Full tuple equality resolves collisions.
+     * Chunked storage avoids copying the entire live node arena on growth.
+     */
+    private class Nodes(terminalVariable:Int) {
+        private val blocks=ArrayList<IntArray>()
+        private var size=0
+        private var table=IntArray(1024)
+        private fun offset(id:Int)=(id and 4095)*3
+        private fun block(id:Int)=blocks[id ushr 12]
+        fun variable(id:Int)=block(id)[offset(id)]
+        fun low(id:Int)=block(id)[offset(id)+1]
+        fun high(id:Int)=block(id)[offset(id)+2]
+        private fun append(i:Int,lo:Int,hi:Int):Int {
+            val id=size
+            if((id and 4095)==0)blocks.add(IntArray(4096*3))
+            val b=block(id);val p=offset(id)
+            b[p]=i;b[p+1]=lo;b[p+2]=hi
+            size=Math.addExact(id,1)
+            return id
+        }
+        init {
+            append(terminalVariable,0,0)
+            append(terminalVariable,1,1)
+        }
+        private fun mix(x:Int):Int {
+            var h=x
+            h=(h xor (h ushr 16))*0x7feb352d
+            h=(h xor (h ushr 15))*0x846ca68b.toInt()
+            return h xor (h ushr 16)
+        }
+        private fun slot(i:Int,lo:Int,hi:Int):Int {
+            val mask=table.size-1
+            var p=mix(mix(i) xor java.lang.Integer.rotateLeft(mix(lo),11) xor java.lang.Integer.rotateLeft(mix(hi),22)) and mask
+            while(true){
+                val id=table[p]
+                if(id==0||(variable(id)==i&&low(id)==lo&&high(id)==hi))return p
+                p=(p+1) and mask
+            }
+        }
+        private fun grow() {
+            table=IntArray(Math.multiplyExact(table.size,2))
+            for(id in 2 until size) table[slot(variable(id),low(id),high(id))]=id
+        }
+        fun intern(i:Int,lo:Int,hi:Int):Int {
+            if(lo==hi)return lo
+            var p=slot(i,lo,hi)
+            val old=table[p]
+            if(old!=0)return old
+            if(size-2>=table.size-table.size/4){
+                grow()
+                p=slot(i,lo,hi)
+            }
+            val id=append(i,lo,hi)
+            table[p]=id
+            return id
+        }
+    }
+
+    /**
+     * Exact-key disposable operation memo. A miss (including a collision
+     * or an evicted entry) repeats the SAME algebraic operation; every
+     * produced node still goes through the complete unique table above.
+     * This storage bound limits memo space, never the mathematical domain.
+     */
+    private class OperationMemo {
+        private var keys=LongArray(1024)
+        private var values=IntArray(1024) // zero means empty; otherwise result+1
+        private var used=0
+        private fun key(kind:Int,a:Int,b:Int)=
+            (kind.toLong() shl 62) or (a.toLong() shl 31) or b.toLong()
+        private fun slot(k:Long,mask:Int):Int {
+            var h=k
+            h=(h xor (h ushr 33))*(-49064778989728563L)
+            h=(h xor (h ushr 33))*(-4265267296055464877L)
+            return (h xor (h ushr 33)).toInt() and mask
+        }
+        fun get(kind:Int,a:Int,b:Int):Int {
+            val k=key(kind,a,b);val p=slot(k,keys.size-1)
+            return if(values[p]!=0&&keys[p]==k)values[p]-1 else -1
+        }
+        private fun place(k:Long,encoded:Int){
+            val p=slot(k,keys.size-1)
+            if(values[p]==0)used++
+            keys[p]=k;values[p]=encoded
+        }
+        private fun grow() {
+            val oldKeys=keys;val oldValues=values
+            keys=LongArray(oldKeys.size*2);values=IntArray(keys.size);used=0
+            for(p in oldValues.indices)if(oldValues[p]!=0)place(oldKeys[p],oldValues[p])
+        }
+        fun put(kind:Int,a:Int,b:Int,result:Int){
+            // At most 2^19 memo slots (6 MiB of primitive payload).
+            // Only recomputable results can be displaced, never nodes.
+            if(keys.size<(1 shl 19)&&used>=keys.size-keys.size/4)grow()
+            place(key(kind,a,b),result+1)
+        }
+    }
+    private val nodes=Nodes(variables)
+    private val computed=OperationMemo()
     private val integrals=HashMap<Int,BigInteger>()
     val no=0
     val yes=1
     init {require(bound>=0&&structuralBits>=0&&(fixedCount==null||fixedCount in 0..bound))}
-    private fun node(i:Int,lo:Int,hi:Int):Int =
-        if(lo==hi)lo else unique.getOrPut(Node(i,lo,hi)){nodes.add(Node(i,lo,hi));nodes.lastIndex}
+    private fun node(i:Int,lo:Int,hi:Int):Int = nodes.intern(i,lo,hi)
     fun truth(v:Boolean)=if(v)yes else no
     private fun operation(kind:Int,x:Int,y:Int):Int {
         val a=minOf(x,y);val b=maxOf(x,y)
@@ -30,11 +126,13 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
             1->{if(a==yes||a==b)return a;if(a==no)return b}
             2->{if(a==no)return b;if(a==b)return no}
         }
-        return computed.getOrPut(Op(kind,a,b)){
-            val l=nodes[a];val r=nodes[b];val i=minOf(l.i,r.i)
-            node(i,operation(kind,if(l.i==i)l.lo else a,if(r.i==i)r.lo else b),
-                operation(kind,if(l.i==i)l.hi else a,if(r.i==i)r.hi else b))
-        }
+        val cached=computed.get(kind,a,b)
+        if(cached>=0)return cached
+        val li=nodes.variable(a);val ri=nodes.variable(b);val i=minOf(li,ri)
+        val result=node(i,operation(kind,if(li==i)nodes.low(a) else a,if(ri==i)nodes.low(b) else b),
+            operation(kind,if(li==i)nodes.high(a) else a,if(ri==i)nodes.high(b) else b))
+        computed.put(kind,a,b,result)
+        return result
     }
     fun and(x:Int,y:Int)=operation(0,x,y)
     fun or(x:Int,y:Int)=operation(1,x,y)
@@ -127,9 +225,9 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
             if(p<=yes||c==yes)return p
             val key=(p.toLong() shl 32) or (c.toLong() and 0xffffffffL)
             return memo.getOrPut(key){
-                val x=nodes[p];val y=nodes[c];val i=minOf(x.i,y.i)
-                val pl=if(x.i==i)x.lo else p;val ph=if(x.i==i)x.hi else p
-                val cl=if(y.i==i)y.lo else c;val ch=if(y.i==i)y.hi else c
+                val xi=nodes.variable(p);val yi=nodes.variable(c);val i=minOf(xi,yi)
+                val pl=if(xi==i)nodes.low(p) else p;val ph=if(xi==i)nodes.high(p) else p
+                val cl=if(yi==i)nodes.low(c) else c;val ch=if(yi==i)nodes.high(c) else c
                 when{
                     cl==no->apply(ph,ch)
                     ch==no->apply(pl,cl)
@@ -165,15 +263,15 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
             return xs.take(k)
         }
         fun encode(xs:List<Int>):Int=encoded.getOrPut(xs){
-            val i=xs.minOf{nodes[it].i}
+            val i=xs.minOf{nodes.variable(it)}
             if(i==variables){
                 val v=xs.indices.fold(BigInteger.ZERO){v,j->
                     if(xs[j]==no)v else if(j==xs.lastIndex)v-BigInteger.ONE.shiftLeft(j) else v+BigInteger.ONE.shiftLeft(j)
                 }
                 terminal(v)
             }else{
-                val lo=trimmed(xs.map{if(nodes[it].i==i)nodes[it].lo else it})
-                val hi=trimmed(xs.map{if(nodes[it].i==i)nodes[it].hi else it})
+                val lo=trimmed(xs.map{if(nodes.variable(it)==i)nodes.low(it) else it})
+                val hi=trimmed(xs.map{if(nodes.variable(it)==i)nodes.high(it) else it})
                 fork(i,encode(lo),encode(hi))
             }
         }
@@ -236,8 +334,8 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     private fun lambdaAt(p:Int,level:Int):BigInteger {
         if(p==no)return BigInteger.ZERO
         if(p==yes)return BigInteger.ONE.shiftLeft(variables-level)
-        val q=nodes[p]
-        return integrals.getOrPut(p){lambdaAt(q.lo,q.i+1)+lambdaAt(q.hi,q.i+1)}.shiftLeft(q.i-level)
+        val i=nodes.variable(p)
+        return integrals.getOrPut(p){lambdaAt(nodes.low(p),i+1)+lambdaAt(nodes.high(p),i+1)}.shiftLeft(i-level)
     }
     fun lambda(p:Int)=lambdaAt(p,0)
     fun moment(v:Integer,p:Int)=v.bits.indices.fold(BigInteger.ZERO){s,i->
@@ -274,8 +372,7 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         fun predicate(p:Int):Int{
             if(p<=yes)return p
             return mapped.getOrPut(p){
-                val q=source.nodes[p]
-                ifThen(bits[q.i],predicate(q.hi),predicate(q.lo))
+                ifThen(bits[source.nodes.variable(p)],predicate(source.nodes.high(p)),predicate(source.nodes.low(p)))
             }
         }
         fun integer(x:Integer)=canonical(x.bits.map(::predicate))
@@ -290,9 +387,9 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
         fun e(x:Int):Int{
             if(x<=yes)return x
             return memo.getOrPut(x){
-                val q=nodes[x]
-                val l=e(q.lo);val h=e(q.hi)
-                if(q.i in remove)or(l,h)else node(q.i,l,h)
+                val i=nodes.variable(x)
+                val l=e(nodes.low(x));val h=e(nodes.high(x))
+                if(i in remove)or(l,h)else node(i,l,h)
             }
         }
         return e(p)
@@ -300,7 +397,7 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     fun read(p:Int,values:BooleanArray):Boolean{
         require(values.size==variables)
         var x=p
-        while(x>yes){val q=nodes[x];x=if(values[q.i])q.hi else q.lo}
+        while(x>yes){x=if(values[nodes.variable(x)])nodes.high(x) else nodes.low(x)}
         return x==yes
     }
     fun read(v:Integer,values:BooleanArray):BigInteger=v.bits.indices.fold(BigInteger.ZERO){s,i->
@@ -309,8 +406,8 @@ internal class ExactAlgebra4A(val bound: Int, reference: Boolean = false, struct
     fun holds(p:Int,count:Int,tail:Int=0):Boolean {
         require(count in 0..bound&&tail in 0..bound)
         var x=p
-        while(x>yes){val v=nodes[x];val bit=if(v.i<length)(count ushr v.i)and 1 else (tail ushr (v.i-length))and 1
-            x=if(bit==0)v.lo else v.hi}
+        while(x>yes){val i=nodes.variable(x);val bit=if(i<length)(count ushr i)and 1 else (tail ushr (i-length))and 1
+            x=if(bit==0)nodes.low(x) else nodes.high(x)}
         return x==yes
     }
     fun value(v:Integer,count:Int,tail:Int=0):BigInteger=v.bits.indices.fold(BigInteger.ZERO){s,i->

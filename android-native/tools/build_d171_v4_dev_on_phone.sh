@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 fail() { printf 'STOP: %s\n' "$*" >&2; exit 2; }
 branch="dev/unified-planner-v4-stage7-2026-12-21"
-expected_app_tree="013c457867c1aeee26511fe4aad7655fc55a834a"
+expected_app_tree="6b9a8e97e7069306b4fa357819cecf58f46b12f6"
 stable="07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd"
 [[ "$(git branch --show-current)" == "$branch" ]] || fail "Wrong branch; switch to $branch."
 git merge-base --is-ancestor "$stable" HEAD || fail "Missing frozen Stable22 ancestor."
