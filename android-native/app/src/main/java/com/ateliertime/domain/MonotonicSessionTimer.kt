@@ -115,15 +115,15 @@ class MonotonicSessionTimer(
         val action: V4Planning.Action, val currentIndex: Int,
         val history: List<RuntimeTimelineSegment>, val issued: Set<String>,
         val now: Long, val started: Long, val deadline: Long,
-        val currentCursor: Long, val initial: List<SchedulePhase>,
+        val initial: List<SchedulePhase>,
     ) {
         fun solve(): CompensatedTimeline = V4Planning.runtime(session, active, correction,
             boundary, mode, action, currentIndex, history, issued, now, started,
-            deadline, currentCursor, initial)
+            deadline, initial)
 
         /** No time tolerance: an identical whole-second domain and exact
-         * replay history suffice only where neither placement nor D169 is
-         * scored. In that case absolute now/cursor are not ranking inputs. */
+         * replay history suffice only where future placement is not scored.
+         * In that case absolute clock time is not a V4 ranking input. */
         fun reusableFor(next: RuntimeInput): Boolean {
             if (this == next) return true
             val target = boundary.nextIndex ?: boundary.protectedThroughIndex
@@ -133,7 +133,7 @@ class MonotonicSessionTimer(
             if (scored) return false
             val replay = action == V4Planning.Action.RESTART || action == V4Planning.Action.REPEAT_LAST
             return copy(boundary = boundary.copy(physicalRemainingMillis = next.boundary.physicalRemainingMillis),
-                now = next.now, currentCursor = next.currentCursor,
+                now = next.now,
                 history = if (replay) history else next.history) == next
         }
     }
@@ -221,7 +221,7 @@ class MonotonicSessionTimer(
         }
         val input = RuntimeInput(session,active.toList(),correctionSeconds,boundary,mode,
             action,currentIndex,history.toList(),issuedPhaseIds + active.map { it.id },now,
-            requireNotNull(originalStartMs),requireNotNull(physicalDeadlineMs),sampledCursor,initialRunPhases)
+            requireNotNull(originalStartMs),requireNotNull(physicalDeadlineMs),initialRunPhases)
         val raw = availablePlan?.takeIf { it.input.reusableFor(input) }?.plan ?: input.solve()
         capturedPlan = RuntimeComputation(input,raw)
         val options = raw.planningChoices.ifEmpty {
@@ -615,10 +615,12 @@ class MonotonicSessionTimer(
     fun repeatLastTarget(): SchedulePhase? = repeatLastTargets().firstOrNull()
 
     fun restartCurrentRequiresRestWarning(): Boolean =
-        view().phase?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
+        if (planningMode != null) false
+        else view().phase?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
 
     fun repeatLastRequiresRestWarning(targetPhaseId: String? = null): Boolean =
-        repeatLastTargets().firstOrNull {
+        if (planningMode != null) false
+        else repeatLastTargets().firstOrNull {
             targetPhaseId == null || it.id == targetPhaseId
         }?.let { needsRestWarningBeforeFullAttempt(it) } ?: false
 
@@ -1039,7 +1041,7 @@ class MonotonicSessionTimer(
     }
 
     /** Read-only preview. The actual action recomputes and enforces consent. */
-    fun nextRequiresRestWarning(): Boolean = runCatching {
+    fun nextRequiresRestWarning(): Boolean = if (planningMode != null) false else runCatching {
         val current = view().phase ?: return@runCatching false
         val nextIndex = activePhases.indexOfFirst { it.id == current.id } + 1
         val target = activePhases.getOrNull(nextIndex) ?: return@runCatching false

@@ -14,8 +14,9 @@ enum class PlanningMode(val displayName: String) {
 /**
  * Direct adapter to V4; Android-only native identity coordinates are supplied before ranking. No old solution supplies lengths
  * or counts; the selected witness is installed without post-ranking edits.
- * Missing receipt/decision inputs are integration reviews, never a proof
- * of infeasibility or a license to run the old optimizer.
+ * The adapter installs the selected engine witness and presents engine
+ * decision/approval outcomes. It does not independently accept or reject
+ * an optimum according to another scheduling calculation.
  */
 internal object V4Planning {
     private fun regular(p: SchedulePhase) =
@@ -61,7 +62,6 @@ internal object V4Planning {
         require(result.status == F.Status.SELECTED) { "V4 decision review: ${result.reason}" }
         val selected = requireNotNull(result.selectedPhases)
         val slice = slices.single { it.key == requireNotNull(result.selected).sliceKey }
-        check(R.matches(slice.boundary, selected))
         return slice to selected
     }
 
@@ -115,7 +115,6 @@ internal object V4Planning {
                         is P.Outcome.Fixed -> refSlice.boundary.head + refSlice.boundary.foot
                         else -> error("Missing optimal placement relation")
                     }
-                    check(R.matches(refSlice.boundary,witness))
                     val native = materialize(witness,source)
                     validate(refSlice,native)
                     PlanningChoice("Balanced Special Break placement", native, issues(refSlice.boundary.receipt,native))
@@ -183,6 +182,7 @@ internal object V4Planning {
                approvedOpening: List<SchedulePhase>? = null): ScheduleCandidate {
         val choice = requested ?: FinalPoseChoice.even()
         var nominalGap: TailBreakRemainder? = null
+        var hasNativeBoundary = false
         return try {
             require(r.totalSeconds > 0 && r.summarySeconds in 0 until r.totalSeconds &&
                 r.poseSeconds >= 60 && r.shortBreakSeconds > 0 &&
@@ -250,13 +250,15 @@ internal object V4Planning {
                 SchedulePhase(approvedOpening?.lastOrNull { it.kind == PhaseKind.SUMMARY }?.id ?: "editor-summary",
                     PhaseKind.SUMMARY, r.workSeconds, r.totalSeconds))
             val lead = if (leading) 1 else 0
-            // D142 is a typed nominal-template diagnostic, not an oracle
-            // for the V4 search space, and never supplies a general plan.
-            val template = ScheduleEngine().terminalTemplate(r)
-            nominalGap = template.gap
+            // D142 is an existing explicit input/diagnostic, not a second
+            // planner. Do not build the old nominal template for successful
+            // ordinary V4 requests.
+            hasNativeBoundary = true
             val explicit = r.tailPoseExtensionSeconds > 0
-            require(!explicit || template.valid) { "The explicit D142 extension is no longer applicable." }
-            val templateWork = if (explicit) template.phases.filter(::regular) else emptyList()
+            val template = if (explicit) ScheduleEngine().terminalTemplate(r) else null
+            nominalGap = template?.gap
+            require(!explicit || template?.valid == true) { "The explicit D142 extension is no longer applicable." }
+            val templateWork = template?.phases?.filter(::regular).orEmpty()
             val genuine = r.specialBreakSeconds > r.shortBreakSeconds
             val flexible = r.workSeconds.toLong() - fixedSeconds
             val premium = r.specialBreakCount.toLong() * (r.specialBreakSeconds - r.shortBreakSeconds)
@@ -297,7 +299,7 @@ internal object V4Planning {
                 // exact exposure is independent of which ordered slots V4 selects.
                 val sameReset = (r.shortBreakSeconds >= 300) == (r.specialBreakSeconds >= 300)
                 if (!r.placement.automatic || r.specialBreakCount == 0 || sameReset) {
-                    val templateFacts = template.phases.filter { it.kind != PhaseKind.SUMMARY }
+                    val templateFacts = requireNotNull(template).phases.filter { it.kind != PhaseKind.SUMMARY }
                     var workRank = 0
                     var restRank = 0
                     var specialRank = 0
@@ -363,9 +365,16 @@ internal object V4Planning {
                 !explicit && regular.size >= 2, if (explicit) null else choice, planningVersion = 4,
                 planningChoices = alternatives)
         } catch (e: IllegalArgumentException) {
+            // Preserve the existing D142 user-facing diagnostic only when
+            // the model has not returned a selected plan. It supplies no
+            // replacement plan and cannot veto a successful V4 result.
+            val reason = e.message.orEmpty()
+            val gap = nominalGap ?: if (hasNativeBoundary && r.tailPoseExtensionSeconds == 0 &&
+                (reason.startsWith("V4 receipt review:") || reason.startsWith("V4 boundary review:")))
+                runCatching { ScheduleEngine().terminalTemplate(r).gap }.getOrNull() else null
             ScheduleCandidate(r, emptyList(), listOf(ScheduleIssue(IssueSeverity.ERROR, "v4_review",
                 e.message ?: "V4 integration review")), false, false, choice,
-                tailBreakRemainder = nominalGap, planningVersion = 4)
+                tailBreakRemainder = gap, planningVersion = 4)
         } catch (e: IllegalStateException) {
             ScheduleCandidate(r, emptyList(), listOf(ScheduleIssue(IssueSeverity.ERROR, "v4_integration",
                 "V4 integration invariant: " + (e.message ?: "review required"))),
@@ -373,34 +382,35 @@ internal object V4Planning {
         }
     }
 
-    /** A new Run with an explicit mode choice may present a fresh
-     * independently calculated proposal from the original rules. Its
-     * immutable saved revision is neither edited nor used as a count bound.
-     * Unchanged Optimize can reuse its exact approved plan; Preserve always
-     * computes its own legal proposal, never a conversion of Optimize. */
+    /** Every new Run requests the independently selected V4 mode, even
+     * when the requested duration equals the saved revision. The immutable
+     * saved revision specifies the approved boundary, not a mode result. */
     fun initial(session: ApprovedSession, correction: Int,
                 mode: PlanningMode): CompensatedTimeline {
-        if (correction == 0) {
-            if (mode == PlanningMode.OPTIMIZE)
-                return timeline(session.phases, session.rules.totalSeconds, 0)
-            val proposal = editor(session.rules, session.selectedChoice, mode, session.phases)
-            require(!proposal.hasBlockingIssues && !proposal.needsFinalPoseChoice) {
-                proposal.issues.joinToString("; ") { it.message }.ifEmpty { "V4 Run proposal requires review." }
-            }
-            return timeline(proposal.phases, session.rules.totalSeconds, 0,
-                if (proposal.phases == session.phases) emptyList() else proposal.issues,
-                proposal.planningChoices)
-        }
-
-        // Changed Finish is the original NativeInitialFinish32 operation;
-        // protect opening and Summary, retain the old final-pair IDs.
+        // A Run and a changed Finish use the same native identity interface.
         val r = session.rules
         val total = Math.toIntExact(r.totalSeconds.toLong() - correction)
         val before = session.phases
         val work = before.filter(::regular)
         val pair = before.indices.filter { regular(before[it]) }.takeLast(2)
-        require(pair.size == 2 && pair[1] == pair[0] + 2 && rest(before[pair[0] + 1])) {
+        if (correction != 0) require(pair.size == 2 && pair[1] == pair[0] + 2 && rest(before[pair[0] + 1])) {
             "This Class has no adjustable final Session pair."
+        }
+        // A Class without flexible work is a fixed V4 domain.
+        // Submit the existing approved phases as input, not a legacy solve.
+        if (correction == 0 && work.isEmpty()) {
+            val scope = facts(before,r)
+            val fixed = before.map { phase(it,r) }
+            val budget = M.Budget(total.toLong(),total.toLong(),r.poseSeconds.toLong(),
+                r.shortBreakSeconds.toLong(),false,emptyList())
+            val boundary = R.Boundary(budget,M.EndingRule(M.Ending.REMAINDER),
+                fixed,emptyList(),fixed,emptyList(),emptyList(),0..0,
+                approvedRisk = scope.risk,approvedRelations = scope.relations,
+                receipt = R.Receipt(emptySet(),emptySet()))
+            val coordinates = P.Coordinates(1,0,0,r.workSeconds.toLong(),0,
+                P.Context.EDITOR,ordinals = emptyMap())
+            val slice = D.Slice("initial-fixed",boundary,coordinates)
+            return timeline(materialize(choose(slice,mode,F.Context(false,false)),before),total,correction)
         }
         val head = before.takeWhile {
             it.openingGroupId != null || it.poseSource == PoseSource.OPENING || it.kind == PhaseKind.PREPARATION
@@ -416,7 +426,8 @@ internal object V4Planning {
         }
         val fixed = (head + foot).sumOf { it.durationSeconds.toLong() }
         require(fixed <= total) { "V4 changed-Finish budget cannot preserve opening and Summary." }
-        val e = runtimeEnding(session, before)
+        val explicitTemplate = correction == 0 && r.tailPoseExtensionSeconds > 0
+        val e = if (explicitTemplate) M.EndingRule(M.Ending.REMAINDER) else runtimeEnding(session, before)
         val budget = M.Budget(total.toLong(), fixed, r.poseSeconds.toLong(),
             r.shortBreakSeconds.toLong(), leading, specials)
         val minimum = maxOf(if (e.mode == M.Ending.CUSTOM) 2 else 1, specials.size + 1 - lead,
@@ -437,7 +448,9 @@ internal object V4Planning {
         }
         val scope = facts(before,r)
         val boundary = R.Boundary(budget, e, head.map { phase(it,r) }, foot.map { phase(it,r) },
-            before.map { phase(it,r) }, ids, emptyList(), minimum..budget.N,
+            before.map { phase(it,r) }, ids, emptyList(),
+            if (explicitTemplate) work.size..work.size else minimum..budget.N,
+            fixedLengths = if (explicitTemplate) work.associate { it.id to it.durationSeconds.toLong() } else emptyMap(),
             approvedRisk = scope.risk, approvedRelations = scope.relations,
             receipt = R.Receipt(emptySet(),emptySet()), workEndIds = ends,
             ordinaryIdsBySlot = ordinaryIds)
@@ -480,7 +493,7 @@ internal object V4Planning {
                 boundary: ReflowBoundary, mode: PlanningMode, action: Action,
                 currentIndex: Int, history: List<RuntimeTimelineSegment>,
                 issued: Set<String>, now: Long, started: Long, deadline: Long,
-                currentCursor: Long, initial: List<SchedulePhase>): CompensatedTimeline {
+                initial: List<SchedulePhase>): CompensatedTimeline {
         val r = session.rules
         val totalLong = r.totalSeconds.toLong() - correction
         require(totalLong in 1L..Int.MAX_VALUE.toLong()) { "V4 time-budget review." }
@@ -676,20 +689,8 @@ internal object V4Planning {
         }
         val (selectedSlice, result) = choose(slices, mode, context)
         val phases = materialize(result, active)
-        // Native D169 applies only to an eligible single unstarted genuine
-        // special on the original recenter actions. Use the original trigger.
-        val prior = active.singleOrNull { it.id in scored }
-        val eligible = movable && genuineIds.size == 1 && prior != null &&
-            prior.startSeconds * 1000L > currentCursor &&
-            specials.any { it.id == prior.id && it.allowedSlots == null }
-        if (eligible && prior != null) {
-            val candidate = phases.single { it.id == prior.id }
-            val shift = (M.z(candidate.startSeconds * 1000L - cursor) -
-                M.z(prior.startSeconds * 1000L - currentCursor)).abs()
-            require(!D.shiftTrigger(true, shift, r.poseSeconds.toLong(), 1000L)) {
-                "V4 stabilization review: D169 trigger reached; the frozen API checks a supplied alternative but does not extract it."
-            }
-        }
+        // Use the chosen V4 plan. No second shift-based veto or separate
+        // stabilization calculation belongs in this application adapter.
         val alternatives = placementChoices(selectedSlice, phases, movable, r, active, slices) { candidateSlice, candidatePhases ->
             val collapsed = candidateSlice.key == "runtime-terminal-collapse"
             val removed = if (collapsed) requireNotNull(merge) else null
@@ -697,8 +698,7 @@ internal object V4Planning {
                 active.filter { it.kind == PhaseKind.SPECIAL_BREAK && it.id != removed?.second?.id }
                     .map { it.id to it.durationSeconds })
             if (removed != null) {
-                check(candidatePhases.last(::regular).let { it.id == removed.first.id &&
-                    it.durationSeconds in 60..r.poseSeconds })
+                check(candidatePhases.last(::regular).id == removed.first.id)
                 check(candidatePhases.none { it.id == removed.second.id || it.id == removed.third.id })
             }
             check(candidatePhases.take(head.size) == head && candidatePhases.last().endSeconds == total)

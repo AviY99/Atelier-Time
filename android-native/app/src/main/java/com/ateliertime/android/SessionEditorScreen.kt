@@ -747,9 +747,8 @@ fun SessionEditorScreen(
                     "Class finish changed after the preview. Confirm the updated plan."
                 }
                 val actualPlan = confirmed
-                require((!PlanRestRisk.increased(session.phases, actualPlan.adjusted.phases) &&
-                    actualPlan.adjusted.requiredApprovals.isEmpty()) || runStartRestAcknowledged) {
-                    "25/5 warning changed. Confirm the revised Class finish and warning."
+                require(actualPlan.adjusted.requiredApprovals.isEmpty() || runStartRestAcknowledged) {
+                    "Approve the exceptions returned with this Run proposal."
                 }
                 val view = clock.start(actualPlan.correctionSeconds,
                     physicalDurationMillis = target - startEpochMs, mode = mode,
@@ -2363,10 +2362,9 @@ fun SessionEditorScreen(
         } else calculatedFinish
         val requestedDuration = (chosen - now) / 1000L
         val previewKey = Triple(request, chosenMode, requestedDuration)
-        // Cache exact duration results for this immutable request/mode.
-        // A wheel's already calculated adjacent duration can become the Run
-        // preview without a second V4 invocation. None of its callbacks solve
-        // on the UI thread or skip an unchecked/red value.
+        // Cache only requested duration results for this request/mode.
+        // The wheel submits a requested step to V4 on interaction, never
+        // speculative neighboring plans. An invalid step cannot be selected.
         val capturedMode = chosenMode
         val runCalculations = remember(request,capturedMode) { mutableStateMapOf<Long,Result<RunEndTimePlan>>() }
         val planningMutex = remember(request,capturedMode) { Mutex() }
@@ -2395,30 +2393,20 @@ fun SessionEditorScreen(
         }
         val isValid = plan != null
         val canConfirmRun = isValid && plan?.adjusted?.planningChoices.orEmpty().isEmpty()
-        val newRestWarning = plan?.let { PlanRestRisk.increased(request.session.phases, it.adjusted.phases) } == true
         val exactApprovals = plan?.adjusted?.requiredApprovals.orEmpty()
-        val needsRunApproval = newRestWarning || exactApprovals.isNotEmpty()
+        val needsRunApproval = exactApprovals.isNotEmpty()
         var acceptRunRestWarning by remember(previewKey, plan?.adjusted) { mutableStateOf(false) }
-        // Validate each ADJACENT hour/minute step. Invalid (red) candidates
-        // are visible at the wheel edge but cannot become selected, even by a
-        // long swipe. The actual Run is revalidated again at confirmation.
         fun clockTarget(candidateHour: Int,candidateMinute: Int): Long =
             RunEndTimePlanner.nextOccurrence(
                 "%02d:%02d".format(Locale.US,candidateHour,candidateMinute),now)
-        val neighbors = if (finishPickerVisible) listOf(
-            clockTarget((hour+23)%24,minute),clockTarget((hour+1)%24,minute),
-            clockTarget(hour,(minute+59)%60),clockTarget(hour,(minute+1)%60)
-        ).distinct() else emptyList()
-        val neighborDurations = neighbors.map { (it-now)/1000L }
-        LaunchedEffect(previewKey,finishPickerVisible,neighborDurations) {
-            // Keep only current and adjacent exact captured inputs. This is
-            // a presentation cache, not a limit on mathematical eligibility.
-            val needed = (neighborDurations + requestedDuration).toSet()
-            runCalculations.keys.toList().filterNot { it in needed }.forEach { runCalculations.remove(it) }
-            if (finishPickerVisible) {
-                calculateRunAt(now,chosen)
-                neighbors.forEach { calculateRunAt(now,it) }
-            }
+        var pendingClock by remember(request,capturedMode) { mutableStateOf<Pair<Int,Int>?>(null) }
+        var lastClockDuration by remember(request,capturedMode) { mutableStateOf<Long?>(null) }
+        fun selectClock(candidateHour: Int, candidateMinute: Int) {
+            customFinishHour = candidateHour
+            customFinishMinute = candidateMinute
+            customFinishEnabled = true
+            runApprovalError = null
+            runFinishBlockedReason = null
         }
         fun checkClock(candidateHour: Int,candidateMinute: Int): Result<RunEndTimePlan>? {
             val seconds = (clockTarget(candidateHour,candidateMinute)-now)/1000L
@@ -2426,12 +2414,43 @@ fun SessionEditorScreen(
         }
         fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
             checkClock(candidateHour, candidateMinute)?.isSuccess == true
-        fun explainBlockedClock(candidateHour: Int, candidateMinute: Int): String {
-            val attempted = "%02d:%02d".format(Locale.US, candidateHour, candidateMinute)
-            val result = checkClock(candidateHour,candidateMinute)
-                ?: return "Calculating $attempted. Wait for the exact proposal before selecting it."
-            return "Cannot select $attempted: " + (result.exceptionOrNull()?.message
-                ?: "The selected finish is outside this Class's adjustable range.")
+        fun requestClock(candidateHour: Int, candidateMinute: Int) {
+            val cached = checkClock(candidateHour,candidateMinute)
+            if (cached?.isSuccess == true) selectClock(candidateHour,candidateMinute)
+            else if (cached != null) {
+                val attempted = "%02d:%02d".format(Locale.US,candidateHour,candidateMinute)
+                runFinishBlockedReason = "Cannot select $attempted: " +
+                    (cached.exceptionOrNull()?.message ?: "The selected finish is outside this Class's adjustable range.")
+            } else if (pendingClock == null) {
+                pendingClock = candidateHour to candidateMinute
+                runFinishBlockedReason = null
+            }
+        }
+        LaunchedEffect(request,capturedMode,finishPickerVisible,pendingClock) {
+            val requested = pendingClock ?: return@LaunchedEffect
+            if (!finishPickerVisible) {
+                pendingClock = null
+                return@LaunchedEffect
+            }
+            val epoch = System.currentTimeMillis()
+            val attempted = "%02d:%02d".format(Locale.US,requested.first,requested.second)
+            val target = RunEndTimePlanner.nextOccurrence(attempted,epoch)
+            lastClockDuration = (target-epoch)/1000L
+            val result = calculateRunAt(epoch,target)
+            // A mode/picker change cancels this effect; do not apply an
+            // obsolete result to a different user request.
+            if (result.isSuccess) selectClock(requested.first,requested.second)
+            else runFinishBlockedReason = "Cannot select $attempted: " +
+                (result.exceptionOrNull()?.message ?: "The selected finish is outside this Class's adjustable range.")
+            pendingClock = null
+        }
+        LaunchedEffect(previewKey,pendingClock,lastClockDuration) {
+            // Bound the presentation cache, without invoking the solver.
+            // Only the selected and actual requested step can be retained.
+            val keep = listOfNotNull(requestedDuration,lastClockDuration,pendingClock?.let {
+                (clockTarget(it.first,it.second)-now)/1000L
+            }).toSet()
+            runCalculations.keys.toList().filterNot { it in keep }.forEach { runCalculations.remove(it) }
         }
         val dark = atelierNightActive()
         val statusColor = if (isValid) {
@@ -2483,7 +2502,8 @@ fun SessionEditorScreen(
                     )
                     if (finishPickerVisible) {
                         Text(
-                            "Red values cannot be selected.",
+                            if (pendingClock != null) "Calculating selected finish…"
+                                else "Select an adjacent value to plan. Red values cannot be selected.",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         Surface(
@@ -2508,48 +2528,32 @@ fun SessionEditorScreen(
                                     EndClockWheel(
                                         label = "Hour", value = hour, limit = 24,
                                         tag = "run_end_hour",
+                                        readOnly = pendingClock != null,
                                         canSelect = { candidateHour ->
                                             canSelectClock(candidateHour, minute)
                                         },
                                         isPending = { candidateHour -> checkClock(candidateHour,minute) == null },
                                         onBlocked = { candidateHour ->
-                                            runFinishBlockedReason = explainBlockedClock(
-                                                candidateHour, minute
-                                            )
+                                            requestClock(candidateHour, minute)
                                         },
                                         onChange = { next ->
-                                            // First movement freezes the chosen clock,
-                                            // not merely opening the picker.
-                                            if (!customFinishEnabled) {
-                                                customFinishMinute = minute
-                                            }
-                                            customFinishHour = next
-                                            customFinishEnabled = true
-                                            runApprovalError = null
-                                            runFinishBlockedReason = null
+                                            requestClock(next, minute)
                                         },
                                     )
                                     Text(":", style = MaterialTheme.typography.headlineMedium)
                                     EndClockWheel(
                                         label = "Minute", value = minute, limit = 60,
                                         tag = "run_end_minute",
+                                        readOnly = pendingClock != null,
                                         canSelect = { candidateMinute ->
                                             canSelectClock(hour, candidateMinute)
                                         },
                                         isPending = { candidateMinute -> checkClock(hour,candidateMinute) == null },
                                         onBlocked = { candidateMinute ->
-                                            runFinishBlockedReason = explainBlockedClock(
-                                                hour, candidateMinute
-                                            )
+                                            requestClock(hour, candidateMinute)
                                         },
                                         onChange = { next ->
-                                            if (!customFinishEnabled) {
-                                                customFinishHour = hour
-                                            }
-                                            customFinishMinute = next
-                                            customFinishEnabled = true
-                                            runApprovalError = null
-                                            runFinishBlockedReason = null
+                                            requestClock(hour, next)
                                         },
                                     )
                                 }
@@ -2610,9 +2614,6 @@ fun SessionEditorScreen(
                     }
                     if (needsRunApproval) {
                         exactApprovals.forEach { Text(it.message, color = atelierErrorTextColor()) }
-                        if (newRestWarning && exactApprovals.isEmpty())
-                            Text("25/5 REST WARNING: the selected finish increases planned work beyond 25 minutes without a qualifying 5-minute break.",
-                                color = atelierErrorTextColor())
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = acceptRunRestWarning,
                                 onCheckedChange = { acceptRunRestWarning = it },
@@ -2670,7 +2671,7 @@ fun SessionEditorScreen(
                         AtelierButton(
                             modifier = Modifier.weight(1f)
                                 .testTag("run_end_confirm"),
-                            enabled = canConfirmRun && (!needsRunApproval || acceptRunRestWarning),
+                            enabled = pendingClock == null && canConfirmRun && (!needsRunApproval || acceptRunRestWarning),
                             onClick = {
                         val actualNow = System.currentTimeMillis()
                         try {
@@ -2688,10 +2689,8 @@ fun SessionEditorScreen(
                                 approvedPlan.adjustedDurationSeconds.toLong()) {
                                 "The finish time changed. Review the updated proposal."
                             }
-                            require((!PlanRestRisk.increased(request.session.phases,
-                                approvedPlan.adjusted.phases) && approvedPlan.adjusted.requiredApprovals.isEmpty()) ||
-                                (needsRunApproval && acceptRunRestWarning)) {
-                                "25/5 warning changed. Review the new plan before confirming."
+                            require(approvedPlan.adjusted.requiredApprovals.isEmpty() || acceptRunRestWarning) {
+                                "Approve the exceptions returned with this Run proposal."
                             }
                             runStartRestAcknowledged = needsRunApproval && acceptRunRestWarning
                             // Never activate/run an invalid finish.
