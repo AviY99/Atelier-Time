@@ -387,3 +387,6 @@ Owner's phone screenshot reports successful `:app:assembleDebug` at built commit
 
 ## Stage 7 — D171 DEV startup blocker, 23.12.2026
 Owner installed the successful DEV APK, but reports a crash a few seconds after opening. Await the existing Termux ADB crash trace. No cause established, no source changes, no broader test execution, no data removal or stable change. See [local build and startup record](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md).
+
+## Stage 7 — D171 Android startup crash diagnosed, 23.12.2026
+Actual Android bug report contains three DEV OOM crashes. 256 MiB heap cap; device larger heap configuration 512 MiB. Stack identifies exact Special-break independent-reference calculation in Editor startup, in the existing V4 algebra/network computation. See [filtered crash evidence](STAGE7_D171_STARTUP_CRASH_EXCERPT_2026_12_23.txt) and [diagnosis/next action](STAGE7_D171_DEV_LOCAL_BUILD_2026_12_22.md). Only process-scoped crash records retained, not full private device report. Proposed first DEV-only manifest largeHeap experiment and one startup retest require approval; no source changes, math changes, tests or release performed. Stable22/research unchanged.
