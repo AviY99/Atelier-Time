@@ -80,7 +80,7 @@ object RunEndTimePlanner {
         // Added time can form complete regular Sessions and Breaks, rather
         // than stretching just the final pair. A no-pair legacy Class still
         // runs at its original end without changing its saved schedule.
-        val adjustment = if (mode != null) V4Planning.initial(session, difference.toInt())
+        val adjustment = if (mode != null) V4Planning.initial(session, difference.toInt(), mode)
         else if (difference == 0L) {
             val pair = session.phases.filter {
                 it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR

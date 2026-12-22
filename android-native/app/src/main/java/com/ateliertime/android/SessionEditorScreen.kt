@@ -203,7 +203,8 @@ fun SessionEditorScreen(
     var automatic by remember { mutableStateOf(initialEditor.automaticPlacement) }
     var manualOrdinals by remember { mutableStateOf(initialEditor.manualOrdinals) }
     var ending by remember { mutableStateOf<FinalPoseChoice?>(null) }
-    var tailExtensionMinutes by remember { mutableIntStateOf(0) }
+    var tailExtensionSeconds by remember { mutableIntStateOf(0) }
+    var exactSummarySeconds by remember { mutableStateOf<Int?>(null) }
     var showTailRecovery by remember { mutableStateOf(false) }
     var showResetEditorConfirm by remember { mutableStateOf(false) }
     var tailRecoveryChoice by remember { mutableStateOf(TailRecoveryChoice.EDITOR) }
@@ -543,7 +544,7 @@ fun SessionEditorScreen(
     val opening = remember { mutableStateListOf<OpeningDraft>() }
 
     fun invalidate() {
-        tailExtensionMinutes = 0
+        tailExtensionSeconds = 0
         showTailRecovery = false
         tailRecoveryChoice = TailRecoveryChoice.EDITOR
         ending = null
@@ -557,7 +558,7 @@ fun SessionEditorScreen(
     fun applyA() {
         selectedPresetId = null
         name = "Example A"
-        total = "180"; summary = "15"; pose = "25"
+        total = "180"; summary = "15"; exactSummarySeconds = null; pose = "25"
         normal = "5"; special = "15"; count = "1"
         cycle = CycleStart.POSE_FIRST
         automatic = true
@@ -567,7 +568,7 @@ fun SessionEditorScreen(
     fun applyB() {
         selectedPresetId = null
         name = "Example B"
-        total = "180"; summary = "15"; pose = "25"
+        total = "180"; summary = "15"; exactSummarySeconds = null; pose = "25"
         normal = "5"; special = "15"; count = "1"
         cycle = CycleStart.BREAK_FIRST
         automatic = true
@@ -583,6 +584,7 @@ fun SessionEditorScreen(
         name = initialEditor.name
         total = initialEditor.totalMinutes
         summary = initialEditor.summaryMinutes
+        exactSummarySeconds = null
         pose = initialEditor.poseMinutes
         normal = initialEditor.normalBreakMinutes
         special = initialEditor.specialBreakMinutes
@@ -602,6 +604,7 @@ fun SessionEditorScreen(
         name = preset.title
         total = (rules.totalSeconds / 60).toString()
         summary = (rules.summarySeconds / 60).toString()
+        exactSummarySeconds = rules.summarySeconds.takeIf { it % 60 != 0 }
         pose = (rules.poseSeconds / 60).toString()
         normal = (rules.shortBreakSeconds / 60).toString()
         special = (rules.specialBreakSeconds / 60).toString()
@@ -616,7 +619,7 @@ fun SessionEditorScreen(
                 it.breakAfterSeconds?.div(60)?.toString(),
                 originalGroupId = it.id))
         }
-        tailExtensionMinutes = rules.tailPoseExtensionSeconds / SECONDS_PER_MINUTE
+        tailExtensionSeconds = rules.tailPoseExtensionSeconds
         showTailRecovery = false
         tailRecoveryChoice = TailRecoveryChoice.EDITOR
         ending = preset.ending
@@ -625,11 +628,11 @@ fun SessionEditorScreen(
     }
 
     val draftInput = remember(name, total, summary, pose, normal, special, count,
-        opening.toList(), cycle, automatic, manualOrdinals, tailExtensionMinutes) {
+        opening.toList(), cycle, automatic, manualOrdinals, tailExtensionSeconds, exactSummarySeconds) {
         runCatching {
             EditorInput(name, total, summary, pose, normal, special, count,
                 opening.toList(), cycle, automatic, manualOrdinals,
-                tailExtensionMinutes = tailExtensionMinutes).toRules()
+                exactTailExtensionSeconds = tailExtensionSeconds, exactSummarySeconds = exactSummarySeconds).toRules()
         }
     }
     val parseError = if (approved == null) draftInput.exceptionOrNull()?.message else null
@@ -725,13 +728,14 @@ fun SessionEditorScreen(
                     "Class finish changed after the preview. Confirm the updated plan."
                 }
                 val actualPlan = confirmed
-                require(!PlanRestRisk.increased(session.phases, actualPlan.adjusted.phases) ||
-                    runStartRestAcknowledged) {
+                require((!PlanRestRisk.increased(session.phases, actualPlan.adjusted.phases) &&
+                    actualPlan.adjusted.requiredApprovals.isEmpty()) || runStartRestAcknowledged) {
                     "25/5 warning changed. Confirm the revised Class finish and warning."
                 }
                 val view = clock.start(actualPlan.correctionSeconds,
                     physicalDurationMillis = target - startEpochMs, mode = mode,
-                    approvedPlan = actualPlan.adjusted)
+                    approvedPlan = actualPlan.adjusted,
+                    acknowledgeExactApprovals = runStartRestAcknowledged)
                 eventHistory.clear()
                 diagnosticError = null
                 // Store by immutable preset ID only after the timer starts.
@@ -1297,8 +1301,12 @@ fun SessionEditorScreen(
         )
         AdaptiveMinuteInputPair(
             "Total class duration (min)", total, { total = it; invalidate() },
-            "End-of-class summary (min)", summary, { summary = it; invalidate() },
+            "End-of-class summary (min)", summary, { summary = it; exactSummarySeconds = null; invalidate() },
         )
+        exactSummarySeconds?.let { seconds ->
+            Text("Exact Summary selected: ${seconds / 60} min ${seconds % 60} sec",
+                style = MaterialTheme.typography.bodySmall)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Opening session groups", style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f))
@@ -1466,10 +1474,10 @@ fun SessionEditorScreen(
                     "5-minute break requires acknowledgment before Save."
             }) { Text("Help") }
         }
-        if (tailExtensionMinutes > 0) {
+        if (tailExtensionSeconds > 0) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Final Session: +$tailExtensionMinutes min (user-selected)",
+                    "Final Session: +${formatOffset(tailExtensionSeconds, true)} (user-selected)",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -1485,9 +1493,11 @@ fun SessionEditorScreen(
                 Text(it.message, color = atelierErrorTextColor())
             }
             candidate.tailBreakRemainder?.let { tail ->
-                val minutes = tail.remainingSeconds / SECONDS_PER_MINUTE
+                val remainderText = if (tail.remainingSeconds % 60 == 0)
+                    "${tail.remainingSeconds / 60} min" else
+                    "${tail.remainingSeconds / 60} min ${tail.remainingSeconds % 60} sec"
                 Text(
-                    "The final $minutes min cannot fit the next " +
+                    "The final $remainderText cannot fit the next " +
                         "${tail.attemptedBreakSeconds / SECONDS_PER_MINUTE}-min break " +
                         "and another 1-min Session.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -1499,7 +1509,7 @@ fun SessionEditorScreen(
                         tailRecoveryChoice = TailRecoveryChoice.EDITOR
                         showTailRecovery = true
                     },
-                ) { Text("Choose how to resolve the final $minutes min") }
+                ) { Text("Choose how to resolve the final $remainderText") }
             }
             if (candidate.finalPoseIsShort && !candidate.hasBlockingIssues) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1588,7 +1598,7 @@ fun SessionEditorScreen(
                 if (warningCount > 0) {
                     candidate.issues.filter { it.severity == IssueSeverity.WARNING }.forEach {
                         Text(
-                            "Rest recommendation: " + it.message,
+                            (if (candidate.planningVersion == 4) "" else "Rest recommendation: ") + it.message,
                             color = atelierErrorTextColor(),
                         )
                     }
@@ -1596,7 +1606,9 @@ fun SessionEditorScreen(
                         Checkbox(checked = acceptedWarning, onCheckedChange = {
                             acceptedWarning = it; approved = null
                         })
-                        Text("I acknowledge the 25/5 rest warning")
+                        Text(if (candidate.planningVersion == 4)
+                            "I approve the listed exact exceptions for this timeline"
+                            else "I acknowledge the 25/5 rest warning")
                     }
                 }
                 val prepSeconds = candidate.phases.filter {
@@ -1973,24 +1985,41 @@ fun SessionEditorScreen(
     if (showTailRecovery && tailProblem != null && candidate != null) {
         val rules = candidate.rules
         val residual = tailProblem.remainingSeconds
-        val minutes = residual / SECONDS_PER_MINUTE
-        val recommended = rules.openingGroups.indices.reversed().firstNotNullOfOrNull { index ->
-            val old = rules.openingGroups[index].breakAfterSeconds ?: return@firstNotNullOfOrNull null
-            if (old < 0 || old.toLong() + residual > Int.MAX_VALUE) {
-                return@firstNotNullOfOrNull null
+        val durationText = if (residual % 60 == 0) "${residual / 60} min"
+            else "${residual / 60} min ${residual % 60} sec"
+        data class TailOptions(
+            val recommended: Triple<Int, Int, Int>?,
+            val extended: ScheduleCandidate, val reallocated: ScheduleCandidate?,
+        )
+        val options by produceState<TailOptions?>(null, rules, residual) {
+            value = null
+            value = withContext(Dispatchers.Default) {
+                val recommended = if (residual % 60 != 0) null else
+                    rules.openingGroups.indices.reversed().firstNotNullOfOrNull { index ->
+                        val old = rules.openingGroups[index].breakAfterSeconds
+                            ?: return@firstNotNullOfOrNull null
+                        if (old < 0 || old.toLong() + residual > Int.MAX_VALUE)
+                            return@firstNotNullOfOrNull null
+                        val revised = rules.copy(openingGroups = rules.openingGroups.mapIndexed { i, group ->
+                            if (i == index) group.copy(breakAfterSeconds = old + residual) else group
+                        })
+                        val trial = V4Planning.editor(revised, null)
+                        if (!trial.hasBlockingIssues) Triple(index, old / 60, (old + residual) / 60)
+                        else null
+                    }
+                val extended = V4Planning.editor(rules.copy(tailPoseExtensionSeconds = residual), null)
+                val newSummary = rules.summarySeconds.toLong() + residual
+                val reallocated = if (newSummary >= 0 && newSummary < rules.totalSeconds) {
+                    V4Planning.editor(rules.copy(summarySeconds = newSummary.toInt()), null)
+                } else null
+                TailOptions(recommended, extended, reallocated)
             }
-            val revised = rules.copy(openingGroups = rules.openingGroups.mapIndexed { i, group ->
-                if (i == index) group.copy(breakAfterSeconds = old + residual) else group
-            })
-            val trial = V4Planning.editor(revised, null)
-            if (!trial.hasBlockingIssues) Triple(index, old / 60, (old + residual) / 60)
-            else null
         }
-        val extended = V4Planning.editor(rules.copy(tailPoseExtensionSeconds = residual), null)
-        val newSummary = rules.summarySeconds.toLong() + residual
-        val reallocated = if (newSummary >= 0 && newSummary < rules.totalSeconds) {
-            V4Planning.editor(rules.copy(summarySeconds = newSummary.toInt()), null)
-        } else null
+        val ready = options
+        if (ready != null) {
+        val recommended = ready.recommended
+        val extended = ready.extended
+        val reallocated = ready.reallocated
         val validExtension = !extended.hasBlockingIssues
         val validSummary = reallocated != null && !reallocated.hasBlockingIssues
         val selection = tailRecoveryChoice
@@ -2004,7 +2033,7 @@ fun SessionEditorScreen(
             (selection == TailRecoveryChoice.SUMMARY && validSummary)
         AlertDialog(
             onDismissRequest = { showTailRecovery = false },
-            title = { Text("Resolve final $minutes minute" + if (minutes == 1) "" else "s") },
+            title = { Text("Resolve final $durationText") },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState())
@@ -2014,7 +2043,7 @@ fun SessionEditorScreen(
                     Text(
                         "The next break needs ${tailProblem.attemptedBreakSeconds / 60} " +
                             "minutes plus at least 1 minute of Session. " +
-                            "$minutes minute(s) remain. The class end time will not change."
+                            "$durationText remain. The class end time will not change."
                     )
                     AtelierOutlinedButton(
                         colors = atelierOutlinedColors(),
@@ -2035,7 +2064,7 @@ fun SessionEditorScreen(
                         onClick = { tailRecoveryChoice = TailRecoveryChoice.FINAL_SESSION },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("2 · Extend last Session by $minutes min")
+                        Text("2 · Extend last Session by $durationText")
                     }
                     if (!validExtension) Text(
                         "Last Session extension cannot preserve all selected breaks.",
@@ -2047,7 +2076,7 @@ fun SessionEditorScreen(
                         onClick = { tailRecoveryChoice = TailRecoveryChoice.SUMMARY },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("3 · Extend Summary by $minutes min")
+                        Text("3 · Extend Summary by $durationText")
                     }
                     if (!validSummary) Text(
                         "Summary change cannot preserve the required schedule.",
@@ -2056,10 +2085,10 @@ fun SessionEditorScreen(
                     Text(
                         "Selected: " + when (selection) {
                             TailRecoveryChoice.EDITOR -> "Return to Editor; nothing changes."
-                            TailRecoveryChoice.FINAL_SESSION -> "Last Session +$minutes min."
+                            TailRecoveryChoice.FINAL_SESSION -> "Last Session +$durationText."
                             TailRecoveryChoice.SUMMARY ->
                                 "Summary ${rules.summarySeconds / 60} → " +
-                                    "${rules.summarySeconds / 60 + minutes} min."
+                                    "${formatOffset(rules.summarySeconds + residual, true)}."
                         },
                         style = MaterialTheme.typography.titleSmall,
                     )
@@ -2074,14 +2103,12 @@ fun SessionEditorScreen(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                        if (trial.needsSafetyAcknowledgement) {
-                            Text(
-                                "Rest warning: posing exceeds 25 cumulative minutes " +
-                                    "without a 5-minute break. Acknowledgement is required " +
-                                    "before Save.",
-                                color = atelierErrorTextColor(),
-                            )
+                        trial.issues.filter { it.severity == IssueSeverity.WARNING }.forEach {
+                            Text(it.message, color = atelierErrorTextColor())
                         }
+                        if (trial.needsSafetyAcknowledgement) Text(
+                            "Approve the exact exceptions in the Editor before Save.",
+                            color = atelierErrorTextColor())
                     }
                     Text(
                         "No change is saved until you confirm the new full timeline " +
@@ -2096,10 +2123,12 @@ fun SessionEditorScreen(
                     modifier = Modifier.testTag("tail_remainder_apply"),
                     onClick = {
                         if (selection == TailRecoveryChoice.FINAL_SESSION && validExtension) {
-                            tailExtensionMinutes = minutes
+                            tailExtensionSeconds = residual
                         } else if (selection == TailRecoveryChoice.SUMMARY && validSummary) {
-                            summary = (rules.summarySeconds / 60 + minutes).toString()
-                            tailExtensionMinutes = 0
+                            val newSummary = rules.summarySeconds + residual
+                            summary = (newSummary / 60).toString()
+                            exactSummarySeconds = newSummary.takeIf { it % 60 != 0 }
+                            tailExtensionSeconds = 0
                         }
                         ending = null
                         acceptedWarning = false
@@ -2117,6 +2146,14 @@ fun SessionEditorScreen(
                 AtelierTextButton(onClick = { showTailRecovery = false }) { Text("Cancel") }
             },
         )
+        } else {
+            AlertDialog(onDismissRequest = { showTailRecovery = false },
+                title = { Text("Resolve final remainder") },
+                text = { Text("Calculating the explicit options…") },
+                confirmButton = {
+                    AtelierTextButton(onClick = { showTailRecovery = false }) { Text("Cancel") }
+                })
+        }
     }
 
     pendingRecovery?.let { previous ->
@@ -2190,24 +2227,36 @@ fun SessionEditorScreen(
                 "%02d:%02d".format(Locale.US, hour, minute), now
             )
         } else calculatedFinish
-        val trial = remember(request, chosenMode, (chosen - now) / 1000L) {
-            runCatching { RunEndTimePlanner.plan(request.session, now, chosen, chosenMode) }
+        val requestedDuration = (chosen - now) / 1000L
+        val previewKey = Triple(request, chosenMode, requestedDuration)
+        val computedRun by produceState<Pair<Triple<PendingRunApproval, PlanningMode, Long>, Result<RunEndTimePlan>>?>(
+            null, previewKey) {
+            value = null
+            val result = withContext(Dispatchers.Default) {
+                runCatching { RunEndTimePlanner.plan(previewKey.first.session, now, chosen, previewKey.second) }
+            }
+            value = previewKey to result
         }
-        val plan = trial.getOrNull()
+        val trial = computedRun?.takeIf { it.first == previewKey }?.second
+        val plan = trial?.getOrNull()
         val isValid = plan != null
         val newRestWarning = plan?.let { PlanRestRisk.increased(request.session.phases, it.adjusted.phases) } == true
-        var acceptRunRestWarning by remember(request.presetId, chosenMode, (chosen - now) / 1000L) { mutableStateOf(false) }
+        val exactApprovals = plan?.adjusted?.requiredApprovals.orEmpty()
+        val needsRunApproval = newRestWarning || exactApprovals.isNotEmpty()
+        var acceptRunRestWarning by remember(previewKey, plan?.adjusted) { mutableStateOf(false) }
         // Validate each ADJACENT hour/minute step. Invalid (red) candidates
         // are visible at the wheel edge but cannot become selected, even by a
         // long swipe. The actual Run is revalidated again at confirmation.
-        fun checkClock(candidateHour: Int, candidateMinute: Int): Result<RunEndTimePlan> =
-            runCatching {
-                val candidate = RunEndTimePlanner.nextOccurrence(
-                    "%02d:%02d".format(Locale.US, candidateHour, candidateMinute),
-                    now,
-                )
+        val wheelChecks = remember(request, chosenMode, now / 1000L) { mutableMapOf<Long, Result<RunEndTimePlan>>() }
+        fun checkClock(candidateHour: Int, candidateMinute: Int): Result<RunEndTimePlan> {
+            val candidate = RunEndTimePlanner.nextOccurrence(
+                "%02d:%02d".format(Locale.US, candidateHour, candidateMinute), now)
+            val seconds = (candidate - now) / 1000L
+            if (seconds == requestedDuration && trial != null) return trial
+            return wheelChecks.getOrPut(seconds) { runCatching {
                 RunEndTimePlanner.plan(request.session, now, candidate, chosenMode)
-            }
+            } }
+        }
         fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
             checkClock(candidateHour, candidateMinute).isSuccess
         fun explainBlockedClock(candidateHour: Int, candidateMinute: Int): String {
@@ -2256,7 +2305,7 @@ fun SessionEditorScreen(
                             Text(option.displayName)
                         }
                     }
-                    Text("An unchanged approved Class uses its saved timeline. The selected mode applies to new planning.",
+                    Text("The saved Class stays unchanged. Confirm the actual Run timeline below.",
                         style = MaterialTheme.typography.bodySmall)
                     // Restore the original uniform D158 Calculated finish line.
                     Text(
@@ -2366,6 +2415,17 @@ fun SessionEditorScreen(
                             color = statusColor,
                             style = MaterialTheme.typography.bodySmall,
                         )
+                        if (adjusted.phases != request.session.phases) {
+                            Text("Proposed Run timeline", style = MaterialTheme.typography.titleSmall)
+                            adjusted.phases.forEach { phase ->
+                                Text("${formatOffset(phase.startSeconds, true)}–${formatOffset(phase.endSeconds, true)}  " +
+                                    PhaseDisplayNames.title(phase, request.session.rules) +
+                                    " · ${phase.durationSeconds / 60} min ${phase.durationSeconds % 60} sec",
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    } else if (trial == null) {
+                        Text("Calculating the selected mode…", style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(
                             (trial.exceptionOrNull()?.message ?:
@@ -2376,15 +2436,16 @@ fun SessionEditorScreen(
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    if (newRestWarning) {
-                        Text("25/5 REST WARNING: the selected finish increases planned " +
-                            "work beyond 25 minutes without a qualifying 5-minute break.",
-                            color = atelierErrorTextColor())
+                    if (needsRunApproval) {
+                        exactApprovals.forEach { Text(it.message, color = atelierErrorTextColor()) }
+                        if (newRestWarning && exactApprovals.isEmpty())
+                            Text("25/5 REST WARNING: the selected finish increases planned work beyond 25 minutes without a qualifying 5-minute break.",
+                                color = atelierErrorTextColor())
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = acceptRunRestWarning,
                                 onCheckedChange = { acceptRunRestWarning = it },
                                 modifier = Modifier.testTag("run_end_25_5_acknowledge"))
-                            Text("I understand and approve this 25/5 exception.")
+                            Text("I approve the listed exceptions for this exact Run timeline.")
                         }
                     }
                     runApprovalError?.let { Text(it, color = atelierErrorTextColor()) }
@@ -2437,7 +2498,7 @@ fun SessionEditorScreen(
                         AtelierButton(
                             modifier = Modifier.weight(1f)
                                 .testTag("run_end_confirm"),
-                            enabled = isValid && (!newRestWarning || acceptRunRestWarning),
+                            enabled = isValid && (!needsRunApproval || acceptRunRestWarning),
                             onClick = {
                         val actualNow = System.currentTimeMillis()
                         try {
@@ -2455,11 +2516,12 @@ fun SessionEditorScreen(
                                 approvedPlan.adjustedDurationSeconds.toLong()) {
                                 "The finish time changed. Review the updated proposal."
                             }
-                            require(!PlanRestRisk.increased(request.session.phases,
-                                approvedPlan.adjusted.phases) || (newRestWarning && acceptRunRestWarning)) {
+                            require((!PlanRestRisk.increased(request.session.phases,
+                                approvedPlan.adjusted.phases) && approvedPlan.adjusted.requiredApprovals.isEmpty()) ||
+                                (needsRunApproval && acceptRunRestWarning)) {
                                 "25/5 warning changed. Review the new plan before confirming."
                             }
-                            runStartRestAcknowledged = newRestWarning && acceptRunRestWarning
+                            runStartRestAcknowledged = needsRunApproval && acceptRunRestWarning
                             // Never activate/run an invalid finish.
                             val checkedSession = catalog.open(request.presetId)
                             require(PresetCatalog.signature(checkedSession) == PresetCatalog.signature(request.session)) {

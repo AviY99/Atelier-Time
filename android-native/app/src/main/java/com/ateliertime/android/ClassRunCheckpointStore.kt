@@ -153,6 +153,9 @@ internal class ClassRunCheckpointStore(
         .apply { s.planningMode?.let {
             put("planningMode", it.name)
             put("issuedPhaseIds", JSONArray().apply { s.issuedPhaseIds.forEach { id -> put(id) } })
+            s.initialRunPhases?.let { phases ->
+                put("initialRunPhases", JSONArray().apply { phases.forEach { p -> put(phaseJson(p)) } })
+            }
         } }
 
     private fun phaseJson(p: SchedulePhase) = JSONObject()
@@ -164,6 +167,21 @@ internal class ClassRunCheckpointStore(
         .put("poseSource", p.poseSource?.name ?: JSONObject.NULL)
         .put("openingGroupId", p.openingGroupId ?: JSONObject.NULL)
         .put("breakOrdinal", p.breakOrdinal ?: JSONObject.NULL)
+
+    private fun parsePhase(phase: JSONObject): SchedulePhase {
+        fun optionalInt(key: String) = if (phase.isNull(key)) null else phase.getInt(key)
+        fun optionalString(key: String) = if (phase.isNull(key)) null else phase.getString(key)
+        return SchedulePhase(
+            id = phase.getString("id"),
+            kind = PhaseKind.valueOf(phase.getString("kind")),
+            startSeconds = phase.getInt("startSeconds"),
+            endSeconds = phase.getInt("endSeconds"),
+            poseNumber = optionalInt("poseNumber"),
+            poseSource = optionalString("poseSource")?.let { PoseSource.valueOf(it) },
+            openingGroupId = optionalString("openingGroupId"),
+            breakOrdinal = optionalInt("breakOrdinal"),
+        )
+    }
 
     private fun parseTimer(j: JSONObject): ClassTimerSnapshot {
         fun optionalLong(key: String): Long? =
@@ -184,23 +202,7 @@ internal class ClassRunCheckpointStore(
             lostMillis = j.getLong("lostMillis"),
             initialEndCorrectionSeconds = j.getInt("initialEndCorrectionSeconds"),
             physicalDeadlineMs = j.getLong("physicalDeadlineMs"),
-            activePhases = (0 until phases.length()).map { i ->
-                val phase = phases.getJSONObject(i)
-                fun optionalPhaseInt(key: String): Int? =
-                    if (phase.isNull(key)) null else phase.getInt(key)
-                fun optionalPhaseString(key: String): String? =
-                    if (phase.isNull(key)) null else phase.getString(key)
-                SchedulePhase(
-                    id = phase.getString("id"),
-                    kind = PhaseKind.valueOf(phase.getString("kind")),
-                    startSeconds = phase.getInt("startSeconds"),
-                    endSeconds = phase.getInt("endSeconds"),
-                    poseNumber = optionalPhaseInt("poseNumber"),
-                    poseSource = optionalPhaseString("poseSource")?.let { PoseSource.valueOf(it) },
-                    openingGroupId = optionalPhaseString("openingGroupId"),
-                    breakOrdinal = optionalPhaseInt("breakOrdinal"),
-                )
-            },
+            activePhases = (0 until phases.length()).map { parsePhase(phases.getJSONObject(it)) },
             activeTotalMs = j.getLong("activeTotalMs"),
             lastPhaseIndex = optionalInt("lastPhaseIndex"),
             classFinishCueIssued = j.getBoolean("classFinishCueIssued"),
@@ -222,6 +224,9 @@ internal class ClassRunCheckpointStore(
             issuedPhaseIds = j.optJSONArray("issuedPhaseIds")?.let { a ->
                 (0 until a.length()).map { a.getString(it) }.toSet()
             } ?: emptySet(),
+            initialRunPhases = j.optJSONArray("initialRunPhases")?.let { a ->
+                (0 until a.length()).map { parsePhase(a.getJSONObject(it)) }
+            },
         )
     }
 

@@ -22,6 +22,7 @@ data class CompensatedTimeline(
     val recoveredSeconds: Int,
     val firstFinalPoseSeconds: Int,
     val lastFinalPoseSeconds: Int,
+    val requiredApprovals: List<ScheduleIssue> = emptyList(),
 )
 
 /** The one runtime-reflow contract shared by Next, Pause/Resume and Restart. */

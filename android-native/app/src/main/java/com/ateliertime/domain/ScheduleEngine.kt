@@ -182,6 +182,30 @@ class ScheduleEngine {
     ) {
         val valid get() = invalidReason == null
     }
+    /**
+     * D142 typed gap / explicit nominal extension only. For automatic
+     * placement use the exact existing virtual-time transformation, WITHOUT
+     * calling chooseAutomatic or selecting locations. V4 receives the
+     * explicit nominal lengths and owns all placement in a new approval.
+     */
+    internal data class TerminalTemplate(val phases: List<SchedulePhase>,
+        val gap: TailBreakRemainder?, val valid: Boolean)
+    internal fun terminalTemplate(rules: SessionRules): TerminalTemplate {
+        val automatic = rules.placement.automatic && rules.specialBreakCount > 0
+        val delta = rules.specialBreakCount.toLong() *
+            (rules.specialBreakSeconds - rules.shortBreakSeconds)
+        val virtualTotal = if (automatic) rules.totalSeconds.toLong() - delta else rules.totalSeconds.toLong()
+        if (virtualTotal !in 1L..Int.MAX_VALUE.toLong() || virtualTotal <= rules.summarySeconds)
+            return TerminalTemplate(emptyList(), null, false)
+        val input = if (automatic) rules.copy(totalSeconds = virtualTotal.toInt(),
+            specialBreakCount = 0, placement = SpecialBreakPlacement()) else rules
+        val template = build(input, if (automatic) emptyList() else rules.placement.breakOrdinals.sorted())
+        val enoughSlots = !automatic || template.phases.count {
+            it.kind == PhaseKind.SHORT_BREAK && it.openingGroupId == null
+        } >= rules.specialBreakCount
+        return TerminalTemplate(template.phases, template.tail, template.valid && enoughSlots)
+    }
+
     private data class Scored(val score: Long, val ordinals: List<Int>)
 
     /** Exact O(count * slots) DP, including negative/zero special-break delta. */

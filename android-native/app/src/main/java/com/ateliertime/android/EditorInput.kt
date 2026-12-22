@@ -41,6 +41,9 @@ data class EditorInput(
     val automaticPlacement: Boolean,
     val manualOrdinals: String,
     val tailExtensionMinutes: Int = 0,
+    /** Seconds are supplied only by the explicit D142 Apply transaction. */
+    val exactTailExtensionSeconds: Int? = null,
+    val exactSummarySeconds: Int? = null,
 ) {
     fun toRules(): SessionRules {
         fun read(input: String, label: String): Int =
@@ -65,7 +68,7 @@ data class EditorInput(
             id = "editor-preview",
             name = name.trim(),
             totalSeconds = seconds(totalMinutes, "total minutes"),
-            summarySeconds = seconds(summaryMinutes, "summary minutes"),
+            summarySeconds = exactSummarySeconds ?: seconds(summaryMinutes, "summary minutes"),
             openingGroups = opening.map {
                 OpeningPoseGroup(
                     it.originalGroupId ?: ("opening_" + it.id),
@@ -87,7 +90,7 @@ data class EditorInput(
             preparationSeconds = if (opening.any { (it.count.trim().toIntOrNull() ?: 0) > 1 })
                 EDITOR_PREPARATION_SECONDS else 0,
             tailPoseExtensionSeconds = run {
-                val value = tailExtensionMinutes.toLong() * SECONDS_PER_MINUTE
+                val value = exactTailExtensionSeconds?.toLong() ?: (tailExtensionMinutes.toLong() * SECONDS_PER_MINUTE)
                 require(value in 0L..Int.MAX_VALUE.toLong()) {
                     "Final Session extension is outside the supported range."
                 }
