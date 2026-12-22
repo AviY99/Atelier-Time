@@ -43,6 +43,7 @@ internal fun EndClockWheel(
     readOnly: Boolean = false,
     wheelWidth: Dp = 94.dp,
     mainNumberScale: Float = 1f,
+    isPending: (Int) -> Boolean = { false },
 ) {
     val currentValue = rememberUpdatedState(value)
     val currentCanSelect = rememberUpdatedState(canSelect)
@@ -54,6 +55,8 @@ internal fun EndClockWheel(
         else Color(0xFFB32631)
     val previous = (value + limit - 1) % limit
     val next = (value + 1) % limit
+    val previousPending = !readOnly && isPending(previous)
+    val nextPending = !readOnly && isPending(next)
     val previousIsValid = !readOnly && canSelect(previous)
     val nextIsValid = !readOnly && canSelect(next)
     val neighborColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -95,7 +98,7 @@ internal fun EndClockWheel(
         TextButton(
             modifier = Modifier.testTag(tag + "_previous").semantics {
                 contentDescription = "$label, previous value ${"%02d".format(Locale.US, previous)}" +
-                    if (readOnly) ", read only" else if (!previousIsValid)
+                    if (readOnly) ", read only" else if (previousPending) ", calculating" else if (!previousIsValid)
                         ", blocked, tap for explanation" else ""
             },
             enabled = !readOnly,
@@ -105,12 +108,12 @@ internal fun EndClockWheel(
             },
         ) {
             Text("%02d".format(Locale.US, previous),
-                color = if (readOnly) neighborColor
+                color = if (readOnly || previousPending) neighborColor
                     else if (previousIsValid) validColor else invalidColor,
                 style = MaterialTheme.typography.bodyMedium)
         }
         Text("%02d".format(Locale.US, value),
-            color = if (canSelect(value)) validColor else invalidColor,
+            color = if (isPending(value)) neighborColor else if (canSelect(value)) validColor else invalidColor,
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontSize = MaterialTheme.typography.headlineMedium.fontSize * mainNumberScale,
                 lineHeight = MaterialTheme.typography.headlineMedium.lineHeight * mainNumberScale,
@@ -124,7 +127,7 @@ internal fun EndClockWheel(
         TextButton(
             modifier = Modifier.testTag(tag + "_next").semantics {
                 contentDescription = "$label, next value ${"%02d".format(Locale.US, next)}" +
-                    if (readOnly) ", read only" else if (!nextIsValid)
+                    if (readOnly) ", read only" else if (nextPending) ", calculating" else if (!nextIsValid)
                         ", blocked, tap for explanation" else ""
             },
             enabled = !readOnly,
@@ -134,7 +137,7 @@ internal fun EndClockWheel(
             },
         ) {
             Text("%02d".format(Locale.US, next),
-                color = if (readOnly) neighborColor
+                color = if (readOnly || nextPending) neighborColor
                     else if (nextIsValid) validColor else invalidColor,
                 style = MaterialTheme.typography.bodyMedium)
         }

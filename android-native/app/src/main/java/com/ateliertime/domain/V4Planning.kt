@@ -89,91 +89,57 @@ internal object V4Planning {
         }
     }
 
-    /** Translate the selected physical timeline to the original reference
-     * coordinates. No second ranking or post-selection rebalancing. */
-    private fun nominal(phases: List<SchedulePhase>, c: P.Coordinates,
-                        automatic: Boolean): P.Nominal {
-        val zero = M.Ratio(M.zero, M.one)
-        if (!automatic || c.ordinals.isEmpty())
-            return P.Nominal(M.Balance(zero, zero), emptyMap(), true, automatic)
-        val scale = M.z(c.s)
-        val factor = M.z(c.originalOrdinals.toLong() + 1)
-        val dn = M.z(c.eta) + scale * M.z(phases.filter { it.kind == PhaseKind.POSE }
-            .sumOf { it.durationSeconds.toLong() })
-        val dg = M.z(2) * M.z(c.grossLength)
-        require(dn > M.zero && dg > M.zero) { "V4 reference coordinates are not comparable." }
-        val perOrdinal = linkedMapOf<Int, M.Balance>()
-        var work = 0L
-        for (p in phases) {
-            c.ordinals[p.id]?.let { o ->
-                val expected = M.z(o)
-                perOrdinal[o] = M.Balance(
-                    M.Ratio(((M.z(c.eta) + scale * M.z(work)) * factor - dn * expected).abs(), dn * factor),
-                    M.Ratio(((M.z(2) * (M.z(c.gamma) + scale * M.z(p.startSeconds)) +
-                        scale * M.z(p.durationSeconds)) * factor - dg * expected).abs(), dg * factor))
+    /** Read the already optimal reference relation. No new ranking,
+     * candidate-count loop, old solver, or post-nomination relocation.
+     * A non-unique coordinate cannot be substituted by an arbitrary witness. */
+    private fun placementChoices(slice: D.Slice, phases: List<SchedulePhase>,
+                                 automatic: Boolean, r: SessionRules,
+                                 source: List<SchedulePhase>,
+                                 slices: List<D.Slice> = listOf(slice),
+                                 validate: (D.Slice, List<SchedulePhase>) -> Unit): List<PlanningChoice> {
+        validate(slice, phases)
+        if (!automatic || slice.balance.ordinals.isEmpty()) return emptyList()
+        val references = D.independentReference(slices)
+        val nominal = P.nominal(phases.map { phase(it,r) }, slice.balance, automatic, true)
+        return when (val decision = D.decision(nominal, references)) {
+            P.Decision.KEEP_NOMINAL, P.Decision.NOT_APPLICABLE -> emptyList()
+            P.Decision.PRESENT_ALTERNATIVES -> {
+                val alternatives = references.all.map { (refSlice, ref) ->
+                    val witness = when (ref) {
+                        is P.Outcome.Ready -> {
+                            val w = requireNotNull(ref.relation.uniqueWitness()) {
+                                "V4 reference review: multiple optimal physical coordinates; no arbitrary reference selected."
+                            }
+                            requireNotNull(ref.relation.materialize(refSlice.boundary,w))
+                        }
+                        is P.Outcome.Fixed -> refSlice.boundary.head + refSlice.boundary.foot
+                        else -> error("Missing optimal placement relation")
+                    }
+                    check(R.matches(refSlice.boundary,witness))
+                    val native = materialize(witness,source)
+                    validate(refSlice,native)
+                    PlanningChoice("Balanced Special Break placement", native, issues(refSlice.boundary.receipt,native))
+                }.distinctBy { it.phases }.filterNot { it.phases == phases }
+                require(alternatives.isNotEmpty()) { "V4 reference review: material alternatives were not returned." }
+                listOf(PlanningChoice("Selected planning mode", phases, issues(slice.boundary.receipt,phases))) + alternatives
             }
-            if (p.kind == PhaseKind.POSE) work += p.durationSeconds
-        }
-        require(perOrdinal.keys == c.ordinals.values.toSet())
-        return P.Nominal(M.Balance(perOrdinal.values.fold(zero) { a,b -> a + b.net },
-            perOrdinal.values.fold(zero) { a,b -> a + b.gross }), perOrdinal, true, automatic)
-    }
-
-    private fun confirmPlacement(slice: D.Slice, phases: List<SchedulePhase>, automatic: Boolean,
-                                 slices: List<D.Slice> = listOf(slice)) {
-        if (!automatic || slice.balance.ordinals.isEmpty()) return
-        val decision = D.decision(nominal(phases, slice.balance, automatic),
-            D.independentReference(slices))
-        require(decision == P.Decision.KEEP_NOMINAL || decision == P.Decision.NOT_APPLICABLE) {
-            "V4 placement review: ${decision.name}; exact reference alternatives are not exported by the frozen API."
+            P.Decision.REVIEW -> throw IllegalArgumentException("V4 placement review: ${decision.name}; exact reference decisions are not unanimous.")
         }
     }
 
     private data class Facts(val risk: Map<String, Long>, val relations: Set<R.Relation>)
 
-    /** Existing approved timeline facts, not approval of a new proposal. */
+    /** Read the original exact classification for concrete facts. Never
+     * infer a prospective receipt from a favorable utility score. */
     private fun facts(phases: List<SchedulePhase>, r: SessionRules): Facts {
-        val relationships = linkedSetOf<R.Relation>()
-        val earlierShort = mutableListOf<SchedulePhase>()
-        for (p in phases) {
-            val kind = when {
-                p.kind == PhaseKind.SPECIAL_BREAK && r.specialBreakSeconds > r.shortBreakSeconds -> 'A'
-                regular(p) && p.durationSeconds >= r.poseSeconds -> 'B'
-                else -> null
-            }
-            if (kind != null) for (short in earlierShort) relationships += R.Relation(
-                R.Key(kind, short.id, p.id), short.durationSeconds.toLong(),
-                p.durationSeconds.toLong(), r.poseSeconds.toLong())
-            if (regular(p) && p.durationSeconds < r.poseSeconds) earlierShort += p
-        }
-        return Facts(PlanRestRisk.excess(phases), relationships)
+        val (risk,relations) = R.approvedBaseline(phases.map { phase(it,r) },r.poseSeconds.toLong())
+        return Facts(risk,relations)
     }
 
-    /** Form a receipt only for concrete mandatory facts (not discovery of
-     * hypothetical scopes or permission to increase exposure). */
-    private fun receipt(before: Facts, after: Facts, approved: Facts,
-                        actual: R.Actual? = null): R.Receipt {
-        val risks = after.risk.filterValues { it > 0 }.mapNotNull { (id, value) ->
-            val old = before.risk[id] ?: 0L
-            val state = when {
-                value > old -> R.RiskState.NEW_OR_INCREASED
-                value > (approved.risk[id] ?: 0L) -> R.RiskState.RETAINED_UNVERIFIED
-                else -> return@mapNotNull null
-            }
-            R.Risk(id, old, value, state)
-        }.toSet()
-        val oldRelations = before.relations.associateBy { it.key }
-        val relations = after.relations.mapNotNull { rel ->
-            val state = when {
-                rel.key !in oldRelations -> R.RelationState.NEW
-                oldRelations[rel.key] != rel -> R.RelationState.CHANGED
-                rel !in approved.relations -> R.RelationState.UNCHANGED_UNVERIFIED
-                else -> return@mapNotNull null
-            }
-            R.RelationChange(rel, state)
-        }.toSet()
-        return R.Receipt(risks, relations, actual)
-    }
+    private fun receipt(before: List<SchedulePhase>, after: List<SchedulePhase>, approved: Facts,
+                        r: SessionRules, actual: R.Actual? = null): R.Receipt =
+        R.report(before.map { phase(it,r) },after.map { phase(it,r) },r.poseSeconds.toLong(),
+            approved.risk,approved.relations).pending(actual)
 
     private fun issues(receipt: R.Receipt, phases: List<SchedulePhase>): List<ScheduleIssue> = buildList {
         val byId = phases.associateBy { it.id }
@@ -193,6 +159,22 @@ internal object V4Planning {
                     (if (later.kind == PhaseKind.POSE) "Session ${later.poseNumber}" else "Special break ${later.breakOrdinal}") +
                     " (${rel.laterSeconds}s), nominal ${rel.nominal}s.", later.startSeconds))
         }
+        receipt.actual?.let { actual ->
+            if (actual.historyReview) {
+                val unknown = actual.history.filterNot { it.observed }.sumOf { it.seconds }
+                add(ScheduleIssue(IssueSeverity.WARNING,
+                    "history_review:${actual.replayTarget}",
+                    "Recorded unobserved activity: ${unknown}s; unresolved since the last documented qualifying break. " +
+                        "Unknown time is not counted as work or rest. Review before repeating."))
+            }
+            if (actual.replayExcess > 0) add(ScheduleIssue(IssueSeverity.WARNING,
+                "replay_25_5:${actual.replayTarget}",
+                "25/5: this full repeat exceeds the accumulated work limit by ${actual.replayExcess}s."))
+            if ((actual.reentryExcess ?: 0L) > 0L) add(ScheduleIssue(IssueSeverity.WARNING,
+                "reentry_25_5:${actual.reentryId}",
+                "25/5: full reentry exceeds the accumulated work limit by ${actual.reentryExcess}s."))
+        }
+
     }
 
     /** The exact native Editor prefix/leading-rest construction from NativeEditor32. */
@@ -296,7 +278,6 @@ internal object V4Planning {
             val ids = List(budget.N) { "editor-pose-${it + 1}" }
             val restIds = List(maxOf(0, budget.N - 1 + lead - specials.size)) { "editor-rest-${it + 1}" }
             val baseline = approvedOpening?.let { facts(it,r) } ?: Facts(emptyMap(), emptySet())
-            val known = facts(head, r)
             val boundary = R.Boundary(budget,
                 if (explicit) M.EndingRule(M.Ending.REMAINDER) else ending(choice),
                 head.map { phase(it, r) }, foot.map { phase(it, r) },
@@ -306,7 +287,7 @@ internal object V4Planning {
                     ids[i] to p.durationSeconds.toLong()
                 }.toMap() else emptyMap(),
                 approvedRisk = baseline.risk, approvedRelations = baseline.relations,
-                receipt = receipt(baseline, known, baseline))
+                receipt = receipt(approvedOpening.orEmpty(),head,baseline,r))
             // When the entire legal domain has exactly one flexible Session
             // and its slot is forced, the exact receipt is a fact, not a search.
             val input = if (explicit) {
@@ -347,7 +328,7 @@ internal object V4Planning {
                     concrete.addAll(boundary.foot)
                     val native = materialize(concrete, head + foot)
                     check(native.last().endSeconds == r.totalSeconds)
-                    boundary.copy(receipt = receipt(baseline, facts(native,r), baseline))
+                    boundary.copy(receipt = receipt(approvedOpening.orEmpty(),native,baseline,r))
                 } else boundary
             } else if (min == 1 && budget.N == 1) {
                 val duration = budget.W(1).longValueExact()
@@ -366,19 +347,21 @@ internal object V4Planning {
                     addAll(boundary.foot)
                 }
                 val native = materialize(only, head + foot)
-                boundary.copy(receipt = receipt(baseline, facts(native,r), baseline))
+                boundary.copy(receipt = receipt(approvedOpening.orEmpty(),native,baseline,r))
             } else boundary
             val coordinates = P.Coordinates(1, 0, 0, r.workSeconds.toLong(), specials.size,
                 P.Context.EDITOR, ordinals = specials.associate { it.id to requireNotNull(it.ordinal) })
             val slice = D.Slice("editor", input, coordinates)
             val result = choose(slice, mode, F.Context(true, r.placement.automatic))
             val phases = materialize(result, head + foot)
-            check(phases.take(head.size) == head && phases.last().endSeconds == r.totalSeconds)
-            confirmPlacement(slice, phases, r.placement.automatic)
+            val alternatives = placementChoices(slice, phases, r.placement.automatic, r, head + foot) { _, p ->
+                check(p.take(head.size) == head && p.last().endSeconds == r.totalSeconds)
+            }
             val regular = phases.filter(::regular)
             ScheduleCandidate(r, phases, issues(input.receipt, phases),
                 !explicit && regular.any { it.durationSeconds < r.poseSeconds },
-                !explicit && regular.size >= 2, if (explicit) null else choice, planningVersion = 4)
+                !explicit && regular.size >= 2, if (explicit) null else choice, planningVersion = 4,
+                planningChoices = alternatives)
         } catch (e: IllegalArgumentException) {
             ScheduleCandidate(r, emptyList(), listOf(ScheduleIssue(IssueSeverity.ERROR, "v4_review",
                 e.message ?: "V4 integration review")), false, false, choice,
@@ -401,11 +384,12 @@ internal object V4Planning {
             if (mode == PlanningMode.OPTIMIZE)
                 return timeline(session.phases, session.rules.totalSeconds, 0)
             val proposal = editor(session.rules, session.selectedChoice, mode, session.phases)
-            require(proposal.canApprove) {
+            require(!proposal.hasBlockingIssues && !proposal.needsFinalPoseChoice) {
                 proposal.issues.joinToString("; ") { it.message }.ifEmpty { "V4 Run proposal requires review." }
             }
             return timeline(proposal.phases, session.rules.totalSeconds, 0,
-                if (proposal.phases == session.phases) emptyList() else proposal.issues)
+                if (proposal.phases == session.phases) emptyList() else proposal.issues,
+                proposal.planningChoices)
         }
 
         // Changed Finish is the original NativeInitialFinish32 operation;
@@ -465,13 +449,14 @@ internal object V4Planning {
             sp.id to before.takeWhile { it.id != sp.id }.count(::regular)
         })
         val phases = materialize(choose(slice, mode, context), before)
-        val finalRoles = phases.filter(::regular).takeLast(2).map { it.id }
-        check(finalRoles == ends.takeLast(finalRoles.size))
-        check(phases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds } ==
-            before.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds })
-        confirmPlacement(slice, phases, automatic)
-        check(phases.take(head.size) == head && phases.last().endSeconds == total)
-        return timeline(phases, total, correction)
+        val alternatives = placementChoices(slice, phases, automatic, r, before) { _, p ->
+            val finalRoles = p.filter(::regular).takeLast(2).map { it.id }
+            check(finalRoles == ends.takeLast(finalRoles.size))
+            check(p.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds } ==
+                before.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds })
+            check(p.take(head.size) == head && p.last().endSeconds == total)
+        }
+        return timeline(phases, total, correction, issues(boundary.receipt,phases), alternatives)
     }
 
     private fun runtimeEnding(session: ApprovedSession, initial: List<SchedulePhase>): M.EndingRule =
@@ -495,7 +480,7 @@ internal object V4Planning {
                 boundary: ReflowBoundary, mode: PlanningMode, action: Action,
                 currentIndex: Int, history: List<RuntimeTimelineSegment>,
                 issued: Set<String>, now: Long, started: Long, deadline: Long,
-                replayAcknowledged: Boolean, currentCursor: Long, initial: List<SchedulePhase>): CompensatedTimeline {
+                currentCursor: Long, initial: List<SchedulePhase>): CompensatedTimeline {
         val r = session.rules
         val totalLong = r.totalSeconds.toLong() - correction
         require(totalLong in 1L..Int.MAX_VALUE.toLong()) { "V4 time-budget review." }
@@ -583,17 +568,30 @@ internal object V4Planning {
         }, h.durationSeconds.toLong(), h.observed) }
         val replay = action == Action.RESTART || action == Action.REPEAT_LAST
         val actual = if (replay) {
-            require(fragments.all { it.observed }) {
-                "V4 integration review: replay history contains an unverified interval."
+            // NativeHistoryEvidence: an unknown past fragment is neither
+            // proof of work nor rest; an observed qualifying rest clears
+            // the unresolved-history marker. The receipt carries that fact.
+            val historyReview = fragments.fold(false) { unresolved, f ->
+                if (!f.observed) true
+                else if (f.kind in listOf(M.PhaseKind.ORDINARY_REST,M.PhaseKind.SPECIAL) &&
+                    f.seconds >= 300) false else unresolved
             }
             val replayExcess = M.replay(fragments, M.Fragment(phase(targetPhase,r).kind,
                 targetPhase.durationSeconds.toLong())).longValueExact()
-            require(replayExcess == 0L || replayAcknowledged) { "25/5 replay needs explicit confirmation." }
             val reentry = active[currentIndex].takeIf { action == Action.REPEAT_LAST && regular(it) }
-            // A positive prospective reentry receipt is not inferred from the
-            // previous attempt or authorized by a generic warning.
+            // A fully protected replay-through-reentry prefix has an exact
+            // known amount. A flexible reentry must still obtain its own
+            // prospective receipt; zero here requests the clean domain only.
+            val protectedReplay = head.dropWhile { it.id != targetPhase.id }
+            val fixedReentry = reentry?.let { p ->
+                protectedReplay.indexOfFirst { it.id == p.id }.takeIf { it >= 0 }?.let { i ->
+                    M.reentry(fragments, protectedReplay.take(i+1).map { v ->
+                        M.Fragment(phase(v,r).kind,v.durationSeconds.toLong())
+                    }).longValueExact()
+                }
+            }
             R.Actual(fragments, targetPhase.id, replayExcess, reentry?.id,
-                reentry?.let { 0L })
+                reentry?.let { fixedReentry ?: 0L }, historyReview)
         } else null
         val fixed = (head + foot).sumOf { it.durationSeconds.toLong() }
         require(fixed <= totalLong)
@@ -616,7 +614,8 @@ internal object V4Planning {
             if (activeFinal || terminalZero) 0..0 else
                 maxOf(1, specials.size + 1 - budget.lead)..budget.N,
             approvedRisk = risk, approvedRelations = relations,
-            receipt = R.Receipt(emptySet(), emptySet(), actual))
+            receipt = receipt(active,if (activeFinal || terminalZero) head + foot else head,
+                approved,r,actual))
         val observed = history.filter { it.observed && it.kind == PhaseKind.POSE }
             .sumOf { it.durationSeconds.toLong() } * 1000
         val virtual = active.filter { it.kind == PhaseKind.POSE }.sumOf {
@@ -650,8 +649,10 @@ internal object V4Planning {
                     oldRest.getOrNull(it)?.id ?: "$prefix-rest-${it+1}"
                 }
                 val endIds = listOf(survivor.id)
-                val requiredFirst = targetPhase.id.takeIf {
-                    target == first && regular(targetPhase)
+                val requiredFirst = when {
+                    action == Action.REPEAT_LAST && regular(active[currentIndex]) -> active[currentIndex].id
+                    oldWork.any { it.id == targetPhase.id } -> targetPhase.id
+                    else -> null
                 }
                 val min = maxOf(1, mergedSpecials.size + 1 - merged.lead)
                 if (merged.N >= min) {
@@ -675,16 +676,6 @@ internal object V4Planning {
         }
         val (selectedSlice, result) = choose(slices, mode, context)
         val phases = materialize(result, active)
-        val collapsed = selectedSlice.key == "runtime-terminal-collapse"
-        val removed = if (collapsed) requireNotNull(merge) else null
-        check(phases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds } ==
-            active.filter { it.kind == PhaseKind.SPECIAL_BREAK && it.id != removed?.second?.id }
-                .map { it.id to it.durationSeconds })
-        if (removed != null) {
-            check(phases.last(::regular).let { it.id == removed.first.id &&
-                it.durationSeconds in 60..r.poseSeconds })
-            check(phases.none { it.id == removed.second.id || it.id == removed.third.id })
-        }
         // Native D169 applies only to an eligible single unstarted genuine
         // special on the original recenter actions. Use the original trigger.
         val prior = active.singleOrNull { it.id in scored }
@@ -699,23 +690,35 @@ internal object V4Planning {
                 "V4 stabilization review: D169 trigger reached; the frozen API checks a supplied alternative but does not extract it."
             }
         }
-        confirmPlacement(selectedSlice, phases, movable, slices)
-        check(phases.take(head.size) == head && phases.last().endSeconds == total)
-        val selectedTarget = phases.getOrNull(target)
-        check(selectedTarget != null && selectedTarget.id == targetPhase.id &&
-            selectedTarget.kind == targetPhase.kind && selectedTarget.startSeconds == targetPhase.startSeconds)
-        if (replay) check(selectedTarget == targetPhase)
-        if (action == Action.REPEAT_LAST && regular(active[currentIndex]))
-            check(phases.any { it.id == active[currentIndex].id })
-        if (action == Action.RESUME) check(cursor < selectedTarget.endSeconds * 1000L)
-        return timeline(phases, total, correction)
+        val alternatives = placementChoices(selectedSlice, phases, movable, r, active, slices) { candidateSlice, candidatePhases ->
+            val collapsed = candidateSlice.key == "runtime-terminal-collapse"
+            val removed = if (collapsed) requireNotNull(merge) else null
+            check(candidatePhases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.map { it.id to it.durationSeconds } ==
+                active.filter { it.kind == PhaseKind.SPECIAL_BREAK && it.id != removed?.second?.id }
+                    .map { it.id to it.durationSeconds })
+            if (removed != null) {
+                check(candidatePhases.last(::regular).let { it.id == removed.first.id &&
+                    it.durationSeconds in 60..r.poseSeconds })
+                check(candidatePhases.none { it.id == removed.second.id || it.id == removed.third.id })
+            }
+            check(candidatePhases.take(head.size) == head && candidatePhases.last().endSeconds == total)
+            val selectedTarget = candidatePhases.getOrNull(target)
+            check(selectedTarget != null && selectedTarget.id == targetPhase.id &&
+                selectedTarget.kind == targetPhase.kind && selectedTarget.startSeconds == targetPhase.startSeconds)
+            if (replay) check(selectedTarget == targetPhase)
+            if (action == Action.REPEAT_LAST && regular(active[currentIndex]))
+                check(candidatePhases.any { it.id == active[currentIndex].id })
+            if (action == Action.RESUME) check(cursor < selectedTarget.endSeconds * 1000L)
+        }
+        return timeline(phases, total, correction, issues(selectedSlice.boundary.receipt, phases), alternatives)
     }
 
     private fun timeline(phases: List<SchedulePhase>, total: Int, correction: Int,
-                         approvals: List<ScheduleIssue> = emptyList()): CompensatedTimeline {
+                         approvals: List<ScheduleIssue> = emptyList(),
+                         alternatives: List<PlanningChoice> = emptyList()): CompensatedTimeline {
         val pair = phases.filter(::regular).takeLast(2)
         return CompensatedTimeline(phases, total, correction,
             pair.getOrNull(0)?.durationSeconds ?: 0, pair.getOrNull(1)?.durationSeconds ?: 0,
-            approvals.filter { it.severity == IssueSeverity.WARNING })
+            approvals.filter { it.severity == IssueSeverity.WARNING }, alternatives)
     }
 }

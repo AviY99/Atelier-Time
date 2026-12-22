@@ -64,6 +64,9 @@ internal object ReceiptDomain4A {
         }
         return result
     }
+    /** The immutable approved initial revision's exact receipt baseline. */
+    fun approvedBaseline(before:List<Phase>,nominal:Long)=
+        exposure(before) to relations(before,nominal).values.toSet()
     private fun riskState(x:Long,old:Long,approved:Long)=when{
         x>old->RiskState.NEW_OR_INCREASED
         x<=approved->RiskState.RETAINED_APPROVED
@@ -86,6 +89,22 @@ internal object ReceiptDomain4A {
             if(idx<0||M.reentry(r.history,future.take(idx+1).map(::fragment))!=M.z(requireNotNull(r.reentryExcess)))return false
         }
         return true
+    }
+    /** Expose the original classification for the app's consent display
+     * and committed scope. The exact-domain matcher consumes this same
+     * report; there is no second calculation of planned exposure. */
+    data class Report(val risks:Set<Risk>,val relations:Set<RelationChange>,val removed:Set<Key>){
+        fun pending(actual:Actual?=null,exactEnding:Boolean=true)=Receipt(
+            risks.filter{it.state!=RiskState.RETAINED_APPROVED}.toSet(),
+            relations.filter{it.state!=RelationState.UNCHANGED_APPROVED}.toSet(),actual,exactEnding)
+    }
+    fun report(before:List<Phase>,after:List<Phase>,nominal:Long,
+        approvedRisk:Map<String,Long>,approvedRelations:Set<Relation>):Report{
+        val old=exposure(before);val now=exposure(after)
+        val oldRelations=relations(before,nominal);val nextRelations=relations(after,nominal)
+        val rr=now.filterValues{it>0}.map{(id,v)->Risk(id,old[id]?:0,v,riskState(v,old[id]?:0,approvedRisk[id]?:0))}.toSet()
+        val rc=nextRelations.values.map{RelationChange(it,relationState(it,oldRelations,approvedRelations))}.toSet()
+        return Report(rr,rc,oldRelations.keys-nextRelations.keys)
     }
     fun matches(q:Boundary,after:List<Phase>):Boolean{
         val P=q.budget.nominal

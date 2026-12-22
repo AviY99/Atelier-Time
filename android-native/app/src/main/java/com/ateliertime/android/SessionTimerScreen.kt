@@ -49,6 +49,7 @@ fun SessionTimerScreen(
     onRepeatLast: (String?, Boolean) -> Unit,
     onNextPhase: (Boolean) -> Unit,
     onExit: () -> Unit,
+    planningBusy: Boolean = false,
 ) {
     var confirmation by remember { mutableStateOf<String?>(null) }
     var selectedRepeatPhaseId by remember { mutableStateOf<String?>(null) }
@@ -306,7 +307,7 @@ fun SessionTimerScreen(
                             label = if (view.status == TimerStatus.RUNNING)
                                 "Pause" else "Resume",
                             onClick = onPauseResume,
-                            enabled = underway,
+                            enabled = underway && !planningBusy,
                             filled = true,
                             modifier = controlModifier,
                             tag = "class_control_pause_resume",
@@ -317,7 +318,7 @@ fun SessionTimerScreen(
                                 accept25RestWarning = false
                                 confirmation = "restart"
                             },
-                            enabled = underway && canRestartSegment,
+                            enabled = underway && canRestartSegment && !planningBusy,
                             modifier = controlModifier,
                             tag = "class_control_restart",
                         )
@@ -330,14 +331,14 @@ fun SessionTimerScreen(
                                     else null
                                 confirmation = "repeat"
                             },
-                            enabled = underway && lastTarget != null,
+                            enabled = underway && lastTarget != null && !planningBusy,
                             modifier = controlModifier,
                             tag = "class_control_repeat_last",
                         )
                         SlimTimerAction(
                             label = "Next",
                             onClick = { accept25RestWarning = false; confirmation = "next" },
-                            enabled = underway,
+                            enabled = underway && !planningBusy,
                             modifier = controlModifier,
                             tag = "class_control_next",
                         )
@@ -361,6 +362,7 @@ fun SessionTimerScreen(
         } // Timer frame + directly adjacent action row
         // The chart and current-phase clock already explain the plan.
         // Keep scheduler internals in the Run diagnostic report only.
+        if (planningBusy) Text("Calculating Class plan…")
         timerError?.let { Text(it, color = atelierErrorTextColor()) }
         if (eventHistory.isNotEmpty()) {
             // Show about five recent actions without expanding the whole page.
@@ -404,7 +406,9 @@ fun SessionTimerScreen(
             it.id == selectedRepeatPhaseId
         }
         val requiresRepeatChoice = choice == "repeat" && repeatTargets.size > 1
-        val restWarning = when (choice) {
+        // V4 presents exact replay/plan receipts from the actual worker
+        // proposal; do not run the legacy generic Next preview in composition.
+        val restWarning = if (timer.planningMode != null) false else when (choice) {
             "next" -> timer.nextRequiresRestWarning()
             "restart" -> timer.restartCurrentRequiresRestWarning()
             "repeat" -> chosenRepeat?.let {

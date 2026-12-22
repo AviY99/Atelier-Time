@@ -83,6 +83,14 @@ data class FinalPoseChoice(val mode: FinalPoseMode, val firstPoseSeconds: Int? =
         fun custom(firstSeconds: Int) = FinalPoseChoice(FinalPoseMode.CUSTOM_SPLIT, firstSeconds)
     }
 }
+/** A decision option is the complete, already calculated timeline and its
+ * exact approval requirements. It is not a request to recalculate a plan. */
+data class PlanningChoice(
+    val label: String,
+    val phases: List<SchedulePhase>,
+    val issues: List<ScheduleIssue> = emptyList(),
+)
+
 class ScheduleCandidate internal constructor(
     val rules: SessionRules,
     phases: List<SchedulePhase>,
@@ -92,13 +100,22 @@ class ScheduleCandidate internal constructor(
     val selectedChoice: FinalPoseChoice?,
     val tailBreakRemainder: TailBreakRemainder? = null,
     val planningVersion: Int = 0,
+    val planningChoices: List<PlanningChoice> = emptyList(),
 ) {
     val phases: List<SchedulePhase> = phases.toList()
     val issues: List<ScheduleIssue> = issues.toList()
     val hasBlockingIssues get() = issues.any { it.severity == IssueSeverity.ERROR }
     val needsFinalPoseChoice get() = finalPoseIsShort && selectedChoice == null
     val needsSafetyAcknowledgement get() = issues.any { it.severity == IssueSeverity.WARNING }
-    val canApprove get() = !hasBlockingIssues && !needsFinalPoseChoice
+    val canApprove get() = !hasBlockingIssues && !needsFinalPoseChoice && planningChoices.isEmpty()
+    fun choosePlanningOption(option: PlanningChoice): ScheduleCandidate {
+        require(option in planningChoices)
+        val regular = option.phases.filter { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR }
+        return ScheduleCandidate(rules, option.phases, option.issues,
+            finalPoseIsShort = if (selectedChoice == null) finalPoseIsShort else regular.any { it.durationSeconds < rules.poseSeconds },
+            canSplitFinalTwo = canSplitFinalTwo && regular.size >= 2, selectedChoice = selectedChoice,
+            tailBreakRemainder = tailBreakRemainder, planningVersion = planningVersion)
+    }
 }
 class ApprovedSession internal constructor(candidate: ScheduleCandidate) {
     val rules: SessionRules = candidate.rules

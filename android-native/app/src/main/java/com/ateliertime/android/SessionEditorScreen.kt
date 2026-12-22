@@ -53,6 +53,9 @@ import com.ateliertime.domain.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Offline Editor is the final-authoring and Save interface.
@@ -311,6 +314,11 @@ fun SessionEditorScreen(
             MonotonicSessionTimer(session) { SystemClock.elapsedRealtime() }
         }
     }
+    val actionScope = rememberCoroutineScope()
+    val latestTimer by rememberUpdatedState(liveTimer)
+    var runtimeBusy by remember(liveTimer) { mutableStateOf(false) }
+    var runtimeReview by remember(liveTimer) { mutableStateOf<MonotonicSessionTimer.PreparedAction?>(null) }
+    var continueRecoveredV4 by remember(liveTimer) { mutableStateOf(false) }
     fun humanPhase(phase: SchedulePhase?): String = when (phase?.kind) {
         PhaseKind.POSE -> "Session" + (phase.poseNumber?.let { " $it" } ?: "")
         PhaseKind.PREPARATION -> "Preparation"
@@ -458,10 +466,11 @@ fun SessionEditorScreen(
         val start = classClockTimes.classStartEpochMs ?: return
         val deadline = classClockTimes.classEndEpochMs ?: return
         if (timer.view().status != TimerStatus.RUNNING &&
-            timer.view().status != TimerStatus.PAUSED) return
+            timer.view().status != TimerStatus.PAUSED &&
+            !(timer.planningMode != null && timer.view().status == TimerStatus.STOPPED)) return
         try {
             classCheckpointStore?.write(id, PresetCatalog.signature(session),
-                start, deadline, timer.recoverySnapshot())
+                start, deadline, timer.durableRecoverySnapshot())
             lastClassCheckpointEpochMs = System.currentTimeMillis()
         } catch (error: Exception) {
             diagnosticError = "Class recovery checkpoint was not saved: " +
@@ -650,12 +659,20 @@ fun SessionEditorScreen(
             value = draftKey to proposal
         }
     }
-    val candidate = savedApproval?.let { existing ->
+    val unselectedCandidate = savedApproval?.let { existing ->
         val regular = existing.phases.filter { it.poseSource == PoseSource.REGULAR }
         ScheduleCandidate(existing.rules, existing.phases, existing.acknowledgedWarnings,
             regular.any { it.durationSeconds != existing.rules.poseSeconds },
             regular.size >= 2, existing.selectedChoice, planningVersion = existing.planningVersion)
     } ?: computed?.takeIf { it.first == draftKey }?.second
+    var editorPlanningChoice by remember(draftKey, computed, savedApproval) {
+        mutableStateOf<PlanningChoice?>(null)
+    }
+    val candidate = unselectedCandidate?.let { proposed ->
+        editorPlanningChoice?.takeIf { it in proposed.planningChoices }?.let {
+            proposed.choosePlanningOption(it)
+        } ?: proposed
+    }
 
     // Run starts only AFTER explicit end-clock approval. Never auto-start
     // while the approval dialog is visible or after its cancellation.
@@ -695,6 +712,8 @@ fun SessionEditorScreen(
                 timerError = null
                 runApprovalError = null
                 saveActiveClassCheckpoint()
+                continueRecoveredV4 = clock.planningMode != null &&
+                    view.status in listOf(TimerStatus.PAUSED,TimerStatus.STOPPED)
                 // No start check and no missed session/break melodies on recovery.
             } catch (error: Exception) {
                 playingSession = null
@@ -973,6 +992,8 @@ fun SessionEditorScreen(
             classClockTimes = classClockTracker.observe(updated, System.currentTimeMillis())
             timerError = null
             saveActiveClassCheckpoint()
+        } catch (review: RuntimeReviewRequired) {
+            throw review
         } catch (error: IllegalArgumentException) {
             timerError = error.message ?: "Cannot fit the interruption into the final Sessions."
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
@@ -1038,6 +1059,8 @@ fun SessionEditorScreen(
                 playingSession = null
                 activeTab = MainTab.TIMER
             }
+        } catch (review: RuntimeReviewRequired) {
+            throw review
         } catch (error: IllegalArgumentException) {
             timerError = error.message ?: "The final Sessions cannot absorb this change."
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
@@ -1046,6 +1069,57 @@ fun SessionEditorScreen(
             timerError = error.message ?: "This phase cannot be skipped safely."
             recordClassEvent(source, before, liveTimer?.view(), beforePhases = phasesBefore,
                 rejectedReason = timerError)
+        }
+    }
+
+    /** All V4 action entry points use the existing timer owner and its
+     * diagnostic/audio/checkpoint callbacks. Only the immutable proposal
+     * calculation runs on the worker. */
+    fun commitRuntime(owner: MonotonicSessionTimer, prepared: MonotonicSessionTimer.PreparedAction,
+                      approval: RuntimeApproval? = null) {
+        if (latestTimer !== owner) return
+        runtimeReview = null
+        try {
+            when (prepared.capture.request.kind) {
+                RuntimeActionKind.RESUME -> timerAction { owner.commitAction(prepared,approval).view }
+                RuntimeActionKind.NEXT -> runTimedCue(advancedByNext = true) { owner.commitAction(prepared,approval) }
+                RuntimeActionKind.RESTART -> runTimedCue(restartCurrentSegment = true) { owner.commitAction(prepared,approval) }
+                RuntimeActionKind.REPEAT_LAST -> runTimedCue(repeatedPrevious = true) { owner.commitAction(prepared,approval) }
+            }
+        } catch (required: RuntimeReviewRequired) {
+            runtimeReview = owner.refreshedAction(prepared,required.review)
+        }
+    }
+
+    fun dispatchRuntime(owner: MonotonicSessionTimer, request: RuntimeActionRequest) {
+        if (runtimeBusy || runtimeReview != null || latestTimer !== owner) return
+        val capture = runCatching { owner.captureAction(request) }.getOrElse {
+            timerError = it.message ?: "Action no longer available."; return
+        }
+        runtimeBusy = true
+        timerError = null
+        actionScope.launch {
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    runCatching { owner.calculateAction(capture) }
+                }
+                if (latestTimer !== owner) return@launch
+                val prepared = result.getOrElse {
+                    timerError = it.message ?: "Unable to calculate action."
+                    return@launch
+                }
+                if (prepared.review != null) runtimeReview = prepared
+                else commitRuntime(owner,prepared)
+            } finally {
+                if (latestTimer === owner) runtimeBusy = false
+            }
+        }
+    }
+
+    LaunchedEffect(continueRecoveredV4,liveTimer) {
+        if (continueRecoveredV4 && liveTimer != null) {
+            continueRecoveredV4 = false
+            dispatchRuntime(liveTimer,RuntimeActionRequest(RuntimeActionKind.RESUME))
         }
     }
 
@@ -1489,6 +1563,14 @@ fun SessionEditorScreen(
         } else if (candidate == null) {
             Text("Calculating Class plan…")
         } else if (candidate != null) {
+            val choices = unselectedCandidate?.planningChoices.orEmpty()
+            if (choices.isNotEmpty()) {
+                PlanningChoiceRows(choices, editorPlanningChoice, candidate.rules) { selected ->
+                    editorPlanningChoice = selected
+                    acceptedWarning = false
+                    approved = null
+                }
+            }
             candidate.issues.filter { it.severity == IssueSeverity.ERROR }.forEach {
                 Text(it.message, color = atelierErrorTextColor())
             }
@@ -1894,17 +1976,19 @@ fun SessionEditorScreen(
                         wallClockMillis = wallClockMillis,
                         classClockTimes = classClockTimes,
                         timerError = timerError ?: diagnosticError,
+                        planningBusy = runtimeBusy,
                         designPalette = designPalette,
                         eventHistory = eventHistory.toList(),
                         onPauseResume = {
-                            timerAction {
-                                if (timer.view().status == TimerStatus.PAUSED ||
-                                    timer.view().status == TimerStatus.STOPPED)
-                                    timer.resume()
-                                else timer.pause()
-                            }
+                            val suspended = timer.view().status in listOf(TimerStatus.PAUSED,TimerStatus.STOPPED)
+                            if (suspended && timer.planningMode != null)
+                                dispatchRuntime(timer,RuntimeActionRequest(RuntimeActionKind.RESUME))
+                            else timerAction { if (suspended) timer.resume() else timer.pause() }
                         },
                         onRestartSession = { restAcknowledged ->
+                            if (timer.planningMode != null)
+                                dispatchRuntime(timer,RuntimeActionRequest(RuntimeActionKind.RESTART))
+                            else {
                             val currentKind = timer.view().phase?.kind
                             runTimedCue(restartCurrentSegment = true) {
                                 val updated = timer.restartCurrentSegmentKeepingEndTime(restAcknowledged)
@@ -1916,17 +2000,24 @@ fun SessionEditorScreen(
                                 }
                                 TimerTick(updated, cue)
                             }
+                            }
                         },
                         onRepeatLast = { selectedPhaseId, restAcknowledged ->
+                            if (timer.planningMode != null)
+                                dispatchRuntime(timer,RuntimeActionRequest(RuntimeActionKind.REPEAT_LAST,selectedPhaseId))
+                            else {
                             // Choice is validated in the domain; fixed finish and
                             // 25/5 checks apply to the selected Session or prep.
                             runTimedCue(repeatedPrevious = true) {
                                 TimerTick(timer.repeatLastFullKeepingEndTime(
                                     restAcknowledged, selectedPhaseId))
                             }
+                            }
                         },
                         onNextPhase = { restAcknowledged ->
-                            runTimedCue(advancedByNext = true) {
+                            if (timer.planningMode != null)
+                                dispatchRuntime(timer,RuntimeActionRequest(RuntimeActionKind.NEXT))
+                            else runTimedCue(advancedByNext = true) {
                                 timer.nextPhase(restAcknowledged).also {
                                     if (restAcknowledged) runCatching {
                                         currentReport?.note("rest_warning_acknowledged", "Next")
@@ -2208,6 +2299,49 @@ fun SessionEditorScreen(
         )
     }
 
+    runtimeReview?.let { prepared ->
+        val review = prepared.review
+        val owner = liveTimer
+        val rules = playingSession?.rules
+        if (review != null && owner != null && rules != null) {
+            var selected by remember(prepared) { mutableStateOf<PlanningChoice?>(review.options.singleOrNull()) }
+            var accepted by remember(prepared,selected) { mutableStateOf(false) }
+            val chosen = selected
+            AlertDialog(
+                onDismissRequest = { runtimeReview = null },
+                title = { Text("Review calculated Class plan") },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(review.mode.displayName + " · " + review.action.name.replace('_',' '))
+                        if (review.options.size > 1)
+                            PlanningChoiceRows(review.options,chosen,rules) { selected = it }
+                        chosen?.let { option ->
+                            option.phases.forEach { p ->
+                                Text(formatOffset(p.startSeconds,true) + "–" + formatOffset(p.endSeconds,true) +
+                                    "  " + PhaseDisplayNames.title(p,rules), style = MaterialTheme.typography.bodySmall)
+                            }
+                            option.issues.forEach { Text(it.message,color = atelierErrorTextColor()) }
+                            if (option.issues.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = accepted,onCheckedChange = { accepted = it })
+                                Text("I approve these exact exceptions.")
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    AtelierTextButton(enabled = chosen != null && (chosen.issues.isEmpty() || accepted),
+                        onClick = {
+                            val selectedOption = requireNotNull(chosen)
+                            commitRuntime(owner,prepared,RuntimeApproval(review,selectedOption))
+                        }) { Text("Confirm") }
+                },
+                dismissButton = {
+                    AtelierTextButton(onClick = { runtimeReview = null }) { Text("Cancel") }
+                },
+            )
+        }
+    }
     pendingRunApproval?.let { request ->
         var chosenMode by remember(request) {
             mutableStateOf(modePreferences.getString(request.presetId, null)?.let { saved ->
@@ -2229,17 +2363,38 @@ fun SessionEditorScreen(
         } else calculatedFinish
         val requestedDuration = (chosen - now) / 1000L
         val previewKey = Triple(request, chosenMode, requestedDuration)
+        // Cache exact duration results for this immutable request/mode.
+        // A wheel's already calculated adjacent duration can become the Run
+        // preview without a second V4 invocation. None of its callbacks solve
+        // on the UI thread or skip an unchecked/red value.
+        val capturedMode = chosenMode
+        val runCalculations = remember(request,capturedMode) { mutableStateMapOf<Long,Result<RunEndTimePlan>>() }
+        val planningMutex = remember(request,capturedMode) { Mutex() }
+        suspend fun calculateRunAt(epoch: Long, target: Long): Result<RunEndTimePlan> =
+            planningMutex.withLock {
+                val seconds = (target-epoch)/1000L
+                runCalculations[seconds] ?: withContext(Dispatchers.Default) {
+                    runCatching { RunEndTimePlanner.plan(request.session,epoch,target,capturedMode) }
+                }.also { runCalculations[seconds] = it }
+            }
         val computedRun by produceState<Pair<Triple<PendingRunApproval, PlanningMode, Long>, Result<RunEndTimePlan>>?>(
             null, previewKey) {
             value = null
-            val result = withContext(Dispatchers.Default) {
-                runCatching { RunEndTimePlanner.plan(previewKey.first.session, now, chosen, previewKey.second) }
-            }
-            value = previewKey to result
+            value = previewKey to calculateRunAt(now,chosen)
         }
         val trial = computedRun?.takeIf { it.first == previewKey }?.second
-        val plan = trial?.getOrNull()
+        val unselectedPlan = trial?.getOrNull()
+        val runChoices = unselectedPlan?.adjusted?.planningChoices.orEmpty()
+        var chosenRunOption by remember(previewKey, unselectedPlan) {
+            mutableStateOf<PlanningChoice?>(null)
+        }
+        val plan = unselectedPlan?.let { p ->
+            chosenRunOption?.takeIf { it in runChoices }?.let {
+                p.copy(adjusted = p.adjusted.choosePlanningOption(it))
+            } ?: p
+        }
         val isValid = plan != null
+        val canConfirmRun = isValid && plan?.adjusted?.planningChoices.orEmpty().isEmpty()
         val newRestWarning = plan?.let { PlanRestRisk.increased(request.session.phases, it.adjusted.phases) } == true
         val exactApprovals = plan?.adjusted?.requiredApprovals.orEmpty()
         val needsRunApproval = newRestWarning || exactApprovals.isNotEmpty()
@@ -2247,23 +2402,36 @@ fun SessionEditorScreen(
         // Validate each ADJACENT hour/minute step. Invalid (red) candidates
         // are visible at the wheel edge but cannot become selected, even by a
         // long swipe. The actual Run is revalidated again at confirmation.
-        val wheelChecks = remember(request, chosenMode, now / 1000L) { mutableMapOf<Long, Result<RunEndTimePlan>>() }
-        fun checkClock(candidateHour: Int, candidateMinute: Int): Result<RunEndTimePlan> {
-            val candidate = RunEndTimePlanner.nextOccurrence(
-                "%02d:%02d".format(Locale.US, candidateHour, candidateMinute), now)
-            val seconds = (candidate - now) / 1000L
-            if (seconds == requestedDuration && trial != null) return trial
-            return wheelChecks.getOrPut(seconds) { runCatching {
-                RunEndTimePlanner.plan(request.session, now, candidate, chosenMode)
-            } }
+        fun clockTarget(candidateHour: Int,candidateMinute: Int): Long =
+            RunEndTimePlanner.nextOccurrence(
+                "%02d:%02d".format(Locale.US,candidateHour,candidateMinute),now)
+        val neighbors = if (finishPickerVisible) listOf(
+            clockTarget((hour+23)%24,minute),clockTarget((hour+1)%24,minute),
+            clockTarget(hour,(minute+59)%60),clockTarget(hour,(minute+1)%60)
+        ).distinct() else emptyList()
+        val neighborDurations = neighbors.map { (it-now)/1000L }
+        LaunchedEffect(previewKey,finishPickerVisible,neighborDurations) {
+            // Keep only current and adjacent exact captured inputs. This is
+            // a presentation cache, not a limit on mathematical eligibility.
+            val needed = (neighborDurations + requestedDuration).toSet()
+            runCalculations.keys.toList().filterNot { it in needed }.forEach { runCalculations.remove(it) }
+            if (finishPickerVisible) {
+                calculateRunAt(now,chosen)
+                neighbors.forEach { calculateRunAt(now,it) }
+            }
+        }
+        fun checkClock(candidateHour: Int,candidateMinute: Int): Result<RunEndTimePlan>? {
+            val seconds = (clockTarget(candidateHour,candidateMinute)-now)/1000L
+            return if (seconds == requestedDuration && trial != null) trial else runCalculations[seconds]
         }
         fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
-            checkClock(candidateHour, candidateMinute).isSuccess
+            checkClock(candidateHour, candidateMinute)?.isSuccess == true
         fun explainBlockedClock(candidateHour: Int, candidateMinute: Int): String {
             val attempted = "%02d:%02d".format(Locale.US, candidateHour, candidateMinute)
-            val why = checkClock(candidateHour, candidateMinute).exceptionOrNull()?.message
-                ?: "The selected finish is outside this Class's adjustable range."
-            return "Cannot select $attempted: $why"
+            val result = checkClock(candidateHour,candidateMinute)
+                ?: return "Calculating $attempted. Wait for the exact proposal before selecting it."
+            return "Cannot select $attempted: " + (result.exceptionOrNull()?.message
+                ?: "The selected finish is outside this Class's adjustable range.")
         }
         val dark = atelierNightActive()
         val statusColor = if (isValid) {
@@ -2343,6 +2511,7 @@ fun SessionEditorScreen(
                                         canSelect = { candidateHour ->
                                             canSelectClock(candidateHour, minute)
                                         },
+                                        isPending = { candidateHour -> checkClock(candidateHour,minute) == null },
                                         onBlocked = { candidateHour ->
                                             runFinishBlockedReason = explainBlockedClock(
                                                 candidateHour, minute
@@ -2367,6 +2536,7 @@ fun SessionEditorScreen(
                                         canSelect = { candidateMinute ->
                                             canSelectClock(hour, candidateMinute)
                                         },
+                                        isPending = { candidateMinute -> checkClock(hour,candidateMinute) == null },
                                         onBlocked = { candidateMinute ->
                                             runFinishBlockedReason = explainBlockedClock(
                                                 hour, candidateMinute
@@ -2387,8 +2557,7 @@ fun SessionEditorScreen(
                         }
                         runFinishBlockedReason?.let { reason ->
                             Text(
-                                "Blocked at the red boundary. " + reason +
-                                    " Scroll back toward green or tap Back.",
+                                reason + " Scroll back toward green or tap Back.",
                                 modifier = Modifier.testTag("run_end_blocked_reason"),
                                 color = atelierErrorTextColor(),
                                 style = MaterialTheme.typography.bodySmall,
@@ -2401,6 +2570,9 @@ fun SessionEditorScreen(
                         modifier = Modifier.testTag("run_end_selected"),
                         style = MaterialTheme.typography.titleSmall,
                     )
+                    if (runChoices.isNotEmpty()) {
+                        PlanningChoiceRows(runChoices, chosenRunOption, request.session.rules) { chosenRunOption = it }
+                    }
                     if (plan != null) {
                         val adjusted = plan.adjusted
                         Text(
@@ -2498,7 +2670,7 @@ fun SessionEditorScreen(
                         AtelierButton(
                             modifier = Modifier.weight(1f)
                                 .testTag("run_end_confirm"),
-                            enabled = isValid && (!needsRunApproval || acceptRunRestWarning),
+                            enabled = canConfirmRun && (!needsRunApproval || acceptRunRestWarning),
                             onClick = {
                         val actualNow = System.currentTimeMillis()
                         try {
@@ -2605,7 +2777,10 @@ fun SessionEditorScreen(
             if (action == "resume") {
                 if (currentWarning.classWarning &&
                     liveTimer?.view()?.status == TimerStatus.PAUSED) {
-                    timerAction { liveTimer!!.resume() }
+                    val owner = requireNotNull(liveTimer)
+                    if (owner.planningMode != null)
+                        dispatchRuntime(owner,RuntimeActionRequest(RuntimeActionKind.RESUME))
+                    else timerAction { owner.resume() }
                 }
                 if (currentWarning.freeWarning &&
                     freeTimer.view().status == FreeTimerStatus.PAUSED) {
@@ -2759,4 +2934,38 @@ private fun formatOffset(seconds: Int, includeSeconds: Boolean = false): String 
         minutes.toString().padStart(2, '0')
     return if (includeSeconds) basic + ":" +
         (seconds % 60).toString().padStart(2, '0') else basic
+}
+
+/** Shared exact material-choice presentation. No option is selected for the user. */
+@Composable
+private fun PlanningChoiceRows(
+    choices: List<PlanningChoice>,
+    selected: PlanningChoice?,
+    rules: SessionRules,
+    onSelect: (PlanningChoice) -> Unit,
+) {
+    Text("Choose the calculated plan", style = MaterialTheme.typography.titleSmall)
+    choices.forEach { option ->
+        Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().selectable(selected = selected == option,
+                onClick = { onSelect(option) }, role = Role.RadioButton)) {
+            RadioButton(selected = selected == option, onClick = null)
+            Column(modifier = Modifier.padding(start = 6.dp)) {
+                Text(option.label)
+                val regular = option.phases.filter {
+                    it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+                }
+                Text("Sessions: " + regular.joinToString(" / ") {
+                    formatOffset(it.durationSeconds, true)
+                }, style = MaterialTheme.typography.bodySmall)
+                option.phases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.forEach { p ->
+                    Text(PhaseDisplayNames.title(p, rules) + " at " + formatOffset(p.startSeconds, true),
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                option.issues.filter { it.severity == IssueSeverity.WARNING }.forEach {
+                    Text(it.message, style = MaterialTheme.typography.bodySmall, color = atelierErrorTextColor())
+                }
+            }
+        }
+    }
 }

@@ -27,6 +27,19 @@ data class TimerView(
 
 data class TimerTick(val view: TimerView, val cue: TimerCue? = null)
 
+internal enum class RuntimeActionKind { NEXT, RESTART, REPEAT_LAST, RESUME }
+internal data class RuntimeActionRequest(val kind: RuntimeActionKind, val targetId: String? = null)
+internal data class RuntimeReview(
+    val action: V4Planning.Action,
+    val currentId: String,
+    val targetId: String,
+    val mode: PlanningMode,
+    val options: List<PlanningChoice>,
+)
+internal data class RuntimeApproval(val review: RuntimeReview, val chosen: PlanningChoice)
+internal class RuntimeReviewRequired(val review: RuntimeReview) :
+    IllegalArgumentException("Review and explicitly approve the exact calculated plan before continuing.")
+
 /** Versioned by the Android checkpoint store; immutable runtime copy, not preset rules. */
 data class ClassTimerSnapshot(
     val status: TimerStatus,
@@ -88,10 +101,113 @@ class MonotonicSessionTimer(
     // exact initial identities and Custom ratio before any live operation.
     private var initialRunPhases: List<SchedulePhase> = session.phases
 
+    private var actionSample: Long? = null
+    private fun sampledNow(): Long = actionSample ?: nowMillis()
+    private var actionApproval: RuntimeApproval? = null
+    private var capturedPlan: RuntimeComputation? = null
+    private var availablePlan: RuntimeComputation? = null
+
+    /** All values actually used by V4, taken from the existing owner. The
+     * worker receives this frozen input, never the live timer. */
+    internal data class RuntimeInput(
+        val session: ApprovedSession, val active: List<SchedulePhase>,
+        val correction: Int, val boundary: ReflowBoundary, val mode: PlanningMode,
+        val action: V4Planning.Action, val currentIndex: Int,
+        val history: List<RuntimeTimelineSegment>, val issued: Set<String>,
+        val now: Long, val started: Long, val deadline: Long,
+        val currentCursor: Long, val initial: List<SchedulePhase>,
+    ) {
+        fun solve(): CompensatedTimeline = V4Planning.runtime(session, active, correction,
+            boundary, mode, action, currentIndex, history, issued, now, started,
+            deadline, currentCursor, initial)
+
+        /** No time tolerance: an identical whole-second domain and exact
+         * replay history suffice only where neither placement nor D169 is
+         * scored. In that case absolute now/cursor are not ranking inputs. */
+        fun reusableFor(next: RuntimeInput): Boolean {
+            if (this == next) return true
+            val target = boundary.nextIndex ?: boundary.protectedThroughIndex
+            val scored = session.rules.placement.automatic && action != V4Planning.Action.RESUME &&
+                session.rules.specialBreakSeconds > session.rules.shortBreakSeconds &&
+                active.drop(maxOf(currentIndex,target)+1).any { it.kind == PhaseKind.SPECIAL_BREAK }
+            if (scored) return false
+            val replay = action == V4Planning.Action.RESTART || action == V4Planning.Action.REPEAT_LAST
+            return copy(boundary = boundary.copy(physicalRemainingMillis = next.boundary.physicalRemainingMillis),
+                now = next.now, currentCursor = next.currentCursor,
+                history = if (replay) history else next.history) == next
+        }
+    }
+    internal data class RuntimeComputation(val input: RuntimeInput, val plan: CompensatedTimeline)
+    internal data class RuntimeCapture(val source: ClassTimerSnapshot, val sample: Long,
+        val request: RuntimeActionRequest, val currentId: String?)
+    internal data class PreparedAction(val capture: RuntimeCapture, val calculation: RuntimeComputation?,
+        val review: RuntimeReview?)
+    internal fun captureAction(request: RuntimeActionRequest): RuntimeCapture {
+        check(planningMode != null)
+        val sample = nowMillis()
+        val phase = activePhases.firstOrNull { elapsedMs(sample) < it.endSeconds * 1000L }
+        return RuntimeCapture(recoverySnapshot(), sample, request, phase?.id)
+    }
+    /** Execute the exact same action on an isolated copy solely to obtain
+     * its calculated proposal (and review). The existing owner is not
+     * mutated, no cue or checkpoint is emitted. */
+    internal fun calculateAction(capture: RuntimeCapture): PreparedAction {
+        val scratch = MonotonicSessionTimer(session) { capture.sample }
+        scratch.installSnapshot(capture.source,0L)
+        val review = try {
+            scratch.executeAction(capture.request,capture.sample,null,null)
+            null
+        } catch (e: RuntimeReviewRequired) { e.review }
+        return PreparedAction(capture,scratch.capturedPlan,review)
+    }
+    /** At confirmation, verify the real owner and sample the actual clock.
+     * Reuse the worker result only if its exact relevant material is still
+     * current. If it changed, one fresh calculation is required; a changed
+     * receipt or placement choice returns to the user rather than consent. */
+    internal fun commitAction(prepared: PreparedAction, approval: RuntimeApproval? = null): TimerTick {
+        check(recoverySnapshot() == prepared.capture.source) {
+            "The Class changed while planning. No action was performed."
+        }
+        val sample = nowMillis()
+        check(activePhases.firstOrNull { elapsedMs(sample) < it.endSeconds * 1000L }?.id ==
+            prepared.capture.currentId) { "The active phase changed. Confirm the action again." }
+        return executeAction(prepared.capture.request,sample,prepared.calculation,approval)
+    }
+    internal fun refreshedAction(prepared: PreparedAction, review: RuntimeReview): PreparedAction =
+        prepared.copy(calculation = capturedPlan, review = review)
+    private fun executeAction(request: RuntimeActionRequest, sample: Long,
+                              calculation: RuntimeComputation?, approval: RuntimeApproval?): TimerTick {
+        check(actionSample == null)
+        actionSample = sample
+        actionApproval = approval
+        availablePlan = calculation
+        capturedPlan = null
+        try {
+            return when (request.kind) {
+                RuntimeActionKind.NEXT -> nextPhase()
+                RuntimeActionKind.RESTART -> {
+                    val kind = view().phase?.kind
+                    val result = restartCurrentSegmentKeepingEndTime()
+                    TimerTick(result, when (kind) {
+                        PhaseKind.POSE -> TimerCue.POSE_FINISHED
+                        PhaseKind.SHORT_BREAK, PhaseKind.SPECIAL_BREAK -> TimerCue.BREAK_FINISHED
+                        else -> null
+                    })
+                }
+                RuntimeActionKind.REPEAT_LAST -> TimerTick(repeatLastFullKeepingEndTime(targetPhaseId = request.targetId))
+                RuntimeActionKind.RESUME -> TimerTick(resume())
+            }
+        } finally {
+            actionSample = null
+            actionApproval = null
+            availablePlan = null
+        }
+    }
+
     private fun planFuture(
         session: ApprovedSession, active: List<SchedulePhase>, correctionSeconds: Int,
         allowExtraRegular: Boolean = false, boundary: ReflowBoundary,
-        action: V4Planning.Action, now: Long, replayAcknowledged: Boolean = false,
+        action: V4Planning.Action, now: Long,
     ): CompensatedTimeline {
         val mode = planningMode ?: return FinalPairCompensation.reflow(
             session, active, correctionSeconds, allowExtraRegular, boundary)
@@ -103,9 +219,23 @@ class MonotonicSessionTimer(
             val seconds = ((sampledCursor - fragmentStartMs).coerceAtLeast(0L) / 1000L).toInt()
             if (seconds > 0) history += RuntimeTimelineSegment(it.id, it.kind, seconds, true)
         }
-        return V4Planning.runtime(session, active, correctionSeconds, boundary, mode,
-            action, currentIndex, history, issuedPhaseIds + active.map { it.id }, now,
-            requireNotNull(originalStartMs), requireNotNull(physicalDeadlineMs), replayAcknowledged, sampledCursor, initialRunPhases)
+        val input = RuntimeInput(session,active.toList(),correctionSeconds,boundary,mode,
+            action,currentIndex,history.toList(),issuedPhaseIds + active.map { it.id },now,
+            requireNotNull(originalStartMs),requireNotNull(physicalDeadlineMs),sampledCursor,initialRunPhases)
+        val raw = availablePlan?.takeIf { it.input.reusableFor(input) }?.plan ?: input.solve()
+        capturedPlan = RuntimeComputation(input,raw)
+        val options = raw.planningChoices.ifEmpty {
+            listOf(PlanningChoice("Calculated plan",raw.phases,raw.requiredApprovals))
+        }
+        val targetIndex = boundary.nextIndex ?: boundary.protectedThroughIndex
+        val exactReview = RuntimeReview(action,requireNotNull(current).id,active[targetIndex].id,mode,options)
+        val approval = actionApproval
+        if (raw.planningChoices.isNotEmpty() || raw.requiredApprovals.isNotEmpty() || approval != null) {
+            if (approval == null || approval.review != exactReview || approval.chosen !in options)
+                throw RuntimeReviewRequired(exactReview)
+            return if (raw.planningChoices.isEmpty()) raw else raw.choosePlanningOption(approval.chosen)
+        }
+        return raw
     }
 
     private fun correctionSeconds(exactMillis: Long): Int {
@@ -208,7 +338,7 @@ class MonotonicSessionTimer(
                 phase.id, phase.kind, performed, observed = true))
         }
         if (status == TimerStatus.PAUSED || status == TimerStatus.STOPPED) {
-            val pausedMs = (nowMillis() - (suspendedFromMs ?: nowMillis()))
+            val pausedMs = (sampledNow() - (suspendedFromMs ?: sampledNow()))
                 .coerceAtLeast(0L)
             val pausedSeconds = ((pausedMs + 999L) / 1_000L).toInt()
             if (pausedSeconds > 0) fragments.add(RuntimeTimelineSegment(
@@ -250,6 +380,7 @@ class MonotonicSessionTimer(
         // A rejected deadline leaves the Class READY, never half-started.
         val revised = if (mode != null) {
             val proposal = requireNotNull(approvedPlan) { "Confirm the V4 Run plan before starting." }
+            require(proposal.planningChoices.isEmpty()) { "Choose the calculated Run timeline before starting." }
             require(proposal.requiredApprovals.isEmpty() || acknowledgeExactApprovals) {
                 "Approve the exact V4 Run exceptions before starting."
             }
@@ -275,7 +406,7 @@ class MonotonicSessionTimer(
         issuedPhaseIds.clear()
         issuedPhaseIds.addAll(activePhases.map { it.id })
         activeTotalMs = adjustedTotalMs
-        runningFromMs = nowMillis()
+        runningFromMs = sampledNow()
         originalStartMs = runningFromMs
         physicalDeadlineMs = Math.addExact(runningFromMs!!, exactPhysicalDuration)
         suspendedFromMs = null
@@ -293,7 +424,7 @@ class MonotonicSessionTimer(
     /** Explicitly abandon old progress/deadline and begin a new full session. */
     fun restartFromBeginning(): TimerView {
         val plan = planningMode?.let { V4Planning.initial(session, 0, it) }
-        require(plan == null || plan.requiredApprovals.isEmpty()) {
+        require(plan == null || (plan.requiredApprovals.isEmpty() && plan.planningChoices.isEmpty())) {
             "Confirm the new Run proposal and its exact exceptions before starting again."
         }
         status = TimerStatus.READY
@@ -310,7 +441,7 @@ class MonotonicSessionTimer(
      */
     fun restartKeepingEndTime(): TimerView {
         val startAt = originalStartMs ?: return start()
-        val now = nowMillis()
+        val now = sampledNow()
         val goneMs = (now - startAt).coerceAtLeast(0L)
         val secondsToRecover = ((goneMs + 999L) / 1000L)
         require(secondsToRecover <= Int.MAX_VALUE.toLong()) {
@@ -368,7 +499,7 @@ class MonotonicSessionTimer(
         check(current.kind != PhaseKind.SPECIAL_BREAK) {
             "A Special Break that has begun cannot be restarted."
         }
-        check(!needsRestWarningBeforeFullAttempt(current) || acknowledgeRestWarning) {
+        check(planningMode != null || !needsRestWarningBeforeFullAttempt(current) || acknowledgeRestWarning) {
             "25/5 rest warning: restarting would exceed 25 accumulated work minutes " +
                 "without a real 5-minute break. Explicit confirmation required."
         }
@@ -393,7 +524,7 @@ class MonotonicSessionTimer(
             "The final regular Session has already started. Cannot rewrite " +
                 "a previously completed final Session."
         }
-        val now = nowMillis()
+        val now = sampledNow()
         val elapsedWithinMs = (elapsedMs() -
             current.startSeconds.toLong() * 1_000L).coerceAtLeast(0L)
         val pausedMs = if (status == TimerStatus.PAUSED) {
@@ -408,7 +539,6 @@ class MonotonicSessionTimer(
                 preserveExistingTail = nextHasOccurred,
                 noActiveTailRebuild = true),
             action = V4Planning.Action.RESTART, now = now,
-            replayAcknowledged = acknowledgeRestWarning,
         )
         val relocated = recenterFutureSpecials(revised.phases, index)
         val target = relocated[index]
@@ -511,7 +641,7 @@ class MonotonicSessionTimer(
         val target = repeatLastTargets().firstOrNull {
             targetPhaseId == null || it.id == targetPhaseId
         } ?: error("There is no eligible previous Session/Preparation/Break to repeat.")
-        check(!needsRestWarningBeforeFullAttempt(target) || acknowledgeRestWarning) {
+        check(planningMode != null || !needsRestWarningBeforeFullAttempt(target) || acknowledgeRestWarning) {
             "25/5 rest warning: repeat would exceed 25 accumulated work minutes " +
                 "without a real 5-minute break. Explicit confirmation required."
         }
@@ -522,7 +652,7 @@ class MonotonicSessionTimer(
         check(targetIndex >= 0 && targetIndex < lastRegular) {
             "The final Session has already started or cannot absorb a replay."
         }
-        val now = nowMillis()
+        val now = sampledNow()
         val pausedMs = if (status == TimerStatus.PAUSED)
             (now - (suspendedFromMs ?: now)).coerceAtLeast(0L) else 0L
         val targetCursor = target.startSeconds.toLong() * 1_000L
@@ -539,7 +669,6 @@ class MonotonicSessionTimer(
                 preserveExistingTail = false,
                 noActiveTailRebuild = true),
             action = V4Planning.Action.REPEAT_LAST, now = now,
-            replayAcknowledged = acknowledgeRestWarning,
         )
         val relocated = recenterFutureSpecials(revised.phases, targetIndex)
         val checked = relocated.getOrNull(targetIndex)
@@ -584,7 +713,7 @@ class MonotonicSessionTimer(
             if (current != null) appendFragment(current, elapsedMs())
             elapsedBeforeRunMs = elapsedMs()
             runningFromMs = null
-            suspendedFromMs = nowMillis()
+            suspendedFromMs = sampledNow()
             status = TimerStatus.PAUSED
         }
         return view()
@@ -603,7 +732,7 @@ class MonotonicSessionTimer(
 
     fun resume(): TimerView {
         if (status != TimerStatus.PAUSED && status != TimerStatus.STOPPED) return view()
-        val now = nowMillis()
+        val now = sampledNow()
         val interruptionMs = (now - (suspendedFromMs ?: now)).coerceAtLeast(0L)
         val nextLostMillis = correctionAtCursor(now, elapsedBeforeRunMs)
         val nextLost = correctionSeconds(nextLostMillis)
@@ -643,7 +772,7 @@ class MonotonicSessionTimer(
                     action = V4Planning.Action.RESUME, now = now,
                 )
             } catch (error: IllegalArgumentException) {
-                if (!activeFinal) throw error
+                if (!activeFinal || error is RuntimeReviewRequired || planningMode != null) throw error
                 throw IllegalArgumentException(
                     "Not enough time remains to resume the final Session with its minimum " +
                     "duration, fixed Summary and Class finish. Stay paused until the " +
@@ -722,13 +851,28 @@ class MonotonicSessionTimer(
         )
     }
 
+    /** Persist known observed work through this exact checkpoint sample.
+     * Only a checkpoint copy is updated: owner/action snapshots remain raw. */
+    fun durableRecoverySnapshot(): ClassTimerSnapshot {
+        val raw = recoverySnapshot()
+        if (raw.planningMode == null || raw.status != TimerStatus.RUNNING) return raw
+        val cursor = elapsedMs(nowMillis())
+        val index = raw.lastPhaseIndex ?: return raw
+        val current = raw.activePhases.getOrNull(index) ?: return raw
+        if (cursor >= current.endSeconds * 1000L) return raw // tick seals transitions
+        val seconds = ((cursor - raw.fragmentStartMs).coerceAtLeast(0L) / 1000L).toInt()
+        return raw.copy(observedFragments = raw.observedFragments +
+            (if (seconds > 0) listOf(RuntimeTimelineSegment(current.id,current.kind,seconds,true)) else emptyList()),
+            fragmentStartMs = raw.fragmentStartMs + seconds * 1000L)
+    }
+
     /**
      * Restore once into a fresh timer after explicit user approval.
      * clockShiftMs translates stored elapsedRealtime timestamps across process
      * restart or device reboot, while accounting for elapsed wall-clock time.
      * Missed phase cues are NOT replayed as a burst.
      */
-    fun restoreRecovery(snapshot: ClassTimerSnapshot, clockShiftMs: Long): TimerView {
+    private fun installSnapshot(snapshot: ClassTimerSnapshot, clockShiftMs: Long) {
         check(status == TimerStatus.READY) { "Recovery requires an unused timer." }
         require(snapshot.status == TimerStatus.RUNNING ||
             snapshot.status == TimerStatus.PAUSED ||
@@ -745,7 +889,7 @@ class MonotonicSessionTimer(
         }
         val shiftedStart = Math.addExact(snapshot.originalStartMs, clockShiftMs)
         val shiftedDeadline = Math.addExact(snapshot.physicalDeadlineMs, clockShiftMs)
-        check(nowMillis() < shiftedDeadline) { "Original Class deadline has passed." }
+        check(sampledNow() < shiftedDeadline) { "Original Class deadline has passed." }
         status = snapshot.status
         originalStartMs = shiftedStart
         elapsedBeforeRunMs = snapshot.elapsedBeforeRunMs
@@ -779,13 +923,36 @@ class MonotonicSessionTimer(
         issuedPhaseIds.addAll(initialRunPhases.map { it.id })
         issuedPhaseIds.addAll(activePhases.map { it.id })
 
+    }
+
+    fun restoreRecovery(snapshot: ClassTimerSnapshot, clockShiftMs: Long): TimerView {
+        installSnapshot(snapshot,clockShiftMs)
         if (status == TimerStatus.PAUSED || status == TimerStatus.STOPPED) {
             // A recovered Class continues from current real time, not from its
             // frozen phase cursor; Resume compensates against the original end.
+            if (planningMode != null) return view()
             return resume()
         }
         val currentIndex = phaseIndex(view().elapsedSeconds)
         val preceding = lastPhaseIndex
+        if (planningMode != null) {
+            // The persisted fragmentStart is the observed-through boundary.
+            // Activity lost after it is unknown even within the same phase.
+            val recoveredCursor = elapsedMs()
+            val from = fragmentStartMs
+            if (recoveredCursor > from) {
+                for (p in activePhases) {
+                    val a = maxOf(from,p.startSeconds * 1000L)
+                    val b = minOf(recoveredCursor,p.endSeconds * 1000L)
+                    val seconds = ((b-a).coerceAtLeast(0L)/1000L).toInt()
+                    if (seconds > 0) observedFragments.add(RuntimeTimelineSegment(p.id,p.kind,seconds,false))
+                }
+                fragmentStartMs = recoveredCursor
+            }
+            if (preceding != currentIndex) repeatLockedPhaseId = null
+            lastPhaseIndex = currentIndex
+            return view()
+        }
         if (preceding != null && currentIndex != null && currentIndex > preceding) {
             // Lost-process time advances the planned Class clock, but is NOT
             // evidence that the model actually performed a work Session.
@@ -877,7 +1044,7 @@ class MonotonicSessionTimer(
         val nextIndex = activePhases.indexOfFirst { it.id == current.id } + 1
         val target = activePhases.getOrNull(nextIndex) ?: return@runCatching false
         if (target.kind == PhaseKind.SUMMARY) return@runCatching false
-        val now = nowMillis()
+        val now = sampledNow()
         val correction = correctionSeconds(correctionAtCursor(now,
             target.startSeconds.toLong() * 1_000L))
         val (_, proposed) = proposeNext(now, nextIndex, correction)
@@ -896,14 +1063,14 @@ class MonotonicSessionTimer(
         val nextIndex = currentIndex + 1
         val deadline = physicalDeadlineMs
         if (deadline != null) {
-            check(nowMillis() < deadline || previous.totalRemainingSeconds <= 0) {
+            check(sampledNow() < deadline || previous.totalRemainingSeconds <= 0) {
                 "The approved Class finish has already been reached."
             }
         }
         // An optional Summary must never be skipped by Next on the final
         // regular Session. C is played ON ENTERING Summary, never twice.
         if (nextIndex >= activePhases.size) {
-            check(deadline == null || nowMillis() >= deadline) {
+            check(deadline == null || sampledNow() >= deadline) {
                 "Next cannot finish before the approved Class end. Use Exit to end early."
             }
             appendFragment(current, elapsedMs())
@@ -925,7 +1092,7 @@ class MonotonicSessionTimer(
                 "Class finish and fixed Summary. Use Exit to end early."
         }
 
-        val now = nowMillis()
+        val now = sampledNow()
         val pausedMs = if (status == TimerStatus.PAUSED) {
             (now - (suspendedFromMs ?: now)).coerceAtLeast(0L)
         } else 0L
@@ -951,7 +1118,7 @@ class MonotonicSessionTimer(
         // The Next target has ALREADY been entered; do not move or retype it.
         // Recompute only future automatic Specials by observed + future POSE work.
         val updatedFuture = proposal?.second ?: activePhases
-        check(!PlanRestRisk.increased(activePhases, updatedFuture) || acknowledgeRestWarning) {
+        check(planningMode != null || !PlanRestRisk.increased(activePhases, updatedFuture) || acknowledgeRestWarning) {
             "25/5 rest warning: Next would create or increase a planned work/rest " +
                 "exception. No phase was skipped. Confirm the new warning to continue."
         }
@@ -1069,7 +1236,7 @@ class MonotonicSessionTimer(
         return TimerTick(current, cue)
     }
 
-    private fun elapsedMs(now: Long = nowMillis()): Long {
+    private fun elapsedMs(now: Long = sampledNow()): Long {
         val delta = runningFromMs?.let { (now - it).coerceAtLeast(0L) } ?: 0L
         // A virtual countdown must never declare FINISHED ahead of its hard
         // monotonic Class deadline. Subsecond plan quantization may otherwise

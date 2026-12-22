@@ -23,7 +23,18 @@ data class CompensatedTimeline(
     val firstFinalPoseSeconds: Int,
     val lastFinalPoseSeconds: Int,
     val requiredApprovals: List<ScheduleIssue> = emptyList(),
-)
+    val planningChoices: List<PlanningChoice> = emptyList(),
+) {
+    fun choosePlanningOption(option: PlanningChoice): CompensatedTimeline {
+        require(option in planningChoices)
+        val pair = option.phases.filter { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR }.takeLast(2)
+        return copy(phases = option.phases,
+            firstFinalPoseSeconds = pair.getOrNull(0)?.durationSeconds ?: 0,
+            lastFinalPoseSeconds = pair.getOrNull(1)?.durationSeconds ?: 0,
+            requiredApprovals = option.issues.filter { it.severity == IssueSeverity.WARNING },
+            planningChoices = emptyList())
+    }
+}
 
 /** The one runtime-reflow contract shared by Next, Pause/Resume and Restart. */
 data class ReflowBoundary(

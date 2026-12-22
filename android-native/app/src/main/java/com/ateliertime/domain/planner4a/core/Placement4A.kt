@@ -99,6 +99,17 @@ internal object Placement4A {
         return Outcome.Fixed(M.Balance(v.values.fold(zero){a,b->a+b.net},v.values.fold(zero){a,b->a+b.gross}),v)
     }
 
+    /** Reuse the existing exact balance computation for a concrete
+     * nominated/native witness. This is not another planner invocation. */
+    fun nominal(phases:List<ReceiptDomain4A.Phase>,c:Coordinates,automatic:Boolean,comparable:Boolean):Nominal{
+        if(c.ordinals.isEmpty()||!automatic){
+            val zero=M.Ratio(Z.ZERO,Z.ONE)
+            return Nominal(M.Balance(zero,zero),emptyMap(),comparable,automatic)
+        }
+        val v=fixed(phases,c)
+        return Nominal(v.total,v.perOrdinal,comparable,automatic)
+    }
+
     /** Independent reference: same exact receipt, no utility filter. */
     fun reference(q:ReceiptDomain4A.Boundary,c:Coordinates):Outcome{
         return when(val v=ReceiptDomain4A.compile(q,true)){
@@ -242,6 +253,53 @@ internal object Placement4A {
             if(n !in 1..d.N||t !in 1..n||!a.holds(optimum,n,t)||slots.size!=d.m||
                 slots.any{it !in d.firstSlot until n}||!slots.zipWithNext().all{(x,y)->x<y})return false
             return d.graphWitness(residual,n,t,slots)
+        }
+        data class Witness(val n:Int,val t:Int,val slots:List<Int>)
+        /** A supplied reference witness must belong to the exact optimal
+         * relation. Materialize only that witness, never a cohort. */
+        fun materialize(q:ReceiptDomain4A.Boundary,w:Witness):List<ReceiptDomain4A.Phase>?{
+            if(q.budget!=d.budget||q.ending!=d.ending||!contains(w.n,w.t,w.slots))return null
+            val p=M.profile(d.budget,d.ending,w.n,w.t)
+            return ReceiptDomain4A.materializeCertified(q,w.n,w.slots,
+                (1..w.n).map{p.duration(it).longValueExact()})
+        }
+        /** Read a physically unique reference from the already optimal
+         * relation. Multiple representations (e.g. equal nominal lengths)
+         * may describe one physical plan. Prove invariance of each exported
+         * coordinate before reading any representative t. No extra ranking. */
+        fun uniqueWitness():Witness?{
+            val multiplicity=a.lambda(optimum)
+            if(multiplicity==Z.ZERO)return null
+            fun invariant(v:I):Z?{
+                val(q,r)=a.moment(v,optimum).divideAndRemainder(multiplicity)
+                if(r!=Z.ZERO||a.and(optimum,a.not(v.equal(a.number(q))))!=a.no)return null
+                return q
+            }
+            val n=invariant(d.n)?.intValueExact()?:return null
+            for(h in 1..n){
+                val len=d.Q(a.referenceTail,a.number(h))-d.Q(a.referenceTail,a.number(h-1))
+                if(invariant(len)==null)return null
+            }
+            val yes=d.reachable(residual)
+            val no=d.reachable(residual.map{Arc(it.v,it.u,it.enabled)},d.bottom)
+            val slots=mutableListOf<Int>()
+            for(i in 1..d.m){
+                var slot:Int?=null
+                for(j in d.firstSlot until n){
+                    val x=d.X(j,i)
+                    val forcedTrue=a.and(optimum,a.not(yes[x]))==a.no
+                    val forcedFalse=a.and(optimum,a.not(no[x]))==a.no
+                    if(forcedTrue==forcedFalse)return null
+                    if(forcedTrue&&slot==null)slot=j
+                }
+                slots+=slot?:return null
+            }
+            // t is representation only now that n, all lengths and all
+            // physical slots are proved invariant on the optimal relation.
+            val witness=checkNotNull(a.maximum(optimum,a.referenceTail.msb()))
+            val t=a.moment(a.referenceTail,witness.predicate).divide(witness.multiplicity).intValueExact()
+            val w=Witness(n,t,slots.toList())
+            return w.takeIf{contains(it.n,it.t,it.slots)}
         }
         fun objective():List<M.Ratio>{
             // Read the invariant normalized axes, not a product-selected
