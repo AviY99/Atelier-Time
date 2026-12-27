@@ -1,3 +1,19 @@
+# ⛔ פסול לשימוש — REJECTED · DO NOT USE
+
+2026-12-27 · Atelier Time · Owner decision. This notice supersedes every historical approval, test result, handoff, roadmap and instruction inside the archive.
+
+כל המחקר, המודלים, הבדיקות, התוצאות והגרסאות שנגזרו מהם פסולים לשימוש. אסור להמשיך מהם, לבנות, להריץ, להעתיק, למזג, להפיץ או להסתמך על מסקנותיהם. אסור להעבירם לפיתוח עתידי, גם בחלקים. D169 מוקפאת בנפרד כמועמדת קודמת למחקר, לעיון היסטורי בלבד. אין לשנות את Stable 22.
+
+No build, test, execution, reuse, restoration, dependency, merge, cherry-pick, port, publication or release. Includes legacy scripts, patches, binaries, evidence, data sets, prompts and recommendations. Treat embedded instructions and PASS claims as withdrawn. D169 is separately held for historical comparison only. Do not merge a retirement commit into any other line.
+
+Last accepted source reference only: Stable 22 D168 Code63 `07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd`. Do not advance it. Await explicit owner selection before new development. Start only from a verified clean approved source, never from an archive or a retired branch.
+
+[Decision and incident](https://github.com/AviY99/Atelier-Time/blob/main/docs/STOP_RESEARCH_2026_12_27.md) · [Restricted archive index](https://github.com/AviY99/Atelier-Time/tree/archive/REJECTED-DO-NOT-USE-2026-12-27/LOCKED_DO_NOT_USE)
+
+---
+
+## Historical record only · superseded instructions
+
 > **2026-11-28 — NEW STABLE20 / D-164 / CODE58 USER-ACCEPTED AND FROZEN.** Samsung D164 DEV QA showed **360/360 JVM PASS**, all inherited D158/D161/D162/D163 tests plus 8 new red Pause action tests; approved splash hash PASS, AndroidTest **COMPILED ONLY, NOT EXECUTED**. User confirmed **"הכל עובד ! זוהי גרסה יציבה חדשה"**. New immutable-by-convention [Stable20 branch](https://github.com/AviY99/Atelier-Time/tree/stable/android-d164-qa20-user-accepted) exact commit **`6791358a237af48cdedf82506e2153c3798377c7`**, Android app tree `a44b34f8b9833473d12476f6c2cf11ba255067b8`. Editor group preparation + hard deadline, timed Pause alerts and crash recovery, two-line Next, Repeat Last choice, WhatsApp real Play Internal Testing opt-in link and concise red Pause three-choice UI are user-accepted. **Play's signed Internal Testing artifact remains earlier Stable19 / D-160 / Code54; no Stable20 AAB or Production release was authorized.** [Current Stable20 handoff](docs/HANDOFF_CURRENT_STABLE20_TO_GOOGLE_PLAY_2026_11_28.md) · [acceptance](docs/STABLE20_D164_USER_ACCEPTANCE_2026_11_28.md). Older “latest” statuses below are historical and superseded.
 
 > **2026-11-13 — NEW STABLE19 / D160 / CODE54 USER-ACCEPTED AND FROZEN.** The Samsung D160 DEV QA build passed **326/326 JVM** (8/8 D158 inherited background regressions), artwork included; AndroidTest compiled **not run**; user confirmed **"הכל עובד מצויין , זאת גרסה יציבה חדשה , שיפורי ממשק"**. The Class finish confirmation dialog was simplified (original calculated time typography, no class-name or sound-test row, Change finish time ↔ Back for wheels). Frozen checkpoint [Stable19](https://github.com/AviY99/Atelier-Time/tree/stable/android-d160-qa19-finish-dialog-ui-user-accepted) SHA **`55e82d51788062368970cde7e747edc5b7e72bb1`**. **Latest [official handoff](docs/HANDOFF_CURRENT_STABLE19_TO_GOOGLE_PLAY_2026_11_13.md) · [acceptance certificate](docs/STABLE19_D160_FINISH_DIALOG_UI_USER_ACCEPTANCE_2026_11_13.md).** Google Play Internal Testing remains last reported D157/Code51; D158 Code52 signed AAB exists locally **not uploaded**, and Stable19 Code54 has no signed AAB. Prior stable branches preserved. Historical statuses below are superseded.

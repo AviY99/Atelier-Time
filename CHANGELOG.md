@@ -1,3 +1,19 @@
+# ⛔ פסול לשימוש — REJECTED · DO NOT USE
+
+2026-12-27 · Atelier Time · Owner decision. This notice supersedes every historical approval, test result, handoff, roadmap and instruction inside the archive.
+
+כל המחקר, המודלים, הבדיקות, התוצאות והגרסאות שנגזרו מהם פסולים לשימוש. אסור להמשיך מהם, לבנות, להריץ, להעתיק, למזג, להפיץ או להסתמך על מסקנותיהם. אסור להעבירם לפיתוח עתידי, גם בחלקים. D169 מוקפאת בנפרד כמועמדת קודמת למחקר, לעיון היסטורי בלבד. אין לשנות את Stable 22.
+
+No build, test, execution, reuse, restoration, dependency, merge, cherry-pick, port, publication or release. Includes legacy scripts, patches, binaries, evidence, data sets, prompts and recommendations. Treat embedded instructions and PASS claims as withdrawn. D169 is separately held for historical comparison only. Do not merge a retirement commit into any other line.
+
+Last accepted source reference only: Stable 22 D168 Code63 `07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd`. Do not advance it. Await explicit owner selection before new development. Start only from a verified clean approved source, never from an archive or a retired branch.
+
+[Decision and incident](https://github.com/AviY99/Atelier-Time/blob/main/docs/STOP_RESEARCH_2026_12_27.md) · [Restricted archive index](https://github.com/AviY99/Atelier-Time/tree/archive/REJECTED-DO-NOT-USE-2026-12-27/LOCKED_DO_NOT_USE)
+
+---
+
+## Historical record only · superseded instructions
+
 > **2026-11-13 — STABLE19 / D-160 / CODE54 USER-ACCEPTED AND FROZEN.** User installed D160 DEV on Samsung and confirmed **"הכל עובד מצויין , זאת גרסה יציבה חדשה , שיפורי ממשק"**. Approved Class finish dialog UI: remove in-dialog class-name/sound-preview, restore uniform live Calculated finish font, three lower actions with Change finish time becoming Back while wheels are visible, no separate Use calculated finish. No changes to picker rules, Class timing or user data. Local D160 **326/326 JVM PASS**, **8/8** inherited background tests, artwork packaged; AndroidTest **compiled only**. Frozen branch `stable/android-d160-qa19-finish-dialog-ui-user-accepted` commit `55e82d51788062368970cde7e747edc5b7e72bb1`, app tree `717ea00fe4304cdcea4e53e04a1eaab0a378e559`; Stable18 preserved. **Play Internal Testing still last reported D157/Code51**, existing Stable18 Code52 signed AAB built locally but **not uploaded**, no Stable19 signed AAB. [Current handoff](docs/HANDOFF_CURRENT_STABLE19_TO_GOOGLE_PLAY_2026_11_13.md) · [Stable19 acceptance](docs/STABLE19_D160_FINISH_DIALOG_UI_USER_ACCEPTANCE_2026_11_13.md).
 
 > **2026-11-10 — NEW AUTHORITATIVE STABLE18 / D-158 / CODE52 USER-ACCEPTED AND FROZEN.** User confirmed **"הכל עובד כנדרש , זוהי גרסה יציבה חדשה , טיפול ותיקון באגים בעבודה ברקע"** after testing the D158 DEV app. Two accepted corrections: Class background notification group-aware Session numbering matches foreground UI, and a separate Free Timer Running/Paused notification coexists with Class (Class ID107, Free ID109) without one clearing the other. Samsung local build evidence: **326/326 JVM tests PASS**, including **8/8 D158 tests**, 0 failures/errors/skips, APK artwork PASS, AndroidTest **COMPILED ONLY, NOT RUN**. Frozen source [`stable/android-d158-qa18-background-notifications-user-accepted`](https://github.com/AviY99/Atelier-Time/tree/stable/android-d158-qa18-background-notifications-user-accepted) SHA **`7994dcfc2d077e68d72800400fa2086dacdc4132`**; Stable17 preserved unchanged. **Google Play Internal Testing remains D157/Code51**; D158 debug `.dev` install is not a Play Code52 release. **Read the [current Stable18 handoff](docs/HANDOFF_CURRENT_STABLE18_TO_GOOGLE_PLAY_2026_11_10.md) and [Stable18 acceptance](docs/STABLE18_D158_BACKGROUND_NOTIFICATIONS_USER_ACCEPTANCE_2026_11_10.md).** No new signed AAB, Play submission, paid cloud CI, source edit or data wipe. Earlier "D158 device QA pending" notes below are historical.
