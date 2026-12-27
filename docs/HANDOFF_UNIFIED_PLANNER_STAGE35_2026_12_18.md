@@ -402,3 +402,6 @@ Updated DEV opens without the previously reported startup crash. Editor/Run slug
 
 ## Stage 7 — response-time escalation, 27.12.2026
 Owner explicitly rejects tens-of-seconds response time in both Editor and Run. Prioritize performance diagnosis and exact-preserving remediation together with the existing Run integration blocker; do not treat clock-driven repeat requests as the entire cause. Proposed three instrumented planning requests only, not executed. See [field diagnosis](STAGE7_D171_ANDROID_RUN_BLOCKER_AND_LATENCY_2026_12_27.md). No code, model, heap or stable changes.
+
+## 27 December 2026 · D171 DEV Run alternatives and timing
+See [source changes and three-request device handoff](STAGE7_D171_RUN_CHOICES_TIMING_2026_12_27.md). App tree 11f619d95315e5dcdd9bdb3f5f8ac0819a217f03. Pending CoGo build and device timings. Fixed finish can still become stale before confirmation. No test execution, model change, large heap or promotion.

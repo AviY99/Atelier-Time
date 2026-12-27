@@ -38,9 +38,11 @@ internal object Placement4A {
                 val reached=MutableList(size){a.no};reached[source]=a.yes
                 var layer=reached.toList()
                 val parent=MutableList(edges.size){a.no}
-                repeat(size-1){
+                for(depth in 1 until size){
+                    if(layer.all { it==a.no })break
                     val next=MutableList(size){a.no}
                     for((i,e) in edges.withIndex()){
+                        if(layer[e.from]==a.no||reached[e.to]==a.yes||next[e.to]==a.yes)continue
                         val use=a.all(listOf(layer[e.from],a.not(reached[e.to]),a.not(next[e.to]),zero.less(e.capacity)))
                         parent[i]=a.or(parent[i],use);next[e.to]=a.or(next[e.to],use)
                     }
@@ -50,7 +52,8 @@ internal object Placement4A {
                 if(reached[sink]==a.no)return
                 var required=MutableList(size){a.no};required[sink]=reached[sink]
                 val path=MutableList(edges.size){a.no}
-                repeat(size-1){
+                for(depth in 1 until size){
+                    if(required.all { it==a.no })break
                     val next=MutableList(size){a.no}
                     for((i,e) in edges.withIndex()){
                         val use=a.and(required[e.to],parent[i])
@@ -59,9 +62,13 @@ internal object Placement4A {
                     required=next
                 }
                 var flow=upper
-                for(i in edges.indices)flow=a.choose(path[i],flow.min(edges[i].capacity),flow)
+                for(i in edges.indices) {
+                    // Kotlin evaluates min eagerly even on a provably unused edge.
+                    if(path[i]!=a.no)flow=a.choose(path[i],flow.min(edges[i].capacity),flow)
+                }
                 flow=a.choose(reached[sink],flow,zero)
                 for(i in edges.indices step 2){
+                    if(path[i]==a.no&&path[i+1]==a.no)continue
                     val f=a.choose(path[i],flow,zero);val r=a.choose(path[i+1],flow,zero)
                     edges[i].capacity=edges[i].capacity-f+r
                     edges[i+1].capacity=edges[i+1].capacity-r+f
@@ -263,43 +270,57 @@ internal object Placement4A {
             return ReceiptDomain4A.materializeCertified(q,w.n,w.slots,
                 (1..w.n).map{p.duration(it).longValueExact()})
         }
-        /** Read a physically unique reference from the already optimal
-         * relation. Multiple representations (e.g. equal nominal lengths)
-         * may describe one physical plan. Prove invariance of each exported
-         * coordinate before reading any representative t. No extra ranking. */
-        fun uniqueWitness():Witness?{
-            val multiplicity=a.lambda(optimum)
-            if(multiplicity==Z.ZERO)return null
-            fun invariant(v:I):Z?{
-                val(q,r)=a.moment(v,optimum).divideAndRemainder(multiplicity)
-                if(r!=Z.ZERO||a.and(optimum,a.not(v.equal(a.number(q))))!=a.no)return null
-                return q
-            }
-            val n=invariant(d.n)?.intValueExact()?:return null
-            for(h in 1..n){
-                val len=d.Q(a.referenceTail,a.number(h))-d.Q(a.referenceTail,a.number(h-1))
-                if(invariant(len)==null)return null
-            }
-            val yes=d.reachable(residual)
-            val no=d.reachable(residual.map{Arc(it.v,it.u,it.enabled)},d.bottom)
-            val slots=mutableListOf<Int>()
-            for(i in 1..d.m){
-                var slot:Int?=null
-                for(j in d.firstSlot until n){
-                    val x=d.X(j,i)
-                    val forcedTrue=a.and(optimum,a.not(yes[x]))==a.no
-                    val forcedFalse=a.and(optimum,a.not(no[x]))==a.no
-                    if(forcedTrue==forcedFalse)return null
-                    if(forcedTrue&&slot==null)slot=j
+        /** Export only the optimal relation, without ranking its ties. For each
+         * winning scalar pair, propagate true forward and false backward through
+         * the existing residual implications. A free physical bit admits both
+         * closures. Auxiliary vertices are never branched on. */
+        fun optimalWitnesses():Sequence<Witness> = sequence {
+            var remaining=optimum
+            while(remaining!=a.no){
+                val point=checkNotNull(a.maximum(remaining,d.n.msb()+a.referenceTail.msb()))
+                val n=a.moment(d.n,point.predicate).divide(point.multiplicity).intValueExact()
+                val t=a.moment(a.referenceTail,point.predicate).divide(point.multiplicity).intValueExact()
+                remaining=a.and(remaining,a.not(point.predicate))
+                val forward=Array(d.size){mutableListOf<Int>()}
+                val backward=Array(d.size){mutableListOf<Int>()}
+                for(e in residual)if(a.holds(e.enabled,n,t)){
+                    forward[e.u].add(e.v)
+                    backward[e.v].add(e.u)
                 }
-                slots+=slot?:return null
+                fun force(state:ByteArray,start:Int,truth:Byte) {
+                    val queue=java.util.ArrayDeque<Int>()
+                    fun mark(v:Int) {
+                        if(state[v]==truth)return
+                        check(state[v].toInt()==0) { "Inconsistent optimal break placement." }
+                        state[v]=truth
+                        queue.add(v)
+                    }
+                    mark(start)
+                    val arcs=if(truth.toInt()==1)forward else backward
+                    while(queue.isNotEmpty())for(v in arcs[queue.removeFirst()])mark(v)
+                }
+                val initial=ByteArray(d.size)
+                force(initial,d.top,1)
+                force(initial,d.bottom,-1)
+                val pending=java.util.ArrayDeque<ByteArray>()
+                pending.add(initial)
+                while(pending.isNotEmpty()){
+                    val state=pending.removeLast()
+                    val free=(2 until d.physicalSize).firstOrNull{state[it].toInt()==0}
+                    if(free!=null){
+                        val other=state.copyOf()
+                        force(state,free,1)
+                        force(other,free,-1)
+                        pending.add(other)
+                        pending.add(state)
+                    } else {
+                        val slots=(1..d.m).map { i ->
+                            (d.firstSlot until n).first { j -> state[d.X(j,i)].toInt()==1 }
+                        }
+                        yield(Witness(n,t,slots))
+                    }
+                }
             }
-            // t is representation only now that n, all lengths and all
-            // physical slots are proved invariant on the optimal relation.
-            val witness=checkNotNull(a.maximum(optimum,a.referenceTail.msb()))
-            val t=a.moment(a.referenceTail,witness.predicate).divide(witness.multiplicity).intValueExact()
-            val w=Witness(n,t,slots.toList())
-            return w.takeIf{contains(it.n,it.t,it.slots)}
         }
         fun objective():List<M.Ratio>{
             // Read the invariant normalized axes, not a product-selected
@@ -326,6 +347,14 @@ internal object Placement4A {
                 if(c.context==Context.RUNTIME)above(v.net,r.net,nd)else a.no)
             var fixedBad=violates(nominal.total,total)
             for((o,v) in fixed)fixedBad=a.or(fixedBad,violates(nominal.perOrdinal.getValue(o),v))
+            // A total violation already applies to every placement in that
+            // scalar slice. With one scored ordinal its cost IS the total.
+            if(a.and(optimum,a.not(fixedBad))==a.no)return Decision.PRESENT_ALTERNATIVES
+            if(c.ordinals.size==1 && nominal.perOrdinal.values.single().let {
+                    it.gross.compareTo(nominal.total.gross)==0 && it.net.compareTo(nominal.total.net)==0
+                }){
+                return if(a.and(optimum,fixedBad)==a.no)Decision.KEEP_NOMINAL else Decision.REVIEW
+            }
             val zero=a.number(0);val one=a.number(1)
             val exclusions=mutableListOf<Arc>()
             // An ordinal contributes 0/1. Maximize the number of violated

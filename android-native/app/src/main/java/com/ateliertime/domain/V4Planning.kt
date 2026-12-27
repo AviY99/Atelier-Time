@@ -19,6 +19,26 @@ enum class PlanningMode(val displayName: String) {
  * an optimum according to another scheduling calculation.
  */
 internal object V4Planning {
+    // Scoped to one synchronous worker call. Never retain a plan or an Activity.
+    private val stages = ThreadLocal<MutableList<String>>()
+    private val calls = java.util.concurrent.atomic.AtomicLong()
+    fun <T> measured(label: String, report: (String) -> Unit, block: () -> T): T {
+        val parts = mutableListOf<String>()
+        val id = calls.incrementAndGet()
+        val start = System.nanoTime()
+        stages.set(parts)
+        try { return block() } finally {
+            stages.remove()
+            report("$label #$id · " + (System.nanoTime()-start)/1_000_000 + " ms · " + parts.joinToString(" · "))
+        }
+    }
+    private inline fun <T> stage(label: String, block: () -> T): T {
+        val parts = stages.get() ?: return block()
+        val start = System.nanoTime()
+        try { return block() } finally {
+            parts.add("$label " + (System.nanoTime()-start)/1_000_000 + " ms")
+        }
+    }
     private fun regular(p: SchedulePhase) =
         p.kind == PhaseKind.POSE && p.poseSource == PoseSource.REGULAR
     private fun rest(p: SchedulePhase) =
@@ -46,7 +66,7 @@ internal object V4Planning {
 
     private fun choose(slices: List<D.Slice>, mode: PlanningMode,
                        context: F.Context): Pair<D.Slice, List<R.Phase>> {
-        val ranked: D.Ranked = when (mode) {
+        val ranked: D.Ranked = stage("Rank") { when (mode) {
             PlanningMode.OPTIMIZE -> when (val result = D.optimize(slices)) {
                 is D.Optimize.Ready -> result
                 is D.Optimize.Empty -> throw IllegalArgumentException("V4 receipt review: ${result.reason}")
@@ -58,7 +78,8 @@ internal object V4Planning {
                 is D.Preserve.OutsideExactExtraction -> throw IllegalArgumentException("V4 integration review: ${result.reason}")
             }
         }
-        val result = D.nominate(ranked, context)
+        }
+        val result = stage("Select") { D.nominate(ranked, context) }
         require(result.status == F.Status.SELECTED) { "V4 decision review: ${result.reason}" }
         val selected = requireNotNull(result.selectedPhases)
         val slice = slices.single { it.key == requireNotNull(result.selected).sliceKey }
@@ -99,30 +120,34 @@ internal object V4Planning {
                                  validate: (D.Slice, List<SchedulePhase>) -> Unit): List<PlanningChoice> {
         validate(slice, phases)
         if (!automatic || slice.balance.ordinals.isEmpty()) return emptyList()
-        val references = D.independentReference(slices)
+        val references = stage("Breaks") { D.independentReference(slices) }
         val nominal = P.nominal(phases.map { phase(it,r) }, slice.balance, automatic, true)
-        return when (val decision = D.decision(nominal, references)) {
+        return when (val decision = stage("Compare") { D.decision(nominal, references) }) {
             P.Decision.KEEP_NOMINAL, P.Decision.NOT_APPLICABLE -> emptyList()
             P.Decision.PRESENT_ALTERNATIVES -> {
-                val alternatives = references.all.map { (refSlice, ref) ->
-                    val witness = when (ref) {
-                        is P.Outcome.Ready -> {
-                            val w = requireNotNull(ref.relation.uniqueWitness()) {
-                                "V4 reference review: multiple optimal physical coordinates; no arbitrary reference selected."
+                val alternatives = stage("Display") {
+                    references.all.asSequence().flatMap { (refSlice, ref) ->
+                        val witnesses = when (ref) {
+                            is P.Outcome.Ready -> ref.relation.optimalWitnesses().map { w ->
+                                requireNotNull(ref.relation.materialize(refSlice.boundary,w)) {
+                                    "Unable to display the balanced break plan. Review the Class settings."
+                                }
                             }
-                            requireNotNull(ref.relation.materialize(refSlice.boundary,w))
+                            is P.Outcome.Fixed -> sequenceOf(refSlice.boundary.head + refSlice.boundary.foot)
+                            else -> error("Missing optimal placement relation")
                         }
-                        is P.Outcome.Fixed -> refSlice.boundary.head + refSlice.boundary.foot
-                        else -> error("Missing optimal placement relation")
-                    }
-                    val native = materialize(witness,source)
-                    validate(refSlice,native)
-                    PlanningChoice("Balanced Special Break placement", native, issues(refSlice.boundary.receipt,native))
-                }.distinctBy { it.phases }.filterNot { it.phases == phases }
-                require(alternatives.isNotEmpty()) { "V4 reference review: material alternatives were not returned." }
+                        witnesses.map { witness ->
+                            val native = materialize(witness,source)
+                            validate(refSlice,native)
+                            PlanningChoice("Balanced Special Break placement", native,
+                                issues(refSlice.boundary.receipt,native))
+                        }
+                    }.filterNot { it.phases == phases }.distinctBy { it.phases }.toList()
+                }
+                require(alternatives.isNotEmpty()) { "No distinct break schedule could be displayed. Review the Class settings." }
                 listOf(PlanningChoice("Selected planning mode", phases, issues(slice.boundary.receipt,phases))) + alternatives
             }
-            P.Decision.REVIEW -> throw IllegalArgumentException("V4 placement review: ${decision.name}; exact reference decisions are not unanimous.")
+            P.Decision.REVIEW -> throw IllegalArgumentException("The break schedules need review. Check the Special Break settings in the Editor.")
         }
     }
 

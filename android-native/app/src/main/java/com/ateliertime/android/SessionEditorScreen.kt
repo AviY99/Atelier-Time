@@ -648,14 +648,23 @@ fun SessionEditorScreen(
     val draftRules = draftInput.getOrNull()
     val savedApproval = approved
     // A saved, unchanged approval is shown verbatim; only changed drafts solve.
-    val draftKey = draftRules to ending
+    val planningMutex = remember { Mutex() }
+    val showTiming = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    var editorTiming by remember { mutableStateOf("") }
+    val draftKey = draftRules?.copy(name = "") to ending
     val computed by produceState<Pair<Pair<SessionRules?, FinalPoseChoice?>, ScheduleCandidate>?>(null,
         draftKey, savedApproval) {
         value = null
         if (savedApproval == null && draftRules != null) {
-            val proposal = withContext(Dispatchers.Default) {
-                V4Planning.editor(draftRules, draftKey.second)
+            var timing = ""
+            val proposal = planningMutex.withLock {
+                withContext(Dispatchers.Default) {
+                    V4Planning.measured("Editor", { timing = it }) {
+                        V4Planning.editor(draftRules, draftKey.second)
+                    }
+                }
             }
+            editorTiming = timing
             value = draftKey to proposal
         }
     }
@@ -664,7 +673,11 @@ fun SessionEditorScreen(
         ScheduleCandidate(existing.rules, existing.phases, existing.acknowledgedWarnings,
             regular.any { it.durationSeconds != existing.rules.poseSeconds },
             regular.size >= 2, existing.selectedChoice, planningVersion = existing.planningVersion)
-    } ?: computed?.takeIf { it.first == draftKey }?.second
+    } ?: computed?.takeIf { it.first == draftKey }?.second?.let { p ->
+        if (draftRules == null || p.rules == draftRules) p else
+            ScheduleCandidate(draftRules, p.phases, p.issues, p.finalPoseIsShort,
+                p.canSplitFinalTwo, p.selectedChoice, p.tailBreakRemainder, p.planningVersion, p.planningChoices)
+    }
     var editorPlanningChoice by remember(draftKey, computed, savedApproval) {
         mutableStateOf<PlanningChoice?>(null)
     }
@@ -1557,6 +1570,8 @@ fun SessionEditorScreen(
                 AtelierTextButton(onClick = { invalidate() }) { Text("Remove") }
             }
         }
+        if (showTiming && savedApproval == null && candidate != null && editorTiming.isNotEmpty())
+            Text(editorTiming, style = MaterialTheme.typography.bodySmall)
         if (parseError != null) {
             Text(parseError ?: "", color = atelierErrorTextColor())
         } else if (candidate == null) {
@@ -2355,30 +2370,38 @@ fun SessionEditorScreen(
             else calculatedClock.get(Calendar.HOUR_OF_DAY)
         val minute = if (customFinishEnabled) customFinishMinute
             else calculatedClock.get(Calendar.MINUTE)
+        var sampleEpoch by remember(request) { mutableLongStateOf(now) }
+        val previewEpoch = if (customFinishEnabled) sampleEpoch else now
         val chosen = if (customFinishEnabled) {
             RunEndTimePlanner.nextOccurrence(
-                "%02d:%02d".format(Locale.US, hour, minute), now
+                "%02d:%02d".format(Locale.US, hour, minute), previewEpoch
             )
         } else calculatedFinish
-        val requestedDuration = (chosen - now) / 1000L
+        val requestedDuration = (chosen - previewEpoch) / 1000L
         val previewKey = Triple(request, chosenMode, requestedDuration)
         // Cache only requested duration results for this request/mode.
         // The wheel submits a requested step to V4 on interaction, never
         // speculative neighboring plans. An invalid step cannot be selected.
         val capturedMode = chosenMode
         val runCalculations = remember(request,capturedMode) { mutableStateMapOf<Long,Result<RunEndTimePlan>>() }
-        val planningMutex = remember(request,capturedMode) { Mutex() }
+        val runTimes = remember(request,capturedMode) { mutableStateMapOf<Long,String>() }
         suspend fun calculateRunAt(epoch: Long, target: Long): Result<RunEndTimePlan> =
             planningMutex.withLock {
                 val seconds = (target-epoch)/1000L
+                var timing = ""
                 runCalculations[seconds] ?: withContext(Dispatchers.Default) {
-                    runCatching { RunEndTimePlanner.plan(request.session,epoch,target,capturedMode) }
-                }.also { runCalculations[seconds] = it }
+                    V4Planning.measured("Run", { timing = it }) {
+                        runCatching { RunEndTimePlanner.plan(request.session,epoch,target,capturedMode) }
+                    }
+                }.also {
+                    runTimes[seconds] = timing
+                    runCalculations[seconds] = it
+                }
             }
         val computedRun by produceState<Pair<Triple<PendingRunApproval, PlanningMode, Long>, Result<RunEndTimePlan>>?>(
             null, previewKey) {
             value = null
-            value = previewKey to calculateRunAt(now,chosen)
+            value = previewKey to calculateRunAt(previewEpoch,chosen)
         }
         val trial = computedRun?.takeIf { it.first == previewKey }?.second
         val unselectedPlan = trial?.getOrNull()
@@ -2401,7 +2424,8 @@ fun SessionEditorScreen(
                 "%02d:%02d".format(Locale.US,candidateHour,candidateMinute),now)
         var pendingClock by remember(request,capturedMode) { mutableStateOf<Pair<Int,Int>?>(null) }
         var lastClockDuration by remember(request,capturedMode) { mutableStateOf<Long?>(null) }
-        fun selectClock(candidateHour: Int, candidateMinute: Int) {
+        fun selectClock(candidateHour: Int, candidateMinute: Int, epoch: Long) {
+            sampleEpoch = epoch
             customFinishHour = candidateHour
             customFinishMinute = candidateMinute
             customFinishEnabled = true
@@ -2414,13 +2438,17 @@ fun SessionEditorScreen(
         }
         fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
             checkClock(candidateHour, candidateMinute)?.isSuccess == true
+        fun finishMessage(error: Throwable?): String {
+            val msg = error?.message ?: return "Unable to prepare this schedule."
+            return if (msg.startsWith("V4 ")) "Review the session lengths and breaks in the Editor before starting."
+                else msg
+        }
         fun requestClock(candidateHour: Int, candidateMinute: Int) {
             val cached = checkClock(candidateHour,candidateMinute)
-            if (cached?.isSuccess == true) selectClock(candidateHour,candidateMinute)
+            if (cached?.isSuccess == true) selectClock(candidateHour,candidateMinute,now)
             else if (cached != null) {
                 val attempted = "%02d:%02d".format(Locale.US,candidateHour,candidateMinute)
-                runFinishBlockedReason = "Cannot select $attempted: " +
-                    (cached.exceptionOrNull()?.message ?: "The selected finish is outside this Class's adjustable range.")
+                runFinishBlockedReason = "Cannot select $attempted: " + finishMessage(cached.exceptionOrNull())
             } else if (pendingClock == null) {
                 pendingClock = candidateHour to candidateMinute
                 runFinishBlockedReason = null
@@ -2439,9 +2467,8 @@ fun SessionEditorScreen(
             val result = calculateRunAt(epoch,target)
             // A mode/picker change cancels this effect; do not apply an
             // obsolete result to a different user request.
-            if (result.isSuccess) selectClock(requested.first,requested.second)
-            else runFinishBlockedReason = "Cannot select $attempted: " +
-                (result.exceptionOrNull()?.message ?: "The selected finish is outside this Class's adjustable range.")
+            if (result.isSuccess) selectClock(requested.first,requested.second,epoch)
+            else runFinishBlockedReason = "Cannot select $attempted: " + finishMessage(result.exceptionOrNull())
             pendingClock = null
         }
         LaunchedEffect(previewKey,pendingClock,lastClockDuration) {
@@ -2450,13 +2477,22 @@ fun SessionEditorScreen(
             val keep = listOfNotNull(requestedDuration,lastClockDuration,pendingClock?.let {
                 (clockTarget(it.first,it.second)-now)/1000L
             }).toSet()
-            runCalculations.keys.toList().filterNot { it in keep }.forEach { runCalculations.remove(it) }
+            runCalculations.keys.toList().filterNot { it in keep }.forEach {
+                runCalculations.remove(it)
+                runTimes.remove(it)
+            }
         }
         val dark = atelierNightActive()
-        val statusColor = if (isValid) {
+        val calculating = trial == null || pendingClock != null
+        val reviewNeeded = trial?.exceptionOrNull()?.message?.let {
+            it.contains("review", ignoreCase = true) || it.startsWith("Unable to display") ||
+                it.startsWith("No distinct break")
+        } == true
+        val neutral = calculating || reviewNeeded
+        val statusColor = if (neutral) MaterialTheme.colorScheme.onSurface else if (isValid) {
             if (dark) Color(0xFF91F0B7) else Color(0xFF166E39)
         } else atelierErrorTextColor()
-        val pickerBackground = if (isValid) {
+        val pickerBackground = if (neutral) MaterialTheme.colorScheme.surfaceVariant else if (isValid) {
             if (dark) Color(0xFF20543B) else Color(0xFFDEF3E4)
         } else {
             if (dark) Color(0xFF773342) else Color(0xFFFFE5E5)
@@ -2484,7 +2520,9 @@ fun SessionEditorScreen(
                     PlanningMode.entries.forEach { option ->
                         Row(Modifier.fillMaxWidth().selectable(
                             selected = chosenMode == option, onClick = {
+                                if (option != chosenMode && customFinishEnabled) sampleEpoch = System.currentTimeMillis()
                                 chosenMode = option
+                                runFinishBlockedReason = null
                                 runApprovalError = null
                             }, role = Role.RadioButton),
                             verticalAlignment = Alignment.CenterVertically) {
@@ -2508,7 +2546,7 @@ fun SessionEditorScreen(
                         )
                         Surface(
                             color = pickerBackground,
-                            contentColor = if (dark) Color.White
+                            contentColor = if (neutral) MaterialTheme.colorScheme.onSurfaceVariant else if (dark) Color.White
                                 else if (isValid) Color(0xFF155D30) else Color(0xFF941B27),
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth().testTag("run_end_wheels"),
@@ -2518,7 +2556,12 @@ fun SessionEditorScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Text(
-                                    if (isValid) "Valid finish" else "Invalid finish",
+                                    when {
+                                        calculating -> "Calculating…"
+                                        reviewNeeded -> "Review required"
+                                        isValid -> "Valid finish"
+                                        else -> "Invalid finish"
+                                    },
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                                 Row(
@@ -2561,7 +2604,7 @@ fun SessionEditorScreen(
                         }
                         runFinishBlockedReason?.let { reason ->
                             Text(
-                                reason + " Scroll back toward green or tap Back.",
+                                reason,
                                 modifier = Modifier.testTag("run_end_blocked_reason"),
                                 color = atelierErrorTextColor(),
                                 style = MaterialTheme.typography.bodySmall,
@@ -2574,6 +2617,9 @@ fun SessionEditorScreen(
                         modifier = Modifier.testTag("run_end_selected"),
                         style = MaterialTheme.typography.titleSmall,
                     )
+                    if (showTiming) runTimes[requestedDuration]?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall)
+                    }
                     if (runChoices.isNotEmpty()) {
                         PlanningChoiceRows(runChoices, chosenRunOption, request.session.rules) { chosenRunOption = it }
                     }
@@ -2604,9 +2650,7 @@ fun SessionEditorScreen(
                         Text("Calculating the selected mode…", style = MaterialTheme.typography.bodySmall)
                     } else {
                         Text(
-                            (trial.exceptionOrNull()?.message ?:
-                                "Choose another finish time.") +
-                                " Scroll back to green to continue.",
+                            finishMessage(trial.exceptionOrNull()),
                             color = statusColor,
                             modifier = Modifier.testTag("run_end_invalid"),
                             style = MaterialTheme.typography.bodySmall,
@@ -2685,9 +2729,11 @@ fun SessionEditorScreen(
                                 request.session, actualNow
                             )
                             val approvedPlan = requireNotNull(plan)
-                            require((actualTarget - actualNow) / 1000L ==
-                                approvedPlan.adjustedDurationSeconds.toLong()) {
-                                "The finish time changed. Review the updated proposal."
+                            if (customFinishEnabled && actualTarget != chosen)
+                                throw IllegalArgumentException("This finish has passed. Choose a new time.")
+                            if ((actualTarget - actualNow) / 1000L != approvedPlan.adjustedDurationSeconds.toLong()) {
+                                sampleEpoch = actualNow
+                                throw IllegalArgumentException("Time remaining changed. Review the updated schedule.")
                             }
                             require(approvedPlan.adjusted.requiredApprovals.isEmpty() || acceptRunRestWarning) {
                                 "Approve the exceptions returned with this Run proposal."
