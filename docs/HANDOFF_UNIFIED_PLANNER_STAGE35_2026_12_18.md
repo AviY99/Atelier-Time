@@ -405,3 +405,6 @@ Owner explicitly rejects tens-of-seconds response time in both Editor and Run. P
 
 ## 27 December 2026 · D171 DEV Run alternatives and timing
 See [source changes and three-request device handoff](STAGE7_D171_RUN_CHOICES_TIMING_2026_12_27.md). App tree 11f619d95315e5dcdd9bdb3f5f8ac0819a217f03. Pending CoGo build and device timings. Fixed finish can still become stale before confirmation. No test execution, model change, large heap or promotion.
+
+## 27 December 2026 · D171 DEV finish draft
+Owner built and installed bb20b967. See [field timing, OK-only wheel submission, graphical choices and unresolved fixed-start timing](STAGE7_D171_RUN_FINISH_DRAFT_2026_12_27.md). App tree 01f765613ffcd7cb0a375fed261ee412e6870243. Phone build pending. No test execution or model change. Stable 22 frozen.

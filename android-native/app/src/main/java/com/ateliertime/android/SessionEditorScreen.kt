@@ -230,7 +230,6 @@ fun SessionEditorScreen(
     var customFinishHour by remember { mutableIntStateOf(0) }
     var customFinishMinute by remember { mutableIntStateOf(0) }
     var runApprovalError by remember { mutableStateOf<String?>(null) }
-    var runFinishBlockedReason by remember { mutableStateOf<String?>(null) }
     var playingSession by remember { mutableStateOf<ApprovedSession?>(null) }
     var activeTab by remember { mutableStateOf(MainTab.EDITOR) }
     // D-149: Sound ON/OFF comes from persisted SoundSettings, shared by
@@ -1571,7 +1570,7 @@ fun SessionEditorScreen(
             }
         }
         if (showTiming && savedApproval == null && candidate != null && editorTiming.isNotEmpty())
-            Text(editorTiming, style = MaterialTheme.typography.bodySmall)
+            DevTimingDetails(editorTiming)
         if (parseError != null) {
             Text(parseError ?: "", color = atelierErrorTextColor())
         } else if (candidate == null) {
@@ -1953,7 +1952,6 @@ fun SessionEditorScreen(
                                 customFinishEnabled = false
                                 finishPickerVisible = false
                                 runApprovalError = null
-                                runFinishBlockedReason = null
                                 // Only a Run on the SAME interrupted saved Class
                                 // can offer Continue. Do not auto-run at startup.
                                 val lookup = runCatching { classCheckpointStore?.read() }
@@ -2378,30 +2376,25 @@ fun SessionEditorScreen(
             )
         } else calculatedFinish
         val requestedDuration = (chosen - previewEpoch) / 1000L
-        val previewKey = Triple(request, chosenMode, requestedDuration)
-        // Cache only requested duration results for this request/mode.
-        // The wheel submits a requested step to V4 on interaction, never
-        // speculative neighboring plans. An invalid step cannot be selected.
+        // A fixed finish is sampled only on OK or a mode change. Wheel
+        // gestures never enter the planning key. A moving finish uses the
+        // approved duration and must not replan on wall-clock ticks.
+        val previewKey = Triple(request, chosenMode, if (customFinishEnabled) sampleEpoch else -1L)
         val capturedMode = chosenMode
-        val runCalculations = remember(request,capturedMode) { mutableStateMapOf<Long,Result<RunEndTimePlan>>() }
-        val runTimes = remember(request,capturedMode) { mutableStateMapOf<Long,String>() }
-        suspend fun calculateRunAt(epoch: Long, target: Long): Result<RunEndTimePlan> =
-            planningMutex.withLock {
-                val seconds = (target-epoch)/1000L
-                var timing = ""
-                runCalculations[seconds] ?: withContext(Dispatchers.Default) {
-                    V4Planning.measured("Run", { timing = it }) {
-                        runCatching { RunEndTimePlanner.plan(request.session,epoch,target,capturedMode) }
-                    }
-                }.also {
-                    runTimes[seconds] = timing
-                    runCalculations[seconds] = it
-                }
-            }
+        var runTiming by remember(previewKey) { mutableStateOf("") }
         val computedRun by produceState<Pair<Triple<PendingRunApproval, PlanningMode, Long>, Result<RunEndTimePlan>>?>(
             null, previewKey) {
             value = null
-            value = previewKey to calculateRunAt(previewEpoch,chosen)
+            var timing = ""
+            val result = planningMutex.withLock {
+                withContext(Dispatchers.Default) {
+                    V4Planning.measured("Run", { timing = it }) {
+                        runCatching { RunEndTimePlanner.plan(request.session,previewEpoch,chosen,capturedMode) }
+                    }
+                }
+            }
+            runTiming = timing
+            value = previewKey to result
         }
         val trial = computedRun?.takeIf { it.first == previewKey }?.second
         val unselectedPlan = trial?.getOrNull()
@@ -2409,374 +2402,276 @@ fun SessionEditorScreen(
         var chosenRunOption by remember(previewKey, unselectedPlan) {
             mutableStateOf<PlanningChoice?>(null)
         }
-        val plan = unselectedPlan?.let { p ->
+        val plan = remember(unselectedPlan, chosenRunOption) { unselectedPlan?.let { p ->
             chosenRunOption?.takeIf { it in runChoices }?.let {
                 p.copy(adjusted = p.adjusted.choosePlanningOption(it))
             } ?: p
-        }
+        } }
         val isValid = plan != null
         val canConfirmRun = isValid && plan?.adjusted?.planningChoices.orEmpty().isEmpty()
         val exactApprovals = plan?.adjusted?.requiredApprovals.orEmpty()
         val needsRunApproval = exactApprovals.isNotEmpty()
         var acceptRunRestWarning by remember(previewKey, plan?.adjusted) { mutableStateOf(false) }
-        fun clockTarget(candidateHour: Int,candidateMinute: Int): Long =
-            RunEndTimePlanner.nextOccurrence(
-                "%02d:%02d".format(Locale.US,candidateHour,candidateMinute),now)
-        var pendingClock by remember(request,capturedMode) { mutableStateOf<Pair<Int,Int>?>(null) }
-        var lastClockDuration by remember(request,capturedMode) { mutableStateOf<Long?>(null) }
-        fun selectClock(candidateHour: Int, candidateMinute: Int, epoch: Long) {
-            sampleEpoch = epoch
-            customFinishHour = candidateHour
-            customFinishMinute = candidateMinute
-            customFinishEnabled = true
-            runApprovalError = null
-            runFinishBlockedReason = null
-        }
-        fun checkClock(candidateHour: Int,candidateMinute: Int): Result<RunEndTimePlan>? {
-            val seconds = (clockTarget(candidateHour,candidateMinute)-now)/1000L
-            return if (seconds == requestedDuration && trial != null) trial else runCalculations[seconds]
-        }
-        fun canSelectClock(candidateHour: Int, candidateMinute: Int): Boolean =
-            checkClock(candidateHour, candidateMinute)?.isSuccess == true
+        var draftHour by remember(request) { mutableIntStateOf(0) }
+        var draftMinute by remember(request) { mutableIntStateOf(0) }
         fun finishMessage(error: Throwable?): String {
             val msg = error?.message ?: return "Unable to prepare this schedule."
             return if (msg.startsWith("V4 ")) "Review the session lengths and breaks in the Editor before starting."
                 else msg
         }
-        fun requestClock(candidateHour: Int, candidateMinute: Int) {
-            val cached = checkClock(candidateHour,candidateMinute)
-            if (cached?.isSuccess == true) selectClock(candidateHour,candidateMinute,now)
-            else if (cached != null) {
-                val attempted = "%02d:%02d".format(Locale.US,candidateHour,candidateMinute)
-                runFinishBlockedReason = "Cannot select $attempted: " + finishMessage(cached.exceptionOrNull())
-            } else if (pendingClock == null) {
-                pendingClock = candidateHour to candidateMinute
-                runFinishBlockedReason = null
-            }
-        }
-        LaunchedEffect(request,capturedMode,finishPickerVisible,pendingClock) {
-            val requested = pendingClock ?: return@LaunchedEffect
-            if (!finishPickerVisible) {
-                pendingClock = null
-                return@LaunchedEffect
-            }
-            val epoch = System.currentTimeMillis()
-            val attempted = "%02d:%02d".format(Locale.US,requested.first,requested.second)
-            val target = RunEndTimePlanner.nextOccurrence(attempted,epoch)
-            lastClockDuration = (target-epoch)/1000L
-            val result = calculateRunAt(epoch,target)
-            // A mode/picker change cancels this effect; do not apply an
-            // obsolete result to a different user request.
-            if (result.isSuccess) selectClock(requested.first,requested.second,epoch)
-            else runFinishBlockedReason = "Cannot select $attempted: " + finishMessage(result.exceptionOrNull())
-            pendingClock = null
-        }
-        LaunchedEffect(previewKey,pendingClock,lastClockDuration) {
-            // Bound the presentation cache, without invoking the solver.
-            // Only the selected and actual requested step can be retained.
-            val keep = listOfNotNull(requestedDuration,lastClockDuration,pendingClock?.let {
-                (clockTarget(it.first,it.second)-now)/1000L
-            }).toSet()
-            runCalculations.keys.toList().filterNot { it in keep }.forEach {
-                runCalculations.remove(it)
-                runTimes.remove(it)
-            }
-        }
         val dark = atelierNightActive()
-        val calculating = trial == null || pendingClock != null
+        val calculating = trial == null
+        val expired = customFinishEnabled && plan != null && !calculating &&
+            (chosen <= now || (chosen - now) / 1000L != requestedDuration)
         val reviewNeeded = trial?.exceptionOrNull()?.message?.let {
             it.contains("review", ignoreCase = true) || it.startsWith("Unable to display") ||
                 it.startsWith("No distinct break")
         } == true
-        val neutral = calculating || reviewNeeded
+        val neutral = calculating || reviewNeeded || expired
         val statusColor = if (neutral) MaterialTheme.colorScheme.onSurface else if (isValid) {
             if (dark) Color(0xFF91F0B7) else Color(0xFF166E39)
         } else atelierErrorTextColor()
-        val pickerBackground = if (neutral) MaterialTheme.colorScheme.surfaceVariant else if (isValid) {
-            if (dark) Color(0xFF20543B) else Color(0xFFDEF3E4)
-        } else {
-            if (dark) Color(0xFF773342) else Color(0xFFFFE5E5)
-        }
-        AlertDialog(
-            onDismissRequest = {
-                pendingRunApproval = null
-                runApprovalError = null
-            },
-            title = { Text("Confirm Class finish time") },
-            text = {
-                Column(
-                    modifier = Modifier.testTag("run_end_dialog")
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (classAlertVolumeMuted) {
-                        Text((if (soundSettings.classAlertsUseAlarmVolume)
-                            "Alarm" else "Media") + " volume is at zero. Class cues " +
-                            "may be silent until you raise it.",
-                            color = atelierErrorTextColor(),
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                    Text("Planning mode", style = MaterialTheme.typography.titleMedium)
-                    PlanningMode.entries.forEach { option ->
-                        Row(Modifier.fillMaxWidth().selectable(
-                            selected = chosenMode == option, onClick = {
-                                if (option != chosenMode && customFinishEnabled) sampleEpoch = System.currentTimeMillis()
-                                chosenMode = option
-                                runFinishBlockedReason = null
-                                runApprovalError = null
-                            }, role = Role.RadioButton),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = chosenMode == option, onClick = null)
-                            Text(option.displayName)
-                        }
-                    }
-                    Text("The saved Class stays unchanged. Confirm the actual Run timeline below.",
-                        style = MaterialTheme.typography.bodySmall)
-                    // Restore the original uniform D158 Calculated finish line.
-                    Text(
-                        "Calculated finish: " + clockFormat.format(Date(calculatedFinish)),
-                        modifier = Modifier.testTag("run_end_calculated"),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (finishPickerVisible) {
-                        Text(
-                            if (pendingClock != null) "Calculating selected finish…"
-                                else "Select an adjacent value to plan. Red values cannot be selected.",
-                            style = MaterialTheme.typography.bodySmall,
+        if (finishPickerVisible) {
+            AlertDialog(
+                onDismissRequest = { finishPickerVisible = false },
+                title = { Text("Finish time") },
+                text = {
+                    Row(Modifier.fillMaxWidth().testTag("run_end_wheels"),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        EndClockWheel(
+                            label = "Hour", value = draftHour, limit = 24, tag = "run_end_hour",
+                            canSelect = { true }, draftOnly = true, onBlocked = {},
+                            onChange = { draftHour = it },
                         )
-                        Surface(
-                            color = pickerBackground,
-                            contentColor = if (neutral) MaterialTheme.colorScheme.onSurfaceVariant else if (dark) Color.White
-                                else if (isValid) Color(0xFF155D30) else Color(0xFF941B27),
-                            shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.fillMaxWidth().testTag("run_end_wheels"),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(vertical = 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Text(
-                                    when {
-                                        calculating -> "Calculating…"
-                                        reviewNeeded -> "Review required"
-                                        isValid -> "Valid finish"
-                                        else -> "Invalid finish"
-                                    },
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    EndClockWheel(
-                                        label = "Hour", value = hour, limit = 24,
-                                        tag = "run_end_hour",
-                                        readOnly = pendingClock != null,
-                                        canSelect = { candidateHour ->
-                                            canSelectClock(candidateHour, minute)
-                                        },
-                                        isPending = { candidateHour -> checkClock(candidateHour,minute) == null },
-                                        onBlocked = { candidateHour ->
-                                            requestClock(candidateHour, minute)
-                                        },
-                                        onChange = { next ->
-                                            requestClock(next, minute)
-                                        },
-                                    )
-                                    Text(":", style = MaterialTheme.typography.headlineMedium)
-                                    EndClockWheel(
-                                        label = "Minute", value = minute, limit = 60,
-                                        tag = "run_end_minute",
-                                        readOnly = pendingClock != null,
-                                        canSelect = { candidateMinute ->
-                                            canSelectClock(hour, candidateMinute)
-                                        },
-                                        isPending = { candidateMinute -> checkClock(hour,candidateMinute) == null },
-                                        onBlocked = { candidateMinute ->
-                                            requestClock(hour, candidateMinute)
-                                        },
-                                        onChange = { next ->
-                                            requestClock(hour, next)
-                                        },
-                                    )
-                                }
+                        Text(":", style = MaterialTheme.typography.headlineMedium)
+                        EndClockWheel(
+                            label = "Minute", value = draftMinute, limit = 60, tag = "run_end_minute",
+                            canSelect = { true }, draftOnly = true, onBlocked = {},
+                            onChange = { draftMinute = it },
+                        )
+                    }
+                },
+                confirmButton = {
+                    AtelierButton(modifier = Modifier.testTag("run_end_apply"), onClick = {
+                        customFinishHour = draftHour
+                        customFinishMinute = draftMinute
+                        sampleEpoch = System.currentTimeMillis()
+                        customFinishEnabled = true
+                        finishPickerVisible = false
+                        runApprovalError = null
+                    }) { Text("OK") }
+                },
+                dismissButton = {
+                    AtelierTextButton(onClick = { finishPickerVisible = false }) { Text("Cancel") }
+                },
+            )
+        } else {
+            AlertDialog(
+                onDismissRequest = {
+                    pendingRunApproval = null
+                    runApprovalError = null
+                },
+                title = { Text("Confirm Class finish time") },
+                text = {
+                    Column(
+                        modifier = Modifier.testTag("run_end_dialog")
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (classAlertVolumeMuted) {
+                            Text((if (soundSettings.classAlertsUseAlarmVolume)
+                                "Alarm" else "Media") + " volume is at zero. Class cues " +
+                                "may be silent until you raise it.",
+                                color = atelierErrorTextColor(),
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text("Planning mode", style = MaterialTheme.typography.titleMedium)
+                        PlanningMode.entries.forEach { option ->
+                            Row(Modifier.fillMaxWidth().selectable(
+                                selected = chosenMode == option, onClick = {
+                                    if (option != chosenMode && customFinishEnabled) sampleEpoch = System.currentTimeMillis()
+                                    chosenMode = option
+                                    runApprovalError = null
+                                }, role = Role.RadioButton),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = chosenMode == option, onClick = null)
+                                Text(option.displayName)
                             }
                         }
-                        runFinishBlockedReason?.let { reason ->
+                        Text("Changes apply to this run only.",
+                            style = MaterialTheme.typography.bodySmall)
+                        if (customFinishEnabled) {
+                            AtelierTextButton(onClick = {
+                                customFinishEnabled = false
+                                runApprovalError = null
+                            }) { Text("Use original duration") }
+                        }
+                        Text(
+                            (if (customFinishEnabled) "Fixed finish: " else "Finish if started now: ") + clockFormat.format(Date(chosen)),
+                            color = statusColor,
+                            modifier = Modifier.testTag("run_end_selected"),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        if (expired) {
+                            Text("This preview is too old to start. Use original duration to let the finish move.",
+                                style = MaterialTheme.typography.bodySmall, color = atelierErrorTextColor())
+                        }
+                        if (runChoices.isNotEmpty()) {
+                            PlanningChoiceRows(runChoices, chosenRunOption, request.session.rules) { chosenRunOption = it }
+                        }
+                        if (plan != null && canConfirmRun) {
+                            val adjusted = plan.adjusted
+                            var details by remember(previewKey, chosenRunOption) { mutableStateOf(false) }
+                            AtelierTextButton(onClick = { details = !details }) {
+                                Text(if (details) "Hide schedule" else "View schedule")
+                            }
+                            if (details) {
                             Text(
-                                reason,
-                                modifier = Modifier.testTag("run_end_blocked_reason"),
-                                color = atelierErrorTextColor(),
+                                "Final two Sessions: " +
+                                    "%02d:%02d + %02d:%02d".format(
+                                        Locale.US,
+                                        adjusted.firstFinalPoseSeconds / 60,
+                                        adjusted.firstFinalPoseSeconds % 60,
+                                        adjusted.lastFinalPoseSeconds / 60,
+                                        adjusted.lastFinalPoseSeconds % 60,
+                                    ),
+                                color = statusColor,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            if (adjusted.phases.isNotEmpty()) {
+                                Text("Proposed Run timeline", style = MaterialTheme.typography.titleSmall)
+                                adjusted.phases.forEach { phase ->
+                                    Text("${formatOffset(phase.startSeconds, true)}–${formatOffset(phase.endSeconds, true)}  " +
+                                        PhaseDisplayNames.title(phase, request.session.rules) +
+                                        " · ${phase.durationSeconds / 60} min ${phase.durationSeconds % 60} sec",
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            }
+                        } else if (trial == null) {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                        } else if (plan == null) {
+                            Text(
+                                finishMessage(trial.exceptionOrNull()),
+                                color = statusColor,
+                                modifier = Modifier.testTag("run_end_invalid"),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                    }
-                    Text(
-                        "Selected finish: " + clockFormat.format(Date(chosen)),
-                        color = statusColor,
-                        modifier = Modifier.testTag("run_end_selected"),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    if (showTiming) runTimes[requestedDuration]?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (runChoices.isNotEmpty()) {
-                        PlanningChoiceRows(runChoices, chosenRunOption, request.session.rules) { chosenRunOption = it }
-                    }
-                    if (plan != null) {
-                        val adjusted = plan.adjusted
-                        Text(
-                            "Final two Sessions: " +
-                                "%02d:%02d + %02d:%02d".format(
-                                    Locale.US,
-                                    adjusted.firstFinalPoseSeconds / 60,
-                                    adjusted.firstFinalPoseSeconds % 60,
-                                    adjusted.lastFinalPoseSeconds / 60,
-                                    adjusted.lastFinalPoseSeconds % 60,
-                                ),
-                            color = statusColor,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        if (adjusted.phases != request.session.phases) {
-                            Text("Proposed Run timeline", style = MaterialTheme.typography.titleSmall)
-                            adjusted.phases.forEach { phase ->
-                                Text("${formatOffset(phase.startSeconds, true)}–${formatOffset(phase.endSeconds, true)}  " +
-                                    PhaseDisplayNames.title(phase, request.session.rules) +
-                                    " · ${phase.durationSeconds / 60} min ${phase.durationSeconds % 60} sec",
-                                    style = MaterialTheme.typography.bodySmall)
+                        if (needsRunApproval) {
+                            exactApprovals.forEach { Text(it.message, color = atelierErrorTextColor()) }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = acceptRunRestWarning,
+                                    onCheckedChange = { acceptRunRestWarning = it },
+                                    modifier = Modifier.testTag("run_end_25_5_acknowledge"))
+                                Text("I approve the listed exceptions for this exact Run timeline.")
                             }
                         }
-                    } else if (trial == null) {
-                        Text("Calculating the selected mode…", style = MaterialTheme.typography.bodySmall)
-                    } else {
-                        Text(
-                            finishMessage(trial.exceptionOrNull()),
-                            color = statusColor,
-                            modifier = Modifier.testTag("run_end_invalid"),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                        runApprovalError?.let { Text(it, color = atelierErrorTextColor()) }
+                        if (showTiming && runTiming.isNotEmpty()) DevTimingDetails(runTiming)
                     }
-                    if (needsRunApproval) {
-                        exactApprovals.forEach { Text(it.message, color = atelierErrorTextColor()) }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = acceptRunRestWarning,
-                                onCheckedChange = { acceptRunRestWarning = it },
-                                modifier = Modifier.testTag("run_end_25_5_acknowledge"))
-                            Text("I approve the listed exceptions for this exact Run timeline.")
-                        }
-                    }
-                    runApprovalError?.let { Text(it, color = atelierErrorTextColor()) }
-                }
-            },
-            confirmButton = {
-                // All three choices are visible in a dedicated bottom action
-                // area. A two-row arrangement prevents truncated button labels
-                // on narrow phones; it also keeps actions out of wheel scrolling.
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                        .testTag("run_end_actions"),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    AtelierOutlinedButton(
+                },
+                confirmButton = {
+                    // All three choices are visible in a dedicated bottom action
+                    // area. A two-row arrangement prevents truncated button labels
+                    // on narrow phones; it also keeps actions out of wheel scrolling.
+                    Column(
                         modifier = Modifier.fillMaxWidth()
-                            .testTag("run_end_change_finish"),
-                        onClick = {
-                            if (finishPickerVisible) {
-                                // Back closes the wheels and resumes the live
-                                // calculated finish, including after edits.
-                                finishPickerVisible = false
-                                customFinishEnabled = false
-                            } else {
-                                // Opening alone never freezes the live finish.
-                                finishPickerVisible = true
-                                customFinishEnabled = false
-                            }
-                            runApprovalError = null
-                            runFinishBlockedReason = null
-                        },
-                    ) {
-                        Text(if (finishPickerVisible) "Back" else "Change finish time",
-                            maxLines = 1)
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(horizontal = 8.dp)
+                            .testTag("run_end_actions"),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         AtelierOutlinedButton(
-                            modifier = Modifier.weight(1f)
-                                .testTag("run_end_cancel"),
+                            modifier = Modifier.fillMaxWidth()
+                                .testTag("run_end_change_finish"),
                             onClick = {
-                                pendingRunApproval = null
-                                runApprovalError = null
-                            },
-                        ) { Text("Cancel", maxLines = 1) }
-                        AtelierButton(
-                            modifier = Modifier.weight(1f)
-                                .testTag("run_end_confirm"),
-                            enabled = pendingClock == null && canConfirmRun && (!needsRunApproval || acceptRunRestWarning),
-                            onClick = {
-                        val actualNow = System.currentTimeMillis()
-                        try {
-                            val actualTarget = if (customFinishEnabled)
-                                RunEndTimePlanner.nextOccurrence(
-                                    "%02d:%02d".format(
-                                        Locale.US, customFinishHour, customFinishMinute
-                                    ), actualNow,
-                                )
-                            else RunEndTimePlanner.suggestedEndEpochMs(
-                                request.session, actualNow
-                            )
-                            val approvedPlan = requireNotNull(plan)
-                            if (customFinishEnabled && actualTarget != chosen)
-                                throw IllegalArgumentException("This finish has passed. Choose a new time.")
-                            if ((actualTarget - actualNow) / 1000L != approvedPlan.adjustedDurationSeconds.toLong()) {
-                                sampleEpoch = actualNow
-                                throw IllegalArgumentException("Time remaining changed. Review the updated schedule.")
-                            }
-                            require(approvedPlan.adjusted.requiredApprovals.isEmpty() || acceptRunRestWarning) {
-                                "Approve the exceptions returned with this Run proposal."
-                            }
-                            runStartRestAcknowledged = needsRunApproval && acceptRunRestWarning
-                            // Never activate/run an invalid finish.
-                            val checkedSession = catalog.open(request.presetId)
-                            require(PresetCatalog.signature(checkedSession) == PresetCatalog.signature(request.session)) {
-                                "The saved Class changed. Review the new approved revision."
-                            }
-                            val activatedSession = catalog.activate(request.presetId)
-                            selectedPresetId = request.presetId
-                            runStartTargetEpochMs = actualTarget
-                            runStartMode = chosenMode
-                            runStartPlan = approvedPlan
-                            runFollowSuggestedFinish = !customFinishEnabled
-                            playingSession = activatedSession
-                            launchRunRequested = true
-                            pendingRunApproval = null
-                            runApprovalError = null
-                            activeTab = MainTab.TIMER
-                        } catch (error: IllegalArgumentException) {
-                            runApprovalError = error.message ?: "Choose a feasible finish time."
-                        } catch (error: IllegalStateException) {
-                            runApprovalError = error.message ?: "This saved Class is no longer available."
-                        }
+                                draftHour = hour
+                                draftMinute = minute
+                                finishPickerVisible = true
                             },
                         ) {
-                            Text(
-                                "Confirm & Run",
-                                maxLines = 1,
-                                softWrap = false,
-                                autoSize = TextAutoSize.StepBased(
-                                    minFontSize = 11.sp, maxFontSize = 14.sp,
-                                    stepSize = 0.5.sp,
-                                ),
-                            )
+                            Text("Change finish time",
+                                maxLines = 1)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AtelierOutlinedButton(
+                                modifier = Modifier.weight(1f)
+                                    .testTag("run_end_cancel"),
+                                onClick = {
+                                    pendingRunApproval = null
+                                    runApprovalError = null
+                                },
+                            ) { Text("Cancel", maxLines = 1) }
+                            AtelierButton(
+                                modifier = Modifier.weight(1f)
+                                    .testTag("run_end_confirm"),
+                                enabled = !expired && canConfirmRun && (!needsRunApproval || acceptRunRestWarning),
+                                onClick = {
+                            val actualNow = System.currentTimeMillis()
+                            try {
+                                val actualTarget = if (customFinishEnabled)
+                                    RunEndTimePlanner.nextOccurrence(
+                                        "%02d:%02d".format(
+                                            Locale.US, customFinishHour, customFinishMinute
+                                        ), actualNow,
+                                    )
+                                else RunEndTimePlanner.suggestedEndEpochMs(
+                                    request.session, actualNow
+                                )
+                                val approvedPlan = requireNotNull(plan)
+                                if (customFinishEnabled && actualTarget != chosen)
+                                    throw IllegalArgumentException("This finish has passed. Choose a new time.")
+                                if ((actualTarget - actualNow) / 1000L != approvedPlan.adjustedDurationSeconds.toLong()) {
+                                    throw IllegalArgumentException("This schedule is out of date. Use original duration to start now with a moving finish.")
+                                }
+                                require(approvedPlan.adjusted.requiredApprovals.isEmpty() || acceptRunRestWarning) {
+                                    "Approve the exceptions returned with this Run proposal."
+                                }
+                                runStartRestAcknowledged = needsRunApproval && acceptRunRestWarning
+                                // Never activate/run an invalid finish.
+                                val checkedSession = catalog.open(request.presetId)
+                                require(PresetCatalog.signature(checkedSession) == PresetCatalog.signature(request.session)) {
+                                    "The saved Class changed. Review the new approved revision."
+                                }
+                                val activatedSession = catalog.activate(request.presetId)
+                                selectedPresetId = request.presetId
+                                runStartTargetEpochMs = actualTarget
+                                runStartMode = chosenMode
+                                runStartPlan = approvedPlan
+                                runFollowSuggestedFinish = !customFinishEnabled
+                                playingSession = activatedSession
+                                launchRunRequested = true
+                                pendingRunApproval = null
+                                runApprovalError = null
+                                activeTab = MainTab.TIMER
+                            } catch (error: IllegalArgumentException) {
+                                runApprovalError = error.message ?: "Choose a feasible finish time."
+                            } catch (error: IllegalStateException) {
+                                runApprovalError = error.message ?: "This saved Class is no longer available."
+                            }
+                                },
+                            ) {
+                                Text(
+                                    if (expired) "Preview expired" else "Confirm & Run",
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    autoSize = TextAutoSize.StepBased(
+                                        minFontSize = 11.sp, maxFontSize = 14.sp,
+                                        stepSize = 0.5.sp,
+                                    ),
+                                )
+                            }
                         }
                     }
-                }
-            },
-            dismissButton = {},
-        )
+                },
+                dismissButton = {},
+            )
+        }
     }
 
     overwriteTarget?.let { target ->
@@ -2989,22 +2884,59 @@ private fun PlanningChoiceRows(
     rules: SessionRules,
     onSelect: (PlanningChoice) -> Unit,
 ) {
-    Text("Choose the calculated plan", style = MaterialTheme.typography.titleSmall)
-    choices.forEach { option ->
+    val work = if (atelierNightActive()) Color(0xFF89CDFF) else Color(0xFF166492)
+    val pause = if (atelierNightActive()) Color(0xFFABAFB9) else Color(0xFF858994)
+    val special = if (atelierNightActive()) Color(0xFFFFB469) else Color(0xFFC7550B)
+    Text("Choose a timeline", style = MaterialTheme.typography.titleSmall)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf("Work" to work, "Break" to pause, "Special" to special).forEach { (name, tint) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).background(tint))
+                Text(name, Modifier.padding(start = 3.dp), style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+    choices.forEachIndexed { index, option ->
+        val active = selected == option
+        val phases = option.phases
+        val regular = phases.filter { it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR }
+        val count = regular.size
+        val title = when (option.label) {
+            "Selected planning mode" -> "Your mode"
+            "Balanced Special Break placement" -> "Balanced break"
+            else -> option.label
+        }
         Row(verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().selectable(selected = selected == option,
-                onClick = { onSelect(option) }, role = Role.RadioButton)) {
-            RadioButton(selected = selected == option, onClick = null)
-            Column(modifier = Modifier.padding(start = 6.dp)) {
-                Text(option.label)
-                val regular = option.phases.filter {
-                    it.kind == PhaseKind.POSE && it.poseSource == PoseSource.REGULAR
+            modifier = Modifier.fillMaxWidth()
+                .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    MaterialTheme.shapes.small)
+                .selectable(selected = active, onClick = { onSelect(option) }, role = Role.RadioButton)
+                .padding(vertical = 6.dp, horizontal = 4.dp)) {
+            RadioButton(selected = active, onClick = null)
+            Column(modifier = Modifier.weight(1f).padding(start = 6.dp)) {
+                Text("${index + 1}. $title · $count sessions", style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(14.dp)) {
+                    phases.forEach { phase ->
+                        val tint = when (phase.kind) {
+                            PhaseKind.POSE -> work
+                            PhaseKind.SPECIAL_BREAK -> special
+                            PhaseKind.SHORT_BREAK -> pause
+                            else -> MaterialTheme.colorScheme.outlineVariant
+                        }
+                        if (phase.durationSeconds > 0) {
+                            Box(Modifier.weight(phase.durationSeconds.toFloat()).fillMaxHeight()
+                                .padding(end = 0.5.dp).background(tint))
+                        }
+                    }
                 }
-                Text("Sessions: " + regular.joinToString(" / ") {
-                    formatOffset(it.durationSeconds, true)
+                val lengths = regular.groupingBy { it.durationSeconds }.eachCount()
+                Text(lengths.entries.joinToString("  ·  ") { (seconds, times) ->
+                    val length = if (seconds % 60 == 0) "${seconds / 60}m"
+                        else "%d:%02d".format(Locale.US, seconds / 60, seconds % 60)
+                    if (times == 1) length else "$times × $length"
                 }, style = MaterialTheme.typography.bodySmall)
-                option.phases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.forEach { p ->
-                    Text(PhaseDisplayNames.title(p, rules) + " at " + formatOffset(p.startSeconds, true),
+                phases.filter { it.kind == PhaseKind.SPECIAL_BREAK }.forEach { p ->
+                    Text(PhaseDisplayNames.title(p, rules) + " · +" + formatOffset(p.startSeconds, true),
                         style = MaterialTheme.typography.bodySmall)
                 }
                 option.issues.filter { it.severity == IssueSeverity.WARNING }.forEach {
@@ -3013,4 +2945,13 @@ private fun PlanningChoiceRows(
             }
         }
     }
+}
+
+@Composable
+private fun DevTimingDetails(timing: String) {
+    var expanded by remember { mutableStateOf(false) }
+    AtelierTextButton(onClick = { expanded = !expanded }) {
+        Text(if (expanded) "Hide timing" else "DEV timing")
+    }
+    if (expanded) Text(timing, style = MaterialTheme.typography.bodySmall)
 }

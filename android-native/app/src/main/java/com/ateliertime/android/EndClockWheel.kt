@@ -21,7 +21,8 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * A discrete hour/minute wheel with a HARD feasibility boundary.
+ * Discrete hour/minute input. Run uses a neutral draft until OK.
+ * For callers using per-step validation:
  *
  * Every adjacent step is validated individually, also during a fast fling-like
  * drag. The first red (unreachable) value is visible, but cannot become the
@@ -44,6 +45,7 @@ internal fun EndClockWheel(
     wheelWidth: Dp = 94.dp,
     mainNumberScale: Float = 1f,
     isPending: (Int) -> Boolean = { false },
+    draftOnly: Boolean = false,
 ) {
     val currentValue = rememberUpdatedState(value)
     val currentCanSelect = rememberUpdatedState(canSelect)
@@ -108,12 +110,12 @@ internal fun EndClockWheel(
             },
         ) {
             Text("%02d".format(Locale.US, previous),
-                color = if (readOnly || previousPending) neighborColor
+                color = if (draftOnly || readOnly || previousPending) neighborColor
                     else if (previousIsValid) validColor else invalidColor,
                 style = MaterialTheme.typography.bodyMedium)
         }
         Text("%02d".format(Locale.US, value),
-            color = if (isPending(value)) neighborColor else if (canSelect(value)) validColor else invalidColor,
+            color = if (draftOnly) MaterialTheme.colorScheme.onSurface else if (isPending(value)) neighborColor else if (canSelect(value)) validColor else invalidColor,
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontSize = MaterialTheme.typography.headlineMedium.fontSize * mainNumberScale,
                 lineHeight = MaterialTheme.typography.headlineMedium.lineHeight * mainNumberScale,
@@ -137,7 +139,7 @@ internal fun EndClockWheel(
             },
         ) {
             Text("%02d".format(Locale.US, next),
-                color = if (readOnly || nextPending) neighborColor
+                color = if (draftOnly || readOnly || nextPending) neighborColor
                     else if (nextIsValid) validColor else invalidColor,
                 style = MaterialTheme.typography.bodyMedium)
         }
