@@ -1,0 +1,18 @@
+jdk.ExecutionSample BDD 751 93.88 0 0
+jdk.ExecutionSample certificate_fences 625 78.12 0 0
+jdk.ExecutionSample engine 800 100.0 0 0
+jdk.ExecutionSample fixed_point 5 0.62 0 0
+jdk.ExecutionSample integer_floor_div 640 80.0 0 0
+jdk.ExecutionSample inverse_threshold 70 8.75 0 0
+jdk.ExecutionSample reset_projection_all 784 98.0 0 0
+jdk.ExecutionSample span 711 88.88 0 0
+jdk.ObjectAllocationSample BDD 2549 80.64 1570945440 82.39
+jdk.ObjectAllocationSample certificate_fences 2334 73.84 1490590776 78.17
+jdk.ObjectAllocationSample engine 3161 100.0 1906825056 100.0
+jdk.ObjectAllocationSample fixed_point 14 0.44 6639224 0.35
+jdk.ObjectAllocationSample integer_floor_div 2554 80.8 1554160024 81.51
+jdk.ObjectAllocationSample inverse_threshold 263 8.32 141660416 7.43
+jdk.ObjectAllocationSample receipt_compile 6 0.19 1995048 0.1
+jdk.ObjectAllocationSample reset_projection_all 3085 97.6 1872189072 98.18
+jdk.ObjectAllocationSample span 2775 87.79 1704359320 89.38
+TOP_ALLOCATED_CLASSES [('atelier/research/math4a/ExactAlgebra4A$Op', 737216248), ('java/util/HashMap$Node', 272374288), ('java/lang/Integer', 222455032), ('atelier/research/math4a/ExactAlgebra4A$Node', 185420944), ('[Ljava/util/HashMap$Node;', 154004448), ('[Ljava/lang/Object;', 139305568), ('java/util/ArrayList', 59885656), ('java/util/HashMap$TreeNode', 59111744), ('atelier/research/math4a/ExactAlgebra4A$Integer', 25690632), ('java/util/ArrayList$Itr', 23841504), ('java/math/BigInteger', 9887280), ('[I', 5966208)]

@@ -1,0 +1,282 @@
+﻿2026-12-19T20:05:25.0042071Z Current runner version: '2.338.2'
+2026-12-19T20:05:25.0070512Z ##[group]Runner Image Provisioner
+2026-12-19T20:05:25.0071627Z Hosted Compute Agent
+2026-12-19T20:05:25.0072564Z Version: 20261111.635
+2026-12-19T20:05:25.0073463Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T20:05:25.0074402Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T20:05:25.0075228Z Worker ID: {35513867-d37d-48b3-a218-c1821ba46ba0}
+2026-12-19T20:05:25.0076166Z Region: eastus2
+2026-12-19T20:05:25.0076831Z Cloud: Azure
+2026-12-19T20:05:25.0077505Z ##[endgroup]
+2026-12-19T20:05:25.0079168Z ##[group]Operating System
+2026-12-19T20:05:25.0079952Z Ubuntu
+2026-12-19T20:05:25.0080684Z 24.04.5
+2026-12-19T20:05:25.0081328Z LTS
+2026-12-19T20:05:25.0082164Z ##[endgroup]
+2026-12-19T20:05:25.0082963Z ##[group]Runner Image
+2026-12-19T20:05:25.0083720Z Image: ubuntu-24.04
+2026-12-19T20:05:25.0084549Z Version: 20261129.29.1
+2026-12-19T20:05:25.0086172Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T20:05:25.0088221Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T20:05:25.0089501Z ##[endgroup]
+2026-12-19T20:05:25.0090971Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T20:05:25.0093496Z Contents: read
+2026-12-19T20:05:25.0094705Z Metadata: read
+2026-12-19T20:05:25.0095439Z ##[endgroup]
+2026-12-19T20:05:25.0097700Z Secret source: Actions
+2026-12-19T20:05:25.0098946Z Cache mode: write
+2026-12-19T20:05:25.0100114Z Prepare workflow directory
+2026-12-19T20:05:25.0460391Z Prepare all required actions
+2026-12-19T20:05:25.0537973Z Getting action download info
+2026-12-19T20:05:25.3426985Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T20:05:25.4627208Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T20:05:25.6974851Z Complete job name: direct
+2026-12-19T20:05:25.7650565Z ##[group]Run actions/checkout@v4
+2026-12-19T20:05:25.7651543Z with:
+2026-12-19T20:05:25.7652220Z   repository: AviY99/Atelier-Time
+2026-12-19T20:05:25.7655263Z   token: ***
+2026-12-19T20:05:25.7655624Z   ssh-strict: true
+2026-12-19T20:05:25.7655983Z   ssh-user: git
+2026-12-19T20:05:25.7656341Z   persist-credentials: true
+2026-12-19T20:05:25.7656738Z   clean: true
+2026-12-19T20:05:25.7657105Z   sparse-checkout-cone-mode: true
+2026-12-19T20:05:25.7657556Z   fetch-depth: 1
+2026-12-19T20:05:25.7657911Z   fetch-tags: false
+2026-12-19T20:05:25.7658282Z   show-progress: true
+2026-12-19T20:05:25.7658648Z   lfs: false
+2026-12-19T20:05:25.7658983Z   submodules: false
+2026-12-19T20:05:25.7659349Z   set-safe-directory: true
+2026-12-19T20:05:25.7659755Z   allow-unsafe-pr-checkout: false
+2026-12-19T20:05:25.7660395Z ##[endgroup]
+2026-12-19T20:05:26.0085450Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T20:05:26.0087863Z ##[group]Getting Git version info
+2026-12-19T20:05:26.0089048Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T20:05:26.0090672Z [command]/usr/bin/git version
+2026-12-19T20:05:26.0150267Z git version 2.56.1
+2026-12-19T20:05:26.0169697Z ##[endgroup]
+2026-12-19T20:05:26.0184798Z Temporarily overriding HOME='/home/runner/work/_temp/65e6106c-139c-4b2d-8f7b-95144259fb3e' before making global git config changes
+2026-12-19T20:05:26.0187315Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T20:05:26.0190851Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T20:05:26.0243237Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T20:05:26.0249224Z ##[group]Initializing the repository
+2026-12-19T20:05:26.0253982Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T20:05:26.0500163Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T20:05:26.0502378Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T20:05:26.0504597Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T20:05:26.0515008Z hint: call:
+2026-12-19T20:05:26.0515827Z hint:
+2026-12-19T20:05:26.0516855Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T20:05:26.0517905Z hint:
+2026-12-19T20:05:26.0518889Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T20:05:26.0520437Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T20:05:26.0522021Z hint:
+2026-12-19T20:05:26.0522862Z hint: 	git branch -m <name>
+2026-12-19T20:05:26.0523820Z hint:
+2026-12-19T20:05:26.0524920Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T20:05:26.0526976Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T20:05:26.0532469Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T20:05:26.0639287Z ##[endgroup]
+2026-12-19T20:05:26.0640130Z ##[group]Disabling automatic garbage collection
+2026-12-19T20:05:26.0643761Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T20:05:26.0678314Z ##[endgroup]
+2026-12-19T20:05:26.0678972Z ##[group]Setting up auth
+2026-12-19T20:05:26.0685316Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T20:05:26.0728565Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T20:05:26.1105044Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T20:05:26.1145929Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T20:05:26.1364827Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T20:05:26.1401060Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T20:05:26.1609089Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T20:05:26.1653231Z ##[endgroup]
+2026-12-19T20:05:26.1654367Z ##[group]Fetching the repository
+2026-12-19T20:05:26.1664366Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +96a9a4bd61dc87c3cc8573d1771cf49974ef6958:refs/remotes/origin/qa/stage35-direct-improvement-2026-12-19
+2026-12-19T20:05:26.5937345Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T20:05:26.5939795Z  * [new ref]         96a9a4bd61dc87c3cc8573d1771cf49974ef6958 -> origin/qa/stage35-direct-improvement-2026-12-19
+2026-12-19T20:05:26.5944795Z ##[endgroup]
+2026-12-19T20:05:26.5946516Z ##[group]Determining the checkout info
+2026-12-19T20:05:26.5948338Z ##[endgroup]
+2026-12-19T20:05:26.5950337Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T20:05:26.6007161Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T20:05:26.6042001Z ##[group]Checking out the ref
+2026-12-19T20:05:26.6046939Z [command]/usr/bin/git checkout --progress --force -B qa/stage35-direct-improvement-2026-12-19 refs/remotes/origin/qa/stage35-direct-improvement-2026-12-19
+2026-12-19T20:05:26.6648043Z Switched to a new branch 'qa/stage35-direct-improvement-2026-12-19'
+2026-12-19T20:05:26.6651427Z branch 'qa/stage35-direct-improvement-2026-12-19' set up to track 'origin/qa/stage35-direct-improvement-2026-12-19'.
+2026-12-19T20:05:26.6660815Z ##[endgroup]
+2026-12-19T20:05:26.6708745Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T20:05:26.6738884Z 96a9a4bd61dc87c3cc8573d1771cf49974ef6958
+2026-12-19T20:05:26.6973798Z ##[group]Run set -o pipefail
+2026-12-19T20:05:26.6974873Z [36;1mset -o pipefail[0m
+2026-12-19T20:05:26.6975788Z [36;1mmkdir -p evidence[0m
+2026-12-19T20:05:26.6977359Z [36;1mgit fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd[0m
+2026-12-19T20:05:26.6979730Z [36;1mbash qa/unified-planner-research/run_direct_improvement35.sh 2>&1 | tee evidence/direct-improvement.log[0m
+2026-12-19T20:05:26.7023375Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:05:26.7024308Z ##[endgroup]
+2026-12-19T20:05:26.9623713Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T20:05:26.9626132Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-19T20:05:26.9681604Z research=96a9a4bd61dc87c3cc8573d1771cf49974ef6958
+2026-12-19T20:05:26.9683247Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-19T20:05:26.9684664Z /usr/bin/kotlinc
+2026-12-19T20:05:30.0244123Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-19T20:05:30.9867723Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-19T20:05:30.9868691Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-19T20:05:30.9870135Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-19T20:05:59.2593969Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T20:05:59.2603424Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T20:05:59.2604440Z                               ^^^^^^^^
+2026-12-19T20:05:59.2605536Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T20:05:59.2606551Z 
+2026-12-19T20:05:59.2606974Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T20:05:59.2607495Z 
+2026-12-19T20:05:59.2607896Z To suppress the warning do one of the following:
+2026-12-19T20:05:59.2608546Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T20:05:59.2609355Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T20:05:59.2610117Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T20:05:59.2610900Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T20:05:59.2611437Z 
+2026-12-19T20:05:59.2612173Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T20:05:59.2612951Z 
+2026-12-19T20:05:59.2613564Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T20:05:59.2614587Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-19T20:05:59.2615304Z                      ^^^^^^^
+2026-12-19T20:05:59.2616137Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-19T20:05:59.2617071Z             else->error("unreachable")
+2026-12-19T20:05:59.2617715Z             ^^^^
+2026-12-19T20:05:59.2618582Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T20:05:59.2619552Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T20:05:59.2620125Z                                                                      ^^
+2026-12-19T20:05:59.2621190Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T20:05:59.2622763Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T20:05:59.2623494Z                               ^^^^^^^^
+2026-12-19T20:05:59.2625219Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T20:05:59.2626825Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T20:05:59.2627480Z                               ^^^^^^^^
+2026-12-19T20:05:59.2628543Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T20:05:59.2629466Z 
+2026-12-19T20:05:59.2629882Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T20:05:59.2630390Z 
+2026-12-19T20:05:59.2630706Z To suppress the warning do one of the following:
+2026-12-19T20:05:59.2631360Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T20:05:59.2632324Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T20:05:59.2633134Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T20:05:59.2633914Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T20:05:59.2634464Z 
+2026-12-19T20:05:59.2635078Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T20:05:59.2635854Z 
+2026-12-19T20:05:59.2636397Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T20:05:59.2637359Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-19T20:05:59.2638065Z                      ^^^^^^^^
+2026-12-19T20:05:59.2639067Z qa/unified-planner-research/NativeNominalSelection33.kt:169:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-19T20:05:59.2640194Z             val base=n.chosen!!
+2026-12-19T20:05:59.2640654Z                              ^^
+2026-12-19T20:05:59.2642014Z qa/unified-planner-research/NativePreviewTransaction.kt:142:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T20:05:59.2643676Z         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+2026-12-19T20:05:59.2644522Z                                                           ^^
+2026-12-19T20:05:59.2645794Z qa/unified-planner-research/NativePreviewTransaction.kt:161:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T20:05:59.2647055Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T20:05:59.2647576Z                             ^^
+2026-12-19T20:05:59.2648690Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T20:05:59.2650057Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T20:05:59.2650743Z                               ^^^^^^^^
+2026-12-19T20:05:59.2651454Z qa/unified-planner-research/UnifiedSearch.kt:528:27: warning: condition is always 'true'.
+2026-12-19T20:05:59.2652534Z             if(triggered&&raw!=null){
+2026-12-19T20:05:59.2653009Z                           ^^^^^^^^^
+2026-12-19T20:05:59.2654075Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T20:05:59.2655313Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T20:05:59.2655923Z                        ^^^^^^^^
+2026-12-19T20:05:59.2656652Z /tmp/tmp.zr7E5ActD0/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-19T20:05:59.2657476Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-19T20:05:59.2658314Z                                   ^^^^^^^^^^^^^
+2026-12-19T20:05:59.2659294Z /tmp/tmp.zr7E5ActD0/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T20:05:59.2660664Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T20:05:59.2661302Z                                                ^^
+2026-12-19T20:05:59.2662398Z /tmp/tmp.zr7E5ActD0/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T20:05:59.2663502Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T20:05:59.2664097Z                                                              ^^
+2026-12-19T20:05:59.2665015Z /tmp/tmp.zr7E5ActD0/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T20:05:59.2666019Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T20:05:59.2666692Z                                                                      ^^
+2026-12-19T20:05:59.3333718Z FULL_NATIVE_COMPILE_OK
+2026-12-19T20:06:07.5094358Z qa/unified-planner-research/VerifyNativeDirectImprovement35.kt:247:153: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+2026-12-19T20:06:07.5113560Z                 "gross_best" to anyBounds[1].value,"planned_risk" to rawPlacement.choice!!.required.risk.size,"planned_relations" to rawPlacement.choice!!.required.relations.size,
+2026-12-19T20:06:07.5122860Z                                                                                                                                                         ^^
+2026-12-19T20:06:08.0826796Z direct_improvement_oracle35 cases=6000 paths=137209 checks=65914 mismatches=0
+2026-12-19T20:06:08.4053557Z raw_placement35 hours=3 mode=EVEN raw_count=1961 profiles=42 net_best=13/5999 gross_at_net_best=19577/330000 gross_best=1069/990000 planned_risk=0 planned_relations=6 utility=560504499991/281250000000
+2026-12-19T20:06:09.2793032Z direct_improvement35 hours=3 mode=EVEN option=0 preferred=true status=STRICT_IMPROVEMENT_FOUND utility_before=1220671986/244140625 utility_after=78123503997/15625000000 utility_raw_upper=78123503997/15625000000 eligible_improving_profiles=2 utility_top_profiles=1 exact_best_ties=1 net_before=2977/7499 net_after=3008/22497 gross_before=32521/90000 gross_after=301/3300 added_planned_relations=3 added_planned_risk=0 replay_excess=11 regular=1500,1497,1497,1497,1497 special_slots=2,3
+2026-12-19T20:06:09.2798465Z optimality35 hours=3 mode=EVEN option=0 preferred=true baseline_utility=1220671986/244140625 raw_utility_upper=78123503997/15625000000 eligible_profiles=2 eligible_paths=12 same_or_better_nonconsent_paths=9 strictly_better_nonconsent_paths=8 max_possible_axis_gain=267431/990000 axis=gross_total material_axis_count=5 material_witness_relations=3 material_witness_risk=0 strict_witness_relations=2 strict_witness_risk=0 all_axis_gains=net_total:5923/22497,gross_total:267431/990000,net_1:1441/22497,gross_1:88031/990000,net_2:1496/7499,gross_2:449/2475
+2026-12-19T20:06:09.4357406Z direct_improvement35 hours=3 mode=EVEN option=1 preferred=false status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:09.4364533Z optimality35 hours=3 mode=EVEN option=1 preferred=false baseline_utility=568626740023/281250000000 raw_utility_upper=78123503997/15625000000 eligible_profiles=27 eligible_paths=793 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=1619/5000 axis=gross_total material_axis_count=3 material_witness_relations=4 material_witness_risk=0 strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:1619/5000,net_1:29398/28339201,gross_1:124031/990000,net_2:38996/68821203,gross_2:223231/990000
+2026-12-19T20:06:09.4399079Z raw_placement35 hours=3 mode=REMAINDER raw_count=10 profiles=3 net_best=2999/22497 gross_at_net_best=1/11 gross_best=1/11 planned_risk=0 planned_relations=0 utility=1220610372/244140625
+2026-12-19T20:06:09.4424364Z direct_improvement35 hours=3 mode=REMAINDER option=0 preferred=true status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:09.4434150Z optimality35 hours=3 mode=REMAINDER option=0 preferred=true baseline_utility=1220610372/244140625 raw_utility_upper=1220610372/244140625 eligible_profiles=1 eligible_paths=6 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=0/1 axis=net_total material_axis_count=0 material_witness_relations=null material_witness_risk=null strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:0/1,net_1:0/1,gross_1:0/1,net_2:0/1,gross_2:0/1
+2026-12-19T20:06:10.0166942Z raw_placement35 hours=6 mode=EVEN raw_count=499035 profiles=224 net_best=123/25738 gross_at_net_best=254531/4140000 gross_best=5269/4140000 planned_risk=0 planned_relations=18 utility=1233301326703/281250000000
+2026-12-19T20:06:10.0227399Z direct_improvement35 hours=6 mode=EVEN option=0 preferred=true status=STRICT_IMPROVEMENT_FOUND utility_before=331037288573/31250000000 utility_after=359957864119/33750000000 utility_raw_upper=359957864119/33750000000 eligible_improving_profiles=3 utility_top_profiles=1 exact_best_ties=1 net_before=27201/31138 net_after=1382/15569 gross_before=1083731/1380000 gross_after=82177/1380000 added_planned_relations=13 added_planned_risk=0 replay_excess=11 regular=1500,1381,1381,1382,1382,1382,1382,1382,1382,1382,1382 special_slots=4,6,9
+2026-12-19T20:06:10.0251488Z optimality35 hours=6 mode=EVEN option=0 preferred=true baseline_utility=331037288573/31250000000 raw_utility_upper=359957864119/33750000000 eligible_profiles=3 eligible_paths=360 same_or_better_nonconsent_paths=265 strictly_better_nonconsent_paths=264 max_possible_axis_gain=12464/15569 axis=net_total material_axis_count=8 material_witness_relations=7 material_witness_risk=0 strict_witness_relations=5 strict_witness_risk=0 all_axis_gains=net_total:12464/15569,gross_total:1503131/2070000,net_1:3041/31138,gross_1:64177/690000,net_2:4204/15569,gross_2:1276/5175,net_3:6760/15569,gross_3:817631/2070000
+2026-12-19T20:06:10.0293218Z direct_improvement35 hours=6 mode=EVEN option=1 preferred=false status=STRICT_IMPROVEMENT_FOUND utility_before=1978305598373/281250000000 utility_after=6474552986363/843750000000 utility_raw_upper=359957864119/33750000000 eligible_improving_profiles=1 utility_top_profiles=1 exact_best_ties=1 net_before=318/12569 net_after=165/28738 gross_before=363731/1380000 gross_after=10459/460000 added_planned_relations=18 added_planned_risk=0 replay_excess=11 regular=1500,901,901,901,901,901,901,901,901,901,901,902,902,902,902 special_slots=4,8,12
+2026-12-19T20:06:10.0298016Z optimality35 hours=6 mode=EVEN option=1 preferred=false baseline_utility=1978305598373/281250000000 raw_utility_upper=359957864119/33750000000 eligible_profiles=55 eligible_paths=17526 same_or_better_nonconsent_paths=2 strictly_better_nonconsent_paths=1 max_possible_axis_gain=166177/690000 axis=gross_total material_axis_count=3 material_witness_relations=18 material_witness_risk=0 strict_witness_relations=18 strict_witness_risk=0 all_axis_gains=net_total:7064799/361207922,gross_total:166177/690000,net_1:975300/161750461,gross_1:131/3450,net_2:168383/188145361,gross_2:301/3450,net_3:2525721/195686761,gross_3:278531/2070000
+2026-12-19T20:06:10.0442132Z raw_placement35 hours=6 mode=REMAINDER raw_count=330 profiles=8 net_best=2333/32338 gross_at_net_best=356269/4140000 gross_best=333731/4140000 planned_risk=1 planned_relations=0 utility=8/1
+2026-12-19T20:06:10.0443827Z direct_improvement35 hours=6 mode=REMAINDER option=0 preferred=true status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:10.0449363Z optimality35 hours=6 mode=REMAINDER option=0 preferred=true baseline_utility=39187705557/3906250000 raw_utility_upper=39187705557/3906250000 eligible_profiles=1 eligible_paths=120 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=0/1 axis=net_total material_axis_count=0 material_witness_relations=null material_witness_risk=null strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:0/1,net_1:0/1,gross_1:0/1,net_2:0/1,gross_2:0/1,net_3:0/1,gross_3:0/1
+2026-12-19T20:06:12.3093981Z raw_placement35 hours=9 mode=EVEN raw_count=72013620 profiles=597 net_best=97/112495 gross_at_net_best=148031/3150000 gross_best=103/31500 planned_risk=0 planned_relations=30 utility=585477180533/46875000000
+2026-12-19T20:06:12.3170289Z direct_improvement35 hours=9 mode=EVEN option=0 preferred=true status=STRICT_IMPROVEMENT_FOUND utility_before=522595703913/31250000000 utility_after=262052221661/15625000000 utility_raw_upper=1574166464281/93750000000 eligible_improving_profiles=4 utility_top_profiles=1 exact_best_ties=1 net_before=33554/24299 net_after=8367/121495 gross_before=2037731/1575000 gross_after=2393/31500 added_planned_relations=30 added_planned_risk=0 replay_excess=11 regular=1500,1424,1424,1424,1424,1424,1424,1424,1424,1424,1424,1424,1424,1425,1425,1425,1425 special_slots=3,7,10,14
+2026-12-19T20:06:12.3188120Z optimality35 hours=9 mode=EVEN option=0 preferred=true baseline_utility=522595703913/31250000000 raw_utility_upper=1574166464281/93750000000 eligible_profiles=4 eligible_paths=7280 same_or_better_nonconsent_paths=5655 strictly_better_nonconsent_paths=5654 max_possible_axis_gain=159833/121495 axis=net_total material_axis_count=10 material_witness_relations=22 material_witness_risk=0 strict_witness_relations=9 strict_witness_risk=0 all_axis_gains=net_total:159833/121495,gross_total:3875831/3150000,net_1:3000/24299,gross_1:4/35,net_2:678/2585,gross_2:113333/450000,net_3:9939/24299,gross_3:4013/10500,net_4:64217/121495,gross_4:256/525
+2026-12-19T20:06:12.3322788Z direct_improvement35 hours=9 mode=EVEN option=1 preferred=false status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:12.3358968Z optimality35 hours=9 mode=EVEN option=1 preferred=false baseline_utility=3949937678807/281250000000 raw_utility_upper=1574166464281/93750000000 eligible_profiles=65 eligible_paths=197782 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=100931/787500 axis=gross_total material_axis_count=1 material_witness_relations=36 material_witness_risk=0 strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:100931/787500,net_1:0/1,gross_1:72131/3150000,net_2:0/1,gross_2:83/2625,net_3:107396/539953501,gross_3:132431/3150000,net_4:197692/539953501,gross_4:162131/3150000
+2026-12-19T20:06:12.3482062Z raw_placement35 hours=9 mode=REMAINDER raw_count=6188 profiles=13 net_best=1500/24899 gross_at_net_best=212269/3150000 gross_best=212269/3150000 planned_risk=1 planned_relations=0 utility=14/1
+2026-12-19T20:06:12.3553255Z direct_improvement35 hours=9 mode=REMAINDER option=0 preferred=true status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:12.3574639Z optimality35 hours=9 mode=REMAINDER option=0 preferred=true baseline_utility=3912166672/244140625 raw_utility_upper=3912166672/244140625 eligible_profiles=1 eligible_paths=1820 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=27731/3150000 axis=gross_total material_axis_count=0 material_witness_relations=null material_witness_risk=null strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:27731/3150000,net_1:0/1,gross_1:0/1,net_2:0/1,gross_2:27731/3150000,net_3:0/1,gross_3:0/1,net_4:0/1,gross_4:0/1
+2026-12-19T20:06:15.2695229Z raw_placement35 hours=10 mode=EVEN raw_count=149975853 profiles=762 net_best=2/18899 gross_at_net_best=198131/3510000 gross_best=7831/3510000 planned_risk=0 planned_relations=84 utility=6617251691/1953125000
+2026-12-19T20:06:15.2769856Z direct_improvement35 hours=10 mode=EVEN option=0 preferred=true status=STRICT_IMPROVEMENT_FOUND utility_before=2637734977279/140625000000 utility_after=2643071574191/140625000000 utility_raw_upper=1771783071707/93750000000 eligible_improving_profiles=4 utility_top_profiles=1 exact_best_ties=1 net_before=39554/27299 net_after=8901/136495 gross_before=2397731/1755000 gross_after=1421/35100 added_planned_relations=34 added_planned_risk=0 replay_excess=11 regular=1500,1432,1432,1432,1432,1432,1432,1433,1433,1433,1433,1433,1433,1433,1433,1433,1433,1433,1433 special_slots=4,8,11,15
+2026-12-19T20:06:15.2775776Z optimality35 hours=10 mode=EVEN option=0 preferred=true baseline_utility=2637734977279/140625000000 raw_utility_upper=1771783071707/93750000000 eligible_profiles=4 eligible_paths=12240 same_or_better_nonconsent_paths=9884 strictly_better_nonconsent_paths=9883 max_possible_axis_gain=188869/136495 axis=net_total material_axis_count=10 material_witness_relations=34 material_witness_risk=0 strict_witness_relations=9 strict_witness_risk=0 all_axis_gains=net_total:188869/136495,gross_total:2326681/1755000,net_1:18008/136495,gross_1:492131/3510000,net_2:36461/136495,gross_2:33453/130000,net_3:11433/27299,gross_3:1537/3900,net_4:15609/27299,gross_4:2101/3900
+2026-12-19T20:06:15.3043731Z direct_improvement35 hours=10 mode=EVEN option=1 preferred=false status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:15.3047202Z optimality35 hours=10 mode=EVEN option=1 preferred=false baseline_utility=3939902225957/281250000000 raw_utility_upper=1771783071707/93750000000 eligible_profiles=134 eligible_paths=1147378 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=63109/195000 axis=gross_total material_axis_count=3 material_witness_relations=34 material_witness_risk=0 strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:63109/195000,net_1:246598/2936007005,gross_1:145331/3510000,net_2:131036/587201401,gross_2:413/5850,net_3:1200859/3071001005,gross_3:348931/3510000,net_4:1250657/3071001005,gross_4:1129/8775
+2026-12-19T20:06:15.3093480Z raw_placement35 hours=10 mode=REMAINDER raw_count=11628 profiles=15 net_best=1500/27899 gross_at_net_best=200269/3510000 gross_best=200269/3510000 planned_risk=1 planned_relations=0 utility=16/1
+2026-12-19T20:06:15.3094833Z direct_improvement35 hours=10 mode=REMAINDER option=0 preferred=true status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:15.3097772Z optimality35 hours=10 mode=REMAINDER option=0 preferred=true baseline_utility=4400447922/244140625 raw_utility_upper=4400447922/244140625 eligible_profiles=1 eligible_paths=3060 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=0/1 axis=net_total material_axis_count=0 material_witness_relations=null material_witness_risk=null strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:0/1,net_1:0/1,gross_1:0/1,net_2:0/1,gross_2:0/1,net_3:0/1,gross_3:0/1,net_4:0/1,gross_4:0/1
+2026-12-19T20:06:21.9368403Z raw_placement35 hours=12 mode=EVEN raw_count=6286929103 profiles=1086 net_best=93/58138 gross_at_net_best=84977/2820000 gross_best=12793/8460000 planned_risk=0 planned_relations=70 utility=1301548559611/93750000000
+2026-12-19T20:06:21.9538862Z direct_improvement35 hours=12 mode=EVEN option=0 preferred=true status=STRICT_IMPROVEMENT_FOUND utility_before=2086407899909/93750000000 utility_after=2097810196261/93750000000 utility_raw_upper=2097810196261/93750000000 eligible_improving_profiles=5 utility_top_profiles=1 exact_best_ties=1 net_before=114335/64738 net_after=13565/194214 gross_before=2763731/1692000 gross_after=439931/8460000 added_planned_relations=51 added_planned_risk=0 replay_excess=11 regular=1500,1391,1391,1391,1391,1391,1391,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392,1392 special_slots=5,8,12,16,20
+2026-12-19T20:06:21.9545199Z optimality35 hours=12 mode=EVEN option=0 preferred=true baseline_utility=2086407899909/93750000000 raw_utility_upper=2097810196261/93750000000 eligible_profiles=5 eligible_paths=131670 same_or_better_nonconsent_paths=100342 strictly_better_nonconsent_paths=100341 max_possible_axis_gain=55756/32369 axis=net_total material_axis_count=12 material_witness_relations=32 material_witness_risk=0 strict_witness_relations=14 strict_witness_risk=0 all_axis_gains=net_total:55756/32369,gross_total:6732793/4230000,net_1:9344/97107,gross_1:396431/4230000,net_2:7234/32369,gross_2:4367/21150,net_3:11202/32369,gross_3:2267/7050,net_4:15174/32369,gross_4:1846331/4230000,net_5:19146/32369,gross_5:2298731/4230000
+2026-12-19T20:06:21.9743150Z direct_improvement35 hours=12 mode=EVEN option=1 preferred=false status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:21.9772071Z optimality35 hours=12 mode=EVEN option=1 preferred=false baseline_utility=66435852771/3906250000 raw_utility_upper=2097810196261/93750000000 eligible_profiles=183 eligible_paths=13844782 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=357481/1057500 axis=gross_total material_axis_count=3 material_witness_relations=60 material_witness_risk=0 strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:313574/75780551,gross_total:357481/1057500,net_1:5701200/776321161,gross_1:91331/4230000,net_2:1250834/227341653,gross_2:195931/4230000,net_3:3212745/825405361,gross_3:751/10575,net_4:542947/227341653,gross_4:406331/4230000,net_5:1692193/2648010783,gross_5:170477/1410000
+2026-12-19T20:06:21.9912185Z raw_placement35 hours=12 mode=REMAINDER raw_count=74613 profiles=17 net_best=10825/196014 gross_at_net_best=483731/8460000 gross_best=476269/8460000 planned_risk=0 planned_relations=0 utility=83968883157/3906250000
+2026-12-19T20:06:21.9917054Z direct_improvement35 hours=12 mode=REMAINDER option=0 preferred=true status=NO_STRICT_IMPROVEMENT_WITH_NO_ADDED_C01
+2026-12-19T20:06:21.9921039Z optimality35 hours=12 mode=REMAINDER option=0 preferred=true baseline_utility=83968883157/3906250000 raw_utility_upper=83968883157/3906250000 eligible_profiles=1 eligible_paths=20349 same_or_better_nonconsent_paths=1 strictly_better_nonconsent_paths=0 max_possible_axis_gain=3731/4230000 axis=gross_total material_axis_count=0 material_witness_relations=null material_witness_risk=null strict_witness_relations=null strict_witness_risk=null all_axis_gains=net_total:0/1,gross_total:3731/4230000,net_1:0/1,gross_1:3731/4230000,net_2:0/1,gross_2:0/1,net_3:0/1,gross_3:0/1,net_4:0/1,gross_4:0/1,net_5:0/1,gross_5:0/1
+2026-12-19T20:06:21.9924818Z direct_improvement35 captures=10 checks=11829 direct_queries=15 improved=6 no_improvement=9 full_native_baseline_shadows=3 projected_witnesses=28 mutations=0 decision_integration=false
+2026-12-19T20:06:22.0879853Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T20:06:22.0880092Z with:
+2026-12-19T20:06:22.0880276Z   name: stage35-direct-improvement
+2026-12-19T20:06:22.0880480Z   path: evidence/
+2026-12-19T20:06:22.0880650Z   if-no-files-found: warn
+2026-12-19T20:06:22.0880846Z   compression-level: 6
+2026-12-19T20:06:22.0881029Z   overwrite: false
+2026-12-19T20:06:22.0881203Z   include-hidden-files: false
+2026-12-19T20:06:22.0881400Z ##[endgroup]
+2026-12-19T20:06:22.2256951Z (node:2366) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T20:06:22.2257643Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T20:06:22.2310282Z With the provided path, there will be 1 file uploaded
+2026-12-19T20:06:22.2315465Z Artifact name is valid!
+2026-12-19T20:06:22.2320049Z Root directory input is valid!
+2026-12-19T20:06:22.4346811Z Beginning upload of artifact content to blob storage
+2026-12-19T20:06:22.4518357Z (node:2366) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T20:06:22.4969903Z Uploaded bytes 4809
+2026-12-19T20:06:22.5168270Z Finished uploading artifact content to blob storage!
+2026-12-19T20:06:22.5168958Z SHA256 digest of uploaded artifact zip is 9e5837fe58713830367aa0e174260ace373344d13b26260d5f3cd253f31b1dc6
+2026-12-19T20:06:22.5170514Z Finalizing artifact upload
+2026-12-19T20:06:22.8108119Z Artifact stage35-direct-improvement.zip successfully finalized. Artifact ID 17327599473
+2026-12-19T20:06:22.8108998Z Artifact stage35-direct-improvement has been successfully uploaded! Final size is 4809 bytes. Artifact ID is 17327599473
+2026-12-19T20:06:22.8115647Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50533589180/artifacts/17327599473
+2026-12-19T20:06:22.8352569Z Post job cleanup.
+2026-12-19T20:06:22.9093151Z [command]/usr/bin/git version
+2026-12-19T20:06:22.9128653Z git version 2.56.1
+2026-12-19T20:06:22.9165086Z Temporarily overriding HOME='/home/runner/work/_temp/9be319bb-9aa8-46d1-8257-5ff314c98797' before making global git config changes
+2026-12-19T20:06:22.9166263Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T20:06:22.9170156Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T20:06:22.9208706Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T20:06:22.9243121Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T20:06:22.9483625Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T20:06:22.9524246Z http.https://github.com/.extraheader
+2026-12-19T20:06:22.9534600Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T20:06:22.9577882Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T20:06:22.9808217Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T20:06:22.9847856Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T20:06:23.0215394Z Cleaning up orphan processes
+2026-12-19T20:06:23.0533854Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

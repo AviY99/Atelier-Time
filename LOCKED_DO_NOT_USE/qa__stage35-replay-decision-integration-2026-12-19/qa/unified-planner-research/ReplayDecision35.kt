@@ -1,0 +1,258 @@
+package atelier.research.nativebridge
+
+import atelier.research.nativebridge.NativeBoundaryAdapter as A
+import atelier.research.nativebridge.NativePreviewTransaction as T
+import atelier.research.nativebridge.NativeExactConsentProfiles33 as E
+import atelier.research.nativebridge.CrossCountEvidence33 as X
+import atelier.research.nativebridge.NativeNominalSelection33 as N
+import atelier.research.nativebridge.ApprovedEffectiveWork33 as W
+import atelier.research.nativebridge.SpecialDistributionDecision33 as SD
+import atelier.research.unified.UnifiedSearch as U
+import atelier.research.unified.SymbolicScopeCatalog35 as S
+import atelier.research.unified.SlotExposurePartition35 as P
+import atelier.research.unified.SingletonScopeLocal35 as L
+import atelier.research.unified.OrderedPlacementBounds35 as D
+import atelier.research.unified.ExactExposure33
+import atelier.research.consent.ScopedConsent as C
+import com.ateliertime.domain.*
+import java.math.BigInteger as B
+
+/** Guarded exact replay query. No automatic approval or replacement of the
+ * full exception frontier. The common replay obligation is preserved in
+ * every choice. Additional improvements are witnesses under the same
+ * explicitly defined diagnostic query, not a new cross-scope ranking. */
+internal object ReplayDecision35 {
+    data class Improvement(val baseline:N.Candidate,val witness:N.Candidate?,val exactTies:B)
+    data class Proof(val baseline:List<N.Candidate>,val improvements:List<Improvement>)
+    private fun b(x:Long)=B.valueOf(x)
+    private fun regular(p:SchedulePhase)=p.kind==PhaseKind.POSE&&p.poseSource==PoseSource.REGULAR
+    private fun ordinary(p:SchedulePhase)=p.kind==PhaseKind.SHORT_BREAK&&p.openingGroupId==null
+    private data class Fixed(val risk:Set<C.RiskChange>,val relations:Set<C.RelationChange>)
+    private data class Edits(val ar:Set<String>,val rr:Set<String>,val ao:Set<String>,val ro:Set<String>){
+        fun noMore(other:Edits)=other.ar.containsAll(ar)&&other.rr.containsAll(rr)&&other.ao.containsAll(ao)&&other.ro.containsAll(ro)
+    }
+    private data class Data(val profile:S.Profile<Fixed>,val ds:List<Long>,val edits:Edits,val costs:List<List<D.Cost>>,
+        val nd:B,val gd:B,val bounds:D.Result)
+
+    fun prove(frame:T.Frame,q:T.Request,review:T.Review):Proof?{
+        if(review!==T.constantScopeReview35||q.action!=A.Action.RESTART||q.policy!=U.Policy.MODE||
+            q.stabilize||q.risk!=U.Risk.ANY||q.structure!=U.Structure.ANY||
+            q.mode !in listOf(U.Mode.EVEN,U.Mode.REMAINDER)||q.targetId !in frame.eligible||
+            frame.scope.risk.isNotEmpty()||frame.scope.relations.isNotEmpty())return null
+        val cap=frame.capture;val rules=cap.rules;val mode=q.mode;val p=cap.phases
+        val boundary=A.prepare(cap,q.action,q.targetId).boundary?:return null
+        val current=p.indexOfFirst{cap.clock.cursorMs in it.startSeconds*1000L until it.endSeconds*1000L}
+        val last=p.indexOfLast(::regular)
+        if(current<0||last<=current||p[current].id!=q.targetId||!regular(p[current])||
+            boundary.replayExcess<=0||NativeHistoryEvidence.assess(cap.history).unresolvedGap||
+            !rules.placement.automatic||rules.shortBreakSeconds<300||rules.specialBreakSeconds<=rules.shortBreakSeconds||
+            cap.identityLedger?.collapses?.isNotEmpty()==true)return null
+        fun ck(v:Boolean,m:String){check(v){"replay direct proof: "+m}}
+            fun rest(v:SchedulePhase)=v.openingGroupId==null&&(v.kind==PhaseKind.SPECIAL_BREAK||ordinary(v)&&v.durationSeconds==rules.shortBreakSeconds)
+            var first=last
+            while(first-2>current&&regular(p[first-2])&&rest(p[first-1]))first-=2
+            val leading=rules.placement.automatic&&first>=2&&first-1>current&&p[first-2].kind==PhaseKind.POSE&&rest(p[first-1])
+            if(leading)first--
+            val head=p.take(first);val foot=p.drop(last+1);val tail=p.subList(first,last+1)
+            val sp=tail.filter{it.kind==PhaseKind.SPECIAL_BREAK}
+            val old=A.consentPhases(rules,p);val oldRel=C.relations(old,rules.poseSeconds.toLong())
+            val ch=A.consentPhases(rules,head);val cf=A.consentPhases(rules,foot)
+            val special=A.consentPhases(rules,sp)
+            if(!(first>current&&leading&&sp.isNotEmpty()&&foot.all{it.kind==PhaseKind.SUMMARY}&&
+                rules.shortBreakSeconds>=300&&rules.specialBreakSeconds>rules.shortBreakSeconds&&sp.all{it.durationSeconds==rules.specialBreakSeconds}&&
+                special.all{it.genuine}&&cap.identityLedger?.collapses?.isNotEmpty()!=true&&
+                NativeTopology31.audit(rules,p,p.last().endSeconds).matches))return null
+            if(!tail.withIndex().all{(i,v)->if(i%2==1)regular(v) else rest(v)})return null
+            val oldReg=tail.filter(::regular);val oldOrd=tail.filter(::ordinary)
+            val ns=NativeIdentityPlan31.namespace(p,cap.identityLedger,"unified-special")?:return null
+            val remaining=boundary.totalSeconds-(head+foot).sumOf{it.durationSeconds.toLong()}
+            val premium=sp.sumOf{it.durationSeconds.toLong()-rules.shortBreakSeconds}
+            val max=(remaining-premium)/(60L+rules.shortBreakSeconds)
+            val min=maxOf(1L,sp.size.toLong())
+            val context=U.Context(boundary.totalSeconds,rules.poseSeconds.toLong(),mode)
+            val headShort=ch.filter{it.kind==C.Kind.POSE&&it.source==C.Source.REGULAR&&it.seconds<rules.poseSeconds}.map{S.Token(it.id,it.seconds)}
+            val fw=head.drop(current).filter(::regular).map{it.durationSeconds}
+            val fixedSp=ch.filter{it.genuine}.map{it.id}.toSet()
+            val profiles=mutableListOf<S.Profile<Fixed>>();var expectedRaw=B.ZERO;var expectedPer=B.ZERO
+            val durations=mutableListOf<List<Long>>()
+            val replay=T.compactReplayProof35(frame,q,review)?:return null
+            if(replay.choices.isEmpty()||replay.choices.none{it.point.score.single==0})return null
+            val coords=X.runtime(replay.choices.first()).coordinates
+            ck(coords.scored.keys==sp.map{it.id}.toSet(),"scored ordinals")
+            val scale=b(coords.scale);val ordFactor=b(coords.ordinalCount+1L);val grossTotal=b(coords.grossLength)*B.TWO
+            val headWork=ch.filter{it.kind==C.Kind.POSE}.sumOf{it.seconds}
+            val headTime=ch.sumOf{it.seconds}
+            fun fixed(report:C.Report)=Fixed(report.risk.toSet(),report.structure.filter{it.relation.key.type=='B'||it.relation.key.laterId in fixedSp}.toSet())
+            for(nl in min..max){
+                val n=nl.toInt();val work=remaining-nl*rules.shortBreakSeconds-premium
+                for(prof in U.exactProfiles(context,n,work)){
+                    if(prof.targets.any{it<b(60)||it>b(work)})continue
+                    val ds=prof.targets.map{it.longValueExact()};ck(ds.sum()==work,"budget")
+                    val tokens=ds.mapIndexed{i,d->S.Token(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),d)}
+                    val slots=(0 until n).map{j->headShort+tokens.take(j).filter{it.seconds<rules.poseSeconds}}
+                    fun timeline(chosen:List<Int>):List<C.Phase>{
+                        val map=chosen.withIndex().associate{it.value to special[it.index]}
+                        var ordinary=0
+                        return ch+buildList{
+                            for(i in 0 until n){
+                                add(map[i]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
+                                add(C.Phase(tokens[i].id,C.Kind.POSE,ds[i],C.Source.REGULAR))
+                            }
+                        }+cf
+                    }
+                    val firstSlots=(0 until sp.size).toList()
+                    val lastSlots=(n-sp.size until n).toList()
+                    val a=C.compare(old,timeline(firstSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
+                    val d=C.compare(old,timeline(lastSlots),rules.poseSeconds.toLong(),emptyMap(),emptySet())
+                    val f=fixed(a);ck(f==fixed(d),"fixed risk/B invariant")
+                    for((report,chosen) in listOf(a to firstSlots,d to lastSlots)){
+                        val expected=chosen.flatMapIndexed{i,j->slots[j].map{tok->
+                            C.Relation(C.Key('A',tok.id,special[i].id),tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
+                        }}.toSet()
+                        ck(report.structure.filter{it.relation.key.type=='A'&&it.relation.key.laterId !in fixedSp}.map{it.relation}.toSet()==expected,"exact A tokens")
+                    }
+                    val u=W.utility(rules.poseSeconds,fw+ds.map{it.toInt()})
+                    val util=u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den
+                    profiles+=S.Profile(profiles.size,f,slots,prof.single,util)
+                    durations+=ds
+                    val c=P.unrestrictedCounts(ds,rules.poseSeconds.toLong(),0,sp.size)
+                    expectedRaw+=c.paths;expectedPer+=c.partitions
+                }
+            }
+            fun badFixed(f:Fixed)=f.risk.any{it.state=="RETAINED_UNVERIFIED"}||f.relations.any{it.state=="UNCHANGED_UNVERIFIED"}
+            fun badA(prefix:List<S.Token>,i:Int)=prefix.any{tok->
+                val key=C.Key('A',tok.id,special[i].id)
+                oldRel[key]==C.Relation(key,tok.seconds,special[i].seconds,rules.poseSeconds.toLong())
+            }
+            val all=S.count(profiles,sp.size,::badFixed,::badA)
+            ck(all.rawPaths==expectedRaw&&all.profileScopes==expectedPer,"independent combinatorial counts")
+            val relevant=if(profiles.any{it.single==0})profiles.filter{it.single==0}else profiles
+            val x=S.count(relevant,sp.size,::badFixed,::badA)
+            if(x.receiptReview!=B.ZERO)return null
+            // Complete normalized placement extrema over every raw
+            // profile. No choice or rank between different consent scopes.
+            val beforeReg=p.filter(::regular).map{it.id}.toSet();val beforeOrd=p.filter(::ordinary).map{it.id}.toSet()
+            val headReg=head.filter(::regular).map{it.id};val headOrd=head.filter(::ordinary).map{it.id}
+            val data=relevant.map{profile->
+                val ds=durations[profile.id];val n=ds.size
+                val prefix=LongArray(n+1);ds.forEachIndexed{i,v->prefix[i+1]=prefix[i]+v}
+                val premiumBefore=LongArray(sp.size+1);sp.forEachIndexed{i,v->premiumBefore[i+1]=premiumBefore[i]+v.durationSeconds-rules.shortBreakSeconds}
+                val netTotal=b(coords.netOffset)+b(headWork+ds.sum())*scale
+                val costs=sp.indices.map{i->(0 until n).map{j->
+                    val ordinal=b(coords.scored.getValue(sp[i].id).toLong())
+                    val time=headTime+prefix[j]+j.toLong()*rules.shortBreakSeconds+premiumBefore[i]
+                    val en=((b(coords.netOffset)+b(headWork+prefix[j])*scale)*ordFactor-netTotal*ordinal).abs()
+                    val eg=((b(coords.grossOffset)*B.TWO+b(time)*scale*B.TWO+b(sp[i].durationSeconds.toLong())*scale)*ordFactor-grossTotal*ordinal).abs()
+                    D.Cost(en,eg)
+                }}
+                val nextReg=(headReg+List(n){i->oldReg.getOrNull(i)?.id?:ns.id("pose",i+1)}).toSet()
+                val nextOrd=(headOrd+List(n-sp.size){i->oldOrd.getOrNull(i)?.id?:ns.id("rest",i+1)}).toSet()
+                val edits=Edits(nextReg-beforeReg,beforeReg-nextReg,nextOrd-beforeOrd,beforeOrd-nextOrd)
+                Data(profile,ds,edits,costs,netTotal*ordFactor,grossTotal*ordFactor,D.bounds(costs))
+            }
+            ck(data.fold(B.ZERO){a,d->a+d.bounds.allPaths}==x.rawPaths,"complete raw path counts")
+            fun axes(v:X.Vector)=listOf(v.balance.net,v.balance.gross)+sp.flatMap{s->
+                val a=v.perOrdinal.getValue(coords.scored.getValue(s.id));listOf(a.net,a.gross)
+            }
+            fun cphases(d:Data,chosen:List<Int>):List<C.Phase>{
+                val map=chosen.withIndex().associate{it.value to special[it.index]}
+                var ordinary=0
+                return ch+buildList{
+                    for(i in d.ds.indices){
+                        add(map[i]?:C.Phase(oldOrd.getOrNull(ordinary)?.id?:ns.id("rest",ordinary+1),C.Kind.SHORT_BREAK,rules.shortBreakSeconds.toLong()).also{ordinary++})
+                        add(C.Phase(oldReg.getOrNull(i)?.id?:ns.id("pose",i+1),C.Kind.POSE,d.ds[i],C.Source.REGULAR))
+                    }
+                }+cf
+            }
+            // Targeted original native optimizer/projector, one exact
+            // topology. This is actual native verification of a witness,
+            // NOT a full unrestricted native search of all raw paths.
+            val projectedCache=mutableMapOf<Pair<Int,List<Int>>,N.Candidate>()
+            fun project(d:Data,slots:List<Int>):N.Candidate=projectedCache.getOrPut(d.profile.id to slots){
+                val raw=cphases(d,slots)
+                val report=C.compare(old,raw,rules.poseSeconds.toLong(),emptyMap(),emptySet())
+                val exact=ExactExposure33(report.risk.filter{it.state=="NEW_OR_INCREASED"}.toSet(),
+                    report.risk.filter{it.state=="RETAINED_UNVERIFIED"}.toSet(),report.structure.toSet(),false)
+                val oldById=p.associateBy{it.id};var cursor=0
+                val timeline=raw.map{v->
+                    val end=cursor+v.seconds.toInt()
+                    val ph=oldById[v.id]?:SchedulePhase(v.id,PhaseKind.valueOf(v.kind.name),0,0,poseSource=if(v.kind==C.Kind.POSE)PoseSource.REGULAR else null)
+                    ph.copy(startSeconds=cursor,endSeconds=end).also{cursor=end}
+                }
+                val solved=NativeSpecialOptimization.solve(boundary,mode,U.Risk.ANY,U.Structure.ANY,U.Policy.MODE,
+                    budget=q.budget,exactScope=exact,topologyWinners=true,profileWinners=true,materialTopology=timeline)
+                ck(solved.status=="COMPLETE","targeted native projection "+solved.status)
+                val point=solved.points.singleOrNull{A.consentPhases(rules,it.phases)==raw}?:error("exact projected profile absent")
+                ck(point.report==report&&point.topologyEvidence?.complete==true&&point.replayExcess==boundary.replayExcess,"projected exact risk/identity/replay")
+                val choice=T.Choice(q,frame,boundary,point,T.requirements(point,review))
+                val v=X.runtime(choice)
+                ck(choice.required.replay&&!choice.historyReviewRequired&&v.score.single==d.profile.single,"projected scope")
+                val c=N.Candidate(v,point.phases,choice)
+                val u=W.utility(rules,c)
+                ck(u.num*b(rules.poseSeconds.toLong()).pow(4)/u.den==d.profile.utility,"projected utility")
+                val ord=point.phases.filter(::ordinary).map{it.id}.toSet()
+                ck(d.edits==Edits(v.introducedRegular,v.removedRegular,ord-beforeOrd,beforeOrd-ord),"projected edits")
+                for((i,j) in slots.withIndex()){
+                    val a=v.perOrdinal.getValue(coords.scored.getValue(sp[i].id));val y=d.costs[i][j]
+                    ck(a.net==X.Ratio.of(y.net,d.nd)&&a.gross==X.Ratio.of(y.gross,d.gd),"projected normalized cost")
+                }
+                
+                c
+            }
+            val clean=replay.choices.map{N.Candidate(X.runtime(it),it.point.phases,it)}
+            ck(clean.any{it.vector.score.single==0},"true selected mode")
+            val pref=N.nominateConsentScope(W.best(rules,clean),p,true)
+            val nominees=pref.chosen?.let{listOf(it)}?:if(pref.reason=="EXACT_STRUCTURAL_TIE_UNRESOLVED")pref.candidates else return null
+            val out=mutableListOf<N.Candidate>()
+            for(n in nominees){
+                val ref=replay.reference(n.choice!!)
+                if(!ref.tiesCertified||ref.decision.result !in listOf(SD.Result.KEEP_NOMINAL,SD.Result.PRESENT_ALTERNATIVES))return null
+                out+=n
+                if(ref.decision.result==SD.Result.PRESENT_ALTERNATIVES)for(t in ref.timelines)out+=clean.filter{it.phases==t&&it.vector.exposure==n.vector.exposure}
+            }
+            val emitted=out.distinctBy{it.phases}
+
+        val improvements=mutableListOf<Improvement>()
+        for(c in emitted){
+                val v=c.vector;val cc=c.choice!!
+                ck(cc.required.replay&&cc.required.relations.isEmpty()&&cc.required.risk.isEmpty()&&cc.point.replayExcess==boundary.replayExcess,"unchanged receipt")
+                val ord=c.phases.filter(::ordinary).map{it.id}.toSet()
+                val edits=Edits(v.introducedRegular,v.removedRegular,ord-beforeOrd,beforeOrd-ord)
+                val u=W.utility(rules,c);val den=b(rules.poseSeconds.toLong()).pow(4);val utility=u.num*den/u.den
+                val admissible=data.filter{it.profile.utility>=utility&&it.edits.noMore(edits)}
+                ck(admissible.isNotEmpty(),"baseline represented")
+                val base=axes(v)
+                val bn=(b(coords.netOffset)+b(v.stratum.work)*scale)*ordFactor;val bg=grossTotal*ordFactor
+                val baseCosts=sp.map{sp0->
+                    val balance=v.perOrdinal.getValue(coords.scored.getValue(sp0.id))
+                    val n=balance.net.num*bn;val g=balance.gross.num*bg
+                    ck(n%balance.net.den==B.ZERO&&g%balance.gross.den==B.ZERO,"baseline exact denominator")
+                    D.Cost(n/balance.net.den,g/balance.gross.den)
+                }
+                data class Better(val candidateData:Data,val optimum:D.Optimum){
+                    val net get()=X.Ratio.of(optimum.cost.net,candidateData.nd)
+                    val joint get()=net+X.Ratio.of(optimum.cost.gross,candidateData.gd)
+                }
+                val improved=admissible.filter{it.profile.fixed.risk.isEmpty()}.mapNotNull{d->
+                    D.bestStrict(d.costs,baseCosts,d.nd,d.gd,bn,bg,d.profile.utility>utility||d.edits!=edits)?.let{Better(d,it)}
+                }
+
+            if(improved.isEmpty()){improvements+=Improvement(c,null,B.ZERO);continue}
+            val maxUtility=improved.maxOf{it.candidateData.profile.utility}
+            val top=improved.filter{it.candidateData.profile.utility==maxUtility}
+            val best=top.minWithOrNull(compareBy<Better>({it.net},{it.joint}))!!
+            val ties=top.filter{it.net==best.net&&it.joint==best.joint}.fold(B.ZERO){a,d->a+d.optimum.paths}
+            // Do not choose arbitrarily between tied schedules. This proof
+            // representation does not yet materialize tied optima.
+            if(ties!=B.ONE)return null
+            val winner=project(best.candidateData,best.optimum.witness)
+            val w=winner.choice!!;val wu=W.utility(rules,winner);val v1=winner.vector
+            ck(wu==X.Ratio.of(maxUtility,den)&&wu>=u&&v1.balance.net==best.net&&v1.balance.joint==best.joint,"exact optimum")
+            ck(w.required.risk.isEmpty()&&w.required.replay&&w.point.replayExcess==boundary.replayExcess&&
+                !w.required.reentry&&!w.historyReviewRequired&&w.required.relations.isNotEmpty(),"retained replay and additional consent")
+            ck(axes(v1).indices.all{axes(v1)[it]<=base[it]},"placement not worse")
+            improvements+=Improvement(c,winner,ties)
+        }
+        return Proof(emitted,improvements)
+    }
+}

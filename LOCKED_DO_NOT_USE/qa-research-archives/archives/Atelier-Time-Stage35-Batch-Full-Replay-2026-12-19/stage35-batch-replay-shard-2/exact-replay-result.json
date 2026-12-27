@@ -1,0 +1,26 @@
+{
+  "optimized": {
+    "runs": {
+      "expected": "beb81709f4f1c975bdde201f2dc24d283ef222f6cff77ffd3f337203cf9d37c0",
+      "actual": "beb81709f4f1c975bdde201f2dc24d283ef222f6cff77ffd3f337203cf9d37c0",
+      "identical": true
+    },
+    "events": {
+      "expected": "f18c2c97b41c3a873073fb62788d0010bdbfef1245f2aa77fc699d07ffb78db3",
+      "actual": "f18c2c97b41c3a873073fb62788d0010bdbfef1245f2aa77fc699d07ffb78db3",
+      "identical": true
+    }
+  },
+  "preserve": {
+    "runs": {
+      "expected": "219c492ee6c42e6c7cb5ffbb588ba931ee9a6dc8ff74b9d10187904249fb347b",
+      "actual": "219c492ee6c42e6c7cb5ffbb588ba931ee9a6dc8ff74b9d10187904249fb347b",
+      "identical": true
+    },
+    "events": {
+      "expected": "cc619177124cb963d95410b1dcd66beeb65c5179099b3198d2efcd94e96254be",
+      "actual": "cc619177124cb963d95410b1dcd66beeb65c5179099b3198d2efcd94e96254be",
+      "identical": true
+    }
+  }
+}

@@ -1,0 +1,33 @@
+name: Stage35 final mathematical gate
+on:
+  push:
+    branches:
+      - qa/stage35-final-mathematical-gate-2026-12-19
+    paths:
+      - '.github/workflows/stage35-final-mathematical-gate.yml'
+permissions:
+  contents: read
+jobs:
+  math:
+    strategy:
+      fail-fast: false
+      matrix:
+        hours: [3, 6, 9, 10, 12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact receipt predicate and compact ties, native workload and identical preview hashes
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_final_math35.sh ${{ matrix.hours }} 2>&1 | tee evidence/final-math.log
+      - name: Preserve full mathematical and workload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-final-math-${{ matrix.hours }}h
+          path: |
+            evidence/
+            workload35-evidence/

@@ -1,0 +1,7328 @@
+{
+  "run": 50463737678,
+  "source": "83c0ed6d7efbf79462645dda3d92d58d4a3bb418",
+  "summary": {
+    "Q_vs_D168": {
+      "accepted_same_prior": 1610,
+      "different_full_result": 789,
+      "pure": 1545,
+      "pure_different_full_result": 724,
+      "nonpure_different_full_result": 65,
+      "first_early_any_structure": 394,
+      "first_early_nonpure": 0,
+      "pure_early_any": 583,
+      "pure_early_first": 394,
+      "unique_scripts_pure_early": 583,
+      "unique_scripts_first_early": 394,
+      "pure_early_by_example": {
+        "A": 260,
+        "B": 313,
+        "C": 3,
+        "D": 7
+      },
+      "pure_early_by_action": {
+        "NEXT": 316,
+        "RESUME": 181,
+        "REPEAT": 62,
+        "RESTART": 24
+      },
+      "pure_early_shorten_first_s": {
+        "n": 583,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 408.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.9022298456261
+      },
+      "pure_early_shorten_all_s": {
+        "n": 592,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375.0,
+        "p75": 408.25,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.5878378378378
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 583,
+        "min": 2270.981,
+        "p10": 4384.4784,
+        "p25": 4740.0,
+        "median": 5035.0,
+        "p75": 5469.0,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 5108.182447684391
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 583,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "median": 900.0,
+        "p75": 2700.0,
+        "p90": 3960.0,
+        "max": 5722.0,
+        "mean": 1455.9757855917667
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 583,
+        "min": 3000.0,
+        "p10": 5100.0,
+        "p25": 5400.0,
+        "median": 6720.0,
+        "p75": 7200.0,
+        "p90": 8828.60000000001,
+        "max": 10507.0,
+        "mean": 6564.158233276158
+      },
+      "pure_early_later_sessions": {
+        "2": 431,
+        "3": 105,
+        "1": 47
+      },
+      "pure_early_first_was_nominal_and_same_id": 575,
+      "pure_early_gain_pp": {
+        "n": 583,
+        "min": -7.68,
+        "p10": 8.471002498085925,
+        "p25": 9.564444444444444,
+        "median": 16.32,
+        "p75": 17.53472222222222,
+        "p90": 17.92,
+        "max": 33.66920066844445,
+        "mean": 13.98015628451245
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 583,
+        "min": -7.4766355140186915,
+        "p10": 3.1199315097164035,
+        "p25": 3.625092648743346,
+        "median": 5.8201058201058204,
+        "p75": 6.3125,
+        "p90": 8.443040040272573,
+        "max": 12.064826505886968,
+        "mean": 5.267044258795345
+      },
+      "pure_early_gain_signs": {
+        "positive": 577,
+        "negative": 6
+      },
+      "pure_early_tail_last_shorter_in_comparator": 583,
+      "pure_early_both_last2_shorter_in_comparator": 529,
+      "pure_early_last2_total_shorter_in_comparator": 536,
+      "pure_early_2_or_more_later_sessions": 536,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 10,
+          "cut_s": {
+            "n": 10,
+            "min": 100,
+            "p10": 149.5,
+            "p25": 203.25,
+            "median": 263.5,
+            "p75": 274.25,
+            "p90": 277.2,
+            "max": 279,
+            "mean": 232.6
+          },
+          "gain_pct": {
+            "n": 10,
+            "min": 3.5092544665120236,
+            "p10": 5.619418548091172,
+            "p25": 6.10427196958919,
+            "median": 6.832807337691346,
+            "p75": 9.485187198542743,
+            "p90": 9.724619790436966,
+            "max": 9.724619790436966,
+            "mean": 7.36569082828547
+          },
+          "remaining_s": {
+            "n": 10,
+            "min": 2270.981,
+            "p10": 2370.4976,
+            "p25": 2885.76,
+            "median": 2906.2490000000003,
+            "p75": 2935.32025,
+            "p90": 2962.3839,
+            "max": 3169.725,
+            "mean": 2821.0544
+          }
+        },
+        "1500": {
+          "n": 573,
+          "cut_s": {
+            "n": 573,
+            "min": 7,
+            "p10": 185.2,
+            "p25": 200.0,
+            "median": 375,
+            "p75": 410.0,
+            "p90": 500.0,
+            "max": 600,
+            "mean": 332.6178010471204
+          },
+          "gain_pct": {
+            "n": 573,
+            "min": -7.4766355140186915,
+            "p10": 3.079882214657477,
+            "p25": 3.625092648743346,
+            "median": 5.764739082065623,
+            "p75": 6.3125,
+            "p90": 8.351855049356546,
+            "max": 12.064826505886968,
+            "mean": 5.2304186642143655
+          },
+          "remaining_s": {
+            "n": 573,
+            "min": 3000.0,
+            "p10": 4440.0,
+            "p25": 4740.0,
+            "median": 5075.0,
+            "p75": 5490.0,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5148.097422338569
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 245,
+        "60-90m": 306,
+        "30-60m": 32
+      },
+      "pure_early_first_shorten_s": {
+        "n": 394,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 325.0,
+        "p75": 375.0,
+        "p90": 420.0,
+        "max": 600,
+        "mean": 302.1319796954315
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 393,
+        "negative": 1
+      },
+      "same_target_active_count": 1610
+    },
+    "Q_vs_D169": {
+      "accepted_same_prior": 1610,
+      "different_full_result": 789,
+      "pure": 1543,
+      "pure_different_full_result": 722,
+      "nonpure_different_full_result": 67,
+      "first_early_any_structure": 394,
+      "first_early_nonpure": 0,
+      "pure_early_any": 581,
+      "pure_early_first": 394,
+      "unique_scripts_pure_early": 581,
+      "unique_scripts_first_early": 394,
+      "pure_early_by_example": {
+        "A": 260,
+        "B": 311,
+        "C": 3,
+        "D": 7
+      },
+      "pure_early_by_action": {
+        "NEXT": 315,
+        "RESUME": 181,
+        "REPEAT": 61,
+        "RESTART": 24
+      },
+      "pure_early_shorten_first_s": {
+        "n": 581,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 407.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.6540447504303
+      },
+      "pure_early_shorten_all_s": {
+        "n": 589,
+        "min": 7,
+        "p10": 183.8,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 407.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.2105263157895
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 581,
+        "min": 2270.981,
+        "p10": 4383.0,
+        "p25": 4740.0,
+        "median": 5035.0,
+        "p75": 5453.0,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 5104.460022375215
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 581,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "median": 900.0,
+        "p75": 2687.0,
+        "p90": 3960.0,
+        "max": 5722.0,
+        "mean": 1451.693430292599
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 581,
+        "min": 3000.0,
+        "p10": 5100.0,
+        "p25": 5400.0,
+        "median": 6703.0,
+        "p75": 7200.0,
+        "p90": 8722.0,
+        "max": 10507.0,
+        "mean": 6556.153452667814
+      },
+      "pure_early_later_sessions": {
+        "2": 431,
+        "3": 103,
+        "1": 47
+      },
+      "pure_early_first_was_nominal_and_same_id": 573,
+      "pure_early_gain_pp": {
+        "n": 581,
+        "min": -7.68,
+        "p10": 8.466496533807407,
+        "p25": 9.564444444444444,
+        "median": 16.32,
+        "p75": 17.53472222222222,
+        "p90": 17.90787977777778,
+        "max": 33.66920066844445,
+        "mean": 13.94516008603537
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 581,
+        "min": -7.4766355140186915,
+        "p10": 3.1123338578619326,
+        "p25": 3.625092648743346,
+        "median": 5.8201058201058204,
+        "p75": 6.3125,
+        "p90": 8.42402744491567,
+        "max": 12.064826505886968,
+        "mean": 5.261836295158813
+      },
+      "pure_early_gain_signs": {
+        "positive": 575,
+        "negative": 6
+      },
+      "pure_early_tail_last_shorter_in_comparator": 581,
+      "pure_early_both_last2_shorter_in_comparator": 527,
+      "pure_early_last2_total_shorter_in_comparator": 534,
+      "pure_early_2_or_more_later_sessions": 534,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 10,
+          "cut_s": {
+            "n": 10,
+            "min": 100,
+            "p10": 149.5,
+            "p25": 203.25,
+            "median": 263.5,
+            "p75": 274.25,
+            "p90": 277.2,
+            "max": 279,
+            "mean": 232.6
+          },
+          "gain_pct": {
+            "n": 10,
+            "min": 3.5092544665120236,
+            "p10": 5.619418548091172,
+            "p25": 6.10427196958919,
+            "median": 6.832807337691346,
+            "p75": 9.485187198542743,
+            "p90": 9.724619790436966,
+            "max": 9.724619790436966,
+            "mean": 7.36569082828547
+          },
+          "remaining_s": {
+            "n": 10,
+            "min": 2270.981,
+            "p10": 2370.4976,
+            "p25": 2885.76,
+            "median": 2906.2490000000003,
+            "p75": 2935.32025,
+            "p90": 2962.3839,
+            "max": 3169.725,
+            "mean": 2821.0544
+          }
+        },
+        "1500": {
+          "n": 571,
+          "cut_s": {
+            "n": 571,
+            "min": 7,
+            "p10": 185.0,
+            "p25": 200.0,
+            "median": 375,
+            "p75": 410.0,
+            "p90": 500.0,
+            "max": 600,
+            "mean": 332.37127845884413
+          },
+          "gain_pct": {
+            "n": 571,
+            "min": -7.4766355140186915,
+            "p10": 3.0717693038563634,
+            "p25": 3.625092648743346,
+            "median": 5.764739082065623,
+            "p75": 6.3125,
+            "p90": 8.351855049356546,
+            "max": 12.064826505886968,
+            "mean": 5.224991207012987
+          },
+          "remaining_s": {
+            "n": 571,
+            "min": 3000.0,
+            "p10": 4440.0,
+            "p25": 4740.0,
+            "median": 5064.0,
+            "p75": 5484.5,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5144.44961295972
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 243,
+        "60-90m": 306,
+        "30-60m": 32
+      },
+      "pure_early_first_shorten_s": {
+        "n": 394,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 325.0,
+        "p75": 375.0,
+        "p90": 420.0,
+        "max": 600,
+        "mean": 302.1319796954315
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 393,
+        "negative": 1
+      },
+      "same_target_active_count": 1610
+    },
+    "Q_vs_L": {
+      "accepted_same_prior": 4039,
+      "different_full_result": 970,
+      "pure": 3817,
+      "pure_different_full_result": 748,
+      "nonpure_different_full_result": 222,
+      "first_early_any_structure": 532,
+      "first_early_nonpure": 0,
+      "pure_early_any": 728,
+      "pure_early_first": 532,
+      "unique_scripts_pure_early": 724,
+      "unique_scripts_first_early": 531,
+      "pure_early_by_example": {
+        "A": 255,
+        "B": 304,
+        "C": 92,
+        "D": 77
+      },
+      "pure_early_by_action": {
+        "NEXT": 468,
+        "RESUME": 158,
+        "REPEAT": 46,
+        "RESTART": 56
+      },
+      "pure_early_shorten_first_s": {
+        "n": 728,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 220.0,
+        "median": 322.0,
+        "p75": 402.0,
+        "p90": 500.0,
+        "max": 598,
+        "mean": 317.9684065934066
+      },
+      "pure_early_shorten_all_s": {
+        "n": 833,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 240.0,
+        "median": 360,
+        "p75": 400.0,
+        "p90": 500.0,
+        "max": 598,
+        "mean": 325.6374549819928
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 728,
+        "min": 2871.765,
+        "p10": 3000.0,
+        "p25": 4323.6405,
+        "median": 4800.0,
+        "p75": 5400.0,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 4722.171108516483
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 728,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 300.0,
+        "median": 900.0,
+        "p75": 1740.0,
+        "p90": 2700.0,
+        "max": 5722.0,
+        "mean": 1196.6651359890109
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 728,
+        "min": 2874.0,
+        "p10": 3600.0,
+        "p25": 4660.2295,
+        "median": 5400.0,
+        "p75": 7200.0,
+        "p90": 8111.800000000005,
+        "max": 10507.0,
+        "mean": 5918.8362445054945
+      },
+      "pure_early_later_sessions": {
+        "2": 623,
+        "3": 105
+      },
+      "pure_early_first_was_nominal_and_same_id": 563,
+      "pure_early_gain_pp": {
+        "n": 728,
+        "min": 0.01577455217777778,
+        "p10": 9.564444444444444,
+        "p25": 13.540423270637037,
+        "median": 17.459712,
+        "p75": 17.896586780970893,
+        "p90": 32.8125,
+        "max": 33.66920066844445,
+        "mean": 17.066040189332924
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 728,
+        "min": 0.00525902301035723,
+        "p10": 3.625092648743346,
+        "p25": 4.195314742979539,
+        "median": 6.141268553646093,
+        "p75": 9.575185434929198,
+        "p90": 12.5,
+        "max": 12.5,
+        "mean": 7.051626182704406
+      },
+      "pure_early_gain_signs": {
+        "positive": 728
+      },
+      "pure_early_tail_last_shorter_in_comparator": 728,
+      "pure_early_both_last2_shorter_in_comparator": 728,
+      "pure_early_last2_total_shorter_in_comparator": 728,
+      "pure_early_2_or_more_later_sessions": 728,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 169,
+          "cut_s": {
+            "n": 169,
+            "min": 130,
+            "p10": 220.0,
+            "p25": 221.0,
+            "median": 240,
+            "p75": 240.0,
+            "p90": 261.0,
+            "max": 283,
+            "mean": 236.33727810650888
+          },
+          "gain_pct": {
+            "n": 169,
+            "min": 4.598520959615015,
+            "p10": 6.015342306080306,
+            "p25": 8.711719332009759,
+            "median": 9.575185434929198,
+            "p75": 9.575185434929198,
+            "p90": 9.575185434929198,
+            "max": 9.730585899461824,
+            "mean": 8.655432663591467
+          },
+          "remaining_s": {
+            "n": 169,
+            "min": 2871.765,
+            "p10": 2939.346,
+            "p25": 3000.0,
+            "median": 3000.0,
+            "p75": 3059.0,
+            "p90": 3060.0,
+            "max": 3330.0,
+            "mean": 3011.2951360946745
+          }
+        },
+        "1500": {
+          "n": 559,
+          "cut_s": {
+            "n": 559,
+            "min": 7,
+            "p10": 200.0,
+            "p25": 201.0,
+            "median": 375,
+            "p75": 420.0,
+            "p90": 500.0,
+            "max": 598,
+            "mean": 342.6475849731664
+          },
+          "gain_pct": {
+            "n": 559,
+            "min": 0.00525902301035723,
+            "p10": 3.57377188277073,
+            "p25": 3.625092648743346,
+            "median": 5.8201058201058204,
+            "p75": 9.21991562210012,
+            "p90": 12.5,
+            "max": 12.5,
+            "mean": 6.566754455924596
+          },
+          "remaining_s": {
+            "n": 559,
+            "min": 4207.0,
+            "p10": 4500.0,
+            "p25": 4757.2375,
+            "median": 5100.0,
+            "p75": 5542.977,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5239.412681574239
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 245,
+        "60-90m": 314,
+        "30-60m": 169
+      },
+      "pure_early_first_shorten_s": {
+        "n": 532,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 201.5,
+        "median": 269.0,
+        "p75": 375.0,
+        "p90": 431.7000000000001,
+        "max": 598,
+        "mean": 298.81954887218046
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 532
+      },
+      "same_target_active_count": 4039
+    },
+    "ALL4_Q_vs_D168": {
+      "accepted_same_prior": 1604,
+      "different_full_result": 785,
+      "pure": 1539,
+      "pure_different_full_result": 720,
+      "nonpure_different_full_result": 65,
+      "first_early_any_structure": 394,
+      "first_early_nonpure": 0,
+      "pure_early_any": 583,
+      "pure_early_first": 394,
+      "unique_scripts_pure_early": 583,
+      "unique_scripts_first_early": 394,
+      "pure_early_by_example": {
+        "A": 260,
+        "B": 313,
+        "C": 3,
+        "D": 7
+      },
+      "pure_early_by_action": {
+        "NEXT": 316,
+        "RESUME": 181,
+        "REPEAT": 62,
+        "RESTART": 24
+      },
+      "pure_early_shorten_first_s": {
+        "n": 583,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 408.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.9022298456261
+      },
+      "pure_early_shorten_all_s": {
+        "n": 592,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375.0,
+        "p75": 408.25,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.5878378378378
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 583,
+        "min": 2270.981,
+        "p10": 4384.4784,
+        "p25": 4740.0,
+        "median": 5035.0,
+        "p75": 5469.0,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 5108.182447684391
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 583,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "median": 900.0,
+        "p75": 2700.0,
+        "p90": 3960.0,
+        "max": 5722.0,
+        "mean": 1455.9757855917667
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 583,
+        "min": 3000.0,
+        "p10": 5100.0,
+        "p25": 5400.0,
+        "median": 6720.0,
+        "p75": 7200.0,
+        "p90": 8828.60000000001,
+        "max": 10507.0,
+        "mean": 6564.158233276158
+      },
+      "pure_early_later_sessions": {
+        "2": 431,
+        "3": 105,
+        "1": 47
+      },
+      "pure_early_first_was_nominal_and_same_id": 575,
+      "pure_early_gain_pp": {
+        "n": 583,
+        "min": -7.68,
+        "p10": 8.471002498085925,
+        "p25": 9.564444444444444,
+        "median": 16.32,
+        "p75": 17.53472222222222,
+        "p90": 17.92,
+        "max": 33.66920066844445,
+        "mean": 13.98015628451245
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 583,
+        "min": -7.4766355140186915,
+        "p10": 3.1199315097164035,
+        "p25": 3.625092648743346,
+        "median": 5.8201058201058204,
+        "p75": 6.3125,
+        "p90": 8.443040040272573,
+        "max": 12.064826505886968,
+        "mean": 5.267044258795345
+      },
+      "pure_early_gain_signs": {
+        "positive": 577,
+        "negative": 6
+      },
+      "pure_early_tail_last_shorter_in_comparator": 583,
+      "pure_early_both_last2_shorter_in_comparator": 529,
+      "pure_early_last2_total_shorter_in_comparator": 536,
+      "pure_early_2_or_more_later_sessions": 536,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 10,
+          "cut_s": {
+            "n": 10,
+            "min": 100,
+            "p10": 149.5,
+            "p25": 203.25,
+            "median": 263.5,
+            "p75": 274.25,
+            "p90": 277.2,
+            "max": 279,
+            "mean": 232.6
+          },
+          "gain_pct": {
+            "n": 10,
+            "min": 3.5092544665120236,
+            "p10": 5.619418548091172,
+            "p25": 6.10427196958919,
+            "median": 6.832807337691346,
+            "p75": 9.485187198542743,
+            "p90": 9.724619790436966,
+            "max": 9.724619790436966,
+            "mean": 7.36569082828547
+          },
+          "remaining_s": {
+            "n": 10,
+            "min": 2270.981,
+            "p10": 2370.4976,
+            "p25": 2885.76,
+            "median": 2906.2490000000003,
+            "p75": 2935.32025,
+            "p90": 2962.3839,
+            "max": 3169.725,
+            "mean": 2821.0544
+          }
+        },
+        "1500": {
+          "n": 573,
+          "cut_s": {
+            "n": 573,
+            "min": 7,
+            "p10": 185.2,
+            "p25": 200.0,
+            "median": 375,
+            "p75": 410.0,
+            "p90": 500.0,
+            "max": 600,
+            "mean": 332.6178010471204
+          },
+          "gain_pct": {
+            "n": 573,
+            "min": -7.4766355140186915,
+            "p10": 3.079882214657477,
+            "p25": 3.625092648743346,
+            "median": 5.764739082065623,
+            "p75": 6.3125,
+            "p90": 8.351855049356546,
+            "max": 12.064826505886968,
+            "mean": 5.2304186642143655
+          },
+          "remaining_s": {
+            "n": 573,
+            "min": 3000.0,
+            "p10": 4440.0,
+            "p25": 4740.0,
+            "median": 5075.0,
+            "p75": 5490.0,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5148.097422338569
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 245,
+        "60-90m": 306,
+        "30-60m": 32
+      },
+      "pure_early_first_shorten_s": {
+        "n": 394,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 325.0,
+        "p75": 375.0,
+        "p90": 420.0,
+        "max": 600,
+        "mean": 302.1319796954315
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 393,
+        "negative": 1
+      },
+      "same_target_active_count": 1604
+    },
+    "ALL4_Q_vs_D169": {
+      "accepted_same_prior": 1604,
+      "different_full_result": 785,
+      "pure": 1537,
+      "pure_different_full_result": 718,
+      "nonpure_different_full_result": 67,
+      "first_early_any_structure": 394,
+      "first_early_nonpure": 0,
+      "pure_early_any": 581,
+      "pure_early_first": 394,
+      "unique_scripts_pure_early": 581,
+      "unique_scripts_first_early": 394,
+      "pure_early_by_example": {
+        "A": 260,
+        "B": 311,
+        "C": 3,
+        "D": 7
+      },
+      "pure_early_by_action": {
+        "NEXT": 315,
+        "RESUME": 181,
+        "REPEAT": 61,
+        "RESTART": 24
+      },
+      "pure_early_shorten_first_s": {
+        "n": 581,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 407.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.6540447504303
+      },
+      "pure_early_shorten_all_s": {
+        "n": 589,
+        "min": 7,
+        "p10": 183.8,
+        "p25": 200.0,
+        "median": 375,
+        "p75": 407.0,
+        "p90": 500.0,
+        "max": 600,
+        "mean": 330.2105263157895
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 581,
+        "min": 2270.981,
+        "p10": 4383.0,
+        "p25": 4740.0,
+        "median": 5035.0,
+        "p75": 5453.0,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 5104.460022375215
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 581,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "median": 900.0,
+        "p75": 2687.0,
+        "p90": 3960.0,
+        "max": 5722.0,
+        "mean": 1451.693430292599
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 581,
+        "min": 3000.0,
+        "p10": 5100.0,
+        "p25": 5400.0,
+        "median": 6703.0,
+        "p75": 7200.0,
+        "p90": 8722.0,
+        "max": 10507.0,
+        "mean": 6556.153452667814
+      },
+      "pure_early_later_sessions": {
+        "2": 431,
+        "3": 103,
+        "1": 47
+      },
+      "pure_early_first_was_nominal_and_same_id": 573,
+      "pure_early_gain_pp": {
+        "n": 581,
+        "min": -7.68,
+        "p10": 8.466496533807407,
+        "p25": 9.564444444444444,
+        "median": 16.32,
+        "p75": 17.53472222222222,
+        "p90": 17.90787977777778,
+        "max": 33.66920066844445,
+        "mean": 13.94516008603537
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 581,
+        "min": -7.4766355140186915,
+        "p10": 3.1123338578619326,
+        "p25": 3.625092648743346,
+        "median": 5.8201058201058204,
+        "p75": 6.3125,
+        "p90": 8.42402744491567,
+        "max": 12.064826505886968,
+        "mean": 5.261836295158813
+      },
+      "pure_early_gain_signs": {
+        "positive": 575,
+        "negative": 6
+      },
+      "pure_early_tail_last_shorter_in_comparator": 581,
+      "pure_early_both_last2_shorter_in_comparator": 527,
+      "pure_early_last2_total_shorter_in_comparator": 534,
+      "pure_early_2_or_more_later_sessions": 534,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 10,
+          "cut_s": {
+            "n": 10,
+            "min": 100,
+            "p10": 149.5,
+            "p25": 203.25,
+            "median": 263.5,
+            "p75": 274.25,
+            "p90": 277.2,
+            "max": 279,
+            "mean": 232.6
+          },
+          "gain_pct": {
+            "n": 10,
+            "min": 3.5092544665120236,
+            "p10": 5.619418548091172,
+            "p25": 6.10427196958919,
+            "median": 6.832807337691346,
+            "p75": 9.485187198542743,
+            "p90": 9.724619790436966,
+            "max": 9.724619790436966,
+            "mean": 7.36569082828547
+          },
+          "remaining_s": {
+            "n": 10,
+            "min": 2270.981,
+            "p10": 2370.4976,
+            "p25": 2885.76,
+            "median": 2906.2490000000003,
+            "p75": 2935.32025,
+            "p90": 2962.3839,
+            "max": 3169.725,
+            "mean": 2821.0544
+          }
+        },
+        "1500": {
+          "n": 571,
+          "cut_s": {
+            "n": 571,
+            "min": 7,
+            "p10": 185.0,
+            "p25": 200.0,
+            "median": 375,
+            "p75": 410.0,
+            "p90": 500.0,
+            "max": 600,
+            "mean": 332.37127845884413
+          },
+          "gain_pct": {
+            "n": 571,
+            "min": -7.4766355140186915,
+            "p10": 3.0717693038563634,
+            "p25": 3.625092648743346,
+            "median": 5.764739082065623,
+            "p75": 6.3125,
+            "p90": 8.351855049356546,
+            "max": 12.064826505886968,
+            "mean": 5.224991207012987
+          },
+          "remaining_s": {
+            "n": 571,
+            "min": 3000.0,
+            "p10": 4440.0,
+            "p25": 4740.0,
+            "median": 5064.0,
+            "p75": 5484.5,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5144.44961295972
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 243,
+        "60-90m": 306,
+        "30-60m": 32
+      },
+      "pure_early_first_shorten_s": {
+        "n": 394,
+        "min": 7,
+        "p10": 184.0,
+        "p25": 200.0,
+        "median": 325.0,
+        "p75": 375.0,
+        "p90": 420.0,
+        "max": 600,
+        "mean": 302.1319796954315
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 393,
+        "negative": 1
+      },
+      "same_target_active_count": 1604
+    },
+    "ALL4_Q_vs_LINEAR": {
+      "accepted_same_prior": 1604,
+      "different_full_result": 583,
+      "pure": 1589,
+      "pure_different_full_result": 568,
+      "nonpure_different_full_result": 15,
+      "first_early_any_structure": 406,
+      "first_early_nonpure": 0,
+      "pure_early_any": 566,
+      "pure_early_first": 406,
+      "unique_scripts_pure_early": 566,
+      "unique_scripts_first_early": 406,
+      "pure_early_by_example": {
+        "A": 253,
+        "B": 296,
+        "C": 7,
+        "D": 10
+      },
+      "pure_early_by_action": {
+        "NEXT": 341,
+        "RESUME": 158,
+        "REPEAT": 45,
+        "RESTART": 22
+      },
+      "pure_early_shorten_first_s": {
+        "n": 566,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 202.25,
+        "median": 375.0,
+        "p75": 410.0,
+        "p90": 500.0,
+        "max": 598,
+        "mean": 338.07597173144876
+      },
+      "pure_early_shorten_all_s": {
+        "n": 671,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 269.0,
+        "median": 375,
+        "p75": 405.0,
+        "p90": 500.0,
+        "max": 598,
+        "mean": 344.4500745156483
+      },
+      "pure_early_first_start_remaining_s": {
+        "n": 566,
+        "min": 2871.765,
+        "p10": 4486.0,
+        "p25": 4740.0,
+        "median": 5087.0,
+        "p75": 5512.5,
+        "p90": 6300.0,
+        "max": 6458.0,
+        "mean": 5181.350422261484
+      },
+      "pure_early_first_start_delay_s": {
+        "n": 566,
+        "min": 0.0,
+        "p10": 0.0,
+        "p25": 0.0,
+        "median": 900.0,
+        "p75": 2400.0,
+        "p90": 3956.0,
+        "max": 5722.0,
+        "mean": 1323.8731784452298
+      },
+      "pure_early_decision_remaining_s": {
+        "n": 566,
+        "min": 2894.493,
+        "p10": 4965.291,
+        "p25": 5400.0,
+        "median": 6712.641,
+        "p75": 7200.0,
+        "p90": 8789.0,
+        "max": 10507.0,
+        "mean": 6505.223600706714
+      },
+      "pure_early_later_sessions": {
+        "2": 461,
+        "3": 105
+      },
+      "pure_early_first_was_nominal_and_same_id": 528,
+      "pure_early_gain_pp": {
+        "n": 566,
+        "min": 0.01577455217777778,
+        "p10": 9.564444444444444,
+        "p25": 9.564444444444444,
+        "median": 16.323414228385186,
+        "p75": 17.92,
+        "p90": 32.8125,
+        "max": 33.66920066844445,
+        "mean": 16.977687799204535
+      },
+      "pure_early_gain_relative_pct": {
+        "n": 566,
+        "min": 0.00525902301035723,
+        "p10": 3.625092648743346,
+        "p25": 3.625092648743346,
+        "median": 5.8201058201058204,
+        "p75": 9.340989752374009,
+        "p90": 12.5,
+        "max": 12.5,
+        "mean": 6.610552431346557
+      },
+      "pure_early_gain_signs": {
+        "positive": 566
+      },
+      "pure_early_tail_last_shorter_in_comparator": 566,
+      "pure_early_both_last2_shorter_in_comparator": 566,
+      "pure_early_last2_total_shorter_in_comparator": 566,
+      "pure_early_2_or_more_later_sessions": 566,
+      "pure_early_groups_by_nominal": {
+        "840": {
+          "n": 17,
+          "cut_s": {
+            "n": 17,
+            "min": 184,
+            "p10": 232.0,
+            "p25": 261.0,
+            "median": 266,
+            "p75": 277.0,
+            "p90": 280.6,
+            "max": 283,
+            "mean": 259.52941176470586
+          },
+          "gain_pct": {
+            "n": 17,
+            "min": 5.853881223822189,
+            "p10": 6.10427196958919,
+            "p25": 9.304712092935564,
+            "median": 9.423257414658027,
+            "p75": 9.635675178209773,
+            "p90": 9.720972072481741,
+            "max": 9.724619790436966,
+            "mean": 8.78460319154009
+          },
+          "remaining_s": {
+            "n": 17,
+            "min": 2871.765,
+            "p10": 2879.463,
+            "p25": 2889.255,
+            "median": 2923.2430000000004,
+            "p75": 2939.346,
+            "p90": 3025.0,
+            "max": 3169.725,
+            "mean": 2942.8376470588237
+          }
+        },
+        "1500": {
+          "n": 549,
+          "cut_s": {
+            "n": 549,
+            "min": 7,
+            "p10": 200.0,
+            "p25": 200.0,
+            "median": 375,
+            "p75": 410.0,
+            "p90": 500.0,
+            "max": 598,
+            "mean": 340.5081967213115
+          },
+          "gain_pct": {
+            "n": 549,
+            "min": 0.00525902301035723,
+            "p10": 3.57377188277073,
+            "p25": 3.625092648743346,
+            "median": 5.8201058201058204,
+            "p75": 9.215876887276583,
+            "p90": 12.5,
+            "max": 12.5,
+            "mean": 6.54323209815295
+          },
+          "remaining_s": {
+            "n": 549,
+            "min": 4207.0,
+            "p10": 4500.0,
+            "p25": 4770.0,
+            "median": 5110.341,
+            "p75": 5555.0,
+            "p90": 6300.0,
+            "max": 6458.0,
+            "mean": 5250.666846994535
+          }
+        }
+      },
+      "pure_early_remaining_bins": {
+        "90-120m": 245,
+        "60-90m": 304,
+        "30-60m": 17
+      },
+      "pure_early_first_shorten_s": {
+        "n": 406,
+        "min": 7,
+        "p10": 200.0,
+        "p25": 200.0,
+        "median": 330.0,
+        "p75": 375.0,
+        "p90": 440.0,
+        "max": 598,
+        "mean": 313.179802955665
+      },
+      "any_structure_first_early_gain_signs": {
+        "positive": 406
+      },
+      "same_target_active_count": 1604
+    }
+  },
+  "supplement": {
+    "all_three_comparators_early_intersection": 534,
+    "same_first_early_ordinal": 534,
+    "all_three_comparator_first_early": 376,
+    "per_comparator": {
+      "Q_vs_D168": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 211,
+          "0_to_under_1_pct": 25,
+          "5_to_under_10_pct": 338,
+          "below_0": 6,
+          "at_least_10_pct": 3
+        },
+        "first_shortened_phase_starts_now": 150,
+        "cut_over_5_min": 375,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 551,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 583,
+          "min": 0,
+          "p10": 61.20000000000002,
+          "p25": 200.0,
+          "median": 252,
+          "p75": 402.0,
+          "p90": 500.0,
+          "max": 817,
+          "mean": 283.32761578044597
+        },
+        "negative_gain_cases": [
+          {
+            "script": "B-0056",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3092000,
+            "p": 1500,
+            "remaining_s": 7708.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 19998900000000,
+            "b_score_num": 20387700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -1.9070321811680573,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4708.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0320",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3437000,
+            "p": 1500,
+            "remaining_s": 7363.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 15037533711789,
+            "b_score_num": 15211366746717,
+            "gain_pp": -3.4337389615407408,
+            "gain_pct": -1.1427837999206587,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4663.0,
+                "delay_from_decision_s": 2700.0
+              },
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3309.0,
+                "delay_from_decision_s": 4054.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0458",
+            "occ": 1,
+            "action": "RESTART",
+            "time_ms": 5400000,
+            "p": 1500,
+            "remaining_s": 5400.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2400.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0568",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3329000,
+            "p": 1500,
+            "remaining_s": 7471.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14936400000000,
+            "b_score_num": 15325200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -2.536997885835095,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4471.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0823",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 5168000,
+            "p": 1500,
+            "remaining_s": 5632.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2632.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          }
+        ],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 14062500000000,
+            "gain_pp": 17.53472222222222,
+            "gain_pct": 6.3125,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      },
+      "Q_vs_D169": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 210,
+          "0_to_under_1_pct": 25,
+          "5_to_under_10_pct": 337,
+          "below_0": 6,
+          "at_least_10_pct": 3
+        },
+        "first_shortened_phase_starts_now": 150,
+        "cut_over_5_min": 373,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 549,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 581,
+          "min": 0,
+          "p10": 60.0,
+          "p25": 200.0,
+          "median": 252,
+          "p75": 402.0,
+          "p90": 500.0,
+          "max": 672,
+          "mean": 282.4423407917384
+        },
+        "negative_gain_cases": [
+          {
+            "script": "B-0056",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3092000,
+            "p": 1500,
+            "remaining_s": 7708.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 19998900000000,
+            "b_score_num": 20387700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -1.9070321811680573,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4708.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0320",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3437000,
+            "p": 1500,
+            "remaining_s": 7363.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 15037533711789,
+            "b_score_num": 15211366746717,
+            "gain_pp": -3.4337389615407408,
+            "gain_pct": -1.1427837999206587,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4663.0,
+                "delay_from_decision_s": 2700.0
+              },
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3309.0,
+                "delay_from_decision_s": 4054.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0458",
+            "occ": 1,
+            "action": "RESTART",
+            "time_ms": 5400000,
+            "p": 1500,
+            "remaining_s": 5400.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2400.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0568",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3329000,
+            "p": 1500,
+            "remaining_s": 7471.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14936400000000,
+            "b_score_num": 15325200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -2.536997885835095,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4471.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0823",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 5168000,
+            "p": 1500,
+            "remaining_s": 5632.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2632.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          }
+        ],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 14062500000000,
+            "gain_pp": 17.53472222222222,
+            "gain_pct": 6.3125,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      },
+      "Q_vs_L": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 198,
+          "0_to_under_1_pct": 22,
+          "5_to_under_10_pct": 406,
+          "at_least_10_pct": 102
+        },
+        "first_shortened_phase_starts_now": 171,
+        "cut_over_5_min": 383,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 559,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 728,
+          "min": 7,
+          "p10": 200.0,
+          "p25": 220.0,
+          "median": 322.0,
+          "p75": 500.0,
+          "p90": 750.0,
+          "max": 889,
+          "mean": 372.6043956043956
+        },
+        "negative_gain_cases": [],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1500,
+              750,
+              750
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 13289062500000,
+            "gain_pp": 32.8125,
+            "gain_pct": 12.5,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              750,
+              750
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              },
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 375,
+                "prior_sameid_nominal": false,
+                "same_id": true,
+                "remaining_at_start_s": 4875.0,
+                "delay_from_decision_s": 2325.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      },
+      "ALL4_Q_vs_D168": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 211,
+          "0_to_under_1_pct": 25,
+          "5_to_under_10_pct": 338,
+          "below_0": 6,
+          "at_least_10_pct": 3
+        },
+        "first_shortened_phase_starts_now": 150,
+        "cut_over_5_min": 375,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 551,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 583,
+          "min": 0,
+          "p10": 61.20000000000002,
+          "p25": 200.0,
+          "median": 252,
+          "p75": 402.0,
+          "p90": 500.0,
+          "max": 817,
+          "mean": 283.32761578044597
+        },
+        "negative_gain_cases": [
+          {
+            "script": "B-0056",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3092000,
+            "p": 1500,
+            "remaining_s": 7708.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 19998900000000,
+            "b_score_num": 20387700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -1.9070321811680573,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4708.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0320",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3437000,
+            "p": 1500,
+            "remaining_s": 7363.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 15037533711789,
+            "b_score_num": 15211366746717,
+            "gain_pp": -3.4337389615407408,
+            "gain_pct": -1.1427837999206587,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4663.0,
+                "delay_from_decision_s": 2700.0
+              },
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3309.0,
+                "delay_from_decision_s": 4054.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0458",
+            "occ": 1,
+            "action": "RESTART",
+            "time_ms": 5400000,
+            "p": 1500,
+            "remaining_s": 5400.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2400.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0568",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3329000,
+            "p": 1500,
+            "remaining_s": 7471.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14936400000000,
+            "b_score_num": 15325200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -2.536997885835095,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4471.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0823",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 5168000,
+            "p": 1500,
+            "remaining_s": 5632.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2632.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          }
+        ],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 14062500000000,
+            "gain_pp": 17.53472222222222,
+            "gain_pct": 6.3125,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      },
+      "ALL4_Q_vs_D169": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 210,
+          "0_to_under_1_pct": 25,
+          "5_to_under_10_pct": 337,
+          "below_0": 6,
+          "at_least_10_pct": 3
+        },
+        "first_shortened_phase_starts_now": 150,
+        "cut_over_5_min": 373,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 549,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 581,
+          "min": 0,
+          "p10": 60.0,
+          "p25": 200.0,
+          "median": 252,
+          "p75": 402.0,
+          "p90": 500.0,
+          "max": 672,
+          "mean": 282.4423407917384
+        },
+        "negative_gain_cases": [
+          {
+            "script": "B-0056",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3092000,
+            "p": 1500,
+            "remaining_s": 7708.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 19998900000000,
+            "b_score_num": 20387700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -1.9070321811680573,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4708.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0320",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3437000,
+            "p": 1500,
+            "remaining_s": 7363.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 15037533711789,
+            "b_score_num": 15211366746717,
+            "gain_pp": -3.4337389615407408,
+            "gain_pct": -1.1427837999206587,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1054,
+              1054,
+              1055
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              163
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4663.0,
+                "delay_from_decision_s": 2700.0
+              },
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 446,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3309.0,
+                "delay_from_decision_s": 4054.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0458",
+            "occ": 1,
+            "action": "RESTART",
+            "time_ms": 5400000,
+            "p": 1500,
+            "remaining_s": 5400.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2400.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0568",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 3329000,
+            "p": 1500,
+            "remaining_s": 7471.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14936400000000,
+            "b_score_num": 15325200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -2.536997885835095,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 2,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 4471.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0823",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 5168000,
+            "p": 1500,
+            "remaining_s": 5632.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 9873900000000,
+            "b_score_num": 10262700000000,
+            "gain_pp": -7.68,
+            "gain_pct": -3.7884767166535123,
+            "pure": true,
+            "q_upcoming": [
+              1500,
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              300
+            ],
+            "first_early": false,
+            "paired_early": [
+              {
+                "index": 1,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 2632.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": null,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          }
+        ],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 14062500000000,
+            "gain_pp": 17.53472222222222,
+            "gain_pct": 6.3125,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1000,
+              1000,
+              1000
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "A-0795",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 7800000,
+            "p": 1500,
+            "remaining_s": 3000.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              900,
+              900
+            ],
+            "b_d": [
+              1500,
+              300
+            ],
+            "work_delta": 0,
+            "q_ordinary": 1,
+            "b_ordinary": 1,
+            "q_score_num": 4811400000000,
+            "b_score_num": 5200200000000,
+            "gain_pp": -7.68,
+            "gain_pct": -7.4766355140186915,
+            "pure": true,
+            "q_upcoming": [
+              900,
+              900
+            ],
+            "b_upcoming": [
+              1500,
+              300
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 1,
+                "shorten_s": 600,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 3000.0,
+                "delay_from_decision_s": 0.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 600,
+            "tail1_b_less": true,
+            "tail2_b_both_less": false,
+            "tail2_b_sum_less": false
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      },
+      "ALL4_Q_vs_LINEAR": {
+        "gain_bands_descriptive": {
+          "1_to_under_5_pct": 194,
+          "0_to_under_1_pct": 22,
+          "5_to_under_10_pct": 248,
+          "at_least_10_pct": 102
+        },
+        "first_shortened_phase_starts_now": 155,
+        "cut_over_5_min": 374,
+        "first_shortened_phase_starts_at_least_1h_before_deadline": 549,
+        "last_two_sessions_total_quartic_minus_comparator_s": {
+          "n": 566,
+          "min": 7,
+          "p10": 200.0,
+          "p25": 202.25,
+          "median": 400.0,
+          "p75": 510.0,
+          "p90": 750.0,
+          "max": 889,
+          "mean": 408.34982332155477
+        },
+        "negative_gain_cases": [],
+        "selected_examples": [
+          {
+            "script": "A-0034",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3600000,
+            "p": 1500,
+            "remaining_s": 7200.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_d": [
+              1500,
+              1500,
+              750,
+              750
+            ],
+            "work_delta": 0,
+            "q_ordinary": 3,
+            "b_ordinary": 3,
+            "q_score_num": 14950195312500,
+            "b_score_num": 13289062500000,
+            "gain_pp": 32.8125,
+            "gain_pct": 12.5,
+            "pure": true,
+            "q_upcoming": [
+              1125,
+              1125,
+              1125,
+              1125
+            ],
+            "b_upcoming": [
+              1500,
+              1500,
+              750,
+              750
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 3,
+                "shorten_s": 375,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 6300.0,
+                "delay_from_decision_s": 900.0
+              },
+              {
+                "index": 1,
+                "later_sessions": 2,
+                "shorten_s": 375,
+                "prior_sameid_nominal": false,
+                "same_id": true,
+                "remaining_at_start_s": 4875.0,
+                "delay_from_decision_s": 2325.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 375,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0063",
+            "occ": 1,
+            "action": "RESUME",
+            "time_ms": 4429000,
+            "p": 1500,
+            "remaining_s": 6371.0,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1500,
+              1060,
+              1060,
+              1060
+            ],
+            "b_d": [
+              1500,
+              1500,
+              840,
+              840
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15138495360000,
+            "b_score_num": 14250219840000,
+            "gain_pp": 17.546183111111112,
+            "gain_pct": 6.233416255843531,
+            "pure": true,
+            "q_upcoming": [
+              1060,
+              1060,
+              1060
+            ],
+            "b_upcoming": [
+              1500,
+              840,
+              840
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 440,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 4680.0,
+                "delay_from_decision_s": 1691.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 440,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          },
+          {
+            "script": "B-0789",
+            "occ": 1,
+            "action": "NEXT",
+            "time_ms": 3918784,
+            "p": 1500,
+            "remaining_s": 6881.216,
+            "target_same": true,
+            "target_active_both": true,
+            "full_result_same": false,
+            "q_d": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_d": [
+              1500,
+              1490,
+              1491
+            ],
+            "work_delta": 0,
+            "q_ordinary": 2,
+            "b_ordinary": 2,
+            "q_score_num": 15185875785021,
+            "b_score_num": 15185077198317,
+            "gain_pp": 0.01577455217777778,
+            "gain_pct": 0.00525902301035723,
+            "pure": true,
+            "q_upcoming": [
+              1493,
+              1494,
+              1494
+            ],
+            "b_upcoming": [
+              1500,
+              1490,
+              1491
+            ],
+            "first_early": true,
+            "paired_early": [
+              {
+                "index": 0,
+                "later_sessions": 2,
+                "shorten_s": 7,
+                "prior_sameid_nominal": true,
+                "same_id": true,
+                "remaining_at_start_s": 5981.216,
+                "delay_from_decision_s": 900.0
+              }
+            ],
+            "paired_early_any": true,
+            "first_short_s": 7,
+            "tail1_b_less": true,
+            "tail2_b_both_less": true,
+            "tail2_b_sum_less": true
+          }
+        ]
+      }
+    },
+    "all_three_comparator_early_event_keys": [
+      [
+        "A-0003",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0007",
+        2431000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0011",
+        6000000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0018",
+        4800000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0021",
+        5739000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0027",
+        5460000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0033",
+        1860000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0034",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0042",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0043",
+        5700000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0045",
+        5438000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0048",
+        1258000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0058",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0066",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0071",
+        4847000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0082",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0085",
+        4335000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0088",
+        1695000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0114",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0115",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0117",
+        4100000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0119",
+        3011000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0122",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0127",
+        2708000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0131",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0138",
+        4200000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0149",
+        5820157,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0155",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0171",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0175",
+        5046000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0181",
+        3865000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0186",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0193",
+        1920000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0195",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0202",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0213",
+        3726000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0218",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0223",
+        5615000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0227",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0231",
+        4960000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0232",
+        1296000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0235",
+        5430000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0258",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0266",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0267",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0269",
+        4455000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0274",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0275",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0282",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0283",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0285",
+        5652000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0301",
+        5986000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0306",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0307",
+        5520000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0313",
+        1815000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0314",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0335",
+        3354000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0346",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0349",
+        3920000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0354",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0355",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0357",
+        4333000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0359",
+        3761000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0370",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0378",
+        4200000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0379",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0381",
+        3998000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0394",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0410",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0419",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0421",
+        4759000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0426",
+        5257489,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0434",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0435",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0437",
+        4196000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0450",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0451",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0453",
+        4495000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0458",
+        3630000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0459",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0481",
+        1920000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0483",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0485",
+        3661000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0490",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0491",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0493",
+        4278000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0496",
+        1293000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0498",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0506",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0509",
+        4335000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0512",
+        1803000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0514",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0515",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0522",
+        3624704,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0523",
+        6000000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0525",
+        5213000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0528",
+        423000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0530",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0531",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0533",
+        5039000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0539",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0544",
+        1250000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0553",
+        1860000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0554",
+        3630000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0555",
+        5405000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0562",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0567",
+        5718000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0570",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0571",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0573",
+        5467000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0575",
+        2181000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0578",
+        4473872,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0579",
+        5415000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0586",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0594",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0597",
+        4401000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0602",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0610",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0611",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0615",
+        3756000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0618",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0619",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0626",
+        4077718,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0627",
+        5520000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0629",
+        5681315,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0631",
+        5245000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0634",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0635",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0637",
+        4579000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0641",
+        1830000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0643",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0645",
+        5072000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0647",
+        3938000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0648",
+        1560000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0650",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0658",
+        3612092,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0659",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0661",
+        5619056,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0666",
+        3605000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0667",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0669",
+        4452000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0671",
+        3442000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0674",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0681",
+        1805000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0682",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0683",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0685",
+        4275000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0690",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0695",
+        2405000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0696",
+        537000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0698",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0699",
+        5841042,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0706",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0709",
+        3624000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0711",
+        4702000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0714",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0715",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0721",
+        2400000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0723",
+        5464424,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0731",
+        5520000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0735",
+        2642000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0736",
+        1945000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0738",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0743",
+        2267000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0746",
+        4519656,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0747",
+        5415000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0749",
+        3977000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0755",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0762",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0763",
+        6000000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0765",
+        5325615,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0768",
+        1089000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0771",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0773",
+        5620032,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0775",
+        1466000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0778",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0779",
+        5578572,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0781",
+        5736000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0787",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0794",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0797",
+        3717000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0799",
+        4767000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0807",
+        3662000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0808",
+        1380000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0810",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0811",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0816",
+        1191000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0817",
+        1860000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0819",
+        5460000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0826",
+        3615000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0831",
+        5654000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0835",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0842",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0843",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0848",
+        1675477,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0850",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0851",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0856",
+        1252000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0858",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0859",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0861",
+        5097000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0866",
+        3605000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0867",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0874",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0875",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0877",
+        5347000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0882",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0883",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0887",
+        5507000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0890",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0893",
+        5311000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0898",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0899",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0906",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0909",
+        4601000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0914",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "A-0921",
+        1920000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0923",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0927",
+        5251000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0931",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0933",
+        4669000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0936",
+        433000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0938",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0939",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0941",
+        4709000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0943",
+        3090000,
+        "RESTART",
+        1
+      ],
+      [
+        "A-0946",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0947",
+        5403590,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0951",
+        5489934,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0954",
+        3665751,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0955",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0960",
+        341000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0962",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0970",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0971",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0973",
+        4802000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0975",
+        6593000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0976",
+        1522000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0977",
+        1830000,
+        "RESUME",
+        1
+      ],
+      [
+        "A-0979",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0983",
+        5068481,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0986",
+        3660000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0994",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "A-0995",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0002",
+        3605000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0003",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0010",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0018",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0019",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0024",
+        733000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0027",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0029",
+        3816000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0042",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0050",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0053",
+        5902000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0058",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0059",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0061",
+        5749000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0063",
+        4429000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0066",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0067",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0074",
+        4800000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0075",
+        5430000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0079",
+        2757000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0081",
+        1805000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0082",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0090",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0091",
+        5415000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0098",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0101",
+        5476000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0104",
+        991000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0106",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0107",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0114",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0122",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0125",
+        4264000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0127",
+        3075000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0131",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0133",
+        3885000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0141",
+        5552000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0144",
+        1068000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0146",
+        3615000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0147",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0149",
+        5648000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0155",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0159",
+        5570000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0162",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0163",
+        5716959,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0171",
+        5520000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0183",
+        1734000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0186",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0187",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0191",
+        4281000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0195",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0202",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0203",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0213",
+        4891000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0219",
+        5737096,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0221",
+        3986000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0223",
+        5715000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0226",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0227",
+        6000000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0234",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0242",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0250",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0251",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0257",
+        1815000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0258",
+        3630000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0266",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0269",
+        5889000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0274",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0275",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0279",
+        2620000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0282",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0285",
+        5868000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0290",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0291",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0295",
+        5910000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0298",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0306",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0315",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0317",
+        3612000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0320",
+        3437000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0328",
+        846000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0330",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0339",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0345",
+        1815000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0349",
+        5128000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0354",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0368",
+        3362000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0370",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0371",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0373",
+        4369000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0377",
+        1830000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0378",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0379",
+        5405000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0386",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0387",
+        5405000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0391",
+        2155000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0394",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0403",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0410",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0413",
+        3898000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0415",
+        5221000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0418",
+        3720000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0419",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0426",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0434",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0442",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0445",
+        5197000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0464",
+        1316000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0466",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0467",
+        5831418,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0474",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0475",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0477",
+        4262000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0481",
+        1815000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0488",
+        872000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0490",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0499",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0501",
+        4451000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0506",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0509",
+        3620000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0511",
+        4157000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0514",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0521",
+        3000000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0523",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0527",
+        3807000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0528",
+        1151000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0530",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0531",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0535",
+        5310000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0538",
+        3900000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0546",
+        4800000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0551",
+        3433000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0554",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0562",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0563",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0565",
+        6094000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0570",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0575",
+        2562000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0578",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0579",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0587",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0589",
+        4320000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0594",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0595",
+        5460000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0597",
+        5106000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0602",
+        3660000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0607",
+        5058000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0610",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0618",
+        3605000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0619",
+        5700000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0621",
+        5356000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0626",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0627",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0629",
+        3746000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0631",
+        653000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0634",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0635",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0642",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0647",
+        4938000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0650",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0655",
+        5209000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0658",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0659",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0665",
+        2552046,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0666",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0667",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0669",
+        4799000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0674",
+        3630000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0675",
+        5659172,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0677",
+        5848000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0680",
+        1568000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0682",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0690",
+        3605000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0691",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0693",
+        3724000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0696",
+        1517000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0698",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0699",
+        5436879,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0706",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0707",
+        5405000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0709",
+        5661000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0714",
+        3655188,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0715",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0722",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0723",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0730",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0731",
+        5460000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0738",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0739",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0743",
+        2234000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0746",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0752",
+        3113772,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0754",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0755",
+        5405000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0757",
+        3686000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0759",
+        5594000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0768",
+        1160000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0770",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0771",
+        5460000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0777",
+        1830000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0778",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0784",
+        409000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0786",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0787",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0789",
+        3918784,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0794",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0795",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0797",
+        4586457,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0802",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0803",
+        5706839,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0810",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0811",
+        5460000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0815",
+        2235000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0818",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0819",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0826",
+        3615000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0827",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0831",
+        3752217,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0832",
+        582000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0834",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0835",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0837",
+        5894000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0841",
+        2100000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0842",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0843",
+        5981086,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0847",
+        4097000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0850",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0851",
+        5594201,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0853",
+        5892000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0855",
+        3670186,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0856",
+        426000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0857",
+        1815000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0858",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0866",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0867",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0869",
+        5725000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0871",
+        2078000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0872",
+        4617035,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0873",
+        1920000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0874",
+        3900000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0875",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0882",
+        3630000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0885",
+        4751000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0891",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0893",
+        5960401,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0898",
+        3600000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0899",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0906",
+        3615000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0907",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0915",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0922",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0923",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0927",
+        5218000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0928",
+        293000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0930",
+        3720000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0933",
+        5283000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0935",
+        3442000,
+        "RESTART",
+        1
+      ],
+      [
+        "B-0938",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0939",
+        5520000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0941",
+        4032000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0946",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0947",
+        5559287,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0951",
+        2077000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0954",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0955",
+        5400000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0957",
+        5594000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0962",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0970",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0971",
+        5573820,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0973",
+        5796000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0976",
+        1258173,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0978",
+        3900000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0979",
+        5689659,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0981",
+        5803000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0984",
+        977000,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0986",
+        3600000,
+        "REPEAT",
+        1
+      ],
+      [
+        "B-0989",
+        5701000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0991",
+        2314000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0993",
+        2977287,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0994",
+        3600000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0995",
+        6193288,
+        "RESUME",
+        1
+      ],
+      [
+        "B-0997",
+        5838000,
+        "NEXT",
+        1
+      ],
+      [
+        "B-0999",
+        5549000,
+        "NEXT",
+        1
+      ],
+      [
+        "C-0056",
+        736757,
+        "REPEAT",
+        1
+      ],
+      [
+        "C-0594",
+        1910745,
+        "NEXT",
+        1
+      ],
+      [
+        "C-0633",
+        1860654,
+        "NEXT",
+        1
+      ],
+      [
+        "D-0056",
+        736757,
+        "REPEAT",
+        1
+      ],
+      [
+        "D-0594",
+        1910745,
+        "NEXT",
+        1
+      ],
+      [
+        "D-0601",
+        1075405,
+        "RESTART",
+        1
+      ],
+      [
+        "D-0633",
+        1860654,
+        "NEXT",
+        1
+      ],
+      [
+        "D-0935",
+        1630275,
+        "NEXT",
+        1
+      ]
+    ]
+  },
+  "method": "Exact prior state and action input/occurrence, both accepted, PAUSE excluded. Utility of full planned regular sessions from selected target, as NativeStructuralRatio33; not observed human efficacy. Pure = same selected target is current phase after action, same offset, same ordered phase types/source/group, same nonregular phase durations, same total regular work. Early = full upcoming regular session nominal in comparator, shorter in quartic, with >=1 subsequent regular session; ordinal aligned in pure cohort. Descriptive bins only, not product thresholds."
+}

@@ -1,0 +1,1 @@
+Source cba000ed892afb4595a961b0f139f1408f09668b; 4 jobs compiled; test probe failed line 17 before native replay because 800+880 is better on convex part of quartic than 840+840. Corrected test sample to 1200+1260 versus 1230+1230 (concave range) in 159e8a4a8c817615f785877afa4adfeda15e849f. No production or utility change; zero native replay records in failed gate.

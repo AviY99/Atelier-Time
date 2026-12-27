@@ -1,0 +1,30 @@
+{
+  "optimized": {
+    "runs": 4000,
+    "events": 67749,
+    "outcomes": {
+      "USER_CHOICE_REQUIRED": 983,
+      "FINISHED": 2228,
+      "PROVEN_BLOCKAGE": 785,
+      "HARNESS_FAULT": 4
+    },
+    "faults": {
+      "java.lang.IllegalStateException: replay direct proof: retained replay and additional consent": 4
+    },
+    "violations": 0
+  },
+  "preserve": {
+    "runs": 4000,
+    "events": 67352,
+    "outcomes": {
+      "USER_CHOICE_REQUIRED": 970,
+      "HARNESS_FAULT": 49,
+      "FINISHED": 2202,
+      "PROVEN_BLOCKAGE": 779
+    },
+    "faults": {
+      "java.lang.IllegalStateException: replay direct proof: retained replay and additional consent": 49
+    },
+    "violations": 0
+  }
+}

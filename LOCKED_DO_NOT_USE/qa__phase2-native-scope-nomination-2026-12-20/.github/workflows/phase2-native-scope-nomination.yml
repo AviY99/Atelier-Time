@@ -1,0 +1,50 @@
+name: Focused native receipt index and direct access
+on:
+  push:
+    branches: [qa/phase2-native-scope-nomination-2026-12-20]
+    paths: ['.github/workflows/phase2-native-scope-nomination.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Index proof and native rank-addressed receipt comparison
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          bash qa/unified-planner-research/run_scoped_nomination35.sh 2>&1 | tee evidence/scoped-nomination.log
+      - name: Preserve focused output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-native-receipt-index
+          path: evidence/
+
+# Verify the documented bucket order and include the new fixed-target NEXT domain.
+
+# Focused fixed-slot native receipt and Resume proof, both strategies.
+
+# Verify scope-only restart also with zero actual replay excess.
+
+# Include existing approved risk and relation scopes in the fixed placement proof.
+
+# Focused Repeat Last native consent/reentry proof, no repeat of fixed gate.
+
+# General exact risk receipt graph and existing native same-scope selection gate.
+
+# Focused zero movable slots and protected scored Special boundary proof.
+
+# Scoped direct fixed canonical terminal/merge and unresolved history proof.
+
+# Correct unknown-history fixture marker; cover Next adjustable target and actions from a rest.
+
+# Focus: ordered atom index and larger known receipt scope (no global rank indexing for known receipts).
+
+# Correct large known-scope fixture: provide exact approved material receipt, as required by original solver.
+
+# Exact known-scope prefix membership and streaming reference ties; same 768 MiB heap.

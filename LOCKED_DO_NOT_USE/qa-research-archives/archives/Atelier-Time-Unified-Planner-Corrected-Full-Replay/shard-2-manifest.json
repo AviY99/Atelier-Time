@@ -1,0 +1,55 @@
+{
+  "file": "shard-2.zip",
+  "size": 4479621,
+  "sha256": "f8f06ad89ce63d2793aad5b339c474ebfc65ee34874c142ac212302c1b0750c3",
+  "parts": [
+    {
+      "file": "shard-2.zip.part00",
+      "size": 600000,
+      "sha256": "c90c64b536d9993d02fa981f45c4d5362f6d346c95a0f59eaf789a99f097eee7",
+      "git_sha": "4ad6b5ee3c6653797864b6992949b8fbacfc96e2"
+    },
+    {
+      "file": "shard-2.zip.part01",
+      "size": 600000,
+      "sha256": "a1fe7fff7236d7f7bd74fb40eaf793c4ed7546c2d2ad9081cb7b5391768827e6",
+      "git_sha": "c9fa6a777179af6c12f623b19648e09b8f790636"
+    },
+    {
+      "file": "shard-2.zip.part02",
+      "size": 600000,
+      "sha256": "da72089008c09a17708ec031f0011887b28903c0a08117153817f14673e80391",
+      "git_sha": "aec84170c00c7832b448b624ae86ffadb165b3c8"
+    },
+    {
+      "file": "shard-2.zip.part03",
+      "size": 600000,
+      "sha256": "99ad9b92b070c7377eaf2929fb91b795aab76d95b2f21e7d3d7ccce4939a4d01",
+      "git_sha": "eb774db85143e3c3d99fb5cf037cddd14a6da888"
+    },
+    {
+      "file": "shard-2.zip.part04",
+      "size": 600000,
+      "sha256": "8d5809cc308bd02224a5a95e187cda667817b809e55a51193276dafe6397442d",
+      "git_sha": "5bc21499eb6255de6e83ebdf7357d3c40c8e546e"
+    },
+    {
+      "file": "shard-2.zip.part05",
+      "size": 600000,
+      "sha256": "719a5ced4f2ce1ed85b0787b5836105b75d330deea0bbda1f4c3fbc077e1af07",
+      "git_sha": "d4085f22d6076168b7aeff8b534ae69aa7d423a5"
+    },
+    {
+      "file": "shard-2.zip.part06",
+      "size": 600000,
+      "sha256": "a0f39fb7108036890fdc818b3e9509ec5b4f380e15ed83c7a85df3aa743b9772",
+      "git_sha": "10ee418cc33110dd8eb35bb82a1faad9ca1a5378"
+    },
+    {
+      "file": "shard-2.zip.part07",
+      "size": 279621,
+      "sha256": "2e5cffeab8e9cf65d892c01416941c7520b0bf3cd4ccc7ade57bb70c1f4708df",
+      "git_sha": "ed69d3efdd1c85477f04004590f255593aef3394"
+    }
+  ]
+}

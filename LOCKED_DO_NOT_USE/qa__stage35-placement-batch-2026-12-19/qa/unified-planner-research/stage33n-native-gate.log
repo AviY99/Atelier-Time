@@ -1,0 +1,168 @@
+﻿2026-12-18T14:02:29.3589565Z Current runner version: '2.338.2'
+2026-12-18T14:02:29.3608303Z ##[group]Runner Image Provisioner
+2026-12-18T14:02:29.3608927Z Hosted Compute Agent
+2026-12-18T14:02:29.3609360Z Version: 20261111.635
+2026-12-18T14:02:29.3609813Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T14:02:29.3610370Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T14:02:29.3610850Z Worker ID: {56057cd2-6280-4a1a-9799-3299b8c1da59}
+2026-12-18T14:02:29.3611357Z Region: us-east-1
+2026-12-18T14:02:29.3612139Z Cloud: AWS
+2026-12-18T14:02:29.3612519Z ##[endgroup]
+2026-12-18T14:02:29.3613558Z ##[group]Operating System
+2026-12-18T14:02:29.3614020Z Ubuntu
+2026-12-18T14:02:29.3614375Z 24.04.5
+2026-12-18T14:02:29.3614766Z LTS
+2026-12-18T14:02:29.3615133Z ##[endgroup]
+2026-12-18T14:02:29.3615568Z ##[group]Runner Image
+2026-12-18T14:02:29.3615988Z Image: ubuntu-24.04
+2026-12-18T14:02:29.3616398Z Version: 20261129.29.1
+2026-12-18T14:02:29.3617394Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T14:02:29.3618466Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T14:02:29.3619171Z ##[endgroup]
+2026-12-18T14:02:29.3620112Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T14:02:29.3622141Z Contents: read
+2026-12-18T14:02:29.3622792Z Metadata: read
+2026-12-18T14:02:29.3623214Z ##[endgroup]
+2026-12-18T14:02:29.3624782Z Secret source: Actions
+2026-12-18T14:02:29.3625472Z Cache mode: write
+2026-12-18T14:02:29.3626031Z Prepare workflow directory
+2026-12-18T14:02:29.3854094Z Prepare all required actions
+2026-12-18T14:02:29.3938453Z Complete job name: native-jvm
+2026-12-18T14:02:29.4660254Z ##[group]Run git init .
+2026-12-18T14:02:29.4660856Z [36;1mgit init .[0m
+2026-12-18T14:02:29.4661638Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T14:02:29.4663047Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T14:02:29.4664185Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T14:02:31.8309742Z shell: /usr/bin/bash -e {0}
+2026-12-18T14:02:31.8310373Z env:
+2026-12-18T14:02:31.8310814Z   RESEARCH_SHA: 0f1824bbc90bdde26f492f8f0d979f761e1f441d
+2026-12-18T14:02:31.8311221Z ##[endgroup]
+2026-12-18T14:02:32.2374514Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T14:02:32.2375536Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T14:02:32.2376196Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T14:02:32.2376584Z hint: call:
+2026-12-18T14:02:32.2376846Z hint:
+2026-12-18T14:02:32.2377245Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T14:02:32.2377610Z hint:
+2026-12-18T14:02:32.2377997Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T14:02:32.2378462Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T14:02:32.2378909Z hint:
+2026-12-18T14:02:32.2379293Z hint: 	git branch -m <name>
+2026-12-18T14:02:32.2379598Z hint:
+2026-12-18T14:02:32.2379931Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T14:02:32.2390426Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T14:02:33.7345085Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T14:02:33.7345874Z  * branch            0f1824bbc90bdde26f492f8f0d979f761e1f441d -> FETCH_HEAD
+2026-12-18T14:02:33.7346497Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T14:02:33.7347016Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T14:02:33.7827124Z HEAD is now at 0f1824b Stage33n retain positive-loss limit and validate explicit alternate mode as separate request
+2026-12-18T14:02:33.7934621Z ##[group]Run bash qa/unified-planner-research/run_native_stage33n_gate.sh
+2026-12-18T14:02:33.7935302Z [36;1mbash qa/unified-planner-research/run_native_stage33n_gate.sh[0m
+2026-12-18T14:02:33.7963806Z shell: /usr/bin/bash -e {0}
+2026-12-18T14:02:33.7964142Z ##[endgroup]
+2026-12-18T14:02:33.8049280Z research=0f1824bbc90bdde26f492f8f0d979f761e1f441d
+2026-12-18T14:02:33.8049885Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T14:02:33.8050238Z /usr/bin/kotlinc
+2026-12-18T14:02:40.3900174Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T14:02:41.6303294Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T14:02:41.6304140Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T14:02:41.6304763Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T14:03:04.9476994Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:03:04.9493874Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:03:04.9496335Z                               ^^^^^^^^
+2026-12-18T14:03:04.9497429Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T14:03:04.9498201Z 
+2026-12-18T14:03:04.9498500Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T14:03:04.9498904Z 
+2026-12-18T14:03:04.9499166Z To suppress the warning do one of the following:
+2026-12-18T14:03:04.9499753Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T14:03:04.9500407Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T14:03:04.9500973Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T14:03:04.9501925Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T14:03:04.9502408Z 
+2026-12-18T14:03:04.9502865Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T14:03:04.9503865Z 
+2026-12-18T14:03:04.9504376Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T14:03:04.9505152Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T14:03:04.9505730Z                      ^^^^^^^
+2026-12-18T14:03:04.9506476Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:03:04.9507319Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T14:03:04.9507920Z                                                                      ^^
+2026-12-18T14:03:04.9508856Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:03:04.9510340Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:03:04.9510928Z                               ^^^^^^^^
+2026-12-18T14:03:04.9511994Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:03:04.9512991Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:03:04.9513495Z                               ^^^^^^^^
+2026-12-18T14:03:04.9514454Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T14:03:04.9515165Z 
+2026-12-18T14:03:04.9515435Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T14:03:04.9516274Z 
+2026-12-18T14:03:04.9516520Z To suppress the warning do one of the following:
+2026-12-18T14:03:04.9517203Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T14:03:04.9517718Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T14:03:04.9518187Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T14:03:04.9518603Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T14:03:04.9518842Z 
+2026-12-18T14:03:04.9519159Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T14:03:04.9519497Z 
+2026-12-18T14:03:04.9519793Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T14:03:04.9520384Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T14:03:04.9520812Z                      ^^^^^^^^
+2026-12-18T14:03:04.9521641Z qa/unified-planner-research/NativeNominalSelection33.kt:133:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T14:03:04.9522261Z             val base=n.chosen!!
+2026-12-18T14:03:04.9522689Z                              ^^
+2026-12-18T14:03:04.9523489Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:03:04.9524453Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:03:04.9524832Z                               ^^^^^^^^
+2026-12-18T14:03:04.9525241Z qa/unified-planner-research/UnifiedSearch.kt:412:27: warning: condition is always 'true'.
+2026-12-18T14:03:04.9525686Z             if(triggered&&raw!=null){
+2026-12-18T14:03:04.9525970Z                           ^^^^^^^^^
+2026-12-18T14:03:04.9526622Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T14:03:04.9527350Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T14:03:04.9527703Z                        ^^^^^^^^
+2026-12-18T14:03:04.9528145Z /tmp/tmp.vMcU3sNyIa/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T14:03:04.9528653Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T14:03:04.9528998Z                                   ^^^^^^^^^^^^^
+2026-12-18T14:03:04.9529571Z /tmp/tmp.vMcU3sNyIa/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:03:04.9530179Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T14:03:04.9530516Z                                                ^^
+2026-12-18T14:03:04.9531120Z /tmp/tmp.vMcU3sNyIa/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T14:03:04.9531934Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T14:03:04.9532272Z                                                              ^^
+2026-12-18T14:03:04.9532795Z /tmp/tmp.vMcU3sNyIa/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T14:03:04.9533369Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T14:03:04.9533771Z                                                                      ^^
+2026-12-18T14:03:05.0018459Z FULL_NATIVE_COMPILE_OK
+2026-12-18T14:03:09.7913645Z structural_route action=NEXT mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:11
+2026-12-18T14:03:09.7934252Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[684, 684] ending_over_rest=[] risk={phase_5=228} mode_loss=0 actual_ms=11000 future_ms=1368000
+2026-12-18T14:03:09.7963533Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 474, 474] ending_over_rest=[] risk={phase_7=168} mode_loss=0 actual_ms=11000 future_ms=1308000
+2026-12-18T14:03:09.7966377Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 264, 264] ending_over_rest=[22/5, 22/5] risk={unified-special-pose-4=108} mode_loss=0 actual_ms=11000 future_ms=1248000
+2026-12-18T14:03:09.7968201Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 156, 156, 156] ending_over_rest=[13/5, 13/5, 13/5] risk={unified-special-pose-5=48} mode_loss=0 actual_ms=11000 future_ms=1188000
+2026-12-18T14:03:09.7970094Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+2026-12-18T14:03:09.7972215Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+2026-12-18T14:03:09.7983703Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[88, 88, 89, 89, 89, 89, 89, 89, 89, 89] ending_over_rest=[22/15, 22/15, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60] risk={} mode_loss=0 actual_ms=11000 future_ms=888000
+2026-12-18T14:03:09.7987642Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[75, 75, 75, 75, 75, 75, 75, 75, 76, 76, 76] ending_over_rest=[5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 19/15, 19/15, 19/15] risk={} mode_loss=0 actual_ms=11000 future_ms=828000
+2026-12-18T14:03:09.7989776Z structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64] ending_over_rest=[16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15] risk={} mode_loss=0 actual_ms=11000 future_ms=768000
+2026-12-18T14:03:10.0256352Z structural_route action=NEXT mode=REMAINDER status=EXPLICIT_TRADEOFF_REVIEW exact=NO_WITNESS_IN_DOMAIN:0 alternate=[EVEN:READY:6] unrestricted=READY:11
+2026-12-18T14:03:10.0259524Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 102, 102, 102, 102] ending_over_rest=[17/10, 17/10, 17/10, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1128000
+2026-12-18T14:03:10.0262166Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 102, 102, 102, 102] ending_over_rest=[17/10, 17/10, 17/10, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1128000
+2026-12-18T14:03:10.0277739Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 69, 69, 70, 70, 70] ending_over_rest=[23/20, 23/20, 7/6, 7/6, 7/6] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+2026-12-18T14:03:10.0279855Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 69, 69, 70, 70, 70] ending_over_rest=[23/20, 23/20, 7/6, 7/6, 7/6] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+2026-12-18T14:03:10.0286830Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+2026-12-18T14:03:10.0289569Z structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+2026-12-18T14:03:10.0292147Z structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 1008] ending_over_rest=[] risk={phase_5=228} mode_loss=0 actual_ms=11000 future_ms=1368000
+2026-12-18T14:03:10.0295808Z structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 588] ending_over_rest=[] risk={phase_7=168} mode_loss=0 actual_ms=11000 future_ms=1308000
+2026-12-18T14:03:10.0299022Z structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 360, 168] ending_over_rest=[14/5] risk={unified-special-pose-4=108} mode_loss=0 actual_ms=11000 future_ms=1248000
+2026-12-18T14:03:10.0858109Z structural_route action=RESTART mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:16 alternate=[] unrestricted=READY:9
+2026-12-18T14:03:10.0902107Z structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 101, 101, 101, 101, 101, 101, 102] ending_over_rest=[101/60, 101/60, 101/60, 101/60, 101/60, 101/60, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+2026-12-18T14:03:10.0933277Z structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 81, 81, 81, 81, 81, 81, 81, 81] ending_over_rest=[27/20, 27/20, 27/20, 27/20, 27/20, 27/20, 27/20, 27/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+2026-12-18T14:03:10.0935812Z structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 65, 65, 65, 65, 65, 65, 66, 66, 66] ending_over_rest=[13/12, 13/12, 13/12, 13/12, 13/12, 13/12, 11/10, 11/10, 11/10] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+2026-12-18T14:03:10.1383438Z structural_route action=RESTART mode=REMAINDER status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:9
+2026-12-18T14:03:10.1762996Z structural_route action=REPEAT_LAST mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:7
+2026-12-18T14:03:10.1768743Z structural_option action=REPEAT_LAST mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=371000 future_ms=648000
+2026-12-18T14:03:10.1793431Z structural_option action=REPEAT_LAST mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=371000 future_ms=588000
+2026-12-18T14:03:10.2044752Z structural_route action=REPEAT_LAST mode=REMAINDER status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:3 alternate=[] unrestricted=READY:7
+2026-12-18T14:03:10.2046844Z structural_consent33 assertions=5086 arithmetic_pairs=552 actual_native_requests=6 witnessed_options=97 explicit_tradeoff_cases=1
+2026-12-18T14:03:10.2374316Z STRUCTURAL_CONSENT_RESEARCH_GATE_OK
+2026-12-18T14:03:10.2481126Z Cleaning up orphan processes

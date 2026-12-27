@@ -1,0 +1,431 @@
+﻿2026-12-19T15:04:39.3456870Z Current runner version: '2.338.2'
+2026-12-19T15:04:39.3478404Z ##[group]Runner Image Provisioner
+2026-12-19T15:04:39.3479197Z Hosted Compute Agent
+2026-12-19T15:04:39.3479705Z Version: 20261111.635
+2026-12-19T15:04:39.3480304Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T15:04:39.3480962Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T15:04:39.3481546Z Worker ID: {94721e23-65af-475b-86e5-3dafb48d1e71}
+2026-12-19T15:04:39.3482485Z Region: eastus2
+2026-12-19T15:04:39.3482973Z Cloud: Azure
+2026-12-19T15:04:39.3483438Z ##[endgroup]
+2026-12-19T15:04:39.3484908Z ##[group]Operating System
+2026-12-19T15:04:39.3485461Z Ubuntu
+2026-12-19T15:04:39.3485965Z 24.04.5
+2026-12-19T15:04:39.3486432Z LTS
+2026-12-19T15:04:39.3486885Z ##[endgroup]
+2026-12-19T15:04:39.3487463Z ##[group]Runner Image
+2026-12-19T15:04:39.3487985Z Image: ubuntu-24.04
+2026-12-19T15:04:39.3488494Z Version: 20261129.29.1
+2026-12-19T15:04:39.3489558Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T15:04:39.3491263Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T15:04:39.3492331Z ##[endgroup]
+2026-12-19T15:04:39.3494400Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T15:04:39.3496679Z Contents: read
+2026-12-19T15:04:39.3497504Z Metadata: read
+2026-12-19T15:04:39.3498074Z ##[endgroup]
+2026-12-19T15:04:39.3499958Z Secret source: Actions
+2026-12-19T15:04:39.3500751Z Cache mode: write
+2026-12-19T15:04:39.3501660Z Prepare workflow directory
+2026-12-19T15:04:39.3784340Z Prepare all required actions
+2026-12-19T15:04:39.3841867Z Getting action download info
+2026-12-19T15:04:39.6729484Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T15:04:40.1185427Z Complete job name: workload (9, false)
+2026-12-19T15:04:40.1959050Z ##[group]Run git init .
+2026-12-19T15:04:40.1959546Z [36;1mgit init .[0m
+2026-12-19T15:04:40.1960163Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-19T15:04:40.1960921Z [36;1mfor attempt in 1 2 3 4; do[0m
+2026-12-19T15:04:40.1961921Z [36;1m  if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd; then break; fi[0m
+2026-12-19T15:04:40.1962894Z [36;1m  if [ "$attempt" = 4 ]; then exit 1; fi[0m
+2026-12-19T15:04:40.1963383Z [36;1m  sleep $((attempt*5))[0m
+2026-12-19T15:04:40.1963790Z [36;1mdone[0m
+2026-12-19T15:04:40.1964191Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-19T15:04:40.2005948Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:04:40.2006558Z env:
+2026-12-19T15:04:40.2006980Z   RESEARCH_SHA: 07eb54e730935f50520d69f13d4a8a6f0fe2d333
+2026-12-19T15:04:40.2007487Z ##[endgroup]
+2026-12-19T15:04:40.2967098Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T15:04:40.2967987Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T15:04:40.2968729Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T15:04:40.2969323Z hint: call:
+2026-12-19T15:04:40.2969650Z hint:
+2026-12-19T15:04:40.2970072Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T15:04:40.2970567Z hint:
+2026-12-19T15:04:40.2971026Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T15:04:40.2971970Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T15:04:40.2972628Z hint:
+2026-12-19T15:04:40.2972967Z hint: 	git branch -m <name>
+2026-12-19T15:04:40.2973354Z hint:
+2026-12-19T15:04:40.2973855Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T15:04:40.2974712Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T15:04:40.9429459Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T15:04:40.9430489Z  * branch            07eb54e730935f50520d69f13d4a8a6f0fe2d333 -> FETCH_HEAD
+2026-12-19T15:04:40.9431286Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-19T15:04:41.0018114Z HEAD is now at 07eb54e Stage 35: exact ordered Special slot dynamic program for clean fixed profiles
+2026-12-19T15:04:41.0158099Z ##[group]Run set -o pipefail
+2026-12-19T15:04:41.0159122Z [36;1mset -o pipefail[0m
+2026-12-19T15:04:41.0160084Z [36;1mmkdir -p workload35-evidence[0m
+2026-12-19T15:04:41.0162116Z [36;1mbash qa/unified-planner-research/run_clean_slots35.sh 9 2>&1 | tee workload35-evidence/workload.log[0m
+2026-12-19T15:04:41.0203253Z shell: /usr/bin/bash -e {0}
+2026-12-19T15:04:41.0204172Z env:
+2026-12-19T15:04:41.0204926Z   PLACEMENT_BATCH: true
+2026-12-19T15:04:41.0205820Z   CLEAN_BATCH_SHADOW: false
+2026-12-19T15:04:41.0206696Z ##[endgroup]
+2026-12-19T15:04:41.0339957Z research=07eb54e730935f50520d69f13d4a8a6f0fe2d333
+2026-12-19T15:04:41.0341538Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-19T15:04:41.0342860Z /usr/bin/kotlinc
+2026-12-19T15:04:44.3877979Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-19T15:04:45.7944737Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-19T15:04:45.7963138Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-19T15:04:45.7964579Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-19T15:05:14.2852340Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T15:05:14.2868109Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T15:05:14.2868732Z                               ^^^^^^^^
+2026-12-19T15:05:14.2869914Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T15:05:14.2870633Z 
+2026-12-19T15:05:14.2870843Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T15:05:14.2871214Z 
+2026-12-19T15:05:14.2871365Z To suppress the warning do one of the following:
+2026-12-19T15:05:14.2872194Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T15:05:14.2872934Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T15:05:14.2873507Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T15:05:14.2874083Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T15:05:14.2874397Z 
+2026-12-19T15:05:14.2874805Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T15:05:14.2875343Z 
+2026-12-19T15:05:14.2875753Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T15:05:14.2876519Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-19T15:05:14.2877092Z                      ^^^^^^^
+2026-12-19T15:05:14.2877718Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-19T15:05:14.2878377Z             else->error("unreachable")
+2026-12-19T15:05:14.2878713Z             ^^^^
+2026-12-19T15:05:14.2879393Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T15:05:14.2880252Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T15:05:14.2880770Z                                                                      ^^
+2026-12-19T15:05:14.2881727Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T15:05:14.2883439Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T15:05:14.2883925Z                               ^^^^^^^^
+2026-12-19T15:05:14.2884807Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T15:05:14.2885981Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T15:05:14.2886297Z                               ^^^^^^^^
+2026-12-19T15:05:14.2886819Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T15:05:14.2887270Z 
+2026-12-19T15:05:14.2887416Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T15:05:14.2887630Z 
+2026-12-19T15:05:14.2887731Z To suppress the warning do one of the following:
+2026-12-19T15:05:14.2888053Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T15:05:14.2888429Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T15:05:14.2888793Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T15:05:14.2889144Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T15:05:14.2889360Z 
+2026-12-19T15:05:14.2889621Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T15:05:14.2889952Z 
+2026-12-19T15:05:14.2890187Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T15:05:14.2890700Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-19T15:05:14.2891067Z                      ^^^^^^^^
+2026-12-19T15:05:14.2891731Z qa/unified-planner-research/NativeNominalSelection33.kt:139:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-19T15:05:14.2892482Z             val base=n.chosen!!
+2026-12-19T15:05:14.2892675Z                              ^^
+2026-12-19T15:05:14.2893351Z qa/unified-planner-research/NativePreviewTransaction.kt:104:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T15:05:14.2894564Z         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+2026-12-19T15:05:14.2895109Z                                                           ^^
+2026-12-19T15:05:14.2896018Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T15:05:14.2897107Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T15:05:14.2897640Z                               ^^^^^^^^
+2026-12-19T15:05:14.2898183Z qa/unified-planner-research/UnifiedSearch.kt:528:27: warning: condition is always 'true'.
+2026-12-19T15:05:14.2898758Z             if(triggered&&raw!=null){
+2026-12-19T15:05:14.2899080Z                           ^^^^^^^^^
+2026-12-19T15:05:14.2900012Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T15:05:14.2901115Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T15:05:14.2901596Z                        ^^^^^^^^
+2026-12-19T15:05:14.2902325Z /tmp/tmp.32ZpGVVxpa/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-19T15:05:14.2902986Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-19T15:05:14.2903402Z                                   ^^^^^^^^^^^^^
+2026-12-19T15:05:14.2904147Z /tmp/tmp.32ZpGVVxpa/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T15:05:14.2904988Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T15:05:14.2905656Z                                                ^^
+2026-12-19T15:05:14.2906672Z /tmp/tmp.32ZpGVVxpa/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T15:05:14.2907630Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T15:05:14.2908065Z                                                              ^^
+2026-12-19T15:05:14.2908845Z /tmp/tmp.32ZpGVVxpa/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T15:05:14.2909704Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T15:05:14.2910171Z                                                                      ^^
+2026-12-19T15:05:14.4100614Z FULL_NATIVE_COMPILE_OK
+2026-12-19T15:05:19.1398069Z fixed_prefix_differential checks=6032 accepted=798 rejected=5234 mismatches=0
+2026-12-19T15:05:24.8889599Z clean_domain_differential cases=216 identical=216 unpruned_layouts=10296 retained_layouts=1204 accepted_witnesses=1657 mismatches=0
+2026-12-19T15:05:36.6201538Z direct_profile_differential inputs=216 comparisons=1190 scoped_nonempty_or_clean=326 witnesses=16104 mismatches=0
+2026-12-19T15:05:44.8960149Z exact_count_differential inputs=216 comparisons=530 original_layouts=9666 retained_layouts=3881 exact_witnesses=6430 mismatches=0
+2026-12-19T15:05:55.6162718Z clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+2026-12-19T15:06:00.8343923Z qa/unified-planner-research/VerifyWorkload35.kt:95:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-19T15:06:00.8357384Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-19T15:06:00.8383498Z                                                              ^^
+2026-12-19T15:06:01.7704501Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=clean_base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=SEARCH_LIMIT calls=1 total_us=205554 max_us=205554 sum_nodes_or_steps=499962 peak_nodes_or_steps=499962 max_layouts=11326
+2026-12-19T15:06:01.7723291Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=530846 max_us=322465 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:01.7753439Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=clean_first scope=action=NEXT,mode=EVEN status=SEARCH_LIMIT calls=1 total_us=9 max_us=9 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:01.7783225Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=clean_route scope=action=NEXT,mode=EVEN status=FALLBACK calls=1 total_us=218237 max_us=218237 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:01.7793013Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=clean_base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=1469 max_us=1469 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:01.7794457Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=layouts scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=8 max_us=8 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:01.7803802Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=compact_clean_slots scope=action=NEXT,mode=EVEN,all=49504,profiles=312 status=COMPLETE calls=1 total_us=137980 max_us=137980 sum_nodes_or_steps=39139 peak_nodes_or_steps=39139 max_layouts=312
+2026-12-19T15:06:01.7806836Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=NEXT,preview stage=compact_clean_route scope=action=NEXT,mode=EVEN status=USER_PLACEMENT_CHOICE calls=1 total_us=494579 max_us=494579 sum_nodes_or_steps=312 peak_nodes_or_steps=312 max_layouts=312
+2026-12-19T15:06:01.9049367Z preview35 hours=9,manual=false,mode=EVEN,action=NEXT options=2 sha256=c9281a3dac821ff3f840f965673a557d0ff5b46c886eae322937f9f4bb3702f8
+2026-12-19T15:06:01.9093634Z workload hours=9 manual=false specials=4 mode=EVEN action=NEXT phase_count=34 search=312 outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION preview_us=716474 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:02.2123150Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=clean_base_domain scope=action=RESTART,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=SEARCH_LIMIT calls=1 total_us=210374 max_us=210374 sum_nodes_or_steps=499960 peak_nodes_or_steps=499960 max_layouts=11804
+2026-12-19T15:06:02.2153842Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=210896 max_us=210682 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.2213794Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=clean_first scope=action=RESTART,mode=EVEN status=SEARCH_LIMIT calls=1 total_us=2 max_us=2 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.2243434Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=clean_route scope=action=RESTART,mode=EVEN status=FALLBACK calls=1 total_us=211004 max_us=211004 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.2254074Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=SEARCH_LIMIT calls=1 total_us=84286 max_us=84286 sum_nodes_or_steps=499970 peak_nodes_or_steps=499970 max_layouts=14217
+2026-12-19T15:06:02.2258016Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=84489 max_us=84489 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.2262763Z preview35 hours=9,manual=false,mode=EVEN,action=RESTART options=0 sha256=188a335201f16e276ef6519af0c6a87c75561565ab3ade806fb1220a7a2e01a0
+2026-12-19T15:06:02.2275425Z workload hours=9 manual=false specials=4 mode=EVEN action=RESTART phase_count=34 search=0 outcome=ENGINEERING_PROOF_REQUIRED reason=ENGINEERING_REVIEW preview_us=298357 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=selected:EVEN:SEARCH_LIMIT
+2026-12-19T15:06:02.7451003Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=clean_base_domain scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=7669 max_us=7669 sum_nodes_or_steps=7462 peak_nodes_or_steps=7462 max_layouts=224
+2026-12-19T15:06:02.7483802Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=4040 max_us=4040 sum_nodes_or_steps=7462 peak_nodes_or_steps=7462 max_layouts=224
+2026-12-19T15:06:02.7486582Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=scope_callback scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=504 total_us=128623 max_us=1905 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7543822Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=inner_solver scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=445261 max_us=445261 sum_nodes_or_steps=1512 peak_nodes_or_steps=1512 max_layouts=224
+2026-12-19T15:06:02.7573833Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=returned_materialization scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=4550 max_us=4550 sum_nodes_or_steps=504 peak_nodes_or_steps=504 max_layouts=224
+2026-12-19T15:06:02.7591654Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=464813 max_us=464689 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7644097Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=clean_batch_placement scope=action=REPEAT_LAST,mode=EVEN status=COMPLETE calls=1 total_us=4794 max_us=4794 sum_nodes_or_steps=504 peak_nodes_or_steps=504 max_layouts=24
+2026-12-19T15:06:02.7680822Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=clean_batch_placement scope=action=REPEAT_LAST,mode=EVEN status=EMPTY calls=1 total_us=16951 max_us=16951 sum_nodes_or_steps=504 peak_nodes_or_steps=504 max_layouts=0
+2026-12-19T15:06:02.7692203Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=REPEAT_LAST,preview stage=clean_route scope=action=REPEAT_LAST,mode=EVEN status=COMPLETE calls=1 total_us=527249 max_us=527249 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7711056Z preview35 hours=9,manual=false,mode=EVEN,action=REPEAT_LAST options=2 sha256=8cc067088ad3289fdbeff50cae7ef925e290cc090aa475d29e2dd0b557885b2b
+2026-12-19T15:06:02.7734736Z workload hours=9 manual=false specials=4 mode=EVEN action=REPEAT_LAST phase_count=34 search=504 outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION preview_us=527606 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:02.7743827Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=clean_base_domain scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=589 max_us=589 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:02.7746387Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=layouts scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=37 max_us=37 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:02.7752507Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=scope_callback scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=3 total_us=2592 max_us=1906 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7755275Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=inner_solver scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=3497 max_us=3497 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:02.7757824Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=returned_materialization scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=77 max_us=77 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:02.7760362Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=4509 max_us=4422 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7762822Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,preview stage=clean_route scope=action=RESUME,mode=EVEN status=COMPLETE calls=1 total_us=5930 max_us=5930 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7765203Z preview35 hours=9,manual=false,mode=EVEN,action=RESUME options=1 sha256=aec7ea687a018b14420b483eba44fbd973ef8a9be80d89e31a81cac511f7ad1b
+2026-12-19T15:06:02.7793549Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=base_domain scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=202 max_us=202 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:02.7813639Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=layouts scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=35 max_us=35 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:02.7824084Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=scope_callback scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=3 total_us=559 max_us=208 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7853777Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=inner_solver scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=1225 max_us=1225 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:02.7856604Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=returned_materialization scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=454 max_us=454 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:02.7870452Z diagnostic35 case=hours=9,manual=false,mode=EVEN,action=RESUME,confirmation stage=full_solve scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=2129 max_us=2129 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:02.7903544Z workload hours=9 manual=false specials=4 mode=EVEN action=RESUME phase_count=34 search=3 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=6354 confirm_us=7821 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:03.8852939Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=clean_base_domain scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=2 total_us=1694 max_us=1582 sum_nodes_or_steps=76 peak_nodes_or_steps=76 max_layouts=0
+2026-12-19T15:06:03.8864332Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=layouts scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=2 total_us=4 max_us=2 sum_nodes_or_steps=76 peak_nodes_or_steps=76 max_layouts=0
+2026-12-19T15:06:03.8867214Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=4737 max_us=3028 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:03.8869546Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=clean_first scope=action=NEXT,mode=REMAINDER status=NO_WITNESS_IN_DOMAIN calls=1 total_us=0 max_us=0 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:03.8872668Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=clean_route scope=action=NEXT,mode=REMAINDER status=FALLBACK calls=1 total_us=1914 max_us=1914 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:03.8879114Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=compact_clean_slots scope=action=NEXT,mode=REMAINDER,all=0,profiles=0 status=COMPLETE calls=1 total_us=2772 max_us=2772 sum_nodes_or_steps=152 peak_nodes_or_steps=152 max_layouts=0
+2026-12-19T15:06:03.8885639Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=base_domain scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=17206 max_us=17206 sum_nodes_or_steps=131830 peak_nodes_or_steps=131830 max_layouts=4368
+2026-12-19T15:06:03.8888520Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=layouts scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=35494 max_us=35494 sum_nodes_or_steps=131830 peak_nodes_or_steps=131830 max_layouts=4368
+2026-12-19T15:06:03.8891255Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=inner_solver scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=497007 max_us=497007 sum_nodes_or_steps=4368 peak_nodes_or_steps=4368 max_layouts=4368
+2026-12-19T15:06:03.8894252Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=returned_materialization scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=330854 max_us=330854 sum_nodes_or_steps=4368 peak_nodes_or_steps=4368 max_layouts=4368
+2026-12-19T15:06:03.8897039Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=881629 max_us=881629 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:03.8899960Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=SEARCH_LIMIT calls=1 total_us=63939 max_us=63939 sum_nodes_or_steps=499987 peak_nodes_or_steps=499987 max_layouts=13875
+2026-12-19T15:06:03.8902754Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=64084 max_us=64084 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:03.8904781Z preview35 hours=9,manual=false,mode=REMAINDER,action=NEXT options=0 sha256=79745b01b77569b736be831c1a548d4cb34b36367328db6c81c4b41cb664862c
+2026-12-19T15:06:03.8906806Z workload hours=9 manual=false specials=4 mode=REMAINDER action=NEXT phase_count=34 search=0 outcome=ENGINEERING_PROOF_REQUIRED reason=ENGINEERING_REVIEW preview_us=1104379 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=selected:REMAINDER:READY,alternate:EVEN:SEARCH_LIMIT
+2026-12-19T15:06:05.7545078Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=clean_base_domain scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=6276 max_us=6276 sum_nodes_or_steps=63072 peak_nodes_or_steps=63072 max_layouts=1820
+2026-12-19T15:06:05.7564557Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=layouts scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=16893 max_us=16893 sum_nodes_or_steps=63072 peak_nodes_or_steps=63072 max_layouts=1820
+2026-12-19T15:06:05.7573276Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=scope_callback scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1820 total_us=140432 max_us=843 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7577354Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=398132 max_us=398132 sum_nodes_or_steps=1820 peak_nodes_or_steps=1820 max_layouts=1820
+2026-12-19T15:06:05.7580859Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=198 max_us=198 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=1820
+2026-12-19T15:06:05.7584021Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=422262 max_us=422133 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7586412Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=clean_first scope=action=RESTART,mode=REMAINDER status=NO_WITNESS_IN_DOMAIN calls=1 total_us=0 max_us=0 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7588510Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=clean_route scope=action=RESTART,mode=REMAINDER status=FALLBACK calls=1 total_us=422365 max_us=422365 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7590821Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=13796 max_us=13796 sum_nodes_or_steps=190458 peak_nodes_or_steps=190458 max_layouts=6188
+2026-12-19T15:06:05.7593559Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=layouts scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=51669 max_us=51669 sum_nodes_or_steps=190458 peak_nodes_or_steps=190458 max_layouts=6188
+2026-12-19T15:06:05.7596099Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=674005 max_us=674005 sum_nodes_or_steps=6188 peak_nodes_or_steps=6188 max_layouts=6188
+2026-12-19T15:06:05.7598793Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=445557 max_us=445557 sum_nodes_or_steps=6188 peak_nodes_or_steps=6188 max_layouts=6188
+2026-12-19T15:06:05.7601558Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1186357 max_us=1186357 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7604404Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=SEARCH_LIMIT calls=1 total_us=61292 max_us=61292 sum_nodes_or_steps=499970 peak_nodes_or_steps=499970 max_layouts=14217
+2026-12-19T15:06:05.7607236Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=61473 max_us=61473 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.7609238Z preview35 hours=9,manual=false,mode=REMAINDER,action=RESTART options=0 sha256=79745b01b77569b736be831c1a548d4cb34b36367328db6c81c4b41cb664862c
+2026-12-19T15:06:05.7611248Z workload hours=9 manual=false specials=4 mode=REMAINDER action=RESTART phase_count=34 search=0 outcome=ENGINEERING_PROOF_REQUIRED reason=ENGINEERING_REVIEW preview_us=1866679 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=selected:REMAINDER:READY,alternate:EVEN:SEARCH_LIMIT
+2026-12-19T15:06:05.8746062Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=clean_base_domain scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=172 max_us=172 sum_nodes_or_steps=38 peak_nodes_or_steps=38 max_layouts=0
+2026-12-19T15:06:05.8749695Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=1 max_us=1 sum_nodes_or_steps=38 peak_nodes_or_steps=38 max_layouts=0
+2026-12-19T15:06:05.8752202Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=344 max_us=281 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8792871Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=clean_first scope=action=REPEAT_LAST,mode=REMAINDER status=NO_WITNESS_IN_DOMAIN calls=1 total_us=0 max_us=0 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8798147Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=clean_route scope=action=REPEAT_LAST,mode=REMAINDER status=FALLBACK calls=1 total_us=460 max_us=460 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8800516Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=base_domain scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=254 max_us=254 sum_nodes_or_steps=898 peak_nodes_or_steps=898 max_layouts=56
+2026-12-19T15:06:05.8803212Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=432 max_us=432 sum_nodes_or_steps=898 peak_nodes_or_steps=898 max_layouts=56
+2026-12-19T15:06:05.8805806Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=inner_solver scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=6933 max_us=6933 sum_nodes_or_steps=56 peak_nodes_or_steps=56 max_layouts=56
+2026-12-19T15:06:05.8808558Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=returned_materialization scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=5401 max_us=5401 sum_nodes_or_steps=56 peak_nodes_or_steps=56 max_layouts=56
+2026-12-19T15:06:05.8811355Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=13150 max_us=13150 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8814273Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=base_domain scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=SEARCH_LIMIT calls=1 total_us=99466 max_us=99466 sum_nodes_or_steps=499942 peak_nodes_or_steps=499942 max_layouts=8392
+2026-12-19T15:06:05.8816889Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=99570 max_us=99570 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8819102Z preview35 hours=9,manual=false,mode=REMAINDER,action=REPEAT_LAST options=0 sha256=79745b01b77569b736be831c1a548d4cb34b36367328db6c81c4b41cb664862c
+2026-12-19T15:06:05.8821463Z workload hours=9 manual=false specials=4 mode=REMAINDER action=REPEAT_LAST phase_count=34 search=0 outcome=ENGINEERING_PROOF_REQUIRED reason=ENGINEERING_REVIEW preview_us=115657 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=selected:REMAINDER:READY,alternate:EVEN:SEARCH_LIMIT
+2026-12-19T15:06:05.8830432Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=clean_base_domain scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=184 max_us=184 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:05.8833358Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=layouts scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=13 max_us=13 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:05.8835903Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=scope_callback scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=2013 max_us=2013 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8838478Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=inner_solver scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=2319 max_us=2319 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:05.8841209Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=returned_materialization scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=30 max_us=30 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:05.8843879Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=2 total_us=2754 max_us=2695 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8846214Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,preview stage=clean_route scope=action=RESUME,mode=REMAINDER status=COMPLETE calls=1 total_us=3201 max_us=3201 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8848044Z preview35 hours=9,manual=false,mode=REMAINDER,action=RESUME options=1 sha256=74804ab5d6f43b8e59e8b851b538e74a95ec253fa69b35f1b36ba5fac3c4bbd0
+2026-12-19T15:06:05.8877564Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=base_domain scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=110 max_us=110 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:05.8880308Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=layouts scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=10 max_us=10 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:05.8883199Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=scope_callback scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=144 max_us=144 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8908405Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=inner_solver scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=381 max_us=381 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:05.8911332Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=returned_materialization scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=88 max_us=88 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:05.8915016Z diagnostic35 case=hours=9,manual=false,mode=REMAINDER,action=RESUME,confirmation stage=full_solve scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=892 max_us=892 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:05.8925926Z workload hours=9 manual=false specials=4 mode=REMAINDER action=RESUME phase_count=34 search=1 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=3446 confirm_us=2326 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:06.1839928Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=clean_route scope=action=NEXT,mode=EVEN status=FALLBACK calls=1 total_us=3 max_us=3 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.1849039Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=113 max_us=113 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.1851530Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=10645 max_us=10645 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:06.1854078Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=layouts scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=1915 max_us=1915 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:06.1856465Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=inner_solver scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=145801 max_us=145801 sum_nodes_or_steps=602 peak_nodes_or_steps=602 max_layouts=68
+2026-12-19T15:06:06.1859008Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=returned_materialization scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=98489 max_us=98489 sum_nodes_or_steps=602 peak_nodes_or_steps=602 max_layouts=68
+2026-12-19T15:06:06.1861599Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=257014 max_us=257014 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.1863767Z preview35 hours=9,manual=true,mode=EVEN,action=NEXT options=1 sha256=ed1c7fec2b31eec9e20ad0e29cf123f8e4056fc1d7e3ee280855305b428cd0ad
+2026-12-19T15:06:06.3729279Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=9969 max_us=9969 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:06.3732796Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=layouts scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=1872 max_us=1872 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:06.3735669Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=scope_callback scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=40 total_us=4811 max_us=213 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.3738225Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=inner_solver scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=169827 max_us=169827 sum_nodes_or_steps=602 peak_nodes_or_steps=602 max_layouts=68
+2026-12-19T15:06:06.3741984Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=returned_materialization scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=4112 max_us=4112 sum_nodes_or_steps=40 peak_nodes_or_steps=40 max_layouts=68
+2026-12-19T15:06:06.3744521Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=NEXT,confirmation stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=185999 max_us=185999 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.3746779Z workload hours=9 manual=true specials=4 mode=EVEN action=NEXT phase_count=34 search=40 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=294444 confirm_us=187147 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:06.8434261Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=clean_route scope=action=RESTART,mode=EVEN status=FALLBACK calls=1 total_us=4 max_us=4 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.8436851Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=107 max_us=107 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.8439393Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=9927 max_us=9927 sum_nodes_or_steps=15786 peak_nodes_or_steps=15786 max_layouts=64
+2026-12-19T15:06:06.8442117Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=layouts scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=2421 max_us=2421 sum_nodes_or_steps=15786 peak_nodes_or_steps=15786 max_layouts=64
+2026-12-19T15:06:06.8444709Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=139985 max_us=139985 sum_nodes_or_steps=538 peak_nodes_or_steps=538 max_layouts=64
+2026-12-19T15:06:06.8447439Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=72130 max_us=72130 sum_nodes_or_steps=538 peak_nodes_or_steps=538 max_layouts=64
+2026-12-19T15:06:06.8450065Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=224646 max_us=224646 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:06.8452772Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=392 max_us=392 sum_nodes_or_steps=426 peak_nodes_or_steps=426 max_layouts=4
+2026-12-19T15:06:06.8455339Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=layouts scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=36 max_us=36 sum_nodes_or_steps=426 peak_nodes_or_steps=426 max_layouts=4
+2026-12-19T15:06:06.8457753Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=564 max_us=564 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:06.8460912Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=387 max_us=387 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:06.8464117Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1510 max_us=1510 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.0039906Z preview35 hours=9,manual=true,mode=EVEN,action=RESTART options=253 sha256=d74ad27ddaca624d250fe26131a46dae623672527d083927298fee14dcd2e299
+2026-12-19T15:06:07.0437662Z workload hours=9 manual=true specials=4 mode=EVEN action=RESTART phase_count=34 search=538 outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF preview_us=469034 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:07.1213606Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=clean_route scope=action=REPEAT_LAST,mode=EVEN status=FALLBACK calls=1 total_us=3 max_us=3 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1244048Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=79 max_us=79 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1246956Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=base_domain scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=2109 max_us=2109 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:07.1273607Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=857 max_us=857 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:07.1303686Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=inner_solver scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=30987 max_us=30987 sum_nodes_or_steps=165 peak_nodes_or_steps=165 max_layouts=35
+2026-12-19T15:06:07.1328531Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=returned_materialization scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=19202 max_us=19202 sum_nodes_or_steps=165 peak_nodes_or_steps=165 max_layouts=35
+2026-12-19T15:06:07.1331489Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=53275 max_us=53275 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1333798Z preview35 hours=9,manual=true,mode=EVEN,action=REPEAT_LAST options=1 sha256=412177dc24db56a0e241208e95fcd368d9efa9e7cb3e615fd58c6641deb2919a
+2026-12-19T15:06:07.1668422Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=base_domain scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=3202 max_us=3202 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:07.1671440Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=layouts scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=804 max_us=804 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:07.1678288Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=scope_callback scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=24 total_us=2630 max_us=201 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1696268Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=inner_solver scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=37033 max_us=37033 sum_nodes_or_steps=165 peak_nodes_or_steps=165 max_layouts=35
+2026-12-19T15:06:07.1699139Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=returned_materialization scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=2305 max_us=2305 sum_nodes_or_steps=24 peak_nodes_or_steps=24 max_layouts=35
+2026-12-19T15:06:07.1702063Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=REPEAT_LAST,confirmation stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=43548 max_us=43548 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1704451Z workload hours=9 manual=true specials=4 mode=EVEN action=REPEAT_LAST phase_count=34 search=24 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=74707 confirm_us=44448 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:07.1735309Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=clean_route scope=action=RESUME,mode=EVEN status=FALLBACK calls=1 total_us=4 max_us=4 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1736934Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=83 max_us=83 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1767822Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=base_domain scope=action=RESUME,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=127 max_us=127 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:07.1793800Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=layouts scope=action=RESUME,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=36 max_us=36 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:07.1823580Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=inner_solver scope=action=RESUME,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=583 max_us=583 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:07.1833535Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=returned_materialization scope=action=RESUME,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=455 max_us=455 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:07.1836301Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1300 max_us=1300 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1873049Z preview35 hours=9,manual=true,mode=EVEN,action=RESUME options=1 sha256=aec7ea687a018b14420b483eba44fbd973ef8a9be80d89e31a81cac511f7ad1b
+2026-12-19T15:06:07.1875489Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=base_domain scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=81 max_us=81 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:07.1903694Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=layouts scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=38 max_us=38 sum_nodes_or_steps=15 peak_nodes_or_steps=15 max_layouts=3
+2026-12-19T15:06:07.1933463Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=scope_callback scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=3 total_us=874 max_us=584 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1943305Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=inner_solver scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=1551 max_us=1551 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:07.1973496Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=returned_materialization scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=335 max_us=335 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:07.1976256Z diagnostic35 case=hours=9,manual=true,mode=EVEN,action=RESUME,confirmation stage=full_solve scope=action=RESUME,mode=EVEN,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=2128 max_us=2128 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.1978509Z workload hours=9 manual=true specials=4 mode=EVEN action=RESUME phase_count=34 search=3 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=2393 confirm_us=2884 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:07.5470621Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=clean_route scope=action=NEXT,mode=REMAINDER status=FALLBACK calls=1 total_us=3 max_us=3 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.5494213Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=98 max_us=98 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.5496673Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=base_domain scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=549 max_us=549 sum_nodes_or_steps=430 peak_nodes_or_steps=430 max_layouts=4
+2026-12-19T15:06:07.5499277Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=layouts scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=49 max_us=49 sum_nodes_or_steps=430 peak_nodes_or_steps=430 max_layouts=4
+2026-12-19T15:06:07.5502007Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=inner_solver scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=720 max_us=720 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:07.5504650Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=returned_materialization scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=496 max_us=496 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:07.5512133Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1921 max_us=1921 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.5515159Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=base_domain scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=14998 max_us=14998 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:07.5517895Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=layouts scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=1855 max_us=1855 sum_nodes_or_steps=17582 peak_nodes_or_steps=17582 max_layouts=68
+2026-12-19T15:06:07.5520383Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=inner_solver scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=155515 max_us=155515 sum_nodes_or_steps=602 peak_nodes_or_steps=602 max_layouts=68
+2026-12-19T15:06:07.5523225Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=returned_materialization scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=97134 max_us=97134 sum_nodes_or_steps=602 peak_nodes_or_steps=602 max_layouts=68
+2026-12-19T15:06:07.5525809Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=NEXT,preview stage=full_solve scope=action=NEXT,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=269675 max_us=269675 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.5527805Z preview35 hours=9,manual=true,mode=REMAINDER,action=NEXT options=5 sha256=fe9631bd144b6814e97687e5c37492d32388ec7a9ef43d2cb80843e273af0990
+2026-12-19T15:06:07.5529636Z workload hours=9 manual=true specials=4 mode=REMAINDER action=NEXT phase_count=34 search=44 outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF preview_us=370214 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:07.9493671Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=clean_route scope=action=RESTART,mode=REMAINDER status=FALLBACK calls=1 total_us=3 max_us=3 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.9496292Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=109 max_us=109 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.9499106Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=518 max_us=518 sum_nodes_or_steps=426 peak_nodes_or_steps=426 max_layouts=4
+2026-12-19T15:06:07.9508766Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=layouts scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=45 max_us=45 sum_nodes_or_steps=426 peak_nodes_or_steps=426 max_layouts=4
+2026-12-19T15:06:07.9511539Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=723 max_us=723 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:07.9514576Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=527 max_us=527 sum_nodes_or_steps=4 peak_nodes_or_steps=4 max_layouts=4
+2026-12-19T15:06:07.9517258Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1918 max_us=1918 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:07.9520544Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=base_domain scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=5833 max_us=5833 sum_nodes_or_steps=15786 peak_nodes_or_steps=15786 max_layouts=64
+2026-12-19T15:06:07.9523290Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=layouts scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=1653 max_us=1653 sum_nodes_or_steps=15786 peak_nodes_or_steps=15786 max_layouts=64
+2026-12-19T15:06:07.9525900Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=inner_solver scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=131934 max_us=131934 sum_nodes_or_steps=538 peak_nodes_or_steps=538 max_layouts=64
+2026-12-19T15:06:07.9528642Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=returned_materialization scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=74920 max_us=74920 sum_nodes_or_steps=538 peak_nodes_or_steps=538 max_layouts=64
+2026-12-19T15:06:07.9531415Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESTART,preview stage=full_solve scope=action=RESTART,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=214504 max_us=214504 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.0839269Z preview35 hours=9,manual=true,mode=REMAINDER,action=RESTART options=253 sha256=9a6580a83338ce598f6b4e32ab73bc508a52f7c88234e785793ad5d284c42eb3
+2026-12-19T15:06:08.1245949Z workload hours=9 manual=true specials=4 mode=REMAINDER action=RESTART phase_count=34 search=538 outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF preview_us=398476 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:08.1858819Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=clean_route scope=action=REPEAT_LAST,mode=REMAINDER status=FALLBACK calls=1 total_us=5 max_us=5 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.1884421Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=94 max_us=94 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.1887147Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=base_domain scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=264 max_us=264 sum_nodes_or_steps=127 peak_nodes_or_steps=127 max_layouts=3
+2026-12-19T15:06:08.1889885Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=33 max_us=33 sum_nodes_or_steps=127 peak_nodes_or_steps=127 max_layouts=3
+2026-12-19T15:06:08.1892914Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=inner_solver scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=610 max_us=610 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:08.1921509Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=returned_materialization scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=391 max_us=391 sum_nodes_or_steps=3 peak_nodes_or_steps=3 max_layouts=3
+2026-12-19T15:06:08.1924979Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=1409 max_us=1409 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.1927609Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=base_domain scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=1178 max_us=1178 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:08.1933042Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=layouts scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=576 max_us=576 sum_nodes_or_steps=3167 peak_nodes_or_steps=3167 max_layouts=35
+2026-12-19T15:06:08.1935694Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=inner_solver scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=27803 max_us=27803 sum_nodes_or_steps=165 peak_nodes_or_steps=165 max_layouts=35
+2026-12-19T15:06:08.1938341Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=returned_materialization scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=18550 max_us=18550 sum_nodes_or_steps=165 peak_nodes_or_steps=165 max_layouts=35
+2026-12-19T15:06:08.1941124Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST,preview stage=full_solve scope=action=REPEAT_LAST,mode=EVEN,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=48238 max_us=48238 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.1943222Z preview35 hours=9,manual=true,mode=REMAINDER,action=REPEAT_LAST options=4 sha256=e8f78ac34b56af473c66b8c7862ee229c5929341c85e6ab51bf25f4282059aa4
+2026-12-19T15:06:08.1945289Z workload hours=9 manual=true specials=4 mode=REMAINDER action=REPEAT_LAST phase_count=34 search=27 outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF preview_us=59237 confirm_us=0 confirmation=NOT_AUTOMATIC diagnostic=NONE
+2026-12-19T15:06:08.1967980Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=clean_route scope=action=RESUME,mode=REMAINDER status=FALLBACK calls=1 total_us=4 max_us=4 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.2050917Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=86 max_us=86 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.2053710Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=base_domain scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=70 max_us=70 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:08.2064022Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=layouts scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=READY calls=1 total_us=13 max_us=13 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:08.2071316Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=inner_solver scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=262 max_us=262 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:08.2073072Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=returned_materialization scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=COMPLETE calls=1 total_us=352 max_us=352 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:08.2075050Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,preview stage=full_solve scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=false,additional=false,profiles=true status=RETURNED calls=1 total_us=801 max_us=801 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.2076094Z preview35 hours=9,manual=true,mode=REMAINDER,action=RESUME options=1 sha256=74804ab5d6f43b8e59e8b851b538e74a95ec253fa69b35f1b36ba5fac3c4bbd0
+2026-12-19T15:06:08.2077171Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=base_domain scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=59 max_us=59 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:08.2078534Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=layouts scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=READY calls=1 total_us=13 max_us=13 sum_nodes_or_steps=5 peak_nodes_or_steps=5 max_layouts=1
+2026-12-19T15:06:08.2079894Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=scope_callback scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=210 max_us=210 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.2081265Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=inner_solver scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=499 max_us=499 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:08.2082933Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=returned_materialization scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=COMPLETE calls=1 total_us=220 max_us=220 sum_nodes_or_steps=1 peak_nodes_or_steps=1 max_layouts=1
+2026-12-19T15:06:08.2084351Z diagnostic35 case=hours=9,manual=true,mode=REMAINDER,action=RESUME,confirmation stage=full_solve scope=action=RESUME,mode=REMAINDER,policy=MODE,exact=true,additional=true,profiles=true status=RETURNED calls=1 total_us=925 max_us=925 sum_nodes_or_steps=0 peak_nodes_or_steps=0 max_layouts=0
+2026-12-19T15:06:08.2085588Z workload hours=9 manual=true specials=4 mode=REMAINDER action=RESUME phase_count=34 search=1 outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN preview_us=1555 confirm_us=1639 confirmation=COMMITTED_BY_PORT diagnostic=NONE
+2026-12-19T15:06:08.2086459Z workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=6 proven_blockage=0 engineering=4 stale=0 unavailable=0
+2026-12-19T15:06:08.2423172Z 	Command being timed: "java -Datelier.research.stage35Timing=true -Datelier.research.fixedFlow=true -Datelier.research.placementBatch=true -Datelier.research.placementBatchVerify=false -Datelier.research.cleanDomain=true -Datelier.research.cleanDomainVerify=false -Datelier.research.cleanPlacementBatch=true -Datelier.research.cleanPlacementBatchVerify=false -Datelier.research.cleanMaterialMemo=true -Datelier.research.directProfiles=true -Datelier.research.exactProfileCounts=true -Datelier.research.cleanSlotDP=true -Datelier.research.cleanSlotDPVerify=true -Datelier.research.workloadEvidence=/home/runner/work/Atelier-Time/Atelier-Time/workload35-evidence -Xmx768m -cp /tmp/tmp.32ZpGVVxpa/VerifyWorkload35.jar:/tmp/tmp.32ZpGVVxpa/timer31.jar atelier.research.nativebridge.VerifyWorkload35Kt 9"
+2026-12-19T15:06:08.2426691Z 	User time (seconds): 22.27
+2026-12-19T15:06:08.2426990Z 	System time (seconds): 0.54
+2026-12-19T15:06:08.2427257Z 	Percent of CPU this job got: 311%
+2026-12-19T15:06:08.2427607Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.32
+2026-12-19T15:06:08.2428322Z 	Average shared text size (kbytes): 0
+2026-12-19T15:06:08.2428646Z 	Average unshared data size (kbytes): 0
+2026-12-19T15:06:08.2429101Z 	Average stack size (kbytes): 0
+2026-12-19T15:06:08.2429395Z 	Average total size (kbytes): 0
+2026-12-19T15:06:08.2429700Z 	Maximum resident set size (kbytes): 602884
+2026-12-19T15:06:08.2430145Z 	Average resident set size (kbytes): 0
+2026-12-19T15:06:08.2430497Z 	Major (requiring I/O) page faults: 0
+2026-12-19T15:06:08.2430856Z 	Minor (reclaiming a frame) page faults: 203427
+2026-12-19T15:06:08.2431216Z 	Voluntary context switches: 3384
+2026-12-19T15:06:08.2431533Z 	Involuntary context switches: 1570
+2026-12-19T15:06:08.2431996Z 	Swaps: 0
+2026-12-19T15:06:08.2432220Z 	File system inputs: 888
+2026-12-19T15:06:08.2432500Z 	File system outputs: 31024
+2026-12-19T15:06:08.2432882Z 	Socket messages sent: 0
+2026-12-19T15:06:08.2433162Z 	Socket messages received: 0
+2026-12-19T15:06:08.2433443Z 	Signals delivered: 0
+2026-12-19T15:06:08.2433698Z 	Page size (bytes): 4096
+2026-12-19T15:06:08.2433954Z 	Exit status: 0
+2026-12-19T15:06:08.2582234Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T15:06:08.2582507Z with:
+2026-12-19T15:06:08.2582692Z   name: clean-slots-9h-shadow-false
+2026-12-19T15:06:08.2582929Z   path: workload35-evidence/
+2026-12-19T15:06:08.2583157Z   if-no-files-found: warn
+2026-12-19T15:06:08.2583358Z   compression-level: 6
+2026-12-19T15:06:08.2583539Z   overwrite: false
+2026-12-19T15:06:08.2583720Z   include-hidden-files: false
+2026-12-19T15:06:08.2583914Z ##[endgroup]
+2026-12-19T15:06:08.5286931Z (node:2638) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T15:06:08.5287501Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T15:06:08.5391005Z With the provided path, there will be 17 files uploaded
+2026-12-19T15:06:08.5402655Z Artifact name is valid!
+2026-12-19T15:06:08.5403200Z Root directory input is valid!
+2026-12-19T15:06:08.7503808Z Beginning upload of artifact content to blob storage
+2026-12-19T15:06:08.8954631Z (node:2638) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T15:06:08.9762212Z Uploaded bytes 695365
+2026-12-19T15:06:08.9907927Z Finished uploading artifact content to blob storage!
+2026-12-19T15:06:08.9908708Z SHA256 digest of uploaded artifact zip is 6d1a94678e4827f12cf7be1a19038fe699654868f72bd4d18b7484948c678606
+2026-12-19T15:06:08.9909372Z Finalizing artifact upload
+2026-12-19T15:06:09.3807999Z Artifact clean-slots-9h-shadow-false.zip successfully finalized. Artifact ID 17316055146
+2026-12-19T15:06:09.3808930Z Artifact clean-slots-9h-shadow-false has been successfully uploaded! Final size is 695365 bytes. Artifact ID is 17316055146
+2026-12-19T15:06:09.3833009Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50502549597/artifacts/17316055146
+2026-12-19T15:06:09.4014884Z Cleaning up orphan processes
+2026-12-19T15:06:09.4326769Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

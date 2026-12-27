@@ -1,0 +1,11 @@
+artifact	workload_summary
+structural-quotient-9h-shadow-true	workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+structural-quotient-12h-shadow-false	workload35 hours=12 native_requests=16 checks=133 auto_commits=10 choices=4 proven_blockage=0 engineering=2 stale=0 unavailable=0
+structural-quotient-9h-shadow-false	workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+structural-quotient-12h-shadow-true	workload35 hours=12 native_requests=16 checks=133 auto_commits=10 choices=4 proven_blockage=0 engineering=2 stale=0 unavailable=0
+structural-quotient-3h-shadow-false	workload35 hours=3 native_requests=16 checks=138 auto_commits=11 choices=5 proven_blockage=0 engineering=0 stale=0 unavailable=0
+structural-quotient-3h-shadow-true	workload35 hours=3 native_requests=16 checks=138 auto_commits=11 choices=5 proven_blockage=0 engineering=0 stale=0 unavailable=0
+structural-quotient-6h-shadow-true	workload35 hours=6 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0
+structural-quotient-10h-shadow-false	workload35 hours=10 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+structural-quotient-10h-shadow-true	workload35 hours=10 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+structural-quotient-6h-shadow-false	workload35 hours=6 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0

@@ -1,0 +1,362 @@
+[
+  {
+    "old": [
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      }
+    ],
+    "script": "B-0216",
+    "before_cursor_ms": 1106000,
+    "sequence": 1,
+    "new": [
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      },
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1247
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      }
+    ]
+  },
+  {
+    "old": [
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      }
+    ],
+    "script": "B-0336",
+    "before_cursor_ms": 1129000,
+    "sequence": 2,
+    "new": [
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      },
+      {
+        "scope": "EXPLICIT_APPROVAL_REQUIRED",
+        "phases": [
+          {
+            "id": "phase_1",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_2",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_3",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_6",
+            "kind": "SPECIAL_BREAK",
+            "seconds": 900
+          },
+          {
+            "id": "phase_5",
+            "kind": "POSE",
+            "seconds": 1500
+          },
+          {
+            "id": "phase_4",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_7",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_8",
+            "kind": "SHORT_BREAK",
+            "seconds": 300
+          },
+          {
+            "id": "phase_9",
+            "kind": "POSE",
+            "seconds": 1228
+          },
+          {
+            "id": "phase_12",
+            "kind": "SUMMARY",
+            "seconds": 900
+          }
+        ],
+        "required": "Requirements(risk={}, relations=[], replay=true, reentry=false)",
+        "mode": "EVEN"
+      }
+    ]
+  }
+]

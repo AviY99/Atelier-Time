@@ -1,0 +1,231 @@
+name: 4A V4 — approved steps 2 to 6, gated order
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/verify-4a-v4-steps2-6.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile V4 and the two approved workload harnesses
+        run: |
+          set -o pipefail
+          mkdir -p compile-evidence
+          git rev-parse HEAD | tee compile-evidence/head.txt
+          kotlinc -version 2>&1 | tee compile-evidence/compiler-version.log
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt qa/unified-planner-research/math4a-verification/Workload4A.kt qa/unified-planner-research/math4a-verification/IndependentModes4A.kt -include-runtime -d workload4a.jar 2>&1 | tee compile-evidence/compile.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v4-compile-evidence
+          path: compile-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled-4a-v4-workloads
+          path: workload4a.jar
+  case8:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-4a-v4-workloads
+      - name: Execute exactly one approved workload
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp workload4a.jar atelier.research.math4a.Workload4AKt 8 > evidence/workload.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/workload.log
+          cat evidence/process-time.log
+          exit "$code"
+      - name: Preserve workload metrics
+        if: always()
+        run: |
+          if [ -s evidence/workload.jfr ]; then
+            jfr summary evidence/workload.jfr > evidence/jfr-summary.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v4-workload-8
+          path: evidence/
+  independence:
+    needs: case8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-4a-v4-workloads
+      - name: Exactly one approved 57-minute case, Preserve first then Optimize
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -cp workload4a.jar atelier.research.math4a.IndependentModes4A > evidence/independence.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/independence.log
+          cat evidence/process-time.log
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v4-independent-evidence
+          path: evidence/
+  remaining_workloads:
+    needs: independence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        case: [1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-4a-v4-workloads
+      - name: Execute exactly one approved workload
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp workload4a.jar atelier.research.math4a.Workload4AKt ${{ matrix.case }} > evidence/workload.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/workload.log
+          cat evidence/process-time.log
+          exit "$code"
+      - name: Preserve workload metrics
+        if: always()
+        run: |
+          if [ -s evidence/workload.jfr ]; then
+            jfr summary evidence/workload.jfr > evidence/jfr-summary.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v4-workload-${{ matrix.case }}
+          path: evidence/
+  verification20:
+    needs: remaining_workloads
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile independent Kotlin implementation once
+        run: |
+          set -o pipefail
+          mkdir -p verify-4a-evidence
+          command -v kotlinc
+          kotlinc -version 2>&1 | tee verify-4a-evidence/compiler-version.log
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt qa/unified-planner-research/math4a-verification/Verify4A.kt -include-runtime -d /tmp/verify4a.jar 2>&1 | tee verify-4a-evidence/compile.log
+          echo COMPILE_OK
+      - name: Run the authorized fixed cases in order; stop on first failure
+        run: |
+          set +e
+          printf 'case\tstatus\texit_code\n' > verify-4a-evidence/results.tsv
+          for i in $(seq 1 20); do
+            /usr/bin/time -f 'WALL_SECONDS=%e MAX_RSS_KB=%M' -o "verify-4a-evidence/case-$i.time" timeout --kill-after=5s 45s java -Xmx768m -cp /tmp/verify4a.jar atelier.research.math4a.Verify4AKt "$i" > "verify-4a-evidence/case-$i.log" 2>&1
+            code=$?
+            if [ "$code" = 0 ]; then status=PASS; elif [ "$code" = 124 ] || [ "$code" = 137 ]; then status=RESOURCE_LIMIT; else status=FAIL; fi
+            printf '%s\t%s\t%s\n' "$i" "$status" "$code" | tee -a verify-4a-evidence/results.tsv
+            tail -n 8 "verify-4a-evidence/case-$i.log"
+            cat "verify-4a-evidence/case-$i.time"
+            if [ "$code" != 0 ]; then break; fi
+          done
+          cat verify-4a-evidence/results.tsv
+          if grep -qE 'FAIL|RESOURCE_LIMIT' verify-4a-evidence/results.tsv; then exit 1; fi
+      - name: Save compilation and complete result evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 4a-v4-authorized-20-evidence
+          path: verify-4a-evidence/
+
+  mixed25:
+    needs: verification20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile V4 independent engine and exactly the previous mixed workload fixture
+        run: |
+          git rev-parse HEAD
+          kotlinc -version
+          python - <<'PY'
+          from pathlib import Path
+          s=Path('qa/unified-planner-research/math4a-verification/Workload4A.kt').read_text()
+          for old,new in [
+              ('private const val nominal=900L','private const val nominal=300L'),
+              ('private const val rest=300L','private const val rest=240L'),
+              ('rest+300L/w.m,true,it','450L,true,it'),
+              ('val id=args.single().toInt()','val id=args.single().toInt(); require(id==4)'),
+              ('val b=M.Budget(total,0L,nominal,rest,false,sp)','val b=M.Budget(total,0L,nominal,rest,false,sp); check(total==13*nominal+10*rest+2*450L); check(5*nominal==1500L); println("MIXED_INPUT nominal=300 ordinary=240 specials=450,450 legal_witness_n=13 resets=4,8")')
+          ]:
+              assert s.count(old)==1, old
+              s=s.replace(old,new)
+          Path('/tmp/Mixed25Workload.kt').write_text(s)
+          PY
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt /tmp/Mixed25Workload.kt -include-runtime -d mixed25.jar
+      - name: Execute one previously failed workload configuration adapted to mixed resets
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp mixed25.jar atelier.research.math4a.Mixed25WorkloadKt 4 > evidence/workload.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/workload.log
+          cat evidence/process-time.log
+          exit "$code"
+      - name: Sampled CPU and allocated bytes attribution
+        if: always()
+        run: |
+          if [ ! -s evidence/workload.jfr ]; then echo "No readable JFR recorded"; exit 0; fi
+          jfr summary evidence/workload.jfr > evidence/jfr-summary.txt
+          jfr print --json --stack-depth 128 --events jdk.ExecutionSample,jdk.ObjectAllocationSample evidence/workload.jfr > evidence/samples.json
+          python - <<'PY' | tee evidence/profile-summary.txt
+          import json, collections
+          data=json.load(open('evidence/samples.json'))['recording']['events']
+          counts=collections.Counter()
+          weight=collections.Counter()
+          top=collections.Counter()
+          for e in data:
+              v=e['values']; frames=(v.get('stackTrace') or {}).get('frames',[])
+              names=[f.get('method',{}).get('type',{}).get('name','')+'.'+f.get('method',{}).get('name','') for f in frames]
+              if not any('math4a' in n for n in names): continue
+              event=e['type']; labels=['engine']
+              if any('law25' in n.lower() for n in names): labels.append('law25_inclusive')
+              if any('spanGeFences' in n or 'cutsFor' in n for n in names): labels.append('certificate_fences')
+              if any('integerApply' in n or 'compactProduct' in n or 'compactFloorDiv' in n for n in names): labels.append('compact_integer_dag')
+              if any('StructuralFrontier4A' in n for n in names): labels.append('structural_frontier')
+              if any('floorDiv' in n for n in names): labels.append('integer_floor_div')
+              if any('ReceiptDomain4A.compile' in n for n in names): labels.append('receipt_compile')
+              if any('ClosedExtraction4A.legal' in n or 'ClosedExtraction4A.reachable' in n for n in names): labels.append('graph_legal_reachable')
+              if any('ClosedExtraction4A.extremes' in n for n in names): labels.append('extremes')
+              for label in labels:
+                  counts[event,label]+=1
+                  weight[event,label]+=v.get('weight',0) or 0
+              if event=='jdk.ExecutionSample':
+                  first=next((n for n in names if 'math4a' in n),'')
+                  top[first]+=1
+          print('Inclusive, overlapping JFR stack sample counts (NOT exact method durations).')
+          for (event,label),n in sorted(counts.items()):
+              print(event,label,'samples=',n,'allocation_weight_bytes=',weight[event,label])
+          print('Engine top-frame CPU sample counts:',top.most_common(15))
+          PY
+          rm -f evidence/samples.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-v4-mixed-evidence
+          path: evidence/
+

@@ -1,0 +1,38 @@
+{
+  "artifact": {
+    "id": 17303804550,
+    "name": "placement-batch-3h-shadow-true",
+    "size_in_bytes": 199381,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303804550",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17303804550/zip",
+    "expired": false,
+    "created_at": "2026-12-19T10:18:19Z",
+    "expires_at": "2027-03-19T10:05:33Z",
+    "updated_at": "2026-12-19T10:18:19Z",
+    "digest": "sha256:c748e829b7ce19e4260f7f15e043e9b5c02bdc8cf593de9e10db979ad59587bd",
+    "workflow_run": {
+      "id": 50474207131,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-placement-batch-2026-12-19",
+      "head_sha": "07e25af1638ff3ff3c5a80d0a5ae4c72e34059c8"
+    }
+  },
+  "job_id": 155741840371,
+  "sha256_verified": true,
+  "crc_verified": true,
+  "parts": [
+    {
+      "name": "original.zip.part-000",
+      "size": 120000,
+      "sha256": "4a9b2c6755c7c5ef151da619efd37d938efa41f6c113ec6e4b9c600838ad9e2b"
+    },
+    {
+      "name": "original.zip.part-001",
+      "size": 79381,
+      "sha256": "a6d41ad9804ced26d11457bf6fd3729dd5d90ab6ed0a45210bd6013be03948f9"
+    }
+  ],
+  "comparison": "16/16 whole preview digests identical\nshadow exact calls 6916\nworkload35 hours=3 native_requests=16 checks=135 auto_commits=10 choices=5 proven_blockage=0 engineering=0 stale=1 unavailable=0\n",
+  "reconstruct": "cat original.zip.part-* > original.zip; verify artifact digest before unzip"
+}

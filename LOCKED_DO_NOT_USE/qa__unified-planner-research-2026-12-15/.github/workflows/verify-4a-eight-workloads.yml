@@ -1,0 +1,58 @@
+name: 4A eight authorized workload runs
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/verify-4a-eight-workloads.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile unchanged 4A engine and eight workload definitions
+        run: |
+          git rev-parse HEAD
+          kotlinc -version
+          kotlinc -J-Xmx2g qa/unified-planner-research/math4a/*.kt qa/unified-planner-research/math4a-verification/Workload4A.kt -include-runtime -d workload4a.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compiled-4a-workloads
+          path: workload4a.jar
+  workload:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        case: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: compiled-4a-workloads
+      - name: Execute exactly one approved workload
+        run: |
+          mkdir -p evidence
+          set +e
+          /usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp workload4a.jar atelier.research.math4a.Workload4AKt ${{ matrix.case }} > evidence/workload.log 2>&1
+          code=$?
+          printf '%s\n' "$code" > evidence/exit-code.txt
+          cat evidence/workload.log
+          cat evidence/process-time.log
+          exit "$code"
+      - name: Preserve workload metrics
+        if: always()
+        run: |
+          if [ -s evidence/workload.jfr ]; then
+            jfr summary evidence/workload.jfr > evidence/jfr-summary.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 4a-workload-${{ matrix.case }}
+          path: evidence/

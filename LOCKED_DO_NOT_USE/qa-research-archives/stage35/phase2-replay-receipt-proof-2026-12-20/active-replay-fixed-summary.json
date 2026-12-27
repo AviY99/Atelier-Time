@@ -1,0 +1,24 @@
+{
+  "optimized": {
+    "runs": 4000,
+    "events": 67749,
+    "outcomes": {
+      "USER_CHOICE_REQUIRED": 987,
+      "FINISHED": 2228,
+      "PROVEN_BLOCKAGE": 785
+    },
+    "faults": {},
+    "violations": 0
+  },
+  "preserve": {
+    "runs": 4000,
+    "events": 67352,
+    "outcomes": {
+      "USER_CHOICE_REQUIRED": 1019,
+      "FINISHED": 2202,
+      "PROVEN_BLOCKAGE": 779
+    },
+    "faults": {},
+    "violations": 0
+  }
+}

@@ -1,0 +1,28 @@
+# Stage 20 — actual native timer owner research integration
+2026-12-15. Stage19 baseline e63765eb8b6f1833f23bd33efa2e09045c86ec71; Stage20 tested members commit 23f31d37a22b6807d63373e8d1e05d7117 and generator commit 3439bed8c1d0365ba9e2776ce0da0ce28febd3cc. Stable22 D168 frozen unchanged at 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd. No production dispatch change, new rule or Android release. Repeat B unchanged.
+
+## Source acquisition and provenance
+Raw GitHub download failed. Read full original pinned Kotlin sources through connector; manually transported normalized complete executable code (remove block comments, blank and line-comment-only lines, trim each line, join newline plus final newline). One underscore discrepancy detected and corrected; all four normalized local Git blob hashes independently matched connector computation. Original formatting/comments not retained in these four copies. No timer logic stubs.
+| File | Original blob | Normalized blob |
+|---|---|---|
+| ConstraintFuturePlanner.kt | 8cc7e0a627479fec699eb78f62fcc29f2852a537 | 3992c89cec3bfaa72d790acfdc53662212fdc0e1 |
+| FinalPairCompensation.kt | fa80f4bd712d1d9440e71eab56043c4ae0706994 | ebaae1db6a26a216b2ba4e5a94af93359b06e3e2 |
+| MonotonicSessionTimer.kt | 566baff97bbe8bed8988ff3d67a49cb2e2fcfd76 | 10f927f49e2f261bd709acd7c686523180ae7917 |
+| SpecialBreakRebalancer.kt | d5c0f5e6c167fd074d6e4b9c9f77ad367405698f | 6da395a97de850c697d68dcc9f1cf6110c824c8a |
+Exact native Models.kt cf0539e30b60891b78ae0a70fad9c511f9f35467, RuntimeTimeline.kt aa339bd6feac543f96bae48d7a9cb9b18ac30eaf, PlanRestRisk.kt 1e7b72884b203c4be602d0af357162979602e384 compiled too. Editor/ScheduleEngine not compiled; construct approved fixture via native model constructors.
+
+## Integration
+NativeTimerOwnerMembers.kt.txt blob 1244f81fcd183b25cce540c5d93969f771fc5486 and build_timer_owner20.py c01d12f0e9e12115610a0f5f49ffa3bfeebd90b1 remote/local exact. Generator appends research methods to isolated original timer; generated normalized timer blob 8811b2fa1da6bb7755d517bd75da144210b6f220. All original action implementations retained for baseline. Capture actual checkpoint and sampled clock; validate Stage19 transition against actual snapshot; apply complete state to actual timer private fields and return TimerTick. Research scope/revision in memory only; single-owner-thread assumption. Actual checkpoint restoration exercised, not Android storage; no actual audio delivery. No final live clock materiality/retry policy: exact ms race rejection retained intentionally for research. Scope persistence, reset and legacy-action revision integration, remaining recovery/topology/terminal paths, selection and UI remain pending.
+
+## Actual verification
+VerifyTimer20.kt blob 51e92ae3af7d588f89cfd4aa93e26bfb344b37be in bundle. Compile exit0. 120 synthetic paired single-action scenarios, actual native start/update/optional pause-stop and baseline action vs actual research owner transaction on identical controlled clocks. 30 each Next/Restart/Repeat Last/Resume, all120 baseline accepted/all120 research committed,3603 assertions passed. 105 different plans; tested clock/history/pause carry/cue invariants match, not quality superiority. 24 Special contexts,15 final Resume,30 changed Repeat reentries. 120 cancellation and120 wrong acknowledgment tests no mutation;120 simulated +1ms races rejected, then fresh preview and confirmation;120 duplicate receipts rejected. 120 actual native restoreRecovery with translated clock and no missed interval, exact snapshot match;120 subsequent natural transitions,30 Repeat lock releases,30 Next and120 natural cue returns,120 finishAtDeadline calls and repeated finish cue suppression. Fixture selects first returned alternative only for research, review callback is test authorization, no new product ranking. Cue returned, not played. Not historical archive replay, D169 comparison, multi-action campaign, real-clock UI, concurrent threads, Android storage/device/audio or performance test.
+
+## Reproduction
+Stage20 ZIP Atelier-Time-Unified-Planner-Stage20.zip SHA256 4f1cd65f25a3c9612eed8c6679c29bfc3246785b6759733e892e70828cacbfb6,261 files/419570 bytes, CRC checked. Includes normalized originals, generated source, test, logs and earlier evidence, no JAR/private raw archive. Stage19 ZIP SHA256 1a2809fdfeba842bba4036bd8d0f5f366e2d58bb429bc4eb3c3d17d3eb3dbf00 verified. Commands in bundled evidence:
+    python3 build_timer_owner20.py native-normalized native-owner20
+    kotlinc native-d168/Models.kt native-d168/RuntimeTimeline.kt NativePlanRestRisk.kt native-owner20/*.kt ScopedConsent.kt ScopedFeasibility.kt PrefixFlow.kt IndependentAllocation.kt UnifiedSearch.kt AlternatingDomain.kt NativeBoundaryAdapter.kt NativeTailOptimization.kt NativeSpecialOptimization.kt NativePreviewTransaction.kt NativeSnapshotTransition.kt -include-runtime -d timer20.jar
+    kotlinc -classpath timer20.jar -Xfriend-paths=timer20.jar VerifyTimer20.kt -d verify20.jar
+    java -Xmx768m -cp verify20.jar:timer20.jar atelier.research.nativebridge.VerifyTimer20Kt
+
+## Next gates
+Live clock linearization and meaningful stale preview/commit, owner-wide serialization/revision and scope persistence/reset/legacy actions; recovery with unobserved fragments, pending natural boundary/terminal paths; remaining topology, numbering, Editor. Cross-count tradeoffs without new arbitrary priorities. Full paired historical D168/D169/new native replay, multi-action/device/storage/cue/performance checks and practical 3/6/9/12h multiple-Special tests. Sole production integration/DEV only after validation; Stable22 unchanged.

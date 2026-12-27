@@ -1,0 +1,2226 @@
+{
+  "source": "83c0ed6d7efbf79462645dda3d92d58d4a3bb418",
+  "run": 50463737678,
+  "actual_runs": 16000,
+  "scripts_per_variant": 4000,
+  "faults": 0,
+  "reported_violations": 0,
+  "outcomes": {
+    "D168": {
+      "FINISHED": 4000
+    },
+    "D169": {
+      "FINISHED": 4000
+    },
+    "QUARTIC": {
+      "USER_CHOICE_REQUIRED": 987,
+      "FINISHED": 2228,
+      "PROVEN_BLOCKAGE": 785
+    },
+    "LINEAR": {
+      "FINISHED": 2385,
+      "USER_CHOICE_REQUIRED": 795,
+      "PROVEN_BLOCKAGE": 820
+    }
+  },
+  "pairs": {
+    "D168__D169": {
+      "counts": {
+        "matched": 24397,
+        "same_pre": 24101,
+        "exact_same_result": 24030,
+        "same_status_different_state": 71,
+        "accepted_different_state": 71,
+        "different_timeline": 71,
+        "accepted_exact_same": 11770
+      },
+      "by_action": {
+        "RESTART": {
+          "matched": 4439,
+          "same_pre": 4389,
+          "exact_same_result": 4379,
+          "accepted_exact_same": 1310,
+          "same_status_different_state": 10,
+          "accepted_different_state": 10,
+          "different_timeline": 10
+        },
+        "NEXT": {
+          "matched": 8212,
+          "same_pre": 8106,
+          "same_status_different_state": 54,
+          "accepted_different_state": 54,
+          "different_timeline": 54,
+          "exact_same_result": 8052,
+          "accepted_exact_same": 4311
+        },
+        "REPEAT": {
+          "matched": 4001,
+          "same_pre": 3954,
+          "exact_same_result": 3947,
+          "accepted_exact_same": 959,
+          "same_status_different_state": 7,
+          "accepted_different_state": 7,
+          "different_timeline": 7
+        },
+        "RESUME": {
+          "matched": 3874,
+          "same_pre": 3829,
+          "exact_same_result": 3829,
+          "accepted_exact_same": 1763
+        },
+        "PAUSE": {
+          "matched": 3871,
+          "same_pre": 3823,
+          "exact_same_result": 3823,
+          "accepted_exact_same": 3427
+        }
+      },
+      "outcomes": {
+        "same_outcome": 4000,
+        "common_finished": 4000,
+        "same_actual_work": 3982,
+        "same_final_timeline": 3940
+      },
+      "same_initial": 4000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 4365
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "n": 37
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 82
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "n": 3622
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 3427
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 396
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 966
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "n": 44
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 59
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "n": 670
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 2215
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1320
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED"
+          ],
+          "n": 209
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 46
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "n": 2814
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1763
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 414
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "n": 1652
+        }
+      ],
+      "without_pause": {
+        "matched": 20526,
+        "same_pre": 20278,
+        "exact_same_result": 20207,
+        "same_status_different_state": 71,
+        "accepted_different_state": 71,
+        "different_timeline": 71,
+        "accepted_exact_same": 8343
+      }
+    },
+    "D168__QUARTIC": {
+      "counts": {
+        "matched": 13371,
+        "same_pre": 4220,
+        "different_status": 1449,
+        "exact_same_result": 1982,
+        "accepted_exact_same": 1628,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 4776,
+          "same_pre": 1478,
+          "different_status": 581,
+          "exact_same_result": 384,
+          "accepted_exact_same": 372,
+          "same_status_different_state": 513,
+          "accepted_different_state": 513,
+          "different_timeline": 513
+        },
+        "RESTART": {
+          "matched": 2157,
+          "same_pre": 724,
+          "different_status": 588,
+          "exact_same_result": 110,
+          "accepted_exact_same": 106,
+          "same_status_different_state": 26,
+          "accepted_different_state": 26,
+          "different_timeline": 26
+        },
+        "RESUME": {
+          "matched": 1978,
+          "same_pre": 605,
+          "same_status_different_state": 182,
+          "accepted_different_state": 182,
+          "different_timeline": 182,
+          "exact_same_result": 295,
+          "accepted_exact_same": 245,
+          "different_status": 128
+        },
+        "REPEAT": {
+          "matched": 1816,
+          "same_pre": 552,
+          "different_status": 152,
+          "exact_same_result": 332,
+          "same_status_different_state": 68,
+          "accepted_different_state": 68,
+          "different_timeline": 68,
+          "accepted_exact_same": 98
+        },
+        "PAUSE": {
+          "matched": 2644,
+          "same_pre": 861,
+          "exact_same_result": 861,
+          "accepted_exact_same": 807
+        }
+      },
+      "outcomes": {
+        "same_outcome": 2228,
+        "common_finished": 2228,
+        "same_actual_work": 1816,
+        "same_final_timeline": 739
+      },
+      "same_initial": 2000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 885
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 205
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 1
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 368
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 807
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 166
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 95
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 8
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 2
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 232
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 222
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 4
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 19
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 283
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 427
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 50
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 9
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 117
+        }
+      ],
+      "without_pause": {
+        "matched": 10727,
+        "same_pre": 3359,
+        "different_status": 1449,
+        "exact_same_result": 1121,
+        "accepted_exact_same": 821,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      }
+    },
+    "D168__LINEAR": {
+      "counts": {
+        "matched": 14256,
+        "same_pre": 5777,
+        "different_status": 1669,
+        "exact_same_result": 3500,
+        "accepted_exact_same": 2976,
+        "same_status_different_state": 608,
+        "accepted_different_state": 608,
+        "different_timeline": 597
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 5074,
+          "same_pre": 2035,
+          "different_status": 597,
+          "exact_same_result": 937,
+          "accepted_exact_same": 920,
+          "same_status_different_state": 501,
+          "accepted_different_state": 501,
+          "different_timeline": 501
+        },
+        "RESTART": {
+          "matched": 2310,
+          "same_pre": 966,
+          "different_status": 726,
+          "exact_same_result": 229,
+          "accepted_exact_same": 223,
+          "same_status_different_state": 11,
+          "accepted_different_state": 11,
+          "different_timeline": 5
+        },
+        "REPEAT": {
+          "matched": 1939,
+          "same_pre": 791,
+          "different_status": 172,
+          "exact_same_result": 554,
+          "accepted_exact_same": 214,
+          "same_status_different_state": 65,
+          "accepted_different_state": 65,
+          "different_timeline": 60
+        },
+        "RESUME": {
+          "matched": 2114,
+          "same_pre": 831,
+          "exact_same_result": 626,
+          "accepted_exact_same": 539,
+          "same_status_different_state": 31,
+          "accepted_different_state": 31,
+          "different_timeline": 31,
+          "different_status": 174
+        },
+        "PAUSE": {
+          "matched": 2819,
+          "same_pre": 1154,
+          "exact_same_result": 1154,
+          "accepted_exact_same": 1080
+        }
+      },
+      "outcomes": {
+        "same_outcome": 2385,
+        "common_finished": 2385,
+        "same_actual_work": 2020,
+        "same_final_timeline": 1070
+      },
+      "same_initial": 2000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1421
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 112
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "n": 15
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 17
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 3
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 467
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1080
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 74
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 279
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 93
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 10
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 10
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 6
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 1
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 58
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 334
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 234
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 264
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "n": 17
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 69
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 6
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 3
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 27
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 341
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 5
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 570
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 87
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 23
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 149
+        }
+      ],
+      "without_pause": {
+        "matched": 11437,
+        "same_pre": 4623,
+        "different_status": 1669,
+        "exact_same_result": 2346,
+        "accepted_exact_same": 1896,
+        "same_status_different_state": 608,
+        "accepted_different_state": 608,
+        "different_timeline": 597
+      }
+    },
+    "D169__QUARTIC": {
+      "counts": {
+        "matched": 13371,
+        "same_pre": 4220,
+        "different_status": 1449,
+        "exact_same_result": 1982,
+        "accepted_exact_same": 1628,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 4776,
+          "same_pre": 1478,
+          "different_status": 581,
+          "exact_same_result": 384,
+          "accepted_exact_same": 372,
+          "same_status_different_state": 513,
+          "accepted_different_state": 513,
+          "different_timeline": 513
+        },
+        "RESTART": {
+          "matched": 2157,
+          "same_pre": 724,
+          "different_status": 588,
+          "exact_same_result": 110,
+          "accepted_exact_same": 106,
+          "same_status_different_state": 26,
+          "accepted_different_state": 26,
+          "different_timeline": 26
+        },
+        "RESUME": {
+          "matched": 1978,
+          "same_pre": 605,
+          "same_status_different_state": 182,
+          "accepted_different_state": 182,
+          "different_timeline": 182,
+          "exact_same_result": 295,
+          "accepted_exact_same": 245,
+          "different_status": 128
+        },
+        "REPEAT": {
+          "matched": 1816,
+          "same_pre": 552,
+          "different_status": 152,
+          "exact_same_result": 332,
+          "same_status_different_state": 68,
+          "accepted_different_state": 68,
+          "different_timeline": 68,
+          "accepted_exact_same": 98
+        },
+        "PAUSE": {
+          "matched": 2644,
+          "same_pre": 861,
+          "exact_same_result": 861,
+          "accepted_exact_same": 807
+        }
+      },
+      "outcomes": {
+        "same_outcome": 2228,
+        "common_finished": 2228,
+        "same_actual_work": 1816,
+        "same_final_timeline": 739
+      },
+      "same_initial": 2000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 885
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 205
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 1
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 368
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 807
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 166
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 95
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 8
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 2
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 232
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 222
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 4
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 19
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 283
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 427
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 50
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 9
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 117
+        }
+      ],
+      "without_pause": {
+        "matched": 10727,
+        "same_pre": 3359,
+        "different_status": 1449,
+        "exact_same_result": 1121,
+        "accepted_exact_same": 821,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      }
+    },
+    "D169__LINEAR": {
+      "counts": {
+        "matched": 14256,
+        "same_pre": 5776,
+        "different_status": 1668,
+        "exact_same_result": 3499,
+        "accepted_exact_same": 2975,
+        "same_status_different_state": 609,
+        "accepted_different_state": 609,
+        "different_timeline": 599
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 5074,
+          "same_pre": 2035,
+          "different_status": 597,
+          "exact_same_result": 937,
+          "accepted_exact_same": 920,
+          "same_status_different_state": 501,
+          "accepted_different_state": 501,
+          "different_timeline": 501
+        },
+        "RESTART": {
+          "matched": 2310,
+          "same_pre": 966,
+          "different_status": 726,
+          "exact_same_result": 229,
+          "accepted_exact_same": 223,
+          "same_status_different_state": 11,
+          "accepted_different_state": 11,
+          "different_timeline": 5
+        },
+        "REPEAT": {
+          "matched": 1939,
+          "same_pre": 790,
+          "different_status": 171,
+          "exact_same_result": 553,
+          "accepted_exact_same": 213,
+          "same_status_different_state": 66,
+          "accepted_different_state": 66,
+          "different_timeline": 62
+        },
+        "RESUME": {
+          "matched": 2114,
+          "same_pre": 831,
+          "exact_same_result": 626,
+          "accepted_exact_same": 539,
+          "same_status_different_state": 31,
+          "accepted_different_state": 31,
+          "different_timeline": 31,
+          "different_status": 174
+        },
+        "PAUSE": {
+          "matched": 2819,
+          "same_pre": 1154,
+          "exact_same_result": 1154,
+          "accepted_exact_same": 1080
+        }
+      },
+      "outcomes": {
+        "same_outcome": 2385,
+        "common_finished": 2385,
+        "same_actual_work": 2020,
+        "same_final_timeline": 1070
+      },
+      "same_initial": 2000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1421
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 112
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "ACCEPTED"
+          ],
+          "n": 15
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 17
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 3
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 467
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1080
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 74
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 279
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 92
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 10
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 10
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 6
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 1
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 58
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 334
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 234
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 264
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "UNAVAILABLE"
+          ],
+          "n": 17
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 69
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 6
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 3
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 27
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "UNAVAILABLE"
+          ],
+          "n": 341
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 5
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 570
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 87
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "ACCEPTED"
+          ],
+          "n": 23
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 149
+        }
+      ],
+      "without_pause": {
+        "matched": 11437,
+        "same_pre": 4622,
+        "different_status": 1668,
+        "exact_same_result": 2345,
+        "accepted_exact_same": 1895,
+        "same_status_different_state": 609,
+        "accepted_different_state": 609,
+        "different_timeline": 599
+      }
+    },
+    "QUARTIC__LINEAR": {
+      "counts": {
+        "matched": 13201,
+        "same_pre": 10081,
+        "exact_same_result": 8818,
+        "accepted_exact_same": 4954,
+        "different_status": 293,
+        "same_status_different_state": 970,
+        "accepted_different_state": 970,
+        "different_timeline": 970
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 4709,
+          "same_pre": 3593,
+          "exact_same_result": 2769,
+          "accepted_exact_same": 1497,
+          "different_status": 186,
+          "same_status_different_state": 638,
+          "accepted_different_state": 638,
+          "different_timeline": 638
+        },
+        "RESTART": {
+          "matched": 2127,
+          "same_pre": 1666,
+          "exact_same_result": 1522,
+          "accepted_exact_same": 477,
+          "same_status_different_state": 66,
+          "accepted_different_state": 66,
+          "different_timeline": 66,
+          "different_status": 78
+        },
+        "RESUME": {
+          "matched": 1956,
+          "same_pre": 1489,
+          "exact_same_result": 1315,
+          "accepted_exact_same": 774,
+          "same_status_different_state": 174,
+          "accepted_different_state": 174,
+          "different_timeline": 174
+        },
+        "REPEAT": {
+          "matched": 1795,
+          "same_pre": 1327,
+          "exact_same_result": 1206,
+          "different_status": 29,
+          "same_status_different_state": 92,
+          "accepted_different_state": 92,
+          "different_timeline": 92,
+          "accepted_exact_same": 321
+        },
+        "PAUSE": {
+          "matched": 2614,
+          "same_pre": 2006,
+          "exact_same_result": 2006,
+          "accepted_exact_same": 1885
+        }
+      },
+      "outcomes": {
+        "same_outcome": 3700,
+        "common_finished": 2186,
+        "same_actual_work": 2017,
+        "same_final_timeline": 1638
+      },
+      "same_initial": 4000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 2135
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 37
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 5
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 1101
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 186
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 129
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 1885
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 121
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 413
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 19
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 181
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 572
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 27
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 113
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 543
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 19
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 58
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 687
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 78
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 281
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 948
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 155
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 371
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 15
+        }
+      ],
+      "without_pause": {
+        "matched": 10587,
+        "same_pre": 8075,
+        "exact_same_result": 6812,
+        "accepted_exact_same": 3069,
+        "different_status": 293,
+        "same_status_different_state": 970,
+        "accepted_different_state": 970,
+        "different_timeline": 970
+      }
+    },
+    "D168__D169__QUARTIC__LINEAR": {
+      "counts": {
+        "matched": 13201,
+        "same_pre": 4212,
+        "different_status": 1447,
+        "exact_same_result": 1976,
+        "accepted_exact_same": 1622,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      },
+      "by_action": {
+        "NEXT": {
+          "matched": 4709,
+          "same_pre": 1474,
+          "different_status": 581,
+          "exact_same_result": 380,
+          "accepted_exact_same": 368,
+          "same_status_different_state": 513,
+          "accepted_different_state": 513,
+          "different_timeline": 513
+        },
+        "RESUME": {
+          "matched": 1956,
+          "same_pre": 605,
+          "same_status_different_state": 182,
+          "accepted_different_state": 182,
+          "different_timeline": 182,
+          "exact_same_result": 295,
+          "accepted_exact_same": 245,
+          "different_status": 128
+        },
+        "RESTART": {
+          "matched": 2127,
+          "same_pre": 722,
+          "different_status": 586,
+          "exact_same_result": 110,
+          "accepted_exact_same": 106,
+          "same_status_different_state": 26,
+          "accepted_different_state": 26,
+          "different_timeline": 26
+        },
+        "REPEAT": {
+          "matched": 1795,
+          "same_pre": 550,
+          "different_status": 152,
+          "exact_same_result": 330,
+          "same_status_different_state": 68,
+          "accepted_different_state": 68,
+          "different_timeline": 68,
+          "accepted_exact_same": 96
+        },
+        "PAUSE": {
+          "matched": 2614,
+          "same_pre": 861,
+          "exact_same_result": 861,
+          "accepted_exact_same": 807
+        }
+      },
+      "outcomes": {
+        "same_outcome": 2186,
+        "common_finished": 2186,
+        "same_actual_work": 1761,
+        "same_final_timeline": 737
+      },
+      "same_initial": 2000,
+      "status_transitions": [
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 881
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 105
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 100
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 1
+        },
+        {
+          "action": "NEXT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 368
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 807
+        },
+        {
+          "action": "PAUSE",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 54
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 164
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 21
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 74
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 8
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 7
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 2
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 42
+        },
+        {
+          "action": "REPEAT",
+          "statuses": [
+            "UNAVAILABLE",
+            "UNAVAILABLE",
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 232
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 132
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "ACCEPTED"
+          ],
+          "n": 43
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 179
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 12
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "DECLINED",
+            "DECLINED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 51
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 4
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 19
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "UNAVAILABLE",
+            "UNAVAILABLE"
+          ],
+          "n": 281
+        },
+        {
+          "action": "RESTART",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 1
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 427
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "ACCEPTED",
+            "ACCEPTED",
+            "USER_CHOICE_REQUIRED",
+            "USER_CHOICE_REQUIRED"
+          ],
+          "n": 2
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE",
+            "NOT_APPLICABLE"
+          ],
+          "n": 50
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "ACCEPTED",
+            "ACCEPTED"
+          ],
+          "n": 9
+        },
+        {
+          "action": "RESUME",
+          "statuses": [
+            "REJECTED",
+            "REJECTED",
+            "PROVEN_BLOCKAGE",
+            "PROVEN_BLOCKAGE"
+          ],
+          "n": 117
+        }
+      ],
+      "without_pause": {
+        "matched": 10587,
+        "same_pre": 3351,
+        "different_status": 1447,
+        "exact_same_result": 1115,
+        "accepted_exact_same": 815,
+        "same_status_different_state": 789,
+        "accepted_different_state": 789,
+        "different_timeline": 789
+      }
+    }
+  },
+  "all_four_finished_cohort": {
+    "D168": {
+      "n": 2186,
+      "mean_s": 5174.5462031107045,
+      "median_s": 3367.5,
+      "sum_s": 11311558
+    },
+    "D169": {
+      "n": 2186,
+      "mean_s": 5174.5462031107045,
+      "median_s": 3367.5,
+      "sum_s": 11311558
+    },
+    "QUARTIC": {
+      "n": 2186,
+      "mean_s": 5155.8179322964315,
+      "median_s": 3300.0,
+      "sum_s": 11270618
+    },
+    "LINEAR": {
+      "n": 2186,
+      "mean_s": 5149.374199451052,
+      "median_s": 3300.0,
+      "sum_s": 11256532
+    }
+  },
+  "quartic_to_linear_terminal_matrix": [
+    {
+      "quartic": "FINISHED",
+      "linear": "FINISHED",
+      "n": 2186
+    },
+    {
+      "quartic": "FINISHED",
+      "linear": "PROVEN_BLOCKAGE",
+      "n": 11
+    },
+    {
+      "quartic": "FINISHED",
+      "linear": "USER_CHOICE_REQUIRED",
+      "n": 31
+    },
+    {
+      "quartic": "PROVEN_BLOCKAGE",
+      "linear": "FINISHED",
+      "n": 5
+    },
+    {
+      "quartic": "PROVEN_BLOCKAGE",
+      "linear": "PROVEN_BLOCKAGE",
+      "n": 765
+    },
+    {
+      "quartic": "PROVEN_BLOCKAGE",
+      "linear": "USER_CHOICE_REQUIRED",
+      "n": 15
+    },
+    {
+      "quartic": "USER_CHOICE_REQUIRED",
+      "linear": "FINISHED",
+      "n": 194
+    },
+    {
+      "quartic": "USER_CHOICE_REQUIRED",
+      "linear": "PROVEN_BLOCKAGE",
+      "n": 44
+    },
+    {
+      "quartic": "USER_CHOICE_REQUIRED",
+      "linear": "USER_CHOICE_REQUIRED",
+      "n": 749
+    }
+  ]
+}

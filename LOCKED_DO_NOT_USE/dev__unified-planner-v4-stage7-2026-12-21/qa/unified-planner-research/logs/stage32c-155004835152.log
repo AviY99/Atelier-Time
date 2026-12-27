@@ -1,0 +1,327 @@
+﻿2026-12-18T08:25:39.2916674Z Current runner version: '2.338.2'
+2026-12-18T08:25:39.2935274Z ##[group]Runner Image Provisioner
+2026-12-18T08:25:39.2935840Z Hosted Compute Agent
+2026-12-18T08:25:39.2936313Z Version: 20261111.635
+2026-12-18T08:25:39.2936715Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T08:25:39.2937149Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T08:25:39.2937616Z Worker ID: {7bfa66b9-c54e-42d8-9e2e-657eda7b4f2d}
+2026-12-18T08:25:39.2938051Z Region: westus2
+2026-12-18T08:25:39.2938413Z Cloud: Azure
+2026-12-18T08:25:39.2938799Z ##[endgroup]
+2026-12-18T08:25:39.2939592Z ##[group]Operating System
+2026-12-18T08:25:39.2940021Z Ubuntu
+2026-12-18T08:25:39.2940358Z 24.04.5
+2026-12-18T08:25:39.2940720Z LTS
+2026-12-18T08:25:39.2941102Z ##[endgroup]
+2026-12-18T08:25:39.2941463Z ##[group]Runner Image
+2026-12-18T08:25:39.2941885Z Image: ubuntu-24.04
+2026-12-18T08:25:39.2942252Z Version: 20261129.29.1
+2026-12-18T08:25:39.2943102Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T08:25:39.2944258Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T08:25:39.2944876Z ##[endgroup]
+2026-12-18T08:25:39.2945575Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T08:25:39.2946846Z Contents: read
+2026-12-18T08:25:39.2947223Z Metadata: read
+2026-12-18T08:25:39.2947681Z ##[endgroup]
+2026-12-18T08:25:39.2949072Z Secret source: Actions
+2026-12-18T08:25:39.2949965Z Cache mode: write
+2026-12-18T08:25:39.2950454Z Prepare workflow directory
+2026-12-18T08:25:39.3171534Z Prepare all required actions
+2026-12-18T08:25:39.3244509Z Complete job name: native-jvm
+2026-12-18T08:25:39.4036182Z ##[group]Run git init .
+2026-12-18T08:25:39.4036619Z [36;1mgit init .[0m
+2026-12-18T08:25:39.4038276Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T08:25:39.4040202Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T08:25:39.4041144Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T08:25:39.5023085Z shell: /usr/bin/bash -e {0}
+2026-12-18T08:25:39.5024224Z env:
+2026-12-18T08:25:39.5024781Z   RESEARCH_SHA: 3ce0fc71ee5885134273198d5545f21e42d392de
+2026-12-18T08:25:39.5025420Z ##[endgroup]
+2026-12-18T08:25:39.5370622Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T08:25:39.5371360Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T08:25:39.5372254Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T08:25:39.5373028Z hint: call:
+2026-12-18T08:25:39.5373570Z hint:
+2026-12-18T08:25:39.5374207Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T08:25:39.5374838Z hint:
+2026-12-18T08:25:39.5375396Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T08:25:39.5376040Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T08:25:39.5376606Z hint:
+2026-12-18T08:25:39.5376922Z hint: 	git branch -m <name>
+2026-12-18T08:25:39.5377279Z hint:
+2026-12-18T08:25:39.5377707Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T08:25:39.5378382Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T08:25:41.1881470Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T08:25:41.1882084Z  * branch            3ce0fc71ee5885134273198d5545f21e42d392de -> FETCH_HEAD
+2026-12-18T08:25:41.1882478Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T08:25:41.1882786Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T08:25:41.2288504Z HEAD is now at 3ce0fc7 Stage32c D141 initial finish joint search with exact deadline and stable revision scope
+2026-12-18T08:25:41.2376116Z ##[group]Run bash qa/unified-planner-research/run_native_stage32_gate.sh
+2026-12-18T08:25:41.2376619Z [36;1mbash qa/unified-planner-research/run_native_stage32_gate.sh[0m
+2026-12-18T08:25:41.2410909Z shell: /usr/bin/bash -e {0}
+2026-12-18T08:25:41.2411088Z ##[endgroup]
+2026-12-18T08:25:41.2507148Z research=3ce0fc71ee5885134273198d5545f21e42d392de
+2026-12-18T08:25:41.2507557Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T08:25:41.2507870Z /usr/bin/kotlinc
+2026-12-18T08:25:46.0636492Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T08:25:47.2141425Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T08:25:47.2142794Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T08:25:47.2144484Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T08:26:04.9957102Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:26:04.9975810Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:26:04.9976796Z                               ^^^^^^^^
+2026-12-18T08:26:04.9979000Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:26:04.9980586Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:26:04.9981345Z                               ^^^^^^^^
+2026-12-18T08:26:04.9982362Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:26:04.9983201Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:26:04.9983594Z                               ^^^^^^^^
+2026-12-18T08:26:04.9984572Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T08:26:04.9985098Z 
+2026-12-18T08:26:04.9985260Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T08:26:04.9985491Z 
+2026-12-18T08:26:04.9985626Z To suppress the warning do one of the following:
+2026-12-18T08:26:04.9985985Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T08:26:04.9986495Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T08:26:04.9986903Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T08:26:04.9987284Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T08:26:04.9987500Z 
+2026-12-18T08:26:04.9987776Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T08:26:04.9988145Z 
+2026-12-18T08:26:04.9988429Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T08:26:04.9988985Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T08:26:04.9989367Z                      ^^^^^^^^
+2026-12-18T08:26:04.9989964Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:26:04.9990677Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:26:04.9991002Z                               ^^^^^^^^
+2026-12-18T08:26:04.9991351Z qa/unified-planner-research/UnifiedSearch.kt:368:27: warning: condition is always 'true'.
+2026-12-18T08:26:04.9991724Z             if(triggered&&raw!=null){
+2026-12-18T08:26:04.9991937Z                           ^^^^^^^^^
+2026-12-18T08:26:04.9994704Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:26:04.9995664Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:26:04.9995976Z                        ^^^^^^^^
+2026-12-18T08:26:04.9996337Z /tmp/tmp.rar61aK9EZ/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T08:26:04.9996798Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T08:26:04.9997104Z                                   ^^^^^^^^^^^^^
+2026-12-18T08:26:04.9997660Z /tmp/tmp.rar61aK9EZ/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T08:26:04.9998264Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T08:26:04.9998554Z                                                ^^
+2026-12-18T08:26:04.9999085Z /tmp/tmp.rar61aK9EZ/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T08:26:04.9999664Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T08:26:04.9999945Z                                                              ^^
+2026-12-18T08:26:05.0000432Z /tmp/tmp.rar61aK9EZ/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T08:26:05.0000955Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T08:26:05.0001259Z                                                                      ^^
+2026-12-18T08:26:05.0899570Z FULL_NATIVE_COMPILE_OK
+2026-12-18T08:26:09.2061757Z passed fixture=POSE_FIRST/0/null
+2026-12-18T08:26:09.2335121Z passed fixture=POSE_FIRST/0/60
+2026-12-18T08:26:09.2485657Z passed fixture=POSE_FIRST/0/120
+2026-12-18T08:26:09.2814134Z passed fixture=POSE_FIRST/0/180
+2026-12-18T08:26:09.2961507Z passed fixture=POSE_FIRST/5/null
+2026-12-18T08:26:09.3262674Z passed fixture=POSE_FIRST/5/60
+2026-12-18T08:26:09.3369260Z passed fixture=POSE_FIRST/5/120
+2026-12-18T08:26:09.3613366Z passed fixture=POSE_FIRST/5/180
+2026-12-18T08:26:09.3726883Z passed fixture=POSE_FIRST/10/null
+2026-12-18T08:26:09.3856812Z passed fixture=POSE_FIRST/10/60
+2026-12-18T08:26:09.3997166Z passed fixture=POSE_FIRST/10/120
+2026-12-18T08:26:09.4142535Z passed fixture=POSE_FIRST/10/180
+2026-12-18T08:26:09.4230836Z passed fixture=BREAK_FIRST/0/null
+2026-12-18T08:26:09.4335130Z passed fixture=BREAK_FIRST/0/60
+2026-12-18T08:26:09.4441125Z passed fixture=BREAK_FIRST/0/120
+2026-12-18T08:26:09.4766842Z passed fixture=BREAK_FIRST/0/180
+2026-12-18T08:26:09.4879588Z passed fixture=BREAK_FIRST/5/null
+2026-12-18T08:26:09.4975623Z passed fixture=BREAK_FIRST/5/60
+2026-12-18T08:26:09.5064949Z passed fixture=BREAK_FIRST/5/120
+2026-12-18T08:26:09.5295271Z passed fixture=BREAK_FIRST/5/180
+2026-12-18T08:26:09.5378658Z passed fixture=BREAK_FIRST/10/null
+2026-12-18T08:26:09.5525469Z passed fixture=BREAK_FIRST/10/60
+2026-12-18T08:26:09.5685102Z passed fixture=BREAK_FIRST/10/120
+2026-12-18T08:26:09.5956185Z passed fixture=BREAK_FIRST/10/180
+2026-12-18T08:26:09.5959670Z fixtures=24 ordinary_clock=18 special_clock=6 recovered=24 assertions=817
+2026-12-18T08:26:09.7007534Z TRACKED_OWNER_INTEGRATION_OK
+2026-12-18T08:26:13.9015853Z qa/unified-planner-research/VerifyFinalMerge31.kt:124:106: warning: unnecessary safe call on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+2026-12-18T08:26:13.9017260Z             ck(retained.status=="READY"&&retained.checkpoint?.identityLedger==ledger&&retained.checkpoint?.snapshot==after,"post-halt v3 checkpoint")
+2026-12-18T08:26:13.9018183Z                                                                                                          ^^
+2026-12-18T08:26:13.9035530Z qa/unified-planner-research/VerifyFinalMerge31.kt:134:39: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeCheckpointLifecycle.Token'.
+2026-12-18T08:26:13.9037013Z             ck(L.save(path,claim.token!!,session,cp).status=="STALE_TOKEN","prior token fenced")
+2026-12-18T08:26:13.9064338Z                                       ^^
+2026-12-18T08:26:14.3114609Z native merge passed start=POSE_FIRST length=60
+2026-12-18T08:26:14.4957451Z native merge passed start=POSE_FIRST length=120
+2026-12-18T08:26:14.6636207Z native merge passed start=BREAK_FIRST length=60
+2026-12-18T08:26:14.8195889Z native merge passed start=BREAK_FIRST length=120
+2026-12-18T08:26:14.8227326Z terminal_merge_oracle_cases=72 native_merges=4 tracked_cross_process_contests=4 abrupt_halts=4 assertions=337
+2026-12-18T08:26:18.8060185Z chains=96 transitions=11520 retired=11236 restore_values=2870 stale_rejections=5618 assertions=83530
+2026-12-18T08:26:23.4872806Z tracked passed action=RESTART session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.4958936Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.4991011Z tracked passed action=RESUME session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5069044Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.5197235Z tracked passed action=RESTART session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5294980Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.5312279Z tracked passed action=RESUME session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5378548Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.5422799Z tracked passed action=RESTART session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5461951Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.5484604Z tracked passed action=RESUME session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5524682Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.5584516Z tracked passed action=RESTART session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5628910Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.5662388Z tracked passed action=RESUME session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5734818Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.5784905Z tracked passed action=RESTART session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5824606Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.5896822Z tracked passed action=RESUME session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.5910720Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.5984585Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6044669Z tracked passed action=RESTART session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6114856Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6134048Z tracked passed action=RESUME session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6225366Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6274705Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6314636Z tracked passed action=RESTART session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6344577Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6353596Z tracked passed action=RESUME session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6384570Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6407402Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6494976Z tracked passed action=RESTART session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6510998Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6534642Z tracked passed action=RESUME session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6559214Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6592222Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6634828Z tracked passed action=RESTART session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6664837Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6670997Z tracked passed action=RESUME session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6704823Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6724604Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6754788Z tracked passed action=RESTART session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6774496Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6804672Z tracked passed action=RESUME session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6844840Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6864489Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6884736Z tracked passed action=RESTART session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6944762Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.6979007Z tracked passed action=RESUME session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.6979685Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.6980502Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.6992659Z tracked passed action=RESTART session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7024752Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7030664Z tracked passed action=RESUME session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7105554Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.7134712Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7164612Z tracked passed action=RESTART session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7166031Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7194732Z tracked passed action=RESUME session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7224588Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7225440Z tracked passed action=RESTART session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7259899Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7275915Z tracked passed action=RESUME session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7334559Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7364715Z tracked passed action=RESTART session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7394925Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7424975Z tracked passed action=RESUME session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7454863Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7455656Z tracked passed action=RESTART session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7544983Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7574863Z tracked passed action=RESUME session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7604068Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7615110Z tracked passed action=RESTART session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7617623Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7618543Z tracked passed action=RESUME session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7694985Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.7724888Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7765179Z tracked passed action=RESTART session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7775262Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7776161Z tracked passed action=RESUME session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7777097Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.7845077Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.7846916Z tracked passed action=RESTART session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7874718Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.7915722Z tracked passed action=RESUME session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.7965210Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.7994562Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8024718Z tracked passed action=RESTART session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8054641Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8084674Z tracked passed action=RESUME session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8114535Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.8144532Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8164670Z tracked passed action=RESTART session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8174669Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8204502Z tracked passed action=RESUME session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8224648Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.8264628Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8284648Z tracked passed action=RESTART session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8314577Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8315311Z tracked passed action=RESUME session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8316130Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.8354752Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8374636Z tracked passed action=RESTART session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8375333Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8376016Z tracked passed action=RESUME session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8392664Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.8414610Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8435750Z tracked passed action=RESTART session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8484742Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8485925Z tracked passed action=RESUME session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=POSE
+2026-12-18T08:26:23.8545063Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/OPENING target=PREPARATION
+2026-12-18T08:26:23.8558224Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/OPENING target=POSE
+2026-12-18T08:26:23.8576631Z negative_resume_fixture_final_seconds=60 corrected_final_seconds=43
+2026-12-18T08:26:23.8655477Z tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-true current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8707456Z tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-true current=POSE/REGULAR target=SHORT_BREAK
+2026-12-18T08:26:23.8978447Z tracked_grow_shrink_actions=8 retired_ids=24
+2026-12-18T08:26:23.8979753Z tracked_actions={RESTART=24, REPEAT_LAST=66, RESUME=24} opening_repeat=40 regular_reentry=26 changed_reentry=26 risky_reentry=2 assertions=2065
+2026-12-18T08:26:28.3535767Z mixed native start=POSE_FIRST length=60 auto=true original_count=3 merged_count=3 growth=true
+2026-12-18T08:26:28.3938917Z mixed native start=POSE_FIRST length=60 auto=false original_count=4 merged_count=2 growth=true
+2026-12-18T08:26:28.4235490Z mixed native start=POSE_FIRST length=120 auto=false original_count=4 merged_count=2 growth=true
+2026-12-18T08:26:28.4385215Z mixed native start=BREAK_FIRST length=60 auto=true original_count=3 merged_count=3 growth=true
+2026-12-18T08:26:28.4675505Z mixed native start=BREAK_FIRST length=60 auto=false original_count=4 merged_count=2 growth=true
+2026-12-18T08:26:28.4815181Z mixed native start=BREAK_FIRST length=120 auto=false original_count=4 merged_count=2 growth=true
+2026-12-18T08:26:28.4836631Z mixed_count_oracle_cases=272 actual_mixed_merges=6 actual_post_merge_growth=6 assertions=1838
+2026-12-18T08:26:32.2010074Z qa/unified-planner-research/VerifyManualGenuine31.kt:70:132: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T08:26:32.2011262Z         for((a,target) in listOf(A.Action.RESTART to special.id,A.Action.REPEAT_LAST to entered.activePhases[entered.lastPhaseIndex!!-1].id)){
+2026-12-18T08:26:32.2015816Z                                                                                                                                    ^^
+2026-12-18T08:26:32.4256337Z manual genuine tracked passed start=POSE_FIRST
+2026-12-18T08:26:32.4515825Z manual genuine tracked passed start=BREAK_FIRST
+2026-12-18T08:26:32.4516525Z manual_genuine_commits=10 protected_replay_rejections=4 assertions=91
+2026-12-18T08:26:38.2200453Z generated=5406 invalid_or_unresolved=1439 approved_native=3967 assertions=210000
+2026-12-18T08:26:38.2209204Z start={POSE_FIRST=1919, BREAK_FIRST=2048} prep={0=1373, 5=1297, 10=1297} group={none=801, legacy=801, shared=785, different=748, multi=826, opening-only=6}
+2026-12-18T08:26:38.2210060Z shared=836 opening_only=6 manual=1482 short=1088 equal=1092 genuine=905
+2026-12-18T08:26:38.2210949Z projection_checks=19548 growth=3961 shrink=3961 repeatB=3771 resumeFinal=3894 restart=3961 automaticSpecialMoves=364 mutation_checks=17199
+2026-12-18T08:26:42.1110401Z fixtures=36 projected=168 diagnostic=72 assertions=1236
+2026-12-18T08:26:45.7112776Z cycles=1280 consent_comparisons=2560 assertions=19203
+2026-12-18T08:26:49.2746341Z rounds=1600 truncated=1600 assertions=20812
+2026-12-18T08:26:52.4629024Z qa/unified-planner-research/VerifyIdentityOwner31.kt:40:82: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeIdentityLedger31.Ledger'.
+2026-12-18T08:26:52.4629919Z             ck(reset.ready&&reset.ledger!!.completeFromStart&&id !in reset.ledger!!.issued)
+2026-12-18T08:26:52.4630241Z                                                                                  ^^
+2026-12-18T08:26:52.4633350Z qa/unified-planner-research/VerifyIdentityOwner31.kt:42:91: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeIdentityLedger31.Ledger'.
+2026-12-18T08:26:52.4634201Z             ck(migrated.ready&&!migrated.ledger!!.completeFromStart&&id in migrated.ledger!!.issued);migrations++
+2026-12-18T08:26:52.4634543Z                                                                                           ^^
+2026-12-18T08:26:52.7128447Z cycles=1536 migrations=1536 detected_faults=1536 assertions=24709
+2026-12-18T08:26:52.7326696Z FINAL_MERGE_AND_LEDGER_GATE_OK
+2026-12-18T08:26:57.2835442Z grid_exact_oracle_cases=276 enumerated_vectors=11457 assertions=982
+2026-12-18T08:26:57.3352224Z EDITOR_MINUTE_GRID_GATE_OK
+2026-12-18T08:27:03.3831453Z editor_joint_points=220 count_oracle=220 preserved_legacy=2 d142_explicit_cases=10 assertions=1480
+2026-12-18T08:27:04.1554101Z NATIVE_EDITOR_GATE_OK
+2026-12-18T08:27:10.1284256Z initial_finish_requests=432 joint_points=2160 frozen_comparator_success=432 legacy_exact=3 assertions=19110
+2026-12-18T08:27:10.1715950Z INITIAL_FINISH_GATE_OK
+2026-12-18T08:27:15.4315555Z requests=120 committed=120 checks=3603 baseline_accepted=120 baseline_rejected=0 changed_plans=105 special=24 final_resume=15 changed_reentry=30
+2026-12-18T08:27:15.4316158Z races_rejected=120 duplicates_rejected=120 native_restores=120 next_cues=30 natural_cues=120 replay_unlock=30 deadline_finishes=120
+2026-12-18T08:27:15.4317700Z preview_status={READY=120} action_counts={NEXT=30, REPEAT_LAST=30, RESTART=30, RESUME=30} baseline_errors={}
+2026-12-18T08:27:19.6880035Z /tmp/tmp.rar61aK9EZ/VerifySpecialClock26Regression.kt:60:84: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Intent'.
+2026-12-18T08:27:19.6880751Z             ck(selected.point==r.intent!!.choice.point&&selected.required==r.intent!!.choice.required,"oracle $k $d")
+2026-12-18T08:27:19.6881112Z                                                                                    ^^
+2026-12-18T08:27:19.6892612Z /tmp/tmp.rar61aK9EZ/VerifySpecialClock26Regression.kt:101:109: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+2026-12-18T08:27:19.6894882Z                         check(after.lostMillis==before.initialEndCorrectionSeconds*1000L+after.runningFromMs!!-before.originalStartMs-after.elapsedBeforeRunMs)
+2026-12-18T08:27:19.6895488Z                                                                                                             ^^
+2026-12-18T08:27:19.6896069Z /tmp/tmp.rar61aK9EZ/VerifySpecialClock26Regression.kt:102:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+2026-12-18T08:27:19.6896799Z                         val span=after.runningFromMs!!-cert.start.frame.capture.clock.nowMs;minSpan=minOf(minSpan,span);maxSpan=maxOf(maxSpan,span)
+2026-12-18T08:27:19.6897369Z                                                     ^^
+2026-12-18T08:27:27.2738858Z controlled=96 certified=93 applied=93 endpoint_change=2 no_witness=1 checks=2798 full_oracle=465 triggered=18 stabilized=6 valid_proof=93 score_changed_samples=300 expired=93 span_min_ms=7 span_max_ms=869
+2026-12-18T08:27:27.2741200Z reasons={INTERVAL_UNPROVEN=2, READY=93} actions={NEXT=23, REPEAT_LAST=23, RESTART=23, RESUME=24} policies={BAND=47, MODE=46}
+2026-12-18T08:27:30.9915754Z /tmp/tmp.rar61aK9EZ/VerifyLifecycle30.kt:63:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+2026-12-18T08:27:30.9944641Z         ck(after.checkpoint!!.snapshot==cp.snapshot&&after.checkpoint!!.sampledMs==cp.sampledMs)
+2026-12-18T08:27:30.9974413Z                                                                      ^^
+2026-12-18T08:27:30.9975041Z /tmp/tmp.rar61aK9EZ/VerifyLifecycle30.kt:68:78: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+2026-12-18T08:27:30.9975777Z         ck(recovered.checkpoint!!.snapshot==cp.snapshot&&recovered.checkpoint!!.scope==cp.scope)
+2026-12-18T08:27:30.9976209Z                                                                              ^^
+2026-12-18T08:27:37.1083251Z checks=1177 contexts=24 cross_process_claim_contests=24 abrupt_halts=24 fresh_owner_restores=24 saves=24 retired=24 native_finished=16 stopped_terminal=8 corrupt_slots=24
+2026-12-18T08:27:37.6505765Z STAGE31_REGRESSION_GATE_OK
+2026-12-18T08:27:37.6775735Z Cleaning up orphan processes

@@ -1,0 +1,10 @@
+clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+workload35 hours=10 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0
+clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+workload35 hours=12 native_requests=16 checks=127 auto_commits=8 choices=4 proven_blockage=0 engineering=2 stale=2 unavailable=0
+clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+workload35 hours=3 native_requests=16 checks=138 auto_commits=11 choices=5 proven_blockage=0 engineering=0 stale=0 unavailable=0
+clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+workload35 hours=6 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0
+clean_slot_dp_differential inputs=324 original_layouts=38763 all_accepted=6325 optimal_witnesses=1191 tied_profile_groups=0 dp_nodes=32601 mismatches=0
+workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=7 proven_blockage=0 engineering=3 stale=0 unavailable=0

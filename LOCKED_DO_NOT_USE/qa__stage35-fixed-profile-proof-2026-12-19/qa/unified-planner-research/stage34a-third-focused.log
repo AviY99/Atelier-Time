@@ -1,0 +1,271 @@
+﻿2026-12-18T18:36:57.7888908Z Current runner version: '2.338.2'
+2026-12-18T18:36:57.7916578Z ##[group]Runner Image Provisioner
+2026-12-18T18:36:57.7917632Z Hosted Compute Agent
+2026-12-18T18:36:57.7918577Z Version: 20261111.635
+2026-12-18T18:36:57.7919399Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T18:36:57.7920396Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T18:36:57.7921280Z Worker ID: {46466554-779e-461d-8eb9-53f24712d9ba}
+2026-12-18T18:36:57.7922163Z Region: centralus
+2026-12-18T18:36:57.7922867Z Cloud: Azure
+2026-12-18T18:36:57.7923542Z ##[endgroup]
+2026-12-18T18:36:57.7925476Z ##[group]Operating System
+2026-12-18T18:36:57.7926336Z Ubuntu
+2026-12-18T18:36:57.7926965Z 24.04.5
+2026-12-18T18:36:57.7927663Z LTS
+2026-12-18T18:36:57.7928302Z ##[endgroup]
+2026-12-18T18:36:57.7929086Z ##[group]Runner Image
+2026-12-18T18:36:57.7929860Z Image: ubuntu-24.04
+2026-12-18T18:36:57.7930566Z Version: 20261129.29.1
+2026-12-18T18:36:57.7932343Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T18:36:57.7934438Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T18:36:57.7935887Z ##[endgroup]
+2026-12-18T18:36:57.7937408Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T18:36:57.7939989Z Contents: read
+2026-12-18T18:36:57.7940711Z Metadata: read
+2026-12-18T18:36:57.7941536Z ##[endgroup]
+2026-12-18T18:36:57.7943850Z Secret source: Actions
+2026-12-18T18:36:57.7945763Z Cache mode: write
+2026-12-18T18:36:57.7947166Z Prepare workflow directory
+2026-12-18T18:36:57.8304540Z Prepare all required actions
+2026-12-18T18:36:57.8434459Z Complete job name: native-jvm
+2026-12-18T18:36:57.9517623Z ##[group]Run git init .
+2026-12-18T18:36:57.9518229Z [36;1mgit init .[0m
+2026-12-18T18:36:57.9519004Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T18:36:57.9520456Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T18:36:57.9521777Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T18:36:58.0134342Z shell: /usr/bin/bash -e {0}
+2026-12-18T18:36:58.0135512Z env:
+2026-12-18T18:36:58.0136232Z   RESEARCH_SHA: 26cf80213a6496998a18c3d9106072b0ee8a7184
+2026-12-18T18:36:58.0136893Z ##[endgroup]
+2026-12-18T18:36:58.0698360Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T18:36:58.0699301Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T18:36:58.0700387Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T18:36:58.0701088Z hint: call:
+2026-12-18T18:36:58.0701513Z hint:
+2026-12-18T18:36:58.0702124Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T18:36:58.0702734Z hint:
+2026-12-18T18:36:58.0703325Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T18:36:58.0704180Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T18:36:58.0704879Z hint:
+2026-12-18T18:36:58.0705640Z hint: 	git branch -m <name>
+2026-12-18T18:36:58.0706187Z hint:
+2026-12-18T18:36:58.0776515Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T18:36:58.0777544Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T18:36:59.3118872Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T18:36:59.3120578Z  * branch            26cf80213a6496998a18c3d9106072b0ee8a7184 -> FETCH_HEAD
+2026-12-18T18:36:59.3122160Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T18:36:59.3123680Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T18:36:59.3654375Z HEAD is now at 26cf802 Canonicalize exact initial scope to positive warning exposure
+2026-12-18T18:36:59.3787777Z ##[group]Run bash qa/unified-planner-research/run_native_stage33v_gate.sh
+2026-12-18T18:36:59.3789889Z [36;1mbash qa/unified-planner-research/run_native_stage33v_gate.sh[0m
+2026-12-18T18:36:59.3830588Z shell: /usr/bin/bash -e {0}
+2026-12-18T18:36:59.3831633Z ##[endgroup]
+2026-12-18T18:36:59.3953434Z research=26cf80213a6496998a18c3d9106072b0ee8a7184
+2026-12-18T18:36:59.3955439Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T18:36:59.3956610Z /usr/bin/kotlinc
+2026-12-18T18:37:03.0219298Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T18:37:04.0694121Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T18:37:04.0694885Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T18:37:04.0695744Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T18:37:28.1227083Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:37:28.1243288Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:37:28.1255589Z                               ^^^^^^^^
+2026-12-18T18:37:28.1257077Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T18:37:28.1258182Z 
+2026-12-18T18:37:28.1258579Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T18:37:28.1259104Z 
+2026-12-18T18:37:28.1259447Z To suppress the warning do one of the following:
+2026-12-18T18:37:28.1260147Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T18:37:28.1261009Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T18:37:28.1261767Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T18:37:28.1262538Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T18:37:28.1263052Z 
+2026-12-18T18:37:28.1263696Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T18:37:28.1264525Z 
+2026-12-18T18:37:28.1265281Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T18:37:28.1266341Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T18:37:28.1267103Z                      ^^^^^^^
+2026-12-18T18:37:28.1267899Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-18T18:37:28.1268753Z             else->error("unreachable")
+2026-12-18T18:37:28.1269249Z             ^^^^
+2026-12-18T18:37:28.1270166Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:37:28.1271303Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T18:37:28.1271947Z                                                                      ^^
+2026-12-18T18:37:28.1273141Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:37:28.1275208Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:37:28.1275942Z                               ^^^^^^^^
+2026-12-18T18:37:28.1277113Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:37:28.1278438Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:37:28.1279099Z                               ^^^^^^^^
+2026-12-18T18:37:28.1280640Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T18:37:28.1281824Z 
+2026-12-18T18:37:28.1282221Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T18:37:28.1282720Z 
+2026-12-18T18:37:28.1283020Z To suppress the warning do one of the following:
+2026-12-18T18:37:28.1283705Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T18:37:28.1284474Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T18:37:28.1285357Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T18:37:28.1286099Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T18:37:28.1286573Z 
+2026-12-18T18:37:28.1287159Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T18:37:28.1287872Z 
+2026-12-18T18:37:28.1288402Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T18:37:28.1289424Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T18:37:28.1290178Z                      ^^^^^^^^
+2026-12-18T18:37:28.1291256Z qa/unified-planner-research/NativeNominalSelection33.kt:139:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T18:37:28.1292404Z             val base=n.chosen!!
+2026-12-18T18:37:28.1292854Z                              ^^
+2026-12-18T18:37:28.1293932Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:37:28.1295388Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:37:28.1296078Z                               ^^^^^^^^
+2026-12-18T18:37:28.1296801Z qa/unified-planner-research/UnifiedSearch.kt:429:27: warning: condition is always 'true'.
+2026-12-18T18:37:28.1297613Z             if(triggered&&raw!=null){
+2026-12-18T18:37:28.1298108Z                           ^^^^^^^^^
+2026-12-18T18:37:28.1299239Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:37:28.1300717Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:37:28.1301506Z                        ^^^^^^^^
+2026-12-18T18:37:28.1302239Z /tmp/tmp.XfNPk1kyL8/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T18:37:28.1303098Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T18:37:28.1303803Z                                   ^^^^^^^^^^^^^
+2026-12-18T18:37:28.1304754Z /tmp/tmp.XfNPk1kyL8/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:37:28.1305929Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T18:37:28.1306512Z                                                ^^
+2026-12-18T18:37:28.1307524Z /tmp/tmp.XfNPk1kyL8/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T18:37:28.1308625Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T18:37:28.1309236Z                                                              ^^
+2026-12-18T18:37:28.1310157Z /tmp/tmp.XfNPk1kyL8/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:37:28.1311181Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T18:37:28.1311826Z                                                                      ^^
+2026-12-18T18:37:28.2114730Z FULL_NATIVE_COMPILE_OK
+2026-12-18T18:37:33.4775120Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:36:19: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4804865Z     ck(ed.decision!!.options.first().payload.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(660,660))
+2026-12-18T18:37:33.4825560Z                   ^^
+2026-12-18T18:37:33.4827249Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:45:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4828668Z     val selected=ed.decision!!.options.first().payload
+2026-12-18T18:37:33.4829256Z                             ^^
+2026-12-18T18:37:33.4830544Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:88:98: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4832225Z             ck(limited.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED&&limited.decision!!.options.isEmpty())
+2026-12-18T18:37:33.4833169Z                                                                                                  ^^
+2026-12-18T18:37:33.4834601Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:92:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4836174Z             if(result.decision!!.outcome==D.Outcome.AUTO_PROPOSAL){
+2026-12-18T18:37:33.4836793Z                               ^^
+2026-12-18T18:37:33.4838066Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:93:43: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4839531Z                 val chosen=result.decision!!.options.single().payload.choice!!
+2026-12-18T18:37:33.4840297Z                                           ^^
+2026-12-18T18:37:33.4841634Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:97:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4843215Z                 ck(chosen.request==q&&W.utility(r,result.decision!!.options.single().payload)==maxScore)
+2026-12-18T18:37:33.4844029Z                                                                  ^^
+2026-12-18T18:37:33.4845362Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:104:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:37:33.4846832Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-18T18:37:33.4847615Z                                                              ^^
+2026-12-18T18:37:33.4848947Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:117:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4850404Z             if(result.decision!!.outcome==D.Outcome.USER_CONSENT_OR_MODE_CHOICE){
+2026-12-18T18:37:33.4851156Z                               ^^
+2026-12-18T18:37:33.4852431Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:118:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4853891Z                 val opts=result.decision!!.options
+2026-12-18T18:37:33.4854454Z                                         ^^
+2026-12-18T18:37:33.4855751Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:120:102: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+2026-12-18T18:37:33.4857674Z                 val alt=opts.firstOrNull{v->v.payload.choice!!.request.mode!=q.mode&&v.payload.choice!!.required.risk.isEmpty()}
+2026-12-18T18:37:33.4858989Z                                                                                                      ^^
+2026-12-18T18:37:33.4860564Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:128:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:37:33.4861966Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-18T18:37:33.4862725Z                                                              ^^
+2026-12-18T18:37:33.4863954Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:146:93: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+2026-12-18T18:37:33.4865734Z                 val risky=rd.options.first{it.payload.choice!!.request==q&&it.payload.choice!!.required.risk.isNotEmpty()}.payload.choice!!
+2026-12-18T18:37:33.4866737Z                                                                                             ^^
+2026-12-18T18:37:33.4868136Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:152:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:37:33.4869730Z                         return (riskTimer.researchCommit(cap2!!,intent)!=null).also{if(it)writes2++}
+2026-12-18T18:37:33.4870548Z                                                              ^^
+2026-12-18T18:37:33.4871992Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:161:106: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4876315Z             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+2026-12-18T18:37:33.4878368Z                                                                                                          ^^
+2026-12-18T18:37:33.4879990Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:161:143: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4882059Z             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+2026-12-18T18:37:33.4883433Z                                                                                                                                               ^^
+2026-12-18T18:37:33.4885194Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:199:38: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4886686Z                 val v=result.decision!!.options.single().payload.choice!!
+2026-12-18T18:37:33.4887347Z                                      ^^
+2026-12-18T18:37:33.4888738Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:202:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4890257Z             if(result.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED){
+2026-12-18T18:37:33.4890975Z                               ^^
+2026-12-18T18:37:33.4892341Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:83: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4894218Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:37:33.4895788Z                                                                                   ^^
+2026-12-18T18:37:33.4897309Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:120: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4899406Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:37:33.4900552Z                                                                                                                        ^^
+2026-12-18T18:37:33.4901921Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:157: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:37:33.4903694Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:37:33.4905145Z                                                                                                                                                             ^^
+2026-12-18T18:37:34.5958828Z decision_bridge action=NEXT mode=EVEN start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=8
+2026-12-18T18:37:35.4647158Z decision_bridge action=NEXT mode=REMAINDER start=POSE_FIRST outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF searched=14
+2026-12-18T18:37:35.6096990Z decision_bridge action=RESTART mode=EVEN start=POSE_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=26
+2026-12-18T18:37:35.6375954Z decision_bridge action=RESTART mode=REMAINDER start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+2026-12-18T18:37:35.7587222Z decision_bridge action=REPEAT_LAST mode=EVEN start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=8
+2026-12-18T18:37:35.7746321Z decision_bridge action=REPEAT_LAST mode=REMAINDER start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=3
+2026-12-18T18:37:36.0867303Z decision_bridge action=NEXT mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=29
+2026-12-18T18:37:36.1098756Z decision_bridge action=NEXT mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+2026-12-18T18:37:36.3086419Z decision_bridge action=RESTART mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=25
+2026-12-18T18:37:36.3278567Z decision_bridge action=RESTART mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+2026-12-18T18:37:36.4687990Z decision_bridge action=REPEAT_LAST mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=23
+2026-12-18T18:37:36.4860313Z decision_bridge action=REPEAT_LAST mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+2026-12-18T18:37:36.4927955Z decision_scale P=300 B=60 mode=EVEN outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+2026-12-18T18:37:36.4956264Z decision_scale P=300 B=60 mode=REMAINDER outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+2026-12-18T18:37:36.4969026Z decision_scale P=300 B=300 mode=EVEN outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+2026-12-18T18:37:36.4987110Z decision_scale P=300 B=300 mode=REMAINDER outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+2026-12-18T18:37:36.5316474Z decision_scale P=1500 B=60 mode=EVEN outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+2026-12-18T18:37:36.5606782Z decision_scale P=1500 B=60 mode=REMAINDER outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+2026-12-18T18:37:36.5640612Z decision_scale P=1500 B=300 mode=EVEN outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+2026-12-18T18:37:36.5687377Z decision_scale P=1500 B=300 mode=REMAINDER outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+2026-12-18T18:37:36.5689453Z native_decision_bridge33 assertions=253 actual_native_requests=12 automatic=15 owner_general_rule=0 engineering_review=0 explicit_choice=9 actual_commits=7 consent_routes=5 exact_mode_commits=1 risk_commits=1 scale_requests=8 exact_approved_starts=4
+2026-12-18T18:37:41.5007134Z owner_examples preserved_8_8=Score(smooth=1024/625, quadratic=32/25) fragmented_10_2m30_2m30=Score(smooth=141/128, quadratic=9/8) fragmented_10_1m30_1m30=Score(smooth=81917/80000, quadratic=209/200)
+2026-12-18T18:37:41.7196156Z symmetric_work editor P=600 B=120 mode=EVEN profiles=5 smooth=[[660, 660]] square=[[660, 660]] same=true
+2026-12-18T18:37:41.7289331Z symmetric_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+2026-12-18T18:37:41.7349685Z symmetric_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+2026-12-18T18:37:41.7580782Z symmetric_work editor P=240 B=60 mode=EVEN profiles=23 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+2026-12-18T18:37:41.7695913Z symmetric_work editor P=240 B=60 mode=EVEN profiles=2 smooth=[[240, 240]] square=[[240, 240]] same=true
+2026-12-18T18:37:41.7964921Z symmetric_work editor P=240 B=60 mode=EVEN profiles=25 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+2026-12-18T18:37:41.8041186Z symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[270, 270]] square=[[270, 270]] same=true
+2026-12-18T18:37:41.8083932Z symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[270, 270]] square=[[270, 270]] same=true
+2026-12-18T18:37:41.8255964Z symmetric_work editor P=240 B=60 mode=EVEN profiles=24 smooth=[[270, 270]] square=[[270, 270]] same=true
+2026-12-18T18:37:41.8300543Z symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[210, 210]] square=[[210, 210]] same=true
+2026-12-18T18:37:41.8519036Z symmetric_work editor P=240 B=60 mode=EVEN profiles=30 smooth=[[270, 270]] square=[[270, 270]] same=true
+2026-12-18T18:37:41.8546409Z symmetric_work editor P=240 B=60 mode=EVEN profiles=1 smooth=[[240, 60]] square=[[240, 60]] same=true
+2026-12-18T18:37:41.8576182Z symmetric_work editor P=240 B=60 mode=REMAINDER profiles=1 smooth=[[240, 240]] square=[[240, 240]] same=true
+2026-12-18T18:37:41.8769776Z symmetric_work initial POSE_FIRST profiles=6 smooth=[[360, 360, 360, 180]] square=[[360, 360, 360, 180]] same=true
+2026-12-18T18:37:41.8871244Z symmetric_work initial BREAK_FIRST profiles=10 smooth=[[360, 360, 360, 120]] square=[[360, 360, 360, 120]] same=true
+2026-12-18T18:37:41.9988047Z symmetric_work actual_native P=360 B=60 action=RESTART profiles=26 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T18:37:42.0376399Z symmetric_work actual_native P=360 B=60 action=REPEAT_LAST profiles=8 smooth=[[360, 264, 264]] square=[[360, 264, 264]] same=true
+2026-12-18T18:37:42.1026449Z symmetric_work actual_native P=360 B=60 action=RESTART profiles=28 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T18:37:42.1456438Z symmetric_work actual_native P=360 B=60 action=REPEAT_LAST profiles=10 smooth=[[360, 294, 294]] square=[[360, 294, 294]] same=true
+2026-12-18T18:37:42.1606053Z symmetric_work actual_native P=360 B=180 action=RESTART profiles=16 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T18:37:42.1695788Z symmetric_work actual_native P=360 B=180 action=REPEAT_LAST profiles=4 smooth=[[360, 204, 204]] square=[[360, 204, 204]] same=true
+2026-12-18T18:37:42.1888848Z symmetric_work actual_native P=360 B=180 action=RESTART profiles=18 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T18:37:42.1996166Z symmetric_work actual_native P=360 B=180 action=REPEAT_LAST profiles=6 smooth=[[360, 234, 234]] square=[[360, 234, 234]] same=true
+2026-12-18T18:37:42.2176192Z symmetric_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+2026-12-18T18:37:42.2205790Z symmetric_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[360, 144, 144]] square=[[360, 144, 144]] same=true
+2026-12-18T18:37:42.2336456Z symmetric_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+2026-12-18T18:37:42.2415965Z symmetric_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[360, 174, 174]] square=[[360, 174, 174]] same=true
+2026-12-18T18:37:42.5436694Z symmetric_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 504, 504]] square=[[600, 600, 504, 504]] same=true
+2026-12-18T18:37:42.5576395Z symmetric_work actual_native P=600 B=180 action=REPEAT_LAST profiles=6 smooth=[[600, 414, 414]] square=[[600, 414, 414]] same=true
+2026-12-18T18:37:42.5886421Z symmetric_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 534, 534]] square=[[600, 600, 534, 534]] same=true
+2026-12-18T18:37:42.6066498Z symmetric_work actual_native P=600 B=180 action=REPEAT_LAST profiles=7 smooth=[[600, 444, 444]] square=[[600, 444, 444]] same=true
+2026-12-18T18:37:42.6266555Z symmetric_work actual_native P=600 B=300 action=RESTART profiles=17 smooth=[[600, 536, 536, 536]] square=[[600, 600, 504, 504]] same=false
+2026-12-18T18:37:42.6346046Z symmetric_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 354, 354]] square=[[600, 354, 354]] same=true
+2026-12-18T18:37:42.6576330Z symmetric_work actual_native P=600 B=300 action=RESTART profiles=21 smooth=[[600, 556, 556, 556]] square=[[600, 600, 534, 534]] same=false
+2026-12-18T18:37:42.6646005Z symmetric_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 384, 384]] square=[[600, 384, 384]] same=true
+2026-12-18T18:37:43.3036567Z symmetric_work actual_native P=900 B=180 action=RESTART profiles=6 smooth=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] square=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] same=true
+2026-12-18T18:37:43.3846710Z symmetric_work actual_native P=900 B=180 action=RESTART profiles=5 smooth=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] square=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] same=true
+2026-12-18T18:37:43.4606527Z symmetric_work actual_native P=900 B=300 action=RESTART profiles=23 smooth=[[900, 796, 796, 796]] square=[[900, 900, 744, 744]] same=false
+2026-12-18T18:37:43.4806408Z symmetric_work actual_native P=900 B=300 action=REPEAT_LAST profiles=7 smooth=[[900, 594, 594]] square=[[900, 594, 594]] same=true
+2026-12-18T18:37:43.5089286Z symmetric_work actual_native P=900 B=300 action=RESTART profiles=25 smooth=[[900, 856, 856, 856]] square=[[900, 900, 834, 834]] same=false
+2026-12-18T18:37:43.5326413Z symmetric_work actual_native P=900 B=300 action=REPEAT_LAST profiles=9 smooth=[[900, 684, 684]] square=[[900, 684, 684]] same=true
+2026-12-18T18:37:44.4825930Z symmetric_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] square=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] same=true
+2026-12-18T18:37:44.5656530Z symmetric_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] square=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] same=true
+2026-12-18T18:37:44.6356518Z symmetric_work actual_native P=1200 B=300 action=RESTART profiles=27 smooth=[[1200, 1056, 1056, 1056]] square=[[1200, 1200, 984, 984]] same=false
+2026-12-18T18:37:44.6540666Z symmetric_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 834, 834]] square=[[1200, 1200, 84, 84]] same=false
+2026-12-18T18:37:44.6854381Z symmetric_work actual_native P=1200 B=300 action=RESTART profiles=30 smooth=[[1200, 1136, 1136, 1136]] square=[[1200, 1200, 1104, 1104]] same=false
+2026-12-18T18:37:44.7054002Z symmetric_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 954, 954]] square=[[1200, 954, 954]] same=true
+2026-12-18T18:37:44.7058096Z symmetric_work33 assertions=10807 arithmetic_pairs=552 smooth_split_preferred=11 quadratic_split_preferred=117 curve_pair_disagreements=106 editor_requests=15 initial_requests=2 actual_native_requests=48 ready=47 no_accepted_witness=18 other=0 same_profile_preferences=30 differing_profile_preferences=17 ties=0
+2026-12-18T18:37:44.8094873Z APPROVED_EFFECTIVE_WORK_GATE_OK
+2026-12-18T18:37:44.8248426Z Cleaning up orphan processes

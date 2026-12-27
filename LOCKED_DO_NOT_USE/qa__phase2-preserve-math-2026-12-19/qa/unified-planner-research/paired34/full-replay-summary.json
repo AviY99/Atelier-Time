@@ -1,0 +1,1324 @@
+{
+  "scripts_per_variant": 4000,
+  "actual_runs": 12000,
+  "independent_manifest_checks": 84000,
+  "common_finished": 2226,
+  "variants": {
+    "D168": {
+      "outcomes": {
+        "FINISHED": 4000
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        }
+      ],
+      "action_counts": {
+        "ACCEPTED": 12018,
+        "REJECTED": 8835,
+        "UNAVAILABLE": 2234,
+        "NOT_APPLICABLE": 1015,
+        "DECLINED": 297
+      },
+      "accepted_by_action": {
+        "REPEAT": 983,
+        "NEXT": 4437,
+        "RESTART": 1344,
+        "PAUSE": 3470,
+        "RESUME": 1784
+      },
+      "reasons": {},
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2226,
+        "mean": 5186.722,
+        "median": 3397.5,
+        "min": 1231,
+        "max": 8672
+      }
+    },
+    "D169": {
+      "outcomes": {
+        "FINISHED": 4000
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 100
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 300
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 600
+        }
+      ],
+      "action_counts": {
+        "ACCEPTED": 12016,
+        "REJECTED": 8834,
+        "UNAVAILABLE": 2235,
+        "NOT_APPLICABLE": 1015,
+        "DECLINED": 298
+      },
+      "accepted_by_action": {
+        "REPEAT": 982,
+        "NEXT": 4437,
+        "RESTART": 1344,
+        "PAUSE": 3470,
+        "RESUME": 1783
+      },
+      "reasons": {},
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2226,
+        "mean": 5186.722,
+        "median": 3397.5,
+        "min": 1231,
+        "max": 8672
+      }
+    },
+    "UNIFIED": {
+      "outcomes": {
+        "USER_CHOICE_REQUIRED": 987,
+        "FINISHED": 2226,
+        "PROVEN_BLOCKAGE": 766,
+        "ENGINEERING_REVIEW": 21
+      },
+      "by_example_profile": [
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 10
+        },
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 31
+        },
+        {
+          "example": "A",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 59
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 4
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 85
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 66
+        },
+        {
+          "example": "A",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 145
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 2
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 395
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 33
+        },
+        {
+          "example": "A",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 170
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 19
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 33
+        },
+        {
+          "example": "B",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 48
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 84
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 82
+        },
+        {
+          "example": "B",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 134
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 418
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 41
+        },
+        {
+          "example": "B",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 141
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 1
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 18
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 62
+        },
+        {
+          "example": "C",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 19
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 1
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 119
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 122
+        },
+        {
+          "example": "C",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 58
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 5
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 481
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 58
+        },
+        {
+          "example": "C",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 56
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 3
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "FINISHED",
+          "n": 16
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 56
+        },
+        {
+          "example": "D",
+          "profile": "intensive",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 25
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 1
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "FINISHED",
+          "n": 116
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 121
+        },
+        {
+          "example": "D",
+          "profile": "mixed",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 62
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "ENGINEERING_REVIEW",
+          "n": 4
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "FINISHED",
+          "n": 465
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "PROVEN_BLOCKAGE",
+          "n": 61
+        },
+        {
+          "example": "D",
+          "profile": "natural",
+          "outcome": "USER_CHOICE_REQUIRED",
+          "n": 70
+        }
+      ],
+      "action_counts": {
+        "USER_CHOICE_REQUIRED": 987,
+        "ACCEPTED": 8092,
+        "UNAVAILABLE": 2992,
+        "PROVEN_BLOCKAGE": 766,
+        "ENGINEERING_REVIEW": 21,
+        "NOT_APPLICABLE": 515
+      },
+      "accepted_by_action": {
+        "NEXT": 3017,
+        "PAUSE": 2487,
+        "RESUME": 1256,
+        "RESTART": 742,
+        "REPEAT": 590
+      },
+      "reasons": {
+        "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION": 530,
+        "USER_CONSENT_OR_MODE_CHOICE:CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF": 457,
+        "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING": 646,
+        "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN": 21,
+        "USER_BLOCKED_CHANGE_INPUT_OR_CANCEL:FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 120
+      },
+      "faults": [],
+      "invariant_violations": {},
+      "common_completed_observed_pose_seconds": {
+        "n": 2226,
+        "mean": 5166.299,
+        "median": 3300.0,
+        "min": 1721,
+        "max": 8672
+      }
+    }
+  },
+  "hard_blockage_proofs": {
+    "FIXED_TIME_MINIMUM_EXCEEDS_PHYSICAL_REMAINING": 646,
+    "FULL_REPLAY_EXACT_RESIDUE_CANNOT_FORM_WORK_REST_CYCLE": 120
+  },
+  "independent_proof_checks": 4070,
+  "engineering_details": [
+    {
+      "script": "A-0110",
+      "input": {
+        "at_ms": 9428000,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8580,
+        "duration": 1020,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "target": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8580,
+        "duration": 1020,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1372000
+    },
+    {
+      "script": "C-0124",
+      "input": {
+        "at_ms": 3994356,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "target": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1405644
+    },
+    {
+      "script": "C-0203",
+      "input": {
+        "at_ms": 4181226,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3780,
+        "duration": 900,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "target": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3780,
+        "duration": 900,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1218774
+    },
+    {
+      "script": "C-0226",
+      "input": {
+        "at_ms": 4155754,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_8",
+        "kind": "POSE",
+        "start": 3780,
+        "end": 4380,
+        "duration": 600,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 4
+      },
+      "target": {
+        "id": "phase_8",
+        "kind": "POSE",
+        "start": 3780,
+        "end": 4380,
+        "duration": 600,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 4
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1244246
+    },
+    {
+      "script": "C-0245",
+      "input": {
+        "at_ms": 4231090,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "target": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1168910
+    },
+    {
+      "script": "D-0203",
+      "input": {
+        "at_ms": 4181226,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 4050,
+        "duration": 900,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "target": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 4050,
+        "duration": 900,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1218774
+    },
+    {
+      "script": "D-0226",
+      "input": {
+        "at_ms": 4155754,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_15",
+        "kind": "POSE",
+        "start": 4050,
+        "end": 4650,
+        "duration": 600,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 8
+      },
+      "target": {
+        "id": "phase_15",
+        "kind": "POSE",
+        "start": 4050,
+        "end": 4650,
+        "duration": 600,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 8
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1244246
+    },
+    {
+      "script": "A-0390",
+      "input": {
+        "at_ms": 9442000,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": false,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8580,
+        "duration": 1020,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "target": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8580,
+        "duration": 1020,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1358000
+    },
+    {
+      "script": "C-0314",
+      "input": {
+        "at_ms": 4414418,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3360,
+        "duration": 480,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "target": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3360,
+        "duration": 480,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 985582
+    },
+    {
+      "script": "D-0314",
+      "input": {
+        "at_ms": 4414418,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3630,
+        "duration": 480,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "target": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3630,
+        "duration": 480,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 985582
+    },
+    {
+      "script": "A-0636",
+      "input": {
+        "at_ms": 8794603,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8610,
+        "duration": 1050,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "target": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8610,
+        "duration": 1050,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 2005397
+    },
+    {
+      "script": "A-0693",
+      "input": {
+        "at_ms": 9274319,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": false,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8265,
+        "duration": 705,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "target": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7560,
+        "end": 8265,
+        "duration": 705,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1525681
+    },
+    {
+      "script": "A-0730",
+      "input": {
+        "at_ms": 9501376,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7133,
+        "end": 8206,
+        "duration": 1073,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "target": {
+        "id": "phase_22",
+        "kind": "POSE",
+        "start": 7133,
+        "end": 8206,
+        "duration": 1073,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 12
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1298624
+    },
+    {
+      "script": "C-0623",
+      "input": {
+        "at_ms": 3716588,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "recovery"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "target": {
+        "id": "phase_6",
+        "kind": "POSE",
+        "start": 2880,
+        "end": 3660,
+        "duration": 780,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 3
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1683412
+    },
+    {
+      "script": "D-0593",
+      "input": {
+        "at_ms": 3300000,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_9",
+        "kind": "POSE",
+        "start": 570,
+        "end": 1410,
+        "duration": 840,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 5
+      },
+      "target": {
+        "id": "phase_9",
+        "kind": "POSE",
+        "start": 570,
+        "end": 1410,
+        "duration": 840,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 5
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 2100000
+    },
+    {
+      "script": "D-0653",
+      "input": {
+        "at_ms": 3313152,
+        "action": "RESTART",
+        "pause_ms": 60000,
+        "follow": "NEXT",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": false,
+        "origin": "script"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_11",
+        "kind": "POSE",
+        "start": 1710,
+        "end": 2550,
+        "duration": 840,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 6
+      },
+      "target": {
+        "id": "phase_11",
+        "kind": "POSE",
+        "start": 1710,
+        "end": 2550,
+        "duration": 840,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 6
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 2086848
+    },
+    {
+      "script": "A-0811",
+      "input": {
+        "at_ms": 9151704,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_24",
+        "kind": "POSE",
+        "start": 8952,
+        "end": 10015,
+        "duration": 1063,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 13
+      },
+      "target": {
+        "id": "phase_24",
+        "kind": "POSE",
+        "start": 8952,
+        "end": 10015,
+        "duration": 1063,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 13
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1648296
+    },
+    {
+      "script": "C-0914",
+      "input": {
+        "at_ms": 4308940,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "unified-special-pose-3",
+        "kind": "POSE",
+        "start": 4752,
+        "end": 5257,
+        "duration": 505,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 5
+      },
+      "target": {
+        "id": "unified-special-pose-3",
+        "kind": "POSE",
+        "start": 4752,
+        "end": 5257,
+        "duration": 505,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 5
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1091060
+    },
+    {
+      "script": "D-0914",
+      "input": {
+        "at_ms": 4308940,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "unified-special-pose-3",
+        "kind": "POSE",
+        "start": 5022,
+        "end": 5527,
+        "duration": 505,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 9
+      },
+      "target": {
+        "id": "unified-special-pose-3",
+        "kind": "POSE",
+        "start": 5022,
+        "end": 5527,
+        "duration": 505,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 9
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1091060
+    },
+    {
+      "script": "D-0940",
+      "input": {
+        "at_ms": 4048316,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": true,
+        "selector": 0,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3810,
+        "duration": 660,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "target": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3810,
+        "duration": 660,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1351684
+    },
+    {
+      "script": "D-0995",
+      "input": {
+        "at_ms": 3919518,
+        "action": "RESUME",
+        "pause_ms": 0,
+        "follow": "RESUME",
+        "approve_warning": false,
+        "selector": 1,
+        "requires_paused": true,
+        "origin": "pause_followup"
+      },
+      "state": "PAUSED",
+      "phase": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3807,
+        "duration": 657,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "target": {
+        "id": "phase_13",
+        "kind": "POSE",
+        "start": 3150,
+        "end": 3807,
+        "duration": 657,
+        "source": "REGULAR",
+        "group": null,
+        "ordinal": null,
+        "number": 7
+      },
+      "reason": "ENGINEERING_PROOF_REQUIRED:LEGAL_DOMAIN_COVERAGE_NOT_PROVEN",
+      "physical_remaining_ms": 1480482
+    }
+  ]
+}

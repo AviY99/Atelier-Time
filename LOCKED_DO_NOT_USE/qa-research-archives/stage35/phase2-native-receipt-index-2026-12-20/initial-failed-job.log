@@ -1,0 +1,334 @@
+﻿2026-12-19T23:25:18.7685344Z Current runner version: '2.338.2'
+2026-12-19T23:25:18.7710418Z ##[group]Runner Image Provisioner
+2026-12-19T23:25:18.7711276Z Hosted Compute Agent
+2026-12-19T23:25:18.7711904Z Version: 20261111.635
+2026-12-19T23:25:18.7712482Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T23:25:18.7713142Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T23:25:18.7713817Z Worker ID: {6db7861e-5f44-4d8e-aea9-cdb7cc309c95}
+2026-12-19T23:25:18.7714471Z Region: westus3
+2026-12-19T23:25:18.7715198Z Cloud: Azure
+2026-12-19T23:25:18.7715751Z ##[endgroup]
+2026-12-19T23:25:18.7717207Z ##[group]Operating System
+2026-12-19T23:25:18.7717855Z Ubuntu
+2026-12-19T23:25:18.7718368Z 24.04.5
+2026-12-19T23:25:18.7718846Z LTS
+2026-12-19T23:25:18.7719354Z ##[endgroup]
+2026-12-19T23:25:18.7719858Z ##[group]Runner Image
+2026-12-19T23:25:18.7720441Z Image: ubuntu-24.04
+2026-12-19T23:25:18.7720962Z Version: 20261129.29.1
+2026-12-19T23:25:18.7722167Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T23:25:18.7723535Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T23:25:18.7724477Z ##[endgroup]
+2026-12-19T23:25:18.7725631Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T23:25:18.7727568Z Contents: read
+2026-12-19T23:25:18.7728111Z Metadata: read
+2026-12-19T23:25:18.7729048Z ##[endgroup]
+2026-12-19T23:25:18.7731219Z Secret source: Actions
+2026-12-19T23:25:18.7732123Z Cache mode: write
+2026-12-19T23:25:18.7732772Z Prepare workflow directory
+2026-12-19T23:25:18.8858029Z Prepare all required actions
+2026-12-19T23:25:18.8932269Z Getting action download info
+2026-12-19T23:25:24.2206671Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T23:25:24.3833994Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T23:25:24.5784006Z Complete job name: proof
+2026-12-19T23:25:24.6773777Z ##[group]Run actions/checkout@v4
+2026-12-19T23:25:24.6775610Z with:
+2026-12-19T23:25:24.6776625Z   fetch-depth: 0
+2026-12-19T23:25:24.6777639Z   repository: AviY99/Atelier-Time
+2026-12-19T23:25:24.6786791Z   token: ***
+2026-12-19T23:25:24.6787758Z   ssh-strict: true
+2026-12-19T23:25:24.6788718Z   ssh-user: git
+2026-12-19T23:25:24.6789721Z   persist-credentials: true
+2026-12-19T23:25:24.6790779Z   clean: true
+2026-12-19T23:25:24.6791768Z   sparse-checkout-cone-mode: true
+2026-12-19T23:25:24.6792924Z   fetch-tags: false
+2026-12-19T23:25:24.6793909Z   show-progress: true
+2026-12-19T23:25:24.6795004Z   lfs: false
+2026-12-19T23:25:24.6795968Z   submodules: false
+2026-12-19T23:25:24.6796955Z   set-safe-directory: true
+2026-12-19T23:25:24.6798110Z   allow-unsafe-pr-checkout: false
+2026-12-19T23:25:24.6799569Z ##[endgroup]
+2026-12-19T23:25:24.9738291Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T23:25:24.9742791Z ##[group]Getting Git version info
+2026-12-19T23:25:24.9745577Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T23:25:24.9749816Z [command]/usr/bin/git version
+2026-12-19T23:25:24.9834052Z git version 2.56.1
+2026-12-19T23:25:24.9875006Z ##[endgroup]
+2026-12-19T23:25:24.9931513Z Temporarily overriding HOME='/home/runner/work/_temp/528eb348-fe90-4fca-b581-94d8826c73ba' before making global git config changes
+2026-12-19T23:25:24.9936822Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T23:25:24.9940924Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:25:24.9994288Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T23:25:25.0001689Z ##[group]Initializing the repository
+2026-12-19T23:25:25.0008803Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:25:25.0142373Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T23:25:25.0145771Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T23:25:25.0148825Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T23:25:25.0151939Z hint: call:
+2026-12-19T23:25:25.0170820Z hint:
+2026-12-19T23:25:25.0173400Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T23:25:25.0177250Z hint:
+2026-12-19T23:25:25.0179631Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T23:25:25.0183231Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T23:25:25.0186701Z hint:
+2026-12-19T23:25:25.0188868Z hint: 	git branch -m <name>
+2026-12-19T23:25:25.0190932Z hint:
+2026-12-19T23:25:25.0193547Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T23:25:25.0197901Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T23:25:25.0205691Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T23:25:25.0261709Z ##[endgroup]
+2026-12-19T23:25:25.0264453Z ##[group]Disabling automatic garbage collection
+2026-12-19T23:25:25.0266631Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T23:25:25.0322997Z ##[endgroup]
+2026-12-19T23:25:25.0326560Z ##[group]Setting up auth
+2026-12-19T23:25:25.0330190Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T23:25:25.0378581Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T23:25:25.0909457Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T23:25:25.0981204Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T23:25:25.1223756Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T23:25:25.1288549Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T23:25:25.1511476Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T23:25:25.1558213Z ##[endgroup]
+2026-12-19T23:25:25.1560070Z ##[group]Fetching the repository
+2026-12-19T23:25:25.1574661Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-19T23:25:37.7462704Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T23:25:37.7463760Z  * [new branch]        android-native-kotlin-compose -> origin/android-native-kotlin-compose
+2026-12-19T23:25:37.7464704Z  * [new branch]        archive-d139-artwork    -> origin/archive-d139-artwork
+2026-12-19T23:25:37.7466192Z  * [new branch]        dev/d161-preparation-pause-recovery-2026-11-24 -> origin/dev/d161-preparation-pause-recovery-2026-11-24
+2026-12-19T23:25:37.7467771Z  * [new branch]        dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28 -> origin/dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28
+2026-12-19T23:25:37.7469305Z  * [new branch]        dev/d163-whatsapp-internal-test-link-2026-11-28 -> origin/dev/d163-whatsapp-internal-test-link-2026-11-28
+2026-12-19T23:25:37.7470731Z  * [new branch]        dev/d164-pause-alert-actions-2026-11-28 -> origin/dev/d164-pause-alert-actions-2026-11-28
+2026-12-19T23:25:37.7472057Z  * [new branch]        dev/d165-clean-field-regressions-2026-12-11 -> origin/dev/d165-clean-field-regressions-2026-12-11
+2026-12-19T23:25:37.7473486Z  * [new branch]        dev/d165-field-regressions-2026-12-11 -> origin/dev/d165-field-regressions-2026-12-11
+2026-12-19T23:25:37.7475042Z  * [new branch]        dev/d166-screen-off-reliability-2026-12-11 -> origin/dev/d166-screen-off-reliability-2026-12-11
+2026-12-19T23:25:37.7476544Z  * [new branch]        dev/d167-volume-sync-preparation-2026-12-15 -> origin/dev/d167-volume-sync-preparation-2026-12-15
+2026-12-19T23:25:37.7478350Z  * [new branch]        dev/d168-even-three-fallback-2026-12-15 -> origin/dev/d168-even-three-fallback-2026-12-15
+2026-12-19T23:25:37.7479663Z  * [new branch]        dev/d169-special-break-control-2026-12-15 -> origin/dev/d169-special-break-control-2026-12-15
+2026-12-19T23:25:37.7481098Z  * [new branch]        diagnostics/d127-build-reports -> origin/diagnostics/d127-build-reports
+2026-12-19T23:25:37.7482096Z  * [new branch]        main                    -> origin/main
+2026-12-19T23:25:37.7482927Z  * [new branch]        qa-research-archives    -> origin/qa-research-archives
+2026-12-19T23:25:37.7483801Z  * [new branch]        qa/d170-user-choice-2026-12-15 -> origin/qa/d170-user-choice-2026-12-15
+2026-12-19T23:25:37.7484948Z  * [new branch]        qa/phase2-active-replay-2026-12-20 -> origin/qa/phase2-active-replay-2026-12-20
+2026-12-19T23:25:37.7486077Z  * [new branch]        qa/phase2-count-arithmetic-2026-12-20 -> origin/qa/phase2-count-arithmetic-2026-12-20
+2026-12-19T23:25:37.7487503Z  * [new branch]        qa/phase2-custom-direct-query-2026-12-19 -> origin/qa/phase2-custom-direct-query-2026-12-19
+2026-12-19T23:25:37.7488924Z  * [new branch]        qa/phase2-dominance-terminal-2026-12-20 -> origin/qa/phase2-dominance-terminal-2026-12-20
+2026-12-19T23:25:37.7490452Z  * [new branch]        qa/phase2-final-active-gates-2026-12-20 -> origin/qa/phase2-final-active-gates-2026-12-20
+2026-12-19T23:25:37.7491647Z  * [new branch]        qa/phase2-final-regression-2026-12-19 -> origin/qa/phase2-final-regression-2026-12-19
+2026-12-19T23:25:37.7493122Z  * [new branch]        qa/phase2-fixed-profile-arithmetic-2026-12-20 -> origin/qa/phase2-fixed-profile-arithmetic-2026-12-20
+2026-12-19T23:25:37.7494089Z  * [new branch]        qa/phase2-fixed-slots-2026-12-20 -> origin/qa/phase2-fixed-slots-2026-12-20
+2026-12-19T23:25:37.7495228Z  * [new branch]        qa/phase2-full-regression-2026-12-19 -> origin/qa/phase2-full-regression-2026-12-19
+2026-12-19T23:25:37.7495968Z  * [new branch]        qa/phase2-math-first-2026-12-20 -> origin/qa/phase2-math-first-2026-12-20
+2026-12-19T23:25:37.7496738Z  * [new branch]        qa/phase2-native-scope-nomination-2026-12-20 -> origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:25:37.7497519Z  * [new branch]        qa/phase2-preserve-grouped-2026-12-19 -> origin/qa/phase2-preserve-grouped-2026-12-19
+2026-12-19T23:25:37.7498320Z  * [new branch]        qa/phase2-preserve-math-2026-12-19 -> origin/qa/phase2-preserve-math-2026-12-19
+2026-12-19T23:25:37.7499341Z  * [new branch]        qa/phase2-replay-receipt-proof-2026-12-20 -> origin/qa/phase2-replay-receipt-proof-2026-12-20
+2026-12-19T23:25:37.7500565Z  * [new branch]        qa/phase2-strategy-custom-workload-2026-12-19 -> origin/qa/phase2-strategy-custom-workload-2026-12-19
+2026-12-19T23:25:37.7501992Z  * [new branch]        qa/phase2-strategy-regression-2026-12-19 -> origin/qa/phase2-strategy-regression-2026-12-19
+2026-12-19T23:25:37.7502898Z  * [new branch]        qa/phase2-symbolic-scope-preference-2026-12-20 -> origin/qa/phase2-symbolic-scope-preference-2026-12-20
+2026-12-19T23:25:37.7503746Z  * [new branch]        qa/planning-preference-comparison-2026-12-19 -> origin/qa/planning-preference-comparison-2026-12-19
+2026-12-19T23:25:37.7504512Z  * [new branch]        qa/stable22-native-stress-2026-12-15 -> origin/qa/stable22-native-stress-2026-12-15
+2026-12-19T23:25:37.7505468Z  * [new branch]        qa/stable22-placement-control-2026-12-15 -> origin/qa/stable22-placement-control-2026-12-15
+2026-12-19T23:25:37.7506241Z  * [new branch]        qa/stable22-placement-five-way-2026-12-15 -> origin/qa/stable22-placement-five-way-2026-12-15
+2026-12-19T23:25:37.7507009Z  * [new branch]        qa/stable22-placement-short-2026-12-15 -> origin/qa/stable22-placement-short-2026-12-15
+2026-12-19T23:25:37.7507848Z  * [new branch]        qa/stable22-tail-only-full-research-2026-12-15 -> origin/qa/stable22-tail-only-full-research-2026-12-15
+2026-12-19T23:25:37.7508866Z  * [new branch]        qa/stage35-batch-full-replay-2026-12-19 -> origin/qa/stage35-batch-full-replay-2026-12-19
+2026-12-19T23:25:37.7509629Z  * [new branch]        qa/stage35-batch-regression-2026-12-19 -> origin/qa/stage35-batch-regression-2026-12-19
+2026-12-19T23:25:37.7510547Z  * [new branch]        qa/stage35-clean-alternate-2026-12-19 -> origin/qa/stage35-clean-alternate-2026-12-19
+2026-12-19T23:25:37.7511257Z  * [new branch]        qa/stage35-clean-batch-2026-12-19 -> origin/qa/stage35-clean-batch-2026-12-19
+2026-12-19T23:25:37.7511924Z  * [new branch]        qa/stage35-clean-domain-2026-12-19 -> origin/qa/stage35-clean-domain-2026-12-19
+2026-12-19T23:25:37.7512590Z  * [new branch]        qa/stage35-clean-slots-2026-12-19 -> origin/qa/stage35-clean-slots-2026-12-19
+2026-12-19T23:25:37.7513280Z  * [new branch]        qa/stage35-constant-scope-2026-12-19 -> origin/qa/stage35-constant-scope-2026-12-19
+2026-12-19T23:25:37.7513992Z  * [new branch]        qa/stage35-cross-profile-2026-12-19 -> origin/qa/stage35-cross-profile-2026-12-19
+2026-12-19T23:25:37.7515061Z  * [new branch]        qa/stage35-direct-improvement-2026-12-19 -> origin/qa/stage35-direct-improvement-2026-12-19
+2026-12-19T23:25:37.7515842Z  * [new branch]        qa/stage35-direct-profiles-2026-12-19 -> origin/qa/stage35-direct-profiles-2026-12-19
+2026-12-19T23:25:37.7516548Z  * [new branch]        qa/stage35-exact-counts-2026-12-19 -> origin/qa/stage35-exact-counts-2026-12-19
+2026-12-19T23:25:37.7517328Z  * [new branch]        qa/stage35-exact-search-diagnostics-2026-12-19 -> origin/qa/stage35-exact-search-diagnostics-2026-12-19
+2026-12-19T23:25:37.7518152Z  * [new branch]        qa/stage35-exposure-partition-2026-12-19 -> origin/qa/stage35-exposure-partition-2026-12-19
+2026-12-19T23:25:37.7518975Z  * [new branch]        qa/stage35-final-mathematical-gate-2026-12-19 -> origin/qa/stage35-final-mathematical-gate-2026-12-19
+2026-12-19T23:25:37.7519911Z  * [new branch]        qa/stage35-fixed-profile-proof-2026-12-19 -> origin/qa/stage35-fixed-profile-proof-2026-12-19
+2026-12-19T23:25:37.7520718Z  * [new branch]        qa/stage35-fixed-replay-repeat-2026-12-19 -> origin/qa/stage35-fixed-replay-repeat-2026-12-19
+2026-12-19T23:25:37.7521487Z  * [new branch]        qa/stage35-material-refresh-2026-12-19 -> origin/qa/stage35-material-refresh-2026-12-19
+2026-12-19T23:25:37.7522295Z  * [new branch]        qa/stage35-placement-batch-2026-12-19 -> origin/qa/stage35-placement-batch-2026-12-19
+2026-12-19T23:25:37.7523506Z  * [new branch]        qa/stage35-placement-optimality-2026-12-19 -> origin/qa/stage35-placement-optimality-2026-12-19
+2026-12-19T23:25:37.7525092Z  * [new branch]        qa/stage35-replay-decision-integration-2026-12-19 -> origin/qa/stage35-replay-decision-integration-2026-12-19
+2026-12-19T23:25:37.7526583Z  * [new branch]        qa/stage35-restart-separation-2026-12-19 -> origin/qa/stage35-restart-separation-2026-12-19
+2026-12-19T23:25:37.7527850Z  * [new branch]        qa/stage35-seed-dominance-2026-12-19 -> origin/qa/stage35-seed-dominance-2026-12-19
+2026-12-19T23:25:37.7529107Z  * [new branch]        qa/stage35-singleton-scope-2026-12-19 -> origin/qa/stage35-singleton-scope-2026-12-19
+2026-12-19T23:25:37.7530518Z  * [new branch]        qa/stage35-structural-quotient-2026-12-19 -> origin/qa/stage35-structural-quotient-2026-12-19
+2026-12-19T23:25:37.7531889Z  * [new branch]        qa/stage35-symbolic-scope-2026-12-19 -> origin/qa/stage35-symbolic-scope-2026-12-19
+2026-12-19T23:25:37.7533246Z  * [new branch]        qa/unified-planner-research-2026-12-15 -> origin/qa/unified-planner-research-2026-12-15
+2026-12-19T23:25:37.7534621Z  * [new branch]        qa/utility-linear-vs-quartic-2026-12-19 -> origin/qa/utility-linear-vs-quartic-2026-12-19
+2026-12-19T23:25:37.7536286Z  * [new branch]        release/d166-code61-google-play-2026-12-11 -> origin/release/d166-code61-google-play-2026-12-11
+2026-12-19T23:25:37.7537575Z  * [new branch]        spike-android-dart-web  -> origin/spike-android-dart-web
+2026-12-19T23:25:37.7538738Z  * [new branch]        stable/android-d086     -> origin/stable/android-d086
+2026-12-19T23:25:37.7539592Z  * [new branch]        stable/android-d098     -> origin/stable/android-d098
+2026-12-19T23:25:37.7540440Z  * [new branch]        stable/android-d102     -> origin/stable/android-d102
+2026-12-19T23:25:37.7541361Z  * [new branch]        stable/android-d108     -> origin/stable/android-d108
+2026-12-19T23:25:37.7542357Z  * [new branch]        stable/android-d114     -> origin/stable/android-d114
+2026-12-19T23:25:37.7543301Z  * [new branch]        stable/android-d114-qa6 -> origin/stable/android-d114-qa6
+2026-12-19T23:25:37.7544354Z  * [new branch]        stable/android-d119-qa7 -> origin/stable/android-d119-qa7
+2026-12-19T23:25:37.7545462Z  * [new branch]        stable/android-d124-qa8 -> origin/stable/android-d124-qa8
+2026-12-19T23:25:37.7546792Z  * [new branch]        stable/android-d126-qa8-logic-diagnostics -> origin/stable/android-d126-qa8-logic-diagnostics
+2026-12-19T23:25:37.7547666Z  * [new branch]        stable/android-d126-qa9-tests-complete -> origin/stable/android-d126-qa9-tests-complete
+2026-12-19T23:25:37.7548429Z  * [new branch]        stable/android-d138-qa10-user-accepted -> origin/stable/android-d138-qa10-user-accepted
+2026-12-19T23:25:37.7549173Z  * [new branch]        stable/android-d140-qa11-user-accepted -> origin/stable/android-d140-qa11-user-accepted
+2026-12-19T23:25:37.7549965Z  * [new branch]        stable/android-d141-qa12-final-user-accepted -> origin/stable/android-d141-qa12-final-user-accepted
+2026-12-19T23:25:37.7550746Z  * [new branch]        stable/android-d143-qa13-user-accepted -> origin/stable/android-d143-qa13-user-accepted
+2026-12-19T23:25:37.7551487Z  * [new branch]        stable/android-d145-qa14-field-accepted -> origin/stable/android-d145-qa14-field-accepted
+2026-12-19T23:25:37.7552319Z  * [new branch]        stable/android-d147-qa15-ui-install-accepted -> origin/stable/android-d147-qa15-ui-install-accepted
+2026-12-19T23:25:37.7553956Z  * [new branch]        stable/android-d153-qa16-ui-sound-user-accepted -> origin/stable/android-d153-qa16-ui-sound-user-accepted
+2026-12-19T23:25:37.7555237Z  * [new branch]        stable/android-d157-qa17-user-accepted -> origin/stable/android-d157-qa17-user-accepted
+2026-12-19T23:25:37.7556217Z  * [new branch]        stable/android-d158-qa18-background-notifications-user-accepted -> origin/stable/android-d158-qa18-background-notifications-user-accepted
+2026-12-19T23:25:37.7557303Z  * [new branch]        stable/android-d160-qa19-finish-dialog-ui-user-accepted -> origin/stable/android-d160-qa19-finish-dialog-ui-user-accepted
+2026-12-19T23:25:37.7558169Z  * [new branch]        stable/android-d164-qa20-user-accepted -> origin/stable/android-d164-qa20-user-accepted
+2026-12-19T23:25:37.7558990Z  * [new branch]        stable/android-d166-qa21-screen-off-user-accepted -> origin/stable/android-d166-qa21-screen-off-user-accepted
+2026-12-19T23:25:37.7559816Z  * [new branch]        stable/android-d166-qa21-user-accepted -> origin/stable/android-d166-qa21-user-accepted
+2026-12-19T23:25:37.7560589Z  * [new branch]        stable/android-d168-qa22-user-accepted -> origin/stable/android-d168-qa22-user-accepted
+2026-12-19T23:25:37.7561665Z  * [new branch]        stage-1-4-scheduling-core -> origin/stage-1-4-scheduling-core
+2026-12-19T23:25:37.7562647Z  * [new branch]        stage-2-session-editor  -> origin/stage-2-session-editor
+2026-12-19T23:25:37.7564655Z [command]/usr/bin/git branch --list --remote origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:25:37.7565809Z   origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:25:37.7567467Z [command]/usr/bin/git rev-parse refs/remotes/origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:25:37.7568398Z fa13a92a6d9d53d53e3393ef644bc2a306316b99
+2026-12-19T23:25:37.7569971Z ##[endgroup]
+2026-12-19T23:25:37.7570719Z ##[group]Determining the checkout info
+2026-12-19T23:25:37.7571611Z ##[endgroup]
+2026-12-19T23:25:37.7582372Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T23:25:37.7636267Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T23:25:37.7663972Z ##[group]Checking out the ref
+2026-12-19T23:25:37.7669119Z [command]/usr/bin/git checkout --progress --force -B qa/phase2-native-scope-nomination-2026-12-20 refs/remotes/origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:25:37.8323000Z Switched to a new branch 'qa/phase2-native-scope-nomination-2026-12-20'
+2026-12-19T23:25:37.8327462Z branch 'qa/phase2-native-scope-nomination-2026-12-20' set up to track 'origin/qa/phase2-native-scope-nomination-2026-12-20'.
+2026-12-19T23:25:37.8337999Z ##[endgroup]
+2026-12-19T23:25:37.8379932Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T23:25:37.8405887Z fa13a92a6d9d53d53e3393ef644bc2a306316b99
+2026-12-19T23:25:37.8608539Z ##[group]Run set -o pipefail
+2026-12-19T23:25:37.8608982Z [36;1mset -o pipefail[0m
+2026-12-19T23:25:37.8609269Z [36;1mmkdir -p evidence[0m
+2026-12-19T23:25:37.8609803Z [36;1mbash qa/unified-planner-research/run_scoped_nomination35.sh 2>&1 | tee evidence/scoped-nomination.log[0m
+2026-12-19T23:25:37.8642664Z shell: /usr/bin/bash -e {0}
+2026-12-19T23:25:37.8643005Z ##[endgroup]
+2026-12-19T23:25:37.8765370Z research=fa13a92a6d9d53d53e3393ef644bc2a306316b99 stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-19T23:26:18.4347749Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:26:18.4395215Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:26:18.4396636Z                               ^^^^^^^^
+2026-12-19T23:26:18.4426735Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T23:26:18.4428190Z 
+2026-12-19T23:26:18.4428812Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T23:26:18.4429500Z 
+2026-12-19T23:26:18.4429940Z To suppress the warning do one of the following:
+2026-12-19T23:26:18.4430826Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T23:26:18.4431846Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T23:26:18.4432843Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T23:26:18.4433788Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T23:26:18.4434401Z 
+2026-12-19T23:26:18.4435284Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T23:26:18.4436179Z 
+2026-12-19T23:26:18.4436905Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T23:26:18.4438242Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-19T23:26:18.4439047Z                      ^^^^^^^
+2026-12-19T23:26:18.4440045Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-19T23:26:18.4441118Z             else->error("unreachable")
+2026-12-19T23:26:18.4441709Z             ^^^^
+2026-12-19T23:26:18.4442814Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:26:18.4444374Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T23:26:18.4445366Z                                                                      ^^
+2026-12-19T23:26:18.4446949Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:26:18.4448726Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:26:18.4449573Z                               ^^^^^^^^
+2026-12-19T23:26:18.4451762Z qa/unified-planner-research/ExactScopedNomination35.kt:17:32: warning: the corresponding parameter in the supertype 'Comparable' is named 'other'. This may cause problems when calling this function with named arguments.
+2026-12-19T23:26:18.4453790Z         override fun compareTo(o:Score)=compareValuesBy(this,o,{it.net},{it.gross},{it.moves})
+2026-12-19T23:26:18.4454966Z                                ^
+2026-12-19T23:26:18.4456373Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:26:18.4458146Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:26:18.4459320Z                               ^^^^^^^^
+2026-12-19T23:26:18.4460740Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T23:26:18.4462020Z 
+2026-12-19T23:26:18.4462489Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T23:26:18.4463122Z 
+2026-12-19T23:26:18.4463485Z To suppress the warning do one of the following:
+2026-12-19T23:26:18.4464362Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T23:26:18.4465541Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T23:26:18.4466572Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T23:26:18.4467546Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T23:26:18.4468852Z 
+2026-12-19T23:26:18.4469607Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T23:26:18.4470514Z 
+2026-12-19T23:26:18.4471321Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T23:26:18.4472650Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-19T23:26:18.4473725Z                      ^^^^^^^^
+2026-12-19T23:26:18.4475887Z qa/unified-planner-research/NativeNominalSelection33.kt:169:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-19T23:26:18.4477376Z             val base=n.chosen!!
+2026-12-19T23:26:18.4477825Z                              ^^
+2026-12-19T23:26:18.4479352Z qa/unified-planner-research/NativePreviewTransaction.kt:146:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:26:18.4481079Z         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+2026-12-19T23:26:18.4481883Z                                                           ^^
+2026-12-19T23:26:18.4483418Z qa/unified-planner-research/NativePreviewTransaction.kt:165:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:26:18.4485056Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T23:26:18.4485622Z                             ^^
+2026-12-19T23:26:18.4486948Z qa/unified-planner-research/NativePreviewTransaction.kt:191:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:26:18.4488429Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T23:26:18.4488905Z                             ^^
+2026-12-19T23:26:18.4489949Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:26:18.4491294Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:26:18.4491923Z                               ^^^^^^^^
+2026-12-19T23:26:18.4493565Z qa/unified-planner-research/UnifiedSearch.kt:559:27: warning: condition is always 'true'.
+2026-12-19T23:26:18.4494378Z             if(triggered&&raw!=null){
+2026-12-19T23:26:18.4494965Z                           ^^^^^^^^^
+2026-12-19T23:26:18.4496187Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:26:18.4497702Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:26:18.4498349Z                        ^^^^^^^^
+2026-12-19T23:26:18.4499082Z /tmp/tmp.1beq8nDNTD/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-19T23:26:18.4500887Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-19T23:26:18.4501460Z                                   ^^^^^^^^^^^^^
+2026-12-19T23:26:18.4502050Z /tmp/tmp.1beq8nDNTD/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:26:18.4502689Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T23:26:18.4503003Z                                                ^^
+2026-12-19T23:26:18.4503625Z /tmp/tmp.1beq8nDNTD/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T23:26:18.4504274Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T23:26:18.4504598Z                                                              ^^
+2026-12-19T23:26:18.4505375Z /tmp/tmp.1beq8nDNTD/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:26:18.4505982Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T23:26:18.4506337Z                                                                      ^^
+2026-12-19T23:26:18.8602672Z Exception in thread "main" java.lang.IllegalStateException: Check failed.
+2026-12-19T23:26:18.8604241Z 	at atelier.research.unified.VerifyReceiptIndex35Kt.main(VerifyReceiptIndex35.kt:44)
+2026-12-19T23:26:18.8605540Z 	at atelier.research.unified.VerifyReceiptIndex35Kt.main(VerifyReceiptIndex35.kt)
+2026-12-19T23:26:18.8956109Z ##[error]Process completed with exit code 1.
+2026-12-19T23:26:18.9029824Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T23:26:18.9030110Z with:
+2026-12-19T23:26:18.9030332Z   name: phase2-native-receipt-index
+2026-12-19T23:26:18.9030593Z   path: evidence/
+2026-12-19T23:26:18.9030804Z   if-no-files-found: warn
+2026-12-19T23:26:18.9031035Z   compression-level: 6
+2026-12-19T23:26:18.9031248Z   overwrite: false
+2026-12-19T23:26:18.9031457Z   include-hidden-files: false
+2026-12-19T23:26:18.9031701Z ##[endgroup]
+2026-12-19T23:26:19.0710564Z (node:2415) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T23:26:19.0711358Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T23:26:19.0761028Z With the provided path, there will be 1 file uploaded
+2026-12-19T23:26:19.0767109Z Artifact name is valid!
+2026-12-19T23:26:19.0767767Z Root directory input is valid!
+2026-12-19T23:26:19.4553976Z Beginning upload of artifact content to blob storage
+2026-12-19T23:26:19.4772056Z (node:2415) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T23:26:19.7120877Z Uploaded bytes 1803
+2026-12-19T23:26:19.7774253Z Finished uploading artifact content to blob storage!
+2026-12-19T23:26:19.7775363Z SHA256 digest of uploaded artifact zip is 7571d74337496cdb66641b930846cf1a7ee9ec277cfdc2627cb52c97bad34009
+2026-12-19T23:26:19.7776793Z Finalizing artifact upload
+2026-12-19T23:26:20.1466250Z Artifact phase2-native-receipt-index.zip successfully finalized. Artifact ID 17335709203
+2026-12-19T23:26:20.1468245Z Artifact phase2-native-receipt-index has been successfully uploaded! Final size is 1803 bytes. Artifact ID is 17335709203
+2026-12-19T23:26:20.1469926Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50553531984/artifacts/17335709203
+2026-12-19T23:26:20.1721997Z Post job cleanup.
+2026-12-19T23:26:20.2566955Z [command]/usr/bin/git version
+2026-12-19T23:26:20.2605710Z git version 2.56.1
+2026-12-19T23:26:20.2642449Z Temporarily overriding HOME='/home/runner/work/_temp/f657f275-6c82-4f7f-b30a-79428de4480e' before making global git config changes
+2026-12-19T23:26:20.2646309Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T23:26:20.2647816Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:26:20.2685450Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T23:26:20.2719263Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T23:26:20.2939668Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T23:26:20.2969600Z http.https://github.com/.extraheader
+2026-12-19T23:26:20.2981222Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T23:26:20.3012688Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T23:26:20.3256167Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T23:26:20.3273966Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T23:26:20.3671855Z Cleaning up orphan processes
+2026-12-19T23:26:20.4010638Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

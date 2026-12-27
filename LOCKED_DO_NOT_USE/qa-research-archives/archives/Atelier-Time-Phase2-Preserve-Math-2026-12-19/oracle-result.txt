@@ -1,0 +1,2 @@
+Independent abstract slot-class oracle scenarios=6000 nonempty_cases=5062 raw_paths=112576 assertions=15186 mismatches=0
+Not native timer/Android execution.

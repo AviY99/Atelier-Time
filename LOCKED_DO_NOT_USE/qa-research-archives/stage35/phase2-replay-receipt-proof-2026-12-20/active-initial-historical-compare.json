@@ -1,0 +1,32 @@
+{
+  "optimized": {
+    "metrics": {
+      "paths": 4000,
+      "exact_trajectory": 3996,
+      "old_actions": 10731,
+      "new_actions": 10727,
+      "same_prior": 10727,
+      "same_status_and_after": 10727,
+      "changed_ordered_option_payload": 138
+    },
+    "trajectory_outcome_changes": {
+      "USER_CHOICE_REQUIRED -> HARNESS_FAULT": 4
+    },
+    "same_prior_action_status_changes": {}
+  },
+  "preserve": {
+    "metrics": {
+      "paths": 4000,
+      "exact_trajectory": 3951,
+      "old_actions": 10649,
+      "new_actions": 10600,
+      "same_prior": 10600,
+      "same_status_and_after": 10600,
+      "changed_ordered_option_payload": 93
+    },
+    "trajectory_outcome_changes": {
+      "USER_CHOICE_REQUIRED -> HARNESS_FAULT": 49
+    },
+    "same_prior_action_status_changes": {}
+  }
+}

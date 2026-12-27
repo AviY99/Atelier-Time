@@ -1,0 +1,21 @@
+{
+  "source": "fc71d5c8a750366127554b2befee48d6d2ac9d50",
+  "artifacts": [
+    {
+      "run": 50551104196,
+      "id": 17334893578,
+      "name": "phase2-dominance-terminal",
+      "bytes": 1727,
+      "sha256": "c21fa70378da76c22a60b66e5c37bc41056a21a05eda9dc8a807302f789b8715"
+    }
+  ],
+  "jobs": [
+    {
+      "run": 50551104196,
+      "id": 155980199741,
+      "name": "proof",
+      "conclusion": "success"
+    }
+  ],
+  "result": "DOMINANCE_FAMILY_EQUIVALENT cases=1000 undominated_paths=1581 max_small_states=22 large_paths=3535316142212174320 large_states=1160 (large example no comparison family, not native frontier). TERMINAL_COUNT_EQUIVALENT cases=2400. NATIVE_TERMINAL_COUNT_EQUIVALENT cases=162 points=84 merged_witnesses=60 changed_diagnostics=36. Native synthetic boundary capture, not Android."
+}

@@ -1,0 +1,289 @@
+{
+  "workflow_run": 50675357697,
+  "execution_commit": "4f75fd434c574a3214c679101b5aeca7c95f443a",
+  "source_commit": "438629c3d8d19220cfa50b6e02d59b2b70b52cf9",
+  "all_jobs_success": true,
+  "approved_cases": 30,
+  "artifacts": [
+    {
+      "name": "4a-v4-authorized-20-evidence",
+      "id": 17386002637,
+      "size": 8096,
+      "sha256": "a0e539f3c2a7c8a8d8b5c105b123efcc8756a3b0e03f3f93bc398c5d039d4855",
+      "archive_git_blob": "b4d7441e0b78fe94a6a18eca020475ef07ccd364",
+      "crc_valid": true,
+      "stored_as": "4a-v4-authorized-20-evidence.zip"
+    },
+    {
+      "name": "4a-v4-compile-evidence",
+      "id": 17385268355,
+      "size": 986,
+      "sha256": "c45c3efe9d7628ec800f22c8da9712b0ce464f0a53a556565c478bfd34721378",
+      "archive_git_blob": "88ff78018fc79d455429d37f2a44e2bd53b0812c",
+      "crc_valid": true,
+      "stored_as": "4a-v4-compile-evidence.zip"
+    },
+    {
+      "name": "4a-v4-independent-evidence",
+      "id": 17386295591,
+      "size": 1057,
+      "sha256": "35cda7274b2e645e08ebd909a0c86563e2de825033c788bbc7497f2b273101e0",
+      "archive_git_blob": "1519a641973d973a1a408c28c3c13780c082eb40",
+      "crc_valid": true,
+      "stored_as": "4a-v4-independent-evidence.zip"
+    },
+    {
+      "name": "4a-v4-mixed-evidence",
+      "id": 17385872727,
+      "size": 154235,
+      "sha256": "d2afd7caded9f26aa08321be5a1bea64e85da8aa897ad4b5396e8cad594c21ec",
+      "archive_git_blob": "c3efc6353d310ddf7c482aba6ac4a5dd7e3cc658",
+      "crc_valid": true,
+      "stored_as": "4a-v4-mixed-evidence.zip"
+    },
+    {
+      "name": "4a-v4-workload-1",
+      "id": 17385841839,
+      "size": 85626,
+      "sha256": "684e86b58f9279ae926e621783253218578cb815f095306fb97b48a1185d797d",
+      "archive_git_blob": "0a747ef5be4c2ae64ea3af71003c32b4e74ae9f6",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-1.zip"
+    },
+    {
+      "name": "4a-v4-workload-2",
+      "id": 17386291345,
+      "size": 90410,
+      "sha256": "5087a5264b2be70f5521955907416528a8265203916731664f11d5b664dd2017",
+      "archive_git_blob": "45c8f7a09c36d54262daf341874f435e2ccc3382",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-2.zip"
+    },
+    {
+      "name": "4a-v4-workload-3",
+      "id": 17386016962,
+      "size": 89328,
+      "sha256": "422ed33639efe215ae6abb675db5c2c25229b4fdaef62993a2fae16715afa7f5",
+      "archive_git_blob": "c37af080ad101889c4370edef1da36ec6bb33f9a",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-3.zip"
+    },
+    {
+      "name": "4a-v4-workload-4",
+      "id": 17386082089,
+      "size": 98640,
+      "sha256": "b6f4ef1bbc23a42c237ebb23946e6c10893c1e07903c11c0ccaff0a4edc0c58a",
+      "archive_git_blob": "c0f569e488734c57e8eac0eb0b324a86ff1ca0ad",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-4.zip"
+    },
+    {
+      "name": "4a-v4-workload-5",
+      "id": 17386002523,
+      "size": 90313,
+      "sha256": "9deea6c57674b017c831e3be89f5880da5d7f0c54b6247ebd304fdf7d8202030",
+      "archive_git_blob": "070e81466f0c4356b28e8c565b15ee6016e6c676",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-5.zip"
+    },
+    {
+      "name": "4a-v4-workload-6",
+      "id": 17384894722,
+      "size": 108843,
+      "sha256": "db27bf507034aa233c2b3a7a938616d4e61da7e9ef82d9890c9669a11f72a34b",
+      "archive_git_blob": "7313a6756739ec6fc7cf5f81b7c83f7cbed6d225",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-6.zip"
+    },
+    {
+      "name": "4a-v4-workload-7",
+      "id": 17386580040,
+      "size": 103947,
+      "sha256": "4953616cc60380297508ecaa465ed24af6adc0969b6ff8a7180c71026de126dc",
+      "archive_git_blob": "a7e8248687a892146440388eb0e6d5c673057c5c",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-7.zip"
+    },
+    {
+      "name": "4a-v4-workload-8",
+      "id": 17386096622,
+      "size": 301917,
+      "sha256": "7d5b93f53e476ac4bc0d13808be47576f873bfd4ddfe4336bea001fea4d8683b",
+      "archive_git_blob": "56bf9c1b71d8d21e08f0634649b647fe40029fd0",
+      "crc_valid": true,
+      "stored_as": "4a-v4-workload-8.zip"
+    },
+    {
+      "name": "compiled-4a-v4-workloads",
+      "id": 17386325403,
+      "size": 5396846,
+      "sha256": "a7e393d0de884741ab38496b272b9ea009729349d07cb931542b0ef9f7c01513",
+      "archive_git_blob": "2e644a8e96de6a72e9406a7e61999eda41f57262",
+      "crc_valid": true,
+      "stored_as": "compiled-4a-v4-workloads.zip.parts"
+    }
+  ],
+  "compiled_parts": [
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-000",
+      "bytes": 360000,
+      "git_blob": "187a737156245f175e478ae329919a21dc779ce6"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-001",
+      "bytes": 360000,
+      "git_blob": "aaa845b0d14249551e2f7ec564efe6e84fbe57a0"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-002",
+      "bytes": 360000,
+      "git_blob": "e9ed2b44172acf75904884252c40334fa5013fe5"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-003",
+      "bytes": 360000,
+      "git_blob": "5db20b20a8861f969e4777a3b7c5f049855c0abe"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-004",
+      "bytes": 360000,
+      "git_blob": "6b193e3e012edebb72339adf23c917cd2a420310"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-005",
+      "bytes": 360000,
+      "git_blob": "d7d46d3e98972897963539da985a1a2a6562fbfa"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-006",
+      "bytes": 360000,
+      "git_blob": "17a44a1022bc21b64b409194e05ca48477adfd70"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-007",
+      "bytes": 360000,
+      "git_blob": "6c87797abd0a9c8594fdadaceba3bdcb6851d59b"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-008",
+      "bytes": 360000,
+      "git_blob": "97242a1a9fdcf19227bda6cc503d7417b700e20c"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-009",
+      "bytes": 360000,
+      "git_blob": "27363e1a33d1008d511f59a8d17ad547488514ee"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-010",
+      "bytes": 360000,
+      "git_blob": "f781592719539fd8d648ff17b85bf2207ef91cb0"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-011",
+      "bytes": 360000,
+      "git_blob": "b8f85c26d75a844cfa16d41f2fa6297a325c47aa"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-012",
+      "bytes": 360000,
+      "git_blob": "a5e71cf31ac05585ee44f875d8005cbdf9a11f35"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-013",
+      "bytes": 360000,
+      "git_blob": "77737b2df8453a80992da9118d9b37e1da1863ec"
+    },
+    {
+      "path": "qa/unified-planner-research/math4a-verification/v4-steps2-6/compiled-4a-v4-workloads.zip.parts/part-014",
+      "bytes": 356846,
+      "git_blob": "1226bb74c5ff7ab0bfbd725e404fec1bf12d91b6"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "compile",
+      "id": 156368533993,
+      "conclusion": "success",
+      "log": "job-156368533993.log",
+      "git_blob": "9bc169a2cec281926d07519db5befbac1a4189b1"
+    },
+    {
+      "name": "case8",
+      "id": 156368718572,
+      "conclusion": "success",
+      "log": "job-156368718572.log",
+      "git_blob": "6d17a38ebcf5f578a1c075f00d9a106f78cd7f8b"
+    },
+    {
+      "name": "independence",
+      "id": 156368824430,
+      "conclusion": "success",
+      "log": "job-156368824430.log",
+      "git_blob": "dcc74871aeebf3b7f4326f3cea86c4491b0fcf24"
+    },
+    {
+      "name": "remaining_workloads (5)",
+      "id": 156368899405,
+      "conclusion": "success",
+      "log": "job-156368899405.log",
+      "git_blob": "c96b375397c2e4ad87213d98216f151150cc044b"
+    },
+    {
+      "name": "remaining_workloads (1)",
+      "id": 156368899425,
+      "conclusion": "success",
+      "log": "job-156368899425.log",
+      "git_blob": "1c38e9de2b7159d7039447937763de55f6fefb9d"
+    },
+    {
+      "name": "remaining_workloads (2)",
+      "id": 156368899440,
+      "conclusion": "success",
+      "log": "job-156368899440.log",
+      "git_blob": "8b8bc963df5b9c1b5185951184d9b01f1deee0c8"
+    },
+    {
+      "name": "remaining_workloads (3)",
+      "id": 156368899448,
+      "conclusion": "success",
+      "log": "job-156368899448.log",
+      "git_blob": "c27e90e04d472523c5ef1c458edd73cf6f45fed8"
+    },
+    {
+      "name": "remaining_workloads (7)",
+      "id": 156368899452,
+      "conclusion": "success",
+      "log": "job-156368899452.log",
+      "git_blob": "1398630edfc8b6a6472a9a1a58b5fefe228c11e6"
+    },
+    {
+      "name": "remaining_workloads (6)",
+      "id": 156368899497,
+      "conclusion": "success",
+      "log": "job-156368899497.log",
+      "git_blob": "faba67ddf5a784d1e9fdf98dc5db7e0874662449"
+    },
+    {
+      "name": "remaining_workloads (4)",
+      "id": 156368899551,
+      "conclusion": "success",
+      "log": "job-156368899551.log",
+      "git_blob": "ab5386a2125d0e96fe273e27ea43f0c074b667d9"
+    },
+    {
+      "name": "verification20",
+      "id": 156368964210,
+      "conclusion": "success",
+      "log": "job-156368964210.log",
+      "git_blob": "c91e4a1ac753c6ddb63673c7e0818ef25a2045eb"
+    },
+    {
+      "name": "mixed25",
+      "id": 156369152264,
+      "conclusion": "success",
+      "log": "job-156369152264.log",
+      "git_blob": "a10d91c144901f7daf9241a5d40ffb419cae998b"
+    }
+  ]
+}

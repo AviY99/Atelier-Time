@@ -1,0 +1,38 @@
+name: Remaining engineering states native replay
+on:
+  push:
+    branches:
+      - qa/unified-planner-research-2026-12-15
+    paths:
+      - '.github/workflows/paired34-review-replay.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact research native and historical targeted code
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd c2be91e4ef0e39fd2b32e2aeb1c6b94e2305d886 4493165746058181a3eb0a284c3237c02a37ca1a e5ec06a7a7ecfaf471f96ff85dedc49dc688a0fb
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Verify exact targeted input code
+        run: |
+          R=qa/unified-planner-research/paired34
+          W="$(mktemp -d)"
+          git show 4493165746058181a3eb0a284c3237c02a37ca1a:qa/stable22-native-stress/NativeStress.kt > "$W/original.kt"
+          git show e5ec06a7a7ecfaf471f96ff85dedc49dc688a0fb:qa/stable22-placement-short/prepare.py > "$W/short.py"
+          python3 "$R/generate_targeted_inputs.py" "$W/original.kt" "$W/short.py" "$W/TargetedInputs34.kt"
+          cmp "$W/TargetedInputs34.kt" "$R/TargetedInputs34.kt"
+      - name: Execute actual native targeted scripts
+        run: bash qa/unified-planner-research/paired34/run_replay_gate.sh review
+      - name: Archive full targeted records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-review-replay
+          path: paired-replay-evidence/

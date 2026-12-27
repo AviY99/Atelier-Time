@@ -1,0 +1,2540 @@
+{
+  "groups": {
+    "0000": 1115,
+    "0011": 1427,
+    "0122": 57,
+    "0010": 577,
+    "0012": 168,
+    "0123": 3,
+    "0001": 4
+  },
+  "accepted": {
+    "0000": 815,
+    "0012": 157,
+    "0011": 206,
+    "0010": 420,
+    "0123": 2,
+    "0001": 4
+  },
+  "plan_groups": {
+    "0000": 1115,
+    "0011": 1427,
+    "0122": 57,
+    "0010": 581,
+    "0012": 164,
+    "0123": 2,
+    "0001": 4,
+    "0120": 1
+  },
+  "plan_accepted": {
+    "0000": 815,
+    "0012": 154,
+    "0011": 206,
+    "0010": 423,
+    "0123": 1,
+    "0001": 4,
+    "0120": 1
+  },
+  "by_action": {
+    "0000": {
+      "RESUME": 295,
+      "REPEAT": 330,
+      "NEXT": 380,
+      "RESTART": 110
+    },
+    "0011": {
+      "REPEAT": 148,
+      "RESUME": 151,
+      "NEXT": 589,
+      "RESTART": 539
+    },
+    "0122": {
+      "NEXT": 47,
+      "RESTART": 6,
+      "REPEAT": 4
+    },
+    "0010": {
+      "RESTART": 64,
+      "REPEAT": 60,
+      "NEXT": 294,
+      "RESUME": 159
+    },
+    "0012": {
+      "NEXT": 158,
+      "REPEAT": 7,
+      "RESTART": 3
+    },
+    "0123": {
+      "NEXT": 2,
+      "REPEAT": 1
+    },
+    "0001": {
+      "NEXT": 4
+    }
+  },
+  "examples": {
+    "0000": [],
+    "0011": [],
+    "0122": [
+      {
+        "script": "B-0217",
+        "variants": [
+          {
+            "act": "NEXT",
+            "physical_ms": 1800000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_3",
+              "kind": "POSE",
+              "start": 1800,
+              "end": 3300,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 2
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 1800000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_3",
+              "kind": "POSE",
+              "start": 1800,
+              "end": 3300,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 2
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 1800000,
+            "status": "USER_CHOICE_REQUIRED",
+            "reason": "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_3",
+              "kind": "POSE",
+              "start": 1800,
+              "end": 3300,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 2
+            },
+            "options": [
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1125
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 1125
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 1125
+                  },
+                  {
+                    "id": "unified-special-rest-3",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-5",
+                    "kind": "POSE",
+                    "seconds": 1125
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              },
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-3",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-5",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-6",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-5",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-7",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-6",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-8",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-7",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-9",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-10",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              }
+            ]
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 1800000,
+            "status": "USER_CHOICE_REQUIRED",
+            "reason": "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_3",
+              "kind": "POSE",
+              "start": 1800,
+              "end": 3300,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 2
+            },
+            "options": [
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 750
+                  },
+                  {
+                    "id": "unified-special-rest-3",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-5",
+                    "kind": "POSE",
+                    "seconds": 750
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              },
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-3",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-5",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-6",
+                    "kind": "POSE",
+                    "seconds": 187
+                  },
+                  {
+                    "id": "unified-special-rest-5",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-7",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-6",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-8",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-7",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-9",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "unified-special-rest-8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-10",
+                    "kind": "POSE",
+                    "seconds": 188
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "0010": [
+      {
+        "script": "B-0063",
+        "variants": [
+          {
+            "act": "RESUME",
+            "physical_ms": 4429000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_5",
+              "kind": "POSE",
+              "start": 3600,
+              "end": 5100,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "RESUME",
+            "physical_ms": 4429000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_5",
+              "kind": "POSE",
+              "start": 3600,
+              "end": 5100,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "RESUME",
+            "physical_ms": 4429000,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1060
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1060
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1060
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_5",
+              "kind": "POSE",
+              "start": 3600,
+              "end": 5100,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "RESUME",
+            "physical_ms": 4429000,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                840
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_5",
+              "kind": "POSE",
+              "start": 3600,
+              "end": 5100,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          }
+        ]
+      }
+    ],
+    "0012": [
+      {
+        "script": "A-0034",
+        "variants": [
+          {
+            "act": "NEXT",
+            "physical_ms": 3600000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_18",
+              "kind": "POSE",
+              "start": 3360,
+              "end": 4860,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 10
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3600000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1000
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_18",
+              "kind": "POSE",
+              "start": 3360,
+              "end": 4860,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 10
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3600000,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1125
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1125
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1125
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1125
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_18",
+              "kind": "POSE",
+              "start": 3360,
+              "end": 4860,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 10
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3600000,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1020
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                750
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                750
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_18",
+              "kind": "POSE",
+              "start": 3360,
+              "end": 4860,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 10
+            },
+            "options": []
+          }
+        ]
+      }
+    ],
+    "0123": [
+      {
+        "script": "B-0615",
+        "variants": [
+          {
+            "act": "NEXT",
+            "physical_ms": 147000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_1",
+              "kind": "POSE",
+              "start": 0,
+              "end": 1500,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 1
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 147000,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                951
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_1",
+              "kind": "POSE",
+              "start": 0,
+              "end": 1500,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 1
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 147000,
+            "status": "USER_CHOICE_REQUIRED",
+            "reason": "USER_PLACEMENT_CHOICE:APPROVED_MATERIAL_PLACEMENT_EXCEPTION",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_1",
+              "kind": "POSE",
+              "start": 0,
+              "end": 1500,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 1
+            },
+            "options": [
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1170
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1170
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 1171
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 1171
+                  },
+                  {
+                    "id": "unified-special-rest-4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-6",
+                    "kind": "POSE",
+                    "seconds": 1171
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              },
+              {
+                "scope": "ACCEPTED",
+                "phases": [
+                  {
+                    "id": "phase_1",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_2",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_3",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_5",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_6",
+                    "kind": "SPECIAL_BREAK",
+                    "seconds": 900
+                  },
+                  {
+                    "id": "phase_7",
+                    "kind": "POSE",
+                    "seconds": 1500
+                  },
+                  {
+                    "id": "phase_8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_9",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "phase_10",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "phase_11",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "unified-special-rest-4",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-6",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "unified-special-rest-5",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-7",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "unified-special-rest-6",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-8",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "unified-special-rest-7",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-9",
+                    "kind": "POSE",
+                    "seconds": 236
+                  },
+                  {
+                    "id": "unified-special-rest-8",
+                    "kind": "SHORT_BREAK",
+                    "seconds": 300
+                  },
+                  {
+                    "id": "unified-special-pose-10",
+                    "kind": "POSE",
+                    "seconds": 237
+                  },
+                  {
+                    "id": "phase_12",
+                    "kind": "SUMMARY",
+                    "seconds": 900
+                  }
+                ],
+                "required": "Requirements(risk={}, relations=[], replay=false, reentry=false)",
+                "mode": "EVEN"
+              }
+            ]
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 147000,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                900
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SPECIAL_BREAK",
+                900
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                1500
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                676
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                677
+              ],
+              [
+                "SUMMARY",
+                900
+              ]
+            ],
+            "phase": {
+              "id": "phase_1",
+              "kind": "POSE",
+              "start": 0,
+              "end": 1500,
+              "duration": 1500,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 1
+            },
+            "options": []
+          }
+        ]
+      }
+    ],
+    "0001": [
+      {
+        "script": "C-0165",
+        "variants": [
+          {
+            "act": "NEXT",
+            "physical_ms": 3503216,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                873
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                874
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                996
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "phase": {
+              "id": "phase_6",
+              "kind": "POSE",
+              "start": 2880,
+              "end": 3753,
+              "duration": 873,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3503216,
+            "status": "ACCEPTED",
+            "reason": "",
+            "before": [
+              [
+                "POSE",
+                873
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                874
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                996
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "phase": {
+              "id": "phase_6",
+              "kind": "POSE",
+              "start": 2880,
+              "end": 3753,
+              "duration": 873,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3503216,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                873
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                874
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                996
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "phase": {
+              "id": "phase_6",
+              "kind": "POSE",
+              "start": 2880,
+              "end": 3753,
+              "duration": 873,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          },
+          {
+            "act": "NEXT",
+            "physical_ms": 3503216,
+            "status": "ACCEPTED",
+            "reason": "UNIFIED_EXACT_COMMIT",
+            "before": [
+              [
+                "POSE",
+                873
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                874
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "after": [
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                348
+              ],
+              [
+                "SHORT_BREAK",
+                300
+              ],
+              [
+                "POSE",
+                348
+              ],
+              [
+                "SUMMARY",
+                600
+              ]
+            ],
+            "phase": {
+              "id": "phase_6",
+              "kind": "POSE",
+              "start": 2880,
+              "end": 3753,
+              "duration": 873,
+              "source": "REGULAR",
+              "group": null,
+              "ordinal": null,
+              "number": 3
+            },
+            "options": []
+          }
+        ]
+      }
+    ]
+  },
+  "qloptions": {
+    "both_choice": 538,
+    "different_option_sets": 309,
+    "same_post": 538,
+    "same_option_sets": 229
+  },
+  "source_run": 50463737678,
+  "method": "Match exact action input and occurrence in each script, require full logged prior state equivalence, exclude PAUSE. Pattern indices in order D168,D169,QUARTIC,LINEAR. Full result uses status+full logged after; timeline classification uses status+phase kind/duration/source/group/ordinal, and does not include proposed options. Option sets for concurrent user choice compared ignoring outer option IDs and order; phase IDs and details remain included.",
+  "limitations": "Post-hoc offline analysis of four actual native JVM executions; not Android. Example before/after arrays show full phase durations of suffix, including any partly elapsed phase. No changes to engine or stable version."
+}

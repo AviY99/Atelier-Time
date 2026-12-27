@@ -1,0 +1,192 @@
+{
+  "artifact": {
+    "id": 17304622180,
+    "name": "stage35-batch-replay-shard-3",
+    "size_in_bytes": 3931156,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17304622180",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17304622180/zip",
+    "expired": false,
+    "created_at": "2026-12-19T10:10:50Z",
+    "expires_at": "2027-03-19T10:08:48Z",
+    "updated_at": "2026-12-19T10:10:50Z",
+    "digest": "sha256:eeb231ff1cc59061a782bf6e8d8a3f310cd51a3e0d81f50482ec1e809ac7652f",
+    "workflow_run": {
+      "id": 50474507579,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-batch-full-replay-2026-12-19",
+      "head_sha": "181a24a01edcfd22f76622f00860e66eddffb378"
+    }
+  },
+  "job_id": 155742779170,
+  "sha256_verified": true,
+  "crc_verified": true,
+  "parts": [
+    {
+      "name": "original.zip.part-000",
+      "size": 120000,
+      "sha256": "9401cc433cb4fd34e1f90f6a8586d644d5ea8f89451f7c3384bba0508b207d8d"
+    },
+    {
+      "name": "original.zip.part-001",
+      "size": 120000,
+      "sha256": "0c789c7c25dd7a3e28c409b797eebd5a1aff07ba8304157fe074e5f7b4f3a1c5"
+    },
+    {
+      "name": "original.zip.part-002",
+      "size": 120000,
+      "sha256": "db40af91678520ff6c3985aa28b2c3397855ea594e5b5223ccff4ea32c8e3f58"
+    },
+    {
+      "name": "original.zip.part-003",
+      "size": 120000,
+      "sha256": "834b3416a62964be48fcbf585bf8d757dbfaee7668c2c7ea8817910e3fc5fb35"
+    },
+    {
+      "name": "original.zip.part-004",
+      "size": 120000,
+      "sha256": "2e4b41a919e56b609c8cb224518cda8036f88dd7476db1175e13fa4aa4eae31b"
+    },
+    {
+      "name": "original.zip.part-005",
+      "size": 120000,
+      "sha256": "e61cfb5f9ff7281318a5b60bde6e1652a4f8b58f1ae5aa0dee68294a962e68b3"
+    },
+    {
+      "name": "original.zip.part-006",
+      "size": 120000,
+      "sha256": "f0c886c9da72aae079169ad7d84db737c1410453664d7c9d2664f5454182a443"
+    },
+    {
+      "name": "original.zip.part-007",
+      "size": 120000,
+      "sha256": "d755d3eb3feda6fe595bfd6f83efae29f75b1442aedc82be000808777bc984c8"
+    },
+    {
+      "name": "original.zip.part-008",
+      "size": 120000,
+      "sha256": "a9a0857aeee542cc6f4e4877c709db2e84568a5ebbd7b87cc20ddcd21828582d"
+    },
+    {
+      "name": "original.zip.part-009",
+      "size": 120000,
+      "sha256": "1c09292f5b6f4d53c3ef99e293509b396f4f61d89722a47a6fbff3e5ab4c7c38"
+    },
+    {
+      "name": "original.zip.part-010",
+      "size": 120000,
+      "sha256": "c1aacaec887e89bce6d1d8024911708426b8b92a1893b0d7f7fb608c6d370e67"
+    },
+    {
+      "name": "original.zip.part-011",
+      "size": 120000,
+      "sha256": "6f20f2b86c539343cf2ed4aedaeccf95976d6ecffc732e6b652726a675dc7da4"
+    },
+    {
+      "name": "original.zip.part-012",
+      "size": 120000,
+      "sha256": "99edd72640cb13229c686c15f67dcd0409540499a9f7d70a66ca077c7a586a9d"
+    },
+    {
+      "name": "original.zip.part-013",
+      "size": 120000,
+      "sha256": "1909d98e3faffd4eec04270fead84ac4b3b3a9612c634c495c362a10324104b3"
+    },
+    {
+      "name": "original.zip.part-014",
+      "size": 120000,
+      "sha256": "77d611095b4fb2c94265917a52784ef3a0bf8f970696d4b1fc60fffc8cdb339a"
+    },
+    {
+      "name": "original.zip.part-015",
+      "size": 120000,
+      "sha256": "bbd156a2908dfeb96d6b8454328bf59b9ea79124f50b024dff2903c66b3a05cd"
+    },
+    {
+      "name": "original.zip.part-016",
+      "size": 120000,
+      "sha256": "6289241d36092b16038aa03202ed1a4a0756f9f77b91c114afe8409f33236d9e"
+    },
+    {
+      "name": "original.zip.part-017",
+      "size": 120000,
+      "sha256": "47946198780008cee233bc0c4bd47dc459c4bf69a8ffe617ca308d08f91fe447"
+    },
+    {
+      "name": "original.zip.part-018",
+      "size": 120000,
+      "sha256": "57dc685df57d90416b9a04e8d634f379bf4ae1e9b1ca0b53bc375a1400ade980"
+    },
+    {
+      "name": "original.zip.part-019",
+      "size": 120000,
+      "sha256": "7960b8e7375aee9aac563516717fd52f51d7710c8e795bad250ffd9f57764e7f"
+    },
+    {
+      "name": "original.zip.part-020",
+      "size": 120000,
+      "sha256": "8bfa187a1ff5523e3e0cfedbb8f41febf63f44356be1ba64cb7458a2fb521987"
+    },
+    {
+      "name": "original.zip.part-021",
+      "size": 120000,
+      "sha256": "01f1ad0cddf208c0900423c6b02ce978db06c974e1c7b91d36fcea3fe27fb9fd"
+    },
+    {
+      "name": "original.zip.part-022",
+      "size": 120000,
+      "sha256": "152d349cb4a1e6bacff68db73e3a33c0ce058193c9df3b4b3b23a19fd7cb9009"
+    },
+    {
+      "name": "original.zip.part-023",
+      "size": 120000,
+      "sha256": "03da6410ee460b7761171de6e622a91dfe9ea0d909f3149cb0a0599ba51a8282"
+    },
+    {
+      "name": "original.zip.part-024",
+      "size": 120000,
+      "sha256": "3e84cde5e7bdac507e9432fbbdb29cda95c0ad25b1bcdfbef20814ae442d0275"
+    },
+    {
+      "name": "original.zip.part-025",
+      "size": 120000,
+      "sha256": "009bf62f2849bab6d701d71f775528bd9741c2d82e3851c7f48fd6a9851e53d1"
+    },
+    {
+      "name": "original.zip.part-026",
+      "size": 120000,
+      "sha256": "32d67141cde1475dcae2428f40f4f0f61ffef17fe5d95ba5c4ae1e49100cab01"
+    },
+    {
+      "name": "original.zip.part-027",
+      "size": 120000,
+      "sha256": "c37401de90b3ad28ccaa13b9c9fbf429756f62712fed2ecad85dcec35015c14d"
+    },
+    {
+      "name": "original.zip.part-028",
+      "size": 120000,
+      "sha256": "86cf193bcff1e7daece6630029d30d39b484ac40f3093f99281b60e229ac8cb9"
+    },
+    {
+      "name": "original.zip.part-029",
+      "size": 120000,
+      "sha256": "41ba80bc08799e8f5947420251a087a03a86f3333bfa8b953ead4adb873eb334"
+    },
+    {
+      "name": "original.zip.part-030",
+      "size": 120000,
+      "sha256": "6957fc9ba68b1680db8ec315ccda297db9f372fc86e25326cb45d6703db7f3be"
+    },
+    {
+      "name": "original.zip.part-031",
+      "size": 120000,
+      "sha256": "0fa59d77f22411b90bbc3a74c7d5027c5091d9ab22b43ef58f1c9b44bad529ce"
+    },
+    {
+      "name": "original.zip.part-032",
+      "size": 91156,
+      "sha256": "d59bebb4d706c0c86acbd5b2bd88844e6f5d9b46058279a7fd262d9cd918f23b"
+    }
+  ],
+  "reconstruct": "cat original.zip.part-* > original.zip; verify artifact digest before unzip"
+}

@@ -1,0 +1,46 @@
+name: Stage35 restricted clean placement batch
+on:
+  push:
+    branches:
+      - qa/stage35-clean-batch-2026-12-19
+    paths:
+      - '.github/workflows/stage35-clean-batch.yml'
+permissions:
+  contents: read
+jobs:
+  workload:
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        hours: [3, 6, 9, 10, 12]
+        shadow: ["false", "true"]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact research and frozen native inputs
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          for attempt in 1 2 3 4; do
+            if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt*5))
+          done
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute actual native workload and exact shadow gate
+        env:
+          PLACEMENT_BATCH: 'true'
+          CLEAN_BATCH_SHADOW: ${{ matrix.shadow }}
+        run: |
+          set -o pipefail
+          mkdir -p workload35-evidence
+          bash qa/unified-planner-research/run_clean_batch35.sh ${{ matrix.hours }} 2>&1 | tee workload35-evidence/workload.log
+      - name: Preserve complete raw workload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-batch-${{ matrix.hours }}h-shadow-${{ matrix.shadow }}
+          path: workload35-evidence/

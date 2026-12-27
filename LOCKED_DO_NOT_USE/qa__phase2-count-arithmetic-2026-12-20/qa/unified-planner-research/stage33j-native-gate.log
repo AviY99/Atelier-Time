@@ -1,0 +1,145 @@
+﻿2026-12-18T13:24:56.3324148Z Current runner version: '2.338.2'
+2026-12-18T13:24:56.3344992Z ##[group]Runner Image Provisioner
+2026-12-18T13:24:56.3345699Z Hosted Compute Agent
+2026-12-18T13:24:56.3346255Z Version: 20261111.635
+2026-12-18T13:24:56.3346791Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T13:24:56.3347381Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T13:24:56.3348034Z Worker ID: {2899e40d-9672-452e-b95d-451fe47ae8af}
+2026-12-18T13:24:56.3348614Z Region: westus2
+2026-12-18T13:24:56.3349099Z Cloud: Azure
+2026-12-18T13:24:56.3349587Z ##[endgroup]
+2026-12-18T13:24:56.3350886Z ##[group]Operating System
+2026-12-18T13:24:56.3351525Z Ubuntu
+2026-12-18T13:24:56.3352071Z 24.04.5
+2026-12-18T13:24:56.3352529Z LTS
+2026-12-18T13:24:56.3352977Z ##[endgroup]
+2026-12-18T13:24:56.3353443Z ##[group]Runner Image
+2026-12-18T13:24:56.3354183Z Image: ubuntu-24.04
+2026-12-18T13:24:56.3354665Z Version: 20261129.29.1
+2026-12-18T13:24:56.3355769Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T13:24:56.3357038Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T13:24:56.3357868Z ##[endgroup]
+2026-12-18T13:24:56.3358799Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T13:24:56.3360578Z Contents: read
+2026-12-18T13:24:56.3361093Z Metadata: read
+2026-12-18T13:24:56.3361587Z ##[endgroup]
+2026-12-18T13:24:56.3363481Z Secret source: Actions
+2026-12-18T13:24:56.3364723Z Cache mode: write
+2026-12-18T13:24:56.3365415Z Prepare workflow directory
+2026-12-18T13:24:56.3625236Z Prepare all required actions
+2026-12-18T13:24:56.3736662Z Complete job name: native-jvm
+2026-12-18T13:24:56.4610112Z ##[group]Run git init .
+2026-12-18T13:24:56.4610821Z [36;1mgit init .[0m
+2026-12-18T13:24:56.4611498Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T13:24:56.4613042Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T13:24:56.4614517Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T13:24:56.5268265Z shell: /usr/bin/bash -e {0}
+2026-12-18T13:24:56.5269073Z env:
+2026-12-18T13:24:56.5269773Z   RESEARCH_SHA: 5eddabeadb4ea2dd017b774921f37ea9597aea8e
+2026-12-18T13:24:56.5270435Z ##[endgroup]
+2026-12-18T13:24:56.5723847Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T13:24:56.5724855Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T13:24:56.5725939Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T13:24:56.5726639Z hint: call:
+2026-12-18T13:24:56.5727173Z hint:
+2026-12-18T13:24:56.5727724Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T13:24:56.5728325Z hint:
+2026-12-18T13:24:56.5728966Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T13:24:56.5729816Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T13:24:56.5730639Z hint:
+2026-12-18T13:24:56.5731099Z hint: 	git branch -m <name>
+2026-12-18T13:24:56.5731581Z hint:
+2026-12-18T13:24:56.5732252Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T13:24:56.5733208Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T13:24:58.3025313Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T13:24:58.3026108Z  * branch            5eddabeadb4ea2dd017b774921f37ea9597aea8e -> FETCH_HEAD
+2026-12-18T13:24:58.3026826Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T13:24:58.3027482Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T13:24:58.3913711Z HEAD is now at 5eddabe Stage33j retain failed fixture gate and verify same-stratum enumeration independently
+2026-12-18T13:24:58.4019616Z ##[group]Run bash qa/unified-planner-research/run_native_stage33j_gate.sh
+2026-12-18T13:24:58.4020329Z [36;1mbash qa/unified-planner-research/run_native_stage33j_gate.sh[0m
+2026-12-18T13:24:58.4059031Z shell: /usr/bin/bash -e {0}
+2026-12-18T13:24:58.4059308Z ##[endgroup]
+2026-12-18T13:24:58.4167303Z research=5eddabeadb4ea2dd017b774921f37ea9597aea8e
+2026-12-18T13:24:58.4167892Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T13:24:58.4168314Z /usr/bin/kotlinc
+2026-12-18T13:25:01.0991590Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T13:25:02.2329065Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T13:25:02.2333036Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T13:25:02.2334175Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T13:25:25.6734642Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:25:25.6750337Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:25:25.6770587Z                               ^^^^^^^^
+2026-12-18T13:25:25.6785239Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T13:25:25.6786383Z 
+2026-12-18T13:25:25.6786845Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T13:25:25.6787447Z 
+2026-12-18T13:25:25.6787809Z To suppress the warning do one of the following:
+2026-12-18T13:25:25.6788703Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T13:25:25.6789711Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T13:25:25.6790585Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T13:25:25.6791404Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T13:25:25.6791908Z 
+2026-12-18T13:25:25.6792590Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T13:25:25.6793907Z 
+2026-12-18T13:25:25.6796117Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T13:25:25.6797861Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T13:25:25.6798429Z                      ^^^^^^^
+2026-12-18T13:25:25.6799096Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:25:25.6799805Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T13:25:25.6800286Z                                                                      ^^
+2026-12-18T13:25:25.6801121Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:25:25.6802480Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:25:25.6803000Z                               ^^^^^^^^
+2026-12-18T13:25:25.6803987Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:25:25.6805957Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:25:25.6806714Z                               ^^^^^^^^
+2026-12-18T13:25:25.6807780Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T13:25:25.6808590Z 
+2026-12-18T13:25:25.6808764Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T13:25:25.6809481Z 
+2026-12-18T13:25:25.6809612Z To suppress the warning do one of the following:
+2026-12-18T13:25:25.6810186Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T13:25:25.6810606Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T13:25:25.6811003Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T13:25:25.6811385Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T13:25:25.6811606Z 
+2026-12-18T13:25:25.6811886Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T13:25:25.6812235Z 
+2026-12-18T13:25:25.6812503Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T13:25:25.6813053Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T13:25:25.6813454Z                      ^^^^^^^^
+2026-12-18T13:25:25.6814464Z qa/unified-planner-research/NativeNominalSelection33.kt:133:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T13:25:25.6815083Z             val base=n.chosen!!
+2026-12-18T13:25:25.6815318Z                              ^^
+2026-12-18T13:25:25.6815991Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:25:25.6816711Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:25:25.6817063Z                               ^^^^^^^^
+2026-12-18T13:25:25.6817432Z qa/unified-planner-research/UnifiedSearch.kt:412:27: warning: condition is always 'true'.
+2026-12-18T13:25:25.6817861Z             if(triggered&&raw!=null){
+2026-12-18T13:25:25.6818105Z                           ^^^^^^^^^
+2026-12-18T13:25:25.6818873Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:25:25.6819853Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:25:25.6820191Z                        ^^^^^^^^
+2026-12-18T13:25:25.6820580Z /tmp/tmp.OiBq6T1DkY/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T13:25:25.6821034Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T13:25:25.6821346Z                                   ^^^^^^^^^^^^^
+2026-12-18T13:25:25.6821861Z /tmp/tmp.OiBq6T1DkY/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:25:25.6822407Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T13:25:25.6822701Z                                                ^^
+2026-12-18T13:25:25.6823246Z /tmp/tmp.OiBq6T1DkY/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T13:25:25.6824034Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T13:25:25.6824351Z                                                              ^^
+2026-12-18T13:25:25.6824862Z /tmp/tmp.OiBq6T1DkY/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:25:25.6825394Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T13:25:25.6825715Z                                                                      ^^
+2026-12-18T13:25:25.7672772Z FULL_NATIVE_COMPILE_OK
+2026-12-18T13:25:31.5065641Z runtime_nomination action=NEXT status=KEEP_NOMINAL reason=NOMINAL_STRUCTURE_NOMINATED
+2026-12-18T13:25:31.5462291Z runtime_nomination action=RESTART status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED
+2026-12-18T13:25:31.5836663Z runtime_nomination action=REPEAT_LAST status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED
+2026-12-18T13:25:31.5845436Z nominal_selection33 assertions=111 editor_requests=16 initial_requests=2 actual_native_preview_requests=4 nominated=16 engineering_review=6 owner_example=[600, 300, 300] initial=KEEP_NOMINAL
+2026-12-18T13:25:36.5346672Z exact_scope_oracle synthetic_candidates=240 exact_slices=112 positive_risk_slices=40 assertions=561
+2026-12-18T13:25:41.0312498Z reference_tie_oracle assertions=7 actual_same_stratum_conflicting_equal_optima=true
+2026-12-18T13:25:46.1016533Z certified_reference33 assertions=17 comparable_editor_results=1 initial_finish_requests=1 actual_native_preview_requests=1 editor_decision=KEEP_NOMINAL initial_decision=PRESENT_ALTERNATIVES native_decision=KEEP_NOMINAL
+2026-12-18T13:25:46.1371723Z NOMINAL_SELECTION_RESEARCH_GATE_OK
+2026-12-18T13:25:46.1530492Z Cleaning up orphan processes

@@ -1,0 +1,123 @@
+﻿2026-12-20T20:23:09.7849267Z Current runner version: '2.338.2'
+2026-12-20T20:23:09.7868709Z ##[group]Runner Image Provisioner
+2026-12-20T20:23:09.7869502Z Hosted Compute Agent
+2026-12-20T20:23:09.7869910Z Version: 20261111.635
+2026-12-20T20:23:09.7870357Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-20T20:23:09.7870879Z Build Date: 2026-11-11T01:49:01Z
+2026-12-20T20:23:09.7871359Z Worker ID: {4b7b54e3-c75e-4c6d-ab94-e3e66f8f618b}
+2026-12-20T20:23:09.7871884Z Region: us-east-1
+2026-12-20T20:23:09.7872270Z Cloud: AWS
+2026-12-20T20:23:09.7872632Z ##[endgroup]
+2026-12-20T20:23:09.7873586Z ##[group]Operating System
+2026-12-20T20:23:09.7874047Z Ubuntu
+2026-12-20T20:23:09.7874426Z 24.04.5
+2026-12-20T20:23:09.7874782Z LTS
+2026-12-20T20:23:09.7875128Z ##[endgroup]
+2026-12-20T20:23:09.7875526Z ##[group]Runner Image
+2026-12-20T20:23:09.7876253Z Image: ubuntu-24.04
+2026-12-20T20:23:09.7876676Z Version: 20261129.29.1
+2026-12-20T20:23:09.7877594Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-20T20:23:09.7878664Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-20T20:23:09.7879350Z ##[endgroup]
+2026-12-20T20:23:09.7880551Z ##[group]GITHUB_TOKEN Permissions
+2026-12-20T20:23:09.7882359Z Contents: read
+2026-12-20T20:23:09.7882784Z Metadata: read
+2026-12-20T20:23:09.7883168Z ##[endgroup]
+2026-12-20T20:23:09.7885142Z Secret source: Actions
+2026-12-20T20:23:09.7886086Z Cache mode: write
+2026-12-20T20:23:09.7886765Z Prepare workflow directory
+2026-12-20T20:23:09.8114641Z Prepare all required actions
+2026-12-20T20:23:09.8167563Z Getting action download info
+2026-12-20T20:23:10.1180580Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-20T20:23:11.6514784Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-20T20:23:11.8645519Z Complete job name: case8
+2026-12-20T20:23:11.9267274Z ##[group]Run actions/download-artifact@v4
+2026-12-20T20:23:11.9268159Z with:
+2026-12-20T20:23:11.9268623Z   name: compiled-4a-v4-workloads
+2026-12-20T20:23:11.9269124Z   merge-multiple: false
+2026-12-20T20:23:11.9269605Z   repository: AviY99/Atelier-Time
+2026-12-20T20:23:11.9270086Z   run-id: 50675357697
+2026-12-20T20:23:11.9270593Z ##[endgroup]
+2026-12-20T20:23:14.6358668Z Downloading single artifact
+2026-12-20T20:23:14.6543012Z (node:1968) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-20T20:23:14.6544199Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-20T20:23:14.7551744Z Preparing to download the following artifacts:
+2026-12-20T20:23:14.7552816Z - compiled-4a-v4-workloads (ID: 17386325403, Size: 5396846, Expected Digest: sha256:a7e393d0de884741ab38496b272b9ea009729349d07cb931542b0ef9f7c01513)
+2026-12-20T20:23:14.8967520Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/83df0053-bf87-86b9-a49f-54c8d34e6b32/workflow-job-run-d1efebed-7a54-5eae-8ba8-2b898ae57d72/artifacts/7b04ae22f34755c10e6ecbe15febceae2d98cf1f5b6d96c7cefa061265868501.zip
+2026-12-20T20:23:14.8968659Z Starting download of artifact to: /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-20T20:23:14.9899631Z (node:1968) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-20T20:23:15.0970271Z SHA256 digest of downloaded artifact is a7e393d0de884741ab38496b272b9ea009729349d07cb931542b0ef9f7c01513
+2026-12-20T20:23:15.0971546Z Artifact download completed successfully.
+2026-12-20T20:23:15.0972015Z Total of 1 artifact(s) downloaded
+2026-12-20T20:23:15.0974245Z Download artifact has finished successfully
+2026-12-20T20:23:15.1135128Z ##[group]Run mkdir -p evidence
+2026-12-20T20:23:15.1135599Z [36;1mmkdir -p evidence[0m
+2026-12-20T20:23:15.1136118Z [36;1mset +e[0m
+2026-12-20T20:23:15.1137456Z [36;1m/usr/bin/time -v -o evidence/process-time.log timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp workload4a.jar atelier.research.math4a.Workload4AKt 8 > evidence/workload.log 2>&1[0m
+2026-12-20T20:23:15.1138523Z [36;1mcode=$?[0m
+2026-12-20T20:23:15.1138796Z [36;1mprintf '%s\n' "$code" > evidence/exit-code.txt[0m
+2026-12-20T20:23:15.1139140Z [36;1mcat evidence/workload.log[0m
+2026-12-20T20:23:15.1139420Z [36;1mcat evidence/process-time.log[0m
+2026-12-20T20:23:15.1139754Z [36;1mexit "$code"[0m
+2026-12-20T20:23:15.6804452Z shell: /usr/bin/bash -e {0}
+2026-12-20T20:23:15.6804906Z ##[endgroup]
+2026-12-20T20:23:24.4061250Z [1.771s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+2026-12-20T20:23:24.4061792Z [1.771s][info][jfr,startup] 
+2026-12-20T20:23:24.4062356Z [1.771s][info][jfr,startup] Use jcmd 1984 JFR.dump name=1 to copy recording data to file.
+2026-12-20T20:23:24.4063025Z WORKLOAD 8 START minutes=600 special=4 mode=PRESERVE context=RUNTIME counts=1..100
+2026-12-20T20:23:24.4063548Z PRESERVE_READY ms=5259 U=19683000000000/656100000000 ell=30
+2026-12-20T20:23:24.4064084Z WORKLOAD 8 PASS status=SELECTED ms=5944 n=30 slots=[6, 12, 18, 24]
+2026-12-20T20:23:24.4068841Z 	Command being timed: "timeout --kill-after=5s 60s java -Xmx768m -XX:FlightRecorderOptions=stackdepth=128 -XX:StartFlightRecording=filename=evidence/workload.jfr,settings=profile,dumponexit=true -Xlog:gc*:file=evidence/gc.log:time,uptime,level,tags -cp workload4a.jar atelier.research.math4a.Workload4AKt 8"
+2026-12-20T20:23:24.4070315Z 	User time (seconds): 12.19
+2026-12-20T20:23:24.4070951Z 	System time (seconds): 0.33
+2026-12-20T20:23:24.4071358Z 	Percent of CPU this job got: 144%
+2026-12-20T20:23:24.4071818Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.68
+2026-12-20T20:23:24.4072173Z 	Average shared text size (kbytes): 0
+2026-12-20T20:23:24.4072458Z 	Average unshared data size (kbytes): 0
+2026-12-20T20:23:24.4072754Z 	Average stack size (kbytes): 0
+2026-12-20T20:23:24.4073003Z 	Average total size (kbytes): 0
+2026-12-20T20:23:24.4073315Z 	Maximum resident set size (kbytes): 525360
+2026-12-20T20:23:24.4073603Z 	Average resident set size (kbytes): 0
+2026-12-20T20:23:24.4073880Z 	Major (requiring I/O) page faults: 222
+2026-12-20T20:23:24.4074178Z 	Minor (reclaiming a frame) page faults: 137856
+2026-12-20T20:23:24.4074477Z 	Voluntary context switches: 7258
+2026-12-20T20:23:24.4074776Z 	Involuntary context switches: 968
+2026-12-20T20:23:24.4075017Z 	Swaps: 0
+2026-12-20T20:23:24.4075236Z 	File system inputs: 51536
+2026-12-20T20:23:24.4075482Z 	File system outputs: 3704
+2026-12-20T20:23:24.4075751Z 	Socket messages sent: 0
+2026-12-20T20:23:24.4076404Z 	Socket messages received: 0
+2026-12-20T20:23:24.4076673Z 	Signals delivered: 0
+2026-12-20T20:23:24.4077002Z 	Page size (bytes): 4096
+2026-12-20T20:23:24.4077367Z 	Exit status: 0
+2026-12-20T20:23:24.4109679Z ##[group]Run if [ -s evidence/workload.jfr ]; then
+2026-12-20T20:23:24.4110081Z [36;1mif [ -s evidence/workload.jfr ]; then[0m
+2026-12-20T20:23:24.4110439Z [36;1m  jfr summary evidence/workload.jfr > evidence/jfr-summary.txt[0m
+2026-12-20T20:23:24.4111044Z [36;1mfi[0m
+2026-12-20T20:23:24.4139038Z shell: /usr/bin/bash -e {0}
+2026-12-20T20:23:24.4139410Z ##[endgroup]
+2026-12-20T20:23:24.5871959Z ##[group]Run actions/upload-artifact@v4
+2026-12-20T20:23:24.5872253Z with:
+2026-12-20T20:23:24.5872482Z   name: 4a-v4-workload-8
+2026-12-20T20:23:24.5872730Z   path: evidence/
+2026-12-20T20:23:24.5872986Z   if-no-files-found: warn
+2026-12-20T20:23:24.5873237Z   compression-level: 6
+2026-12-20T20:23:24.5873470Z   overwrite: false
+2026-12-20T20:23:24.5873717Z   include-hidden-files: false
+2026-12-20T20:23:24.5873999Z ##[endgroup]
+2026-12-20T20:23:24.7115245Z (node:2042) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-20T20:23:24.7117291Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-20T20:23:24.7269309Z With the provided path, there will be 6 files uploaded
+2026-12-20T20:23:24.7270453Z Artifact name is valid!
+2026-12-20T20:23:24.7271016Z Root directory input is valid!
+2026-12-20T20:23:24.9002796Z Beginning upload of artifact content to blob storage
+2026-12-20T20:23:24.9780646Z (node:2042) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-20T20:23:25.0534007Z Uploaded bytes 301917
+2026-12-20T20:23:25.0730056Z Finished uploading artifact content to blob storage!
+2026-12-20T20:23:25.0730923Z SHA256 digest of uploaded artifact zip is 7d5b93f53e476ac4bc0d13808be47576f873bfd4ddfe4336bea001fea4d8683b
+2026-12-20T20:23:25.0732702Z Finalizing artifact upload
+2026-12-20T20:23:25.4166082Z Artifact 4a-v4-workload-8.zip successfully finalized. Artifact ID 17386096622
+2026-12-20T20:23:25.4166949Z Artifact 4a-v4-workload-8 has been successfully uploaded! Final size is 301917 bytes. Artifact ID is 17386096622
+2026-12-20T20:23:25.4171350Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50675357697/artifacts/17386096622
+2026-12-20T20:23:25.4306362Z Cleaning up orphan processes
+2026-12-20T20:23:25.4550760Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

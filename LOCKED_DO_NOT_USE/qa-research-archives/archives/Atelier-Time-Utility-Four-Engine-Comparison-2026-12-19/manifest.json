@@ -1,0 +1,291 @@
+{
+  "files": [
+    {
+      "file": "utility-four-engine-shard-0.zip",
+      "size": 3281218,
+      "sha256": "63c925b65df4b4e8613245352eca697a4553fd9411f6f299ae6f888e255084bd",
+      "parts": [
+        {
+          "file": "utility-four-engine-shard-0.zip.part00",
+          "size": 600000,
+          "sha256": "cfaed9d68a8dc19266e41a253ee99785760d2b3157ad13767ec2bf2d2bb93cd5",
+          "git_sha": "97e1fed3513bb0491775acf2ec441a3fd22d1299"
+        },
+        {
+          "file": "utility-four-engine-shard-0.zip.part01",
+          "size": 600000,
+          "sha256": "651ecf04f669cf3bd276167f233ec3a4ff91249d33d310b6f1c6b2fe417bb424",
+          "git_sha": "23f9ffe1e9e892f779f97c1937d1049261fb9ccb"
+        },
+        {
+          "file": "utility-four-engine-shard-0.zip.part02",
+          "size": 600000,
+          "sha256": "b554b1f5fe7749837c18ae9ede7447649482813794e1311deed4f4f8f0b98032",
+          "git_sha": "66248607b6db9275115c747b7ca46a8ea1165e47"
+        },
+        {
+          "file": "utility-four-engine-shard-0.zip.part03",
+          "size": 600000,
+          "sha256": "8b2a9ca2f53d1c3ffaa4a0deeda88c6337c8b08ecea5e44f0c67fa65371dc5ba",
+          "git_sha": "57373099e10c8f6c59d4e59a31394c6b500c3d73"
+        },
+        {
+          "file": "utility-four-engine-shard-0.zip.part04",
+          "size": 600000,
+          "sha256": "8aca54c3a096465083d1ac4f46cdba194d0e8df011839d2e2014f150129013c8",
+          "git_sha": "6a637973e05cfeb726ace651c404407bc65bc160"
+        },
+        {
+          "file": "utility-four-engine-shard-0.zip.part05",
+          "size": 281218,
+          "sha256": "93419fac302992218fdd0c1f7a977e7ef0525f3f5ec117c84e7e96919a4b6fe8",
+          "git_sha": "6c2db87f22e14d976d7eabc27b6ed98f9036c57a"
+        }
+      ]
+    },
+    {
+      "file": "utility-four-engine-shard-1.zip",
+      "size": 3337924,
+      "sha256": "a9e213dfd5d7e3d8c50480716373058b9ea3acb7dc33c9b268eb4ac934c0df18",
+      "parts": [
+        {
+          "file": "utility-four-engine-shard-1.zip.part00",
+          "size": 600000,
+          "sha256": "9b3306aee4838cfbb5710be1b8795893d31fd8b95fb8b5f2274272984ca5b208",
+          "git_sha": "7630bcc947b97bd0b5ee681ffdb7346202a03e65"
+        },
+        {
+          "file": "utility-four-engine-shard-1.zip.part01",
+          "size": 600000,
+          "sha256": "26919748e4652253260b001b6b7d2bc149ee461f2728f68ab95f4d3f99bfb92a",
+          "git_sha": "24204c9fc005af782a66914782b5de079edbc40d"
+        },
+        {
+          "file": "utility-four-engine-shard-1.zip.part02",
+          "size": 600000,
+          "sha256": "5f3d4c74cebe4abee0207e290f1e9ffa2b42a621b70014cd83d02fa61ab1f621",
+          "git_sha": "fcb6aefa4fe96438f5270f5960c25cb6a21a508d"
+        },
+        {
+          "file": "utility-four-engine-shard-1.zip.part03",
+          "size": 600000,
+          "sha256": "601fdc645f73ad70c3ae854b41875ff9ffd14d84a0fe155a80637616296a4ef6",
+          "git_sha": "442c9f9413e7e803a3ed0f7107042f388b1eccab"
+        },
+        {
+          "file": "utility-four-engine-shard-1.zip.part04",
+          "size": 600000,
+          "sha256": "5ff042a7b6645bf7417f1cb7a95c11b685a61018cf99e69a8dda5ccc0c0c8c26",
+          "git_sha": "7b1d1a739cc15bbbd190f431a8502bdfcf697d4b"
+        },
+        {
+          "file": "utility-four-engine-shard-1.zip.part05",
+          "size": 337924,
+          "sha256": "9af25c79509b05a3e17da2469214168f919cb7b04d867034cd3c1c1ac8459cd4",
+          "git_sha": "6b8bf6b8873998ee554967baf7358b2c2d18640a"
+        }
+      ]
+    },
+    {
+      "file": "utility-four-engine-shard-2.zip",
+      "size": 5902975,
+      "sha256": "6a17b8c3e9016420b0db063c32e1e8bad708489b6f17679804c285f3b8218926",
+      "parts": [
+        {
+          "file": "utility-four-engine-shard-2.zip.part00",
+          "size": 600000,
+          "sha256": "27983ef53d3620facca217424afd3ed932cacb64a982b94542428d188b2862aa",
+          "git_sha": "882261562e625843a8102f66fb34b2fe41531060"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part01",
+          "size": 600000,
+          "sha256": "4931d0c193205591170b3e6a58c6282bdf9c8df821afb68522978dcf25a383a7",
+          "git_sha": "4012b5097f4248fe8e667bfecbf03745572915ee"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part02",
+          "size": 600000,
+          "sha256": "d16841a651ab599fad51713b196dfa2d29abb7eb744b877cdfa50875e1871bae",
+          "git_sha": "d525679063e3bb2407ab01a10ced1a297fb604e9"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part03",
+          "size": 600000,
+          "sha256": "0d8783f9969c3e245b8db47f440ebf86915617d71ea906b0e892319c33d71702",
+          "git_sha": "9688db256dc80320d3c07de12ebcf14483d05a1f"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part04",
+          "size": 600000,
+          "sha256": "212dfe60007546ea2c63db3df91b4f854e3697ed588f2a311d42f0883fbb485f",
+          "git_sha": "be713e2208f942af91ca6d3f058434c113d6f27d"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part05",
+          "size": 600000,
+          "sha256": "d7d6ad853fd5d83e47c75508fcb006270119a282ee9de06c4207de9909b98ae7",
+          "git_sha": "4adb56efe24305fce91251734861c3c28664ce93"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part06",
+          "size": 600000,
+          "sha256": "a0f39fb7108036890fdc818b3e9509ec5b4f380e15ed83c7a85df3aa743b9772",
+          "git_sha": "10ee418cc33110dd8eb35bb82a1faad9ca1a5378"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part07",
+          "size": 600000,
+          "sha256": "61dcce36eb5aafe775deb879e5f8df5d1692f634a6cf7b9ac7dafb3095988d50",
+          "git_sha": "da66843342aeafa925aadd09e2b4e04777d6eadc"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part08",
+          "size": 600000,
+          "sha256": "9e9d041a1cb16d57d17b5a2c2ed4f5684fe405b12091119310a1b17fa81d824b",
+          "git_sha": "076eba97f68154e91eae1c1f707ec23136a04e2b"
+        },
+        {
+          "file": "utility-four-engine-shard-2.zip.part09",
+          "size": 502975,
+          "sha256": "89de0556b63d13e8b06273cdb33ffc63408252dbfe022307fd31542944cbd234",
+          "git_sha": "e4bd88b3a45377d3afda7d631ae9bbcd678a08e4"
+        }
+      ]
+    },
+    {
+      "file": "utility-four-engine-shard-3.zip",
+      "size": 9526773,
+      "sha256": "6dfdb8e0e3f156c52341696a3df68812750de2151b8ecd4dee08daa4decb31e1",
+      "parts": [
+        {
+          "file": "utility-four-engine-shard-3.zip.part00",
+          "size": 600000,
+          "sha256": "66e86fca5a3cb08589ca89372107c5b5cc526fa84ffa8cfd7d83a4b58671aa56",
+          "git_sha": "17595873a22346afa592a8cf43d8c69903cfbe15"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part01",
+          "size": 600000,
+          "sha256": "de86c5d4c5ab52d0a64e33044085abaf5ec08a77079cded672e9a84929a2a3f1",
+          "git_sha": "192228e305ccab826110900cb8f580acbfa6016b"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part02",
+          "size": 600000,
+          "sha256": "39a4d48b5d8534a8d8f63943eccf3dc809207964c56b521ae1fda0c5b4edb83a",
+          "git_sha": "cd44cced50db3c591e2403f3ba9b80f17668978e"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part03",
+          "size": 600000,
+          "sha256": "4105b03644db3a841b48771dafb8a8d082ada6aa4a938560c97ef38d6b1add1a",
+          "git_sha": "d098051f6b4d271c8a7c88ad6e585ece7fd56a7d"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part04",
+          "size": 600000,
+          "sha256": "1e68a9a45901b2e114b050397600585e3f2484f81b7daccdccc0cdcc2dba62bf",
+          "git_sha": "2068f7106673f15577bb89f48ae2a142d95ff938"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part05",
+          "size": 600000,
+          "sha256": "517bf1f14df82aebe91fe2a7a5ec29b9bb31c2775e5baf5de35137b5ebf3ea5f",
+          "git_sha": "13dc6571dbe7ae7e4a58ef2dfc6e73cce4f950ac"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part06",
+          "size": 600000,
+          "sha256": "b6e08a25565b3942aa61041ccc5c8e979912d8ce9a01350c95bcb7fa51bce221",
+          "git_sha": "09de6ee169e7c1e97fc657c7e865b8f5875da371"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part07",
+          "size": 600000,
+          "sha256": "b6071111a48f5ac5c1ac0b64bd964416bcafaa9e93f628f10a98dfbf7b6d0e90",
+          "git_sha": "35c808c898d2ed0cdcc2e384ea9d6dc479359ae9"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part08",
+          "size": 600000,
+          "sha256": "4679b61414179a3a64aeaa2105f5c5f0d3cd5cab61ab7d1dc86ce9cb07160fc1",
+          "git_sha": "7dbdc16fd9a4809b24c821e2f5e352f02bf0c8d9"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part09",
+          "size": 600000,
+          "sha256": "4970661aba636f0f172c3ae063bc298b5abce7c6a32037baa23a493347cf8986",
+          "git_sha": "7a6bd27dc61b38ee7d0c60f4a39073b25c259cc0"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part10",
+          "size": 600000,
+          "sha256": "6f4ee1cafca78524e49f71e9aebbda0239e16d9c5bdb5658bb8e20917b612a7f",
+          "git_sha": "102df31e035ac574dcc7134ef847620496432210"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part11",
+          "size": 600000,
+          "sha256": "db467bd89010dea08fd6a619aaffbd1b0d91d6919562a346c785b13e4bc5b537",
+          "git_sha": "6dd2c2412dcad038b6bb825348d176806af816b5"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part12",
+          "size": 600000,
+          "sha256": "56523d361f200d0556a88226647669e4ca9655b3652f1589347f12b3f88486a0",
+          "git_sha": "33a812936093729b2f7f15b0f7ffe677c8cdade2"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part13",
+          "size": 600000,
+          "sha256": "fa7639f9c559dd3bdd51cf0d8e308108175b66ddffa0cbc3048c9f0f453d309b",
+          "git_sha": "b906bd5d690f52d352c181895a05631976c63943"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part14",
+          "size": 600000,
+          "sha256": "d2ded964b12cbb0c833eb8cbaba4d93f0046a07466eecb474c81b9120154870e",
+          "git_sha": "b00caa44289c292f3b11abe139ce4334bd25608e"
+        },
+        {
+          "file": "utility-four-engine-shard-3.zip.part15",
+          "size": 526773,
+          "sha256": "d2c24cc2882e35635646d5694c565e5cca7093915ffe160144fb9772b4815d07",
+          "git_sha": "f4f4a7c4d40e9d7249f41e2754fb83877e320aba"
+        }
+      ]
+    }
+  ],
+  "source": "83c0ed6d7efbf79462645dda3d92d58d4a3bb418",
+  "run": 50463737678,
+  "corrected_analysis_commit": "d51cbe53a1f34cc537bc68aedd30109b90a266a5",
+  "format": "concatenate parts in order; validate part and whole SHA256 then unzip",
+  "original_artifacts": [
+    {
+      "id": 17300750996,
+      "name": "utility-four-engine-shard-0",
+      "digest": "sha256:63c925b65df4b4e8613245352eca697a4553fd9411f6f299ae6f888e255084bd",
+      "size": 3281218
+    },
+    {
+      "id": 17300477348,
+      "name": "utility-four-engine-shard-3",
+      "digest": "sha256:6dfdb8e0e3f156c52341696a3df68812750de2151b8ecd4dee08daa4decb31e1",
+      "size": 9526773
+    },
+    {
+      "id": 17300262266,
+      "name": "utility-four-engine-shard-1",
+      "digest": "sha256:a9e213dfd5d7e3d8c50480716373058b9ea3acb7dc33c9b268eb4ac934c0df18",
+      "size": 3337924
+    },
+    {
+      "id": 17300028448,
+      "name": "utility-four-engine-shard-2",
+      "digest": "sha256:6a17b8c3e9016420b0db063c32e1e8bad708489b6f17679804c285f3b8218926",
+      "size": 5902975
+    }
+  ],
+  "raw_verification": "SHA256 and ZIP CRC verified locally"
+}

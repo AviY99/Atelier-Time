@@ -1,0 +1,22 @@
+# Stage 29 — typed action routing and explicit natural clock service
+2026-12-17. Stage28 checkpoint 56a58775d1e054ff108d9a7772bad0955e7fb463; tested source checkpoint 475cdf7de2999c1b43a68d05e888f09aedb5f69e. Stable22 D168 unchanged. No production dispatch, new product rule, priority, limit, Android build or release. Repeat B unchanged.
+
+## Implementation
+NativeActionRouting preserves original reason and separates cancel, acknowledgment, stale/budget/state refresh, proof retry, natural boundary, terminal, domain/history review, invalid and unknown. Preview/certificate calculation outside owner monitor; final receipt and certificate application use existing exact validation. Three previous and two new apply methods share one state-install helper. Original native action bodies and solver unchanged. Capture identifies existing terminal Next protection. Separate explicit clock service delegates pending natural boundary to original update, deadline to original update if virtual end reached or finishAtDeadline otherwise. Paused uses native finishAtDeadline; STOPPED reports terminal without mutation, as existing native finishAtDeadline does not operate on STOPPED. No automatic retry, auto-selection, early finish or cue delivery. Unknown-gap policy remains research-only; no Android UI/storage/consumption integration or new late-boundary recovery semantics.
+
+## Executed tests
+Generated actual native timer compiled against Stage27 timer27.jar with new timer classes first on classpath, exit0, two existing warnings. VerifyRouting29.kt c9d959c1c3034f679782b4d9df907ea375908090:2971 assertions passed.48 ordinary commits,24 certificate commits,24 independent expired certificates,48 cancellations,48 ack mismatches,48 budget refreshes,96 stale state/duplicate checks,24 natural transitions,24 protected terminal Next,16 running/paused deadline finishes and8 stopped terminal noncommits,16 separate Summary-entry/deadline tests suppress duplicate cue.16 actual search limits and16 unresolved history reviews preserve state. Additional pure status checks. Initial nested type compilation issue fixed; initial terminal test corrected to use active instead of approved original final phase start. Final controlled clocks monotonic, expired certificates on independent equivalent owners. No live latency or historical lessons.
+Completed actual prior regression VerifyLifecycle27Regression2976, VerifyRecovery272213, VerifyTimer26Regression3603/120 paired accepted/committed, all exit0 and prior aggregate results unchanged. Total11763 completed assertions including new tests. VerifySpecialClock26Regression attempted but batch execution timed out, empty log, no success claimed. No new storage, moving-clock, D169/historical, long-duration or Android/device/audio tests. Stage25 performance gate remains.
+Sources exact local/remote: NativeActionRouting.kt 5c187a4b19d251ffae62c3148b1e6318f5a98007, NativeTimerOwnerMembers29.kt.txt bb97e668d2a35a04600b15ccbfbf106ae7d1f6d9, build_timer_owner29.py e444d99f5570d47aedc16cb7ed9442ec940b01f4.
+
+## Reproduction
+Stage29 ZIP Atelier-Time-Unified-Planner-Stage29.zip SHA256 9dd4b0d0d5ded8ab83b6e2bdb5994b864986363e0749406afef355fa3e5b317c,472 entries/642684 bytes CRC verified. Prior Stage28 ZIP SHA256 daa763023a0959fb6ebba3928d1f07982f3745b80c43fdee67d22771514c143f checked. Exact source/harness/logs/prior evidence, no JAR/raw archive.
+    bash compile27.sh
+    python3 build_timer_owner29.py native-normalized native-owner29
+    kotlinc -classpath timer27.jar -Xfriend-paths=timer27.jar native-owner29/MonotonicSessionTimer.kt NativeActionRouting.kt -d routing29.jar
+    kotlinc -classpath routing29.jar:timer27.jar -Xfriend-paths=routing29.jar,timer27.jar VerifyRouting29.kt -d verify29.jar
+    java -Xmx768m -cp verify29.jar:routing29.jar:timer27.jar atelier.research.nativebridge.VerifyRouting29Kt
+Compile prior regression harnesses against timer27.jar with friend paths; execute with <test>.jar:routing29.jar:timer27.jar, separate bounded runs. Completed exit files included.
+
+## Next
+Finish interrupted Special-clock regression. Durable owner generation/consumption/cleanup, Android private storage/saved-session lookup and crash tests; avoid stale checkpoint revival. Remaining topology/IDs/Editor, unknown-gap policy with owner approval if changed. Prioritize actual historical D168/D169/new paired multi-action replay, long multiple-Special workload and robust live latency/device tests. Stable22 frozen, no promotion.

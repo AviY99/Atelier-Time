@@ -1,0 +1,25 @@
+{
+  "runs": {
+    "optimized": {
+      "FINISHED": 244,
+      "PROVEN_BLOCKAGE": 402,
+      "USER_CHOICE_REQUIRED": 354
+    },
+    "preserve": {
+      "FINISHED": 236,
+      "PROVEN_BLOCKAGE": 393,
+      "USER_CHOICE_REQUIRED": 371
+    }
+  },
+  "comparison": {
+    "same_prior": 3761,
+    "same_result": 3467,
+    "both_accepted": 1855,
+    "same_status_diff_state": 292,
+    "different_status": 2
+  },
+  "valid_scripts": 1000,
+  "new_actual_runs": 2000,
+  "faults": 0,
+  "reported_violations": 0
+}

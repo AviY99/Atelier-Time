@@ -1,0 +1,151 @@
+﻿2026-12-18T08:52:43.4737034Z Current runner version: '2.338.2'
+2026-12-18T08:52:43.4762254Z ##[group]Runner Image Provisioner
+2026-12-18T08:52:43.4763090Z Hosted Compute Agent
+2026-12-18T08:52:43.4763657Z Version: 20261111.635
+2026-12-18T08:52:43.4764270Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T08:52:43.4764978Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T08:52:43.4765668Z Worker ID: {35e98cb9-c1df-46b0-bb13-06ad576b6fd8}
+2026-12-18T08:52:43.4766368Z Region: us-east-1
+2026-12-18T08:52:43.4766896Z Cloud: AWS
+2026-12-18T08:52:43.4767403Z ##[endgroup]
+2026-12-18T08:52:43.4768896Z ##[group]Operating System
+2026-12-18T08:52:43.4769534Z Ubuntu
+2026-12-18T08:52:43.4770021Z 24.04.5
+2026-12-18T08:52:43.4770514Z LTS
+2026-12-18T08:52:43.4771006Z ##[endgroup]
+2026-12-18T08:52:43.4771802Z ##[group]Runner Image
+2026-12-18T08:52:43.4772459Z Image: ubuntu-24.04
+2026-12-18T08:52:43.4773056Z Version: 20261129.29.1
+2026-12-18T08:52:43.4774292Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T08:52:43.4775808Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T08:52:43.4776813Z ##[endgroup]
+2026-12-18T08:52:43.4777845Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T08:52:43.4780427Z Contents: read
+2026-12-18T08:52:43.4780988Z Metadata: read
+2026-12-18T08:52:43.4782111Z ##[endgroup]
+2026-12-18T08:52:43.4784345Z Secret source: Actions
+2026-12-18T08:52:43.4785274Z Cache mode: write
+2026-12-18T08:52:43.4786120Z Prepare workflow directory
+2026-12-18T08:52:43.5117200Z Prepare all required actions
+2026-12-18T08:52:43.5238158Z Complete job name: native-jvm
+2026-12-18T08:52:43.6180841Z ##[group]Run git init .
+2026-12-18T08:52:43.6181906Z [36;1mgit init .[0m
+2026-12-18T08:52:43.6182796Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T08:52:43.6184540Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T08:52:43.6186046Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T08:52:45.7149242Z shell: /usr/bin/bash -e {0}
+2026-12-18T08:52:45.7149836Z env:
+2026-12-18T08:52:45.7150305Z   RESEARCH_SHA: 4151db9c9ba91b22f2c1dd97d268f4509451b33c
+2026-12-18T08:52:45.7150664Z ##[endgroup]
+2026-12-18T08:52:46.0020496Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T08:52:46.0021097Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T08:52:46.0022112Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T08:52:46.0022521Z hint: call:
+2026-12-18T08:52:46.0022794Z hint:
+2026-12-18T08:52:46.0023187Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T08:52:46.0023570Z hint:
+2026-12-18T08:52:46.0023914Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T08:52:46.0024392Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T08:52:46.0024806Z hint:
+2026-12-18T08:52:46.0025127Z hint: 	git branch -m <name>
+2026-12-18T08:52:46.0025412Z hint:
+2026-12-18T08:52:46.0025756Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T08:52:46.0030595Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T08:52:47.2546787Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T08:52:47.2547542Z  * branch            4151db9c9ba91b22f2c1dd97d268f4509451b33c -> FETCH_HEAD
+2026-12-18T08:52:47.2548255Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T08:52:47.2548840Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T08:52:47.3005464Z HEAD is now at 4151db9 Correct Stage33a fixture choice; retain failed run log and rerun identical comparison checks
+2026-12-18T08:52:47.3105077Z ##[group]Run bash qa/unified-planner-research/run_native_stage33_gate.sh
+2026-12-18T08:52:47.3105730Z [36;1mbash qa/unified-planner-research/run_native_stage33_gate.sh[0m
+2026-12-18T08:52:47.3136084Z shell: /usr/bin/bash -e {0}
+2026-12-18T08:52:47.3136381Z ##[endgroup]
+2026-12-18T08:52:47.3221199Z research=4151db9c9ba91b22f2c1dd97d268f4509451b33c
+2026-12-18T08:52:47.3221885Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T08:52:47.3222356Z /usr/bin/kotlinc
+2026-12-18T08:52:53.6562970Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T08:52:54.9037423Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T08:52:54.9062914Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T08:52:54.9083548Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T08:53:16.3840481Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:53:16.3885931Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:53:16.3887596Z                               ^^^^^^^^
+2026-12-18T08:53:16.3890101Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T08:53:16.3891209Z 
+2026-12-18T08:53:16.3891837Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T08:53:16.3892400Z 
+2026-12-18T08:53:16.3892772Z To suppress the warning do one of the following:
+2026-12-18T08:53:16.3893442Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T08:53:16.3894238Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T08:53:16.3894987Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T08:53:16.3895783Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T08:53:16.3896219Z 
+2026-12-18T08:53:16.3896745Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T08:53:16.3897462Z 
+2026-12-18T08:53:16.3898002Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T08:53:16.3898933Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T08:53:16.3900096Z                      ^^^^^^^
+2026-12-18T08:53:16.3901212Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:53:16.3903044Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:53:16.3903768Z                               ^^^^^^^^
+2026-12-18T08:53:16.3904881Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:53:16.3906092Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:53:16.3906781Z                               ^^^^^^^^
+2026-12-18T08:53:16.3907796Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T08:53:16.3908752Z 
+2026-12-18T08:53:16.3909164Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T08:53:16.3909608Z 
+2026-12-18T08:53:16.3909944Z To suppress the warning do one of the following:
+2026-12-18T08:53:16.3910691Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T08:53:16.3911677Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T08:53:16.3912838Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T08:53:16.3913747Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T08:53:16.3914359Z 
+2026-12-18T08:53:16.3914913Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T08:53:16.3915619Z 
+2026-12-18T08:53:16.3916140Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T08:53:16.3917116Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T08:53:16.3917945Z                      ^^^^^^^^
+2026-12-18T08:53:16.3918974Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:53:16.3920283Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:53:16.3921067Z                               ^^^^^^^^
+2026-12-18T08:53:16.3922121Z qa/unified-planner-research/UnifiedSearch.kt:368:27: warning: condition is always 'true'.
+2026-12-18T08:53:16.3922996Z             if(triggered&&raw!=null){
+2026-12-18T08:53:16.3923580Z                           ^^^^^^^^^
+2026-12-18T08:53:16.3924774Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T08:53:16.3926161Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T08:53:16.3926791Z                        ^^^^^^^^
+2026-12-18T08:53:16.3927512Z /tmp/tmp.RZaO6tOUKb/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T08:53:16.3928364Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T08:53:16.3928982Z                                   ^^^^^^^^^^^^^
+2026-12-18T08:53:16.3929975Z /tmp/tmp.RZaO6tOUKb/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T08:53:16.3930984Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T08:53:16.3931814Z                                                ^^
+2026-12-18T08:53:16.3932868Z /tmp/tmp.RZaO6tOUKb/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T08:53:16.3933930Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T08:53:16.3934580Z                                                              ^^
+2026-12-18T08:53:16.3935469Z /tmp/tmp.RZaO6tOUKb/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T08:53:16.3936637Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T08:53:16.3937276Z                                                                      ^^
+2026-12-18T08:53:16.4386662Z FULL_NATIVE_COMPILE_OK
+2026-12-18T09:04:10.0243822Z example=EDITOR count=2 work=1320 rest=300 regular=[660, 660] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0244812Z example=EDITOR count=3 work=1200 rest=420 regular=[600, 300, 300] modeLoss=0 net=0/1 gross=1/27 joint=1/27 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0245490Z example=EDITOR count=4 work=1080 rest=540 regular=[600, 120, 180, 180] modeLoss=0 net=1/18 gross=1/27 joint=5/54 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0246159Z example=EDITOR count=5 work=960 rest=660 regular=[600, 60, 60, 120, 120] modeLoss=0 net=1/8 gross=1/27 joint=35/216 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0246943Z example=EDITOR count=6 work=840 rest=780 regular=[120, 120, 120, 120, 180, 180] modeLoss=0 net=1/14 gross=1/27 joint=41/378 risk=0 unverified=0 relations=3
+2026-12-18T09:04:10.0256136Z example=EDITOR count=7 work=720 rest=900 regular=[60, 60, 120, 120, 120, 120, 120] modeLoss=0 net=0/1 gross=1/27 joint=1/27 risk=0 unverified=0 relations=4
+2026-12-18T09:04:10.0257731Z example=INITIAL count=2 work=1681 rest=300 regular=[840, 841] modeLoss=0 net=1/3362 gross=1/3962 joint=1831/3330061 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0259677Z example=INITIAL count=3 work=1561 rest=420 regular=[480, 540, 541] modeLoss=0 net=479/3122 gross=599/3962 joint=134567/441763 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0260848Z example=INITIAL count=4 work=1441 rest=540 regular=[480, 480, 240, 241] modeLoss=0 net=479/2882 gross=479/3962 joint=819569/2854621 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0262449Z example=INITIAL count=5 work=1321 rest=660 regular=[480, 480, 120, 120, 121] modeLoss=0 net=361/2642 gross=103/566 joint=119113/373843 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0263524Z example=INITIAL count=6 work=1201 rest=780 regular=[480, 480, 60, 60, 60, 61] modeLoss=0 net=241/2402 gross=103/566 joint=95953/339883 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0264813Z example=INITIAL count=7 work=1081 rest=900 regular=[480, 100, 100, 100, 100, 100, 101] modeLoss=0 net=79/2162 gross=281/3962 joint=230130/2141461 risk=0 unverified=0 relations=1
+2026-12-18T09:04:10.0265681Z example=RUNTIME_NEXT count=1 work=1908 rest=300 regular=[480, 1428] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0266412Z example=RUNTIME_NEXT count=2 work=1788 rest=420 regular=[480, 654, 654] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0267199Z example=RUNTIME_NEXT count=3 work=1668 rest=540 regular=[480, 480, 354, 354] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0267914Z example=RUNTIME_NEXT count=4 work=1548 rest=660 regular=[480, 480, 196, 196, 196] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0268683Z example=RUNTIME_NEXT count=5 work=1428 rest=780 regular=[480, 480, 117, 117, 117, 117] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0269469Z example=RUNTIME_NEXT count=6 work=1308 rest=900 regular=[480, 480, 69, 69, 70, 70, 70] modeLoss=0 net=0/1 gross=0/1 joint=0/1 risk=0 unverified=0 relations=0
+2026-12-18T09:04:10.0270432Z editor_requests=108 initial_finish_requests=36 native_runtime_preview_requests=108 vectors=457 cross_count_pairs=3670 raw_score_inversions=483 axis_tradeoffs=1434 differing_scope=3065 work_rest_changes=3670 search_limits=12 assertions=32315
+2026-12-18T09:04:10.0555057Z CROSS_COUNT_EVIDENCE_GATE_OK
+2026-12-18T09:04:10.0663015Z Cleaning up orphan processes

@@ -1,0 +1,5 @@
+workload35 hours=10 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0
+workload35 hours=3 native_requests=16 checks=138 auto_commits=11 choices=5 proven_blockage=0 engineering=0 stale=0 unavailable=0
+workload35 hours=6 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0
+workload35 hours=12 native_requests=16 checks=130 auto_commits=9 choices=4 proven_blockage=0 engineering=2 stale=1 unavailable=0
+workload35 hours=9 native_requests=16 checks=113 auto_commits=6 choices=8 proven_blockage=0 engineering=2 stale=0 unavailable=0

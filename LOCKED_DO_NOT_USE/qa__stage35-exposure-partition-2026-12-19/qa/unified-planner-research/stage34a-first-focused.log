@@ -1,0 +1,206 @@
+﻿2026-12-18T18:34:16.1858410Z Current runner version: '2.338.2'
+2026-12-18T18:34:16.1875183Z ##[group]Runner Image Provisioner
+2026-12-18T18:34:16.1875779Z Hosted Compute Agent
+2026-12-18T18:34:16.1876248Z Version: 20261111.635
+2026-12-18T18:34:16.1876643Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T18:34:16.1877135Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T18:34:16.1877637Z Worker ID: {33970068-26ad-4f15-8a98-fdaa2dbf15d5}
+2026-12-18T18:34:16.1878071Z Region: southcentralus
+2026-12-18T18:34:16.1878485Z Cloud: Azure
+2026-12-18T18:34:16.1878845Z ##[endgroup]
+2026-12-18T18:34:16.1879800Z ##[group]Operating System
+2026-12-18T18:34:16.1880255Z Ubuntu
+2026-12-18T18:34:16.1880624Z 24.04.5
+2026-12-18T18:34:16.1880973Z LTS
+2026-12-18T18:34:16.1881317Z ##[endgroup]
+2026-12-18T18:34:16.1881668Z ##[group]Runner Image
+2026-12-18T18:34:16.1882081Z Image: ubuntu-24.04
+2026-12-18T18:34:16.1882442Z Version: 20261129.29.1
+2026-12-18T18:34:16.1883272Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T18:34:16.1884318Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T18:34:16.1884927Z ##[endgroup]
+2026-12-18T18:34:16.1885649Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T18:34:16.1886999Z Contents: read
+2026-12-18T18:34:16.1887363Z Metadata: read
+2026-12-18T18:34:16.1887788Z ##[endgroup]
+2026-12-18T18:34:16.1889131Z Secret source: Actions
+2026-12-18T18:34:16.1889988Z Cache mode: write
+2026-12-18T18:34:16.1890463Z Prepare workflow directory
+2026-12-18T18:34:16.2101201Z Prepare all required actions
+2026-12-18T18:34:16.2202362Z Complete job name: native-jvm
+2026-12-18T18:34:16.2872227Z ##[group]Run git init .
+2026-12-18T18:34:16.2872742Z [36;1mgit init .[0m
+2026-12-18T18:34:16.2873272Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T18:34:16.2874636Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T18:34:16.2875507Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T18:34:16.3794325Z shell: /usr/bin/bash -e {0}
+2026-12-18T18:34:16.3795039Z env:
+2026-12-18T18:34:16.3795485Z   RESEARCH_SHA: 802b7516baa65bfdefad80cff561a01a6f19ff7d
+2026-12-18T18:34:16.3795946Z ##[endgroup]
+2026-12-18T18:34:16.4094255Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T18:34:16.4095343Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T18:34:16.4096335Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T18:34:16.4096847Z hint: call:
+2026-12-18T18:34:16.4097194Z hint:
+2026-12-18T18:34:16.4097645Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T18:34:16.4098114Z hint:
+2026-12-18T18:34:16.4098586Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T18:34:16.4099199Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T18:34:16.4099734Z hint:
+2026-12-18T18:34:16.4100115Z hint: 	git branch -m <name>
+2026-12-18T18:34:16.4100473Z hint:
+2026-12-18T18:34:16.4100954Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T18:34:16.4101652Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T18:34:17.6552715Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T18:34:17.6553952Z  * branch            802b7516baa65bfdefad80cff561a01a6f19ff7d -> FETCH_HEAD
+2026-12-18T18:34:17.6555072Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T18:34:17.6556101Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T18:34:17.7038896Z HEAD is now at 802b751 Carry exact saved initial approval into native research owner start
+2026-12-18T18:34:17.7155096Z ##[group]Run bash qa/unified-planner-research/run_native_stage33v_gate.sh
+2026-12-18T18:34:17.7156565Z [36;1mbash qa/unified-planner-research/run_native_stage33v_gate.sh[0m
+2026-12-18T18:34:17.7194082Z shell: /usr/bin/bash -e {0}
+2026-12-18T18:34:17.7194787Z ##[endgroup]
+2026-12-18T18:34:17.7296335Z research=802b7516baa65bfdefad80cff561a01a6f19ff7d
+2026-12-18T18:34:17.7297416Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T18:34:17.7298237Z /usr/bin/kotlinc
+2026-12-18T18:34:19.6038694Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T18:34:20.4613324Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T18:34:20.4614594Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T18:34:20.4615316Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T18:34:40.4332565Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:34:40.4347513Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:34:40.4380194Z                               ^^^^^^^^
+2026-12-18T18:34:40.4415116Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T18:34:40.4421761Z 
+2026-12-18T18:34:40.4422305Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T18:34:40.4422867Z 
+2026-12-18T18:34:40.4423203Z To suppress the warning do one of the following:
+2026-12-18T18:34:40.4423952Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T18:34:40.4424742Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T18:34:40.4425416Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T18:34:40.4426206Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T18:34:40.4426716Z 
+2026-12-18T18:34:40.4427231Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T18:34:40.4427942Z 
+2026-12-18T18:34:40.4428577Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T18:34:40.4429543Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T18:34:40.4430313Z                      ^^^^^^^
+2026-12-18T18:34:40.4431139Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-18T18:34:40.4431929Z             else->error("unreachable")
+2026-12-18T18:34:40.4432478Z             ^^^^
+2026-12-18T18:34:40.4433263Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:34:40.4434283Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T18:34:40.4434922Z                                                                      ^^
+2026-12-18T18:34:40.4435973Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:34:40.4437826Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:34:40.4438406Z                               ^^^^^^^^
+2026-12-18T18:34:40.4439233Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:34:40.4440366Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:34:40.4440891Z                               ^^^^^^^^
+2026-12-18T18:34:40.4442261Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T18:34:40.4443290Z 
+2026-12-18T18:34:40.4443717Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T18:34:40.4444116Z 
+2026-12-18T18:34:40.4444372Z To suppress the warning do one of the following:
+2026-12-18T18:34:40.4444907Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T18:34:40.4445513Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T18:34:40.4446101Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T18:34:40.4446668Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T18:34:40.4447045Z 
+2026-12-18T18:34:40.4447494Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T18:34:40.4448027Z 
+2026-12-18T18:34:40.4448447Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T18:34:40.4449224Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T18:34:40.4449823Z                      ^^^^^^^^
+2026-12-18T18:34:40.4450743Z qa/unified-planner-research/NativeNominalSelection33.kt:139:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T18:34:40.4451589Z             val base=n.chosen!!
+2026-12-18T18:34:40.4451968Z                              ^^
+2026-12-18T18:34:40.4452780Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:34:40.4453839Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:34:40.4454367Z                               ^^^^^^^^
+2026-12-18T18:34:40.4454924Z qa/unified-planner-research/UnifiedSearch.kt:429:27: warning: condition is always 'true'.
+2026-12-18T18:34:40.4455530Z             if(triggered&&raw!=null){
+2026-12-18T18:34:40.4455938Z                           ^^^^^^^^^
+2026-12-18T18:34:40.4456735Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T18:34:40.4457684Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T18:34:40.4458191Z                        ^^^^^^^^
+2026-12-18T18:34:40.4458751Z /tmp/tmp.47UQ9sSzn6/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T18:34:40.4459399Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T18:34:40.4460004Z                                   ^^^^^^^^^^^^^
+2026-12-18T18:34:40.4460722Z /tmp/tmp.47UQ9sSzn6/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:34:40.4461485Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T18:34:40.4461947Z                                                ^^
+2026-12-18T18:34:40.4462687Z /tmp/tmp.47UQ9sSzn6/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T18:34:40.4463666Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T18:34:40.4464144Z                                                              ^^
+2026-12-18T18:34:40.4464831Z /tmp/tmp.47UQ9sSzn6/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T18:34:40.4465576Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T18:34:40.4466067Z                                                                      ^^
+2026-12-18T18:34:40.5276432Z FULL_NATIVE_COMPILE_OK
+2026-12-18T18:34:45.2093998Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:36:19: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2114672Z     ck(ed.decision!!.options.first().payload.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(660,660))
+2026-12-18T18:34:45.2122824Z                   ^^
+2026-12-18T18:34:45.2134831Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:45:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2135844Z     val selected=ed.decision!!.options.first().payload
+2026-12-18T18:34:45.2136301Z                             ^^
+2026-12-18T18:34:45.2137197Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:87:98: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2138598Z             ck(limited.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED&&limited.decision!!.options.isEmpty())
+2026-12-18T18:34:45.2141649Z                                                                                                  ^^
+2026-12-18T18:34:45.2142640Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:91:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2143740Z             if(result.decision!!.outcome==D.Outcome.AUTO_PROPOSAL){
+2026-12-18T18:34:45.2144173Z                               ^^
+2026-12-18T18:34:45.2145062Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:92:43: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2146040Z                 val chosen=result.decision!!.options.single().payload.choice!!
+2026-12-18T18:34:45.2146620Z                                           ^^
+2026-12-18T18:34:45.2171967Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:96:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2173112Z                 ck(chosen.request==q&&W.utility(r,result.decision!!.options.single().payload)==maxScore)
+2026-12-18T18:34:45.2173876Z                                                                  ^^
+2026-12-18T18:34:45.2174735Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:103:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:34:45.2175684Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-18T18:34:45.2176211Z                                                              ^^
+2026-12-18T18:34:45.2177126Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:116:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2178139Z             if(result.decision!!.outcome==D.Outcome.USER_CONSENT_OR_MODE_CHOICE){
+2026-12-18T18:34:45.2178621Z                               ^^
+2026-12-18T18:34:45.2179485Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:117:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2180414Z                 val opts=result.decision!!.options
+2026-12-18T18:34:45.2180797Z                                         ^^
+2026-12-18T18:34:45.2181591Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:119:102: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+2026-12-18T18:34:45.2183220Z                 val alt=opts.firstOrNull{v->v.payload.choice!!.request.mode!=q.mode&&v.payload.choice!!.required.risk.isEmpty()}
+2026-12-18T18:34:45.2184489Z                                                                                                      ^^
+2026-12-18T18:34:45.2214891Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:127:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:34:45.2216391Z                         return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+2026-12-18T18:34:45.2216961Z                                                              ^^
+2026-12-18T18:34:45.2217872Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:145:93: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+2026-12-18T18:34:45.2218992Z                 val risky=rd.options.first{it.payload.choice!!.request==q&&it.payload.choice!!.required.risk.isNotEmpty()}.payload.choice!!
+2026-12-18T18:34:45.2219718Z                                                                                             ^^
+2026-12-18T18:34:45.2220606Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:151:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+2026-12-18T18:34:45.2221882Z                         return (riskTimer.researchCommit(cap2!!,intent)!=null).also{if(it)writes2++}
+2026-12-18T18:34:45.2222418Z                                                              ^^
+2026-12-18T18:34:45.2223305Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:160:106: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2224747Z             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+2026-12-18T18:34:45.2227090Z                                                                                                          ^^
+2026-12-18T18:34:45.2228070Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:160:143: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2229371Z             println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+2026-12-18T18:34:45.2230239Z                                                                                                                                               ^^
+2026-12-18T18:34:45.2231225Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:197:38: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2232206Z                 val v=result.decision!!.options.single().payload.choice!!
+2026-12-18T18:34:45.2232641Z                                      ^^
+2026-12-18T18:34:45.2233617Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:200:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2234702Z             if(result.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED){
+2026-12-18T18:34:45.2235179Z                               ^^
+2026-12-18T18:34:45.2236037Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:208:83: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2237276Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:34:45.2238313Z                                                                                   ^^
+2026-12-18T18:34:45.2239253Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:208:120: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2240620Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:34:45.2241421Z                                                                                                                        ^^
+2026-12-18T18:34:45.2242374Z qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:208:157: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+2026-12-18T18:34:45.2243795Z             println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+2026-12-18T18:34:45.2244796Z                                                                                                                                                             ^^
+2026-12-18T18:34:45.5905508Z Exception in thread "main" java.lang.IllegalStateException: 
+2026-12-18T18:34:45.5906424Z 	at atelier.research.nativebridge.VerifyNativeDecisionBridge33Kt.main$ck(VerifyNativeDecisionBridge33.kt:17)
+2026-12-18T18:34:45.5907380Z 	at atelier.research.nativebridge.VerifyNativeDecisionBridge33Kt.main$ck$default(VerifyNativeDecisionBridge33.kt:17)
+2026-12-18T18:34:45.5908286Z 	at atelier.research.nativebridge.VerifyNativeDecisionBridge33Kt.main(VerifyNativeDecisionBridge33.kt:56)
+2026-12-18T18:34:45.5909135Z 	at atelier.research.nativebridge.VerifyNativeDecisionBridge33Kt.main(VerifyNativeDecisionBridge33.kt)
+2026-12-18T18:34:45.6170582Z ##[error]Process completed with exit code 1.
+2026-12-18T18:34:45.6239228Z Cleaning up orphan processes

@@ -1,0 +1,196 @@
+﻿2026-12-19T22:52:49.5085677Z Current runner version: '2.338.2'
+2026-12-19T22:52:49.5105167Z ##[group]Runner Image Provisioner
+2026-12-19T22:52:49.5105788Z Hosted Compute Agent
+2026-12-19T22:52:49.5106147Z Version: 20261111.635
+2026-12-19T22:52:49.5106595Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T22:52:49.5107038Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T22:52:49.5107483Z Worker ID: {67bbd568-5ead-490f-a799-01a03db7c778}
+2026-12-19T22:52:49.5108001Z Region: centralus
+2026-12-19T22:52:49.5108338Z Cloud: Azure
+2026-12-19T22:52:49.5108722Z ##[endgroup]
+2026-12-19T22:52:49.5109535Z ##[group]Operating System
+2026-12-19T22:52:49.5109948Z Ubuntu
+2026-12-19T22:52:49.5110326Z 24.04.5
+2026-12-19T22:52:49.5110652Z LTS
+2026-12-19T22:52:49.5111009Z ##[endgroup]
+2026-12-19T22:52:49.5111355Z ##[group]Runner Image
+2026-12-19T22:52:49.5111722Z Image: ubuntu-24.04
+2026-12-19T22:52:49.5112187Z Version: 20261129.29.1
+2026-12-19T22:52:49.5113093Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T22:52:49.5114051Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T22:52:49.5114600Z ##[endgroup]
+2026-12-19T22:52:49.5115385Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T22:52:49.5116840Z Contents: read
+2026-12-19T22:52:49.5117220Z Metadata: read
+2026-12-19T22:52:49.5117593Z ##[endgroup]
+2026-12-19T22:52:49.5119329Z Secret source: Actions
+2026-12-19T22:52:49.5119883Z Cache mode: write
+2026-12-19T22:52:49.5120383Z Prepare workflow directory
+2026-12-19T22:52:49.5348565Z Prepare all required actions
+2026-12-19T22:52:49.5394675Z Getting action download info
+2026-12-19T22:52:49.8766412Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T22:52:49.9640353Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T22:52:50.1621859Z Complete job name: proof
+2026-12-19T22:52:50.2166582Z ##[group]Run actions/checkout@v4
+2026-12-19T22:52:50.2167041Z with:
+2026-12-19T22:52:50.2167293Z   repository: AviY99/Atelier-Time
+2026-12-19T22:52:50.2169500Z   token: ***
+2026-12-19T22:52:50.2169742Z   ssh-strict: true
+2026-12-19T22:52:50.2169991Z   ssh-user: git
+2026-12-19T22:52:50.2170242Z   persist-credentials: true
+2026-12-19T22:52:50.2170513Z   clean: true
+2026-12-19T22:52:50.2170763Z   sparse-checkout-cone-mode: true
+2026-12-19T22:52:50.2171053Z   fetch-depth: 1
+2026-12-19T22:52:50.2171297Z   fetch-tags: false
+2026-12-19T22:52:50.2171548Z   show-progress: true
+2026-12-19T22:52:50.2171800Z   lfs: false
+2026-12-19T22:52:50.2172033Z   submodules: false
+2026-12-19T22:52:50.2172473Z   set-safe-directory: true
+2026-12-19T22:52:50.2172757Z   allow-unsafe-pr-checkout: false
+2026-12-19T22:52:50.2173125Z ##[endgroup]
+2026-12-19T22:52:50.4454496Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T22:52:50.4455865Z ##[group]Getting Git version info
+2026-12-19T22:52:50.4456402Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T22:52:50.4457040Z [command]/usr/bin/git version
+2026-12-19T22:52:50.4551538Z git version 2.56.1
+2026-12-19T22:52:50.4566452Z ##[endgroup]
+2026-12-19T22:52:50.4578968Z Temporarily overriding HOME='/home/runner/work/_temp/08b6d7da-7f08-4cb1-8243-8b88d06a52d0' before making global git config changes
+2026-12-19T22:52:50.4580104Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T22:52:50.4582892Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:52:50.4639578Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T22:52:50.4646976Z ##[group]Initializing the repository
+2026-12-19T22:52:50.4655770Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:52:50.4774200Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T22:52:50.4775984Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T22:52:50.4777389Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T22:52:50.4778281Z hint: call:
+2026-12-19T22:52:50.4778986Z hint:
+2026-12-19T22:52:50.4779419Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T22:52:50.4779781Z hint:
+2026-12-19T22:52:50.4780119Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T22:52:50.4780648Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T22:52:50.4781076Z hint:
+2026-12-19T22:52:50.4781414Z hint: 	git branch -m <name>
+2026-12-19T22:52:50.4781841Z hint:
+2026-12-19T22:52:50.4782495Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T22:52:50.4783589Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T22:52:50.4794561Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T22:52:50.4879200Z ##[endgroup]
+2026-12-19T22:52:50.4879973Z ##[group]Disabling automatic garbage collection
+2026-12-19T22:52:50.4883032Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T22:52:50.4919420Z ##[endgroup]
+2026-12-19T22:52:50.4920272Z ##[group]Setting up auth
+2026-12-19T22:52:50.4925391Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T22:52:50.4965493Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T22:52:50.5301978Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T22:52:50.5339289Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T22:52:50.5540608Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T22:52:50.5582857Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T22:52:50.5789711Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T22:52:50.5835774Z ##[endgroup]
+2026-12-19T22:52:50.5836369Z ##[group]Fetching the repository
+2026-12-19T22:52:50.5844683Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +58c7cc89c765fde3ca1ee2f1c95d955a5337435b:refs/remotes/origin/qa/phase2-count-arithmetic-2026-12-20
+2026-12-19T22:52:51.2693175Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T22:52:51.2695260Z  * [new ref]         58c7cc89c765fde3ca1ee2f1c95d955a5337435b -> origin/qa/phase2-count-arithmetic-2026-12-20
+2026-12-19T22:52:51.2698329Z ##[endgroup]
+2026-12-19T22:52:51.2699346Z ##[group]Determining the checkout info
+2026-12-19T22:52:51.2700417Z ##[endgroup]
+2026-12-19T22:52:51.2702653Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T22:52:51.2761032Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T22:52:51.2797024Z ##[group]Checking out the ref
+2026-12-19T22:52:51.2805793Z [command]/usr/bin/git checkout --progress --force -B qa/phase2-count-arithmetic-2026-12-20 refs/remotes/origin/qa/phase2-count-arithmetic-2026-12-20
+2026-12-19T22:52:51.3350232Z Switched to a new branch 'qa/phase2-count-arithmetic-2026-12-20'
+2026-12-19T22:52:51.3355250Z branch 'qa/phase2-count-arithmetic-2026-12-20' set up to track 'origin/qa/phase2-count-arithmetic-2026-12-20'.
+2026-12-19T22:52:51.3364885Z ##[endgroup]
+2026-12-19T22:52:51.3408821Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T22:52:51.3438294Z 58c7cc89c765fde3ca1ee2f1c95d955a5337435b
+2026-12-19T22:52:51.3640047Z ##[group]Run set -o pipefail
+2026-12-19T22:52:51.3640859Z [36;1mset -o pipefail[0m
+2026-12-19T22:52:51.3641529Z [36;1mmkdir -p evidence[0m
+2026-12-19T22:52:51.3643005Z [36;1mbash qa/unified-planner-research/run_count_arithmetic35.sh 2>&1 | tee evidence/count.log[0m
+2026-12-19T22:52:51.3682172Z shell: /usr/bin/bash -e {0}
+2026-12-19T22:52:51.3683066Z ##[endgroup]
+2026-12-19T22:52:51.3800685Z source=58c7cc89c765fde3ca1ee2f1c95d955a5337435b
+2026-12-19T22:52:54.8893268Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-19T22:53:01.2287944Z qa/unified-planner-research/UnifiedSearch.kt:338:120: error: unresolved reference 'IndependentAllocation'.
+2026-12-19T22:53:01.2300980Z                     val independent=exactScope==null&&!c.editorMinuteGrid&&scored.isEmpty()&&structure==Structure.ANY&&IndependentAllocation.applies(p,poses)
+2026-12-19T22:53:01.2307410Z                                                                                                                        ^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T22:53:01.2308176Z qa/unified-planner-research/UnifiedSearch.kt:340:72: error: unresolved reference 'IndependentAllocation'.
+2026-12-19T22:53:01.2326384Z                         if(independent&&prefix.isEmpty()&&tie<0)return IndependentAllocation.solve(p,poses,regular,profile.targets,lo,hi,stratum.work,caps)
+2026-12-19T22:53:01.2327265Z                                                                        ^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T22:53:01.2335844Z qa/unified-planner-research/UnifiedSearch.kt:354:48: error: cannot infer type for type parameter 'V'. Specify it explicitly.
+2026-12-19T22:53:01.2336854Z                         val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
+2026-12-19T22:53:01.2337555Z                                                ^^^^^^^^^
+2026-12-19T22:53:01.2353292Z qa/unified-planner-research/UnifiedSearch.kt:354:72: error: cannot infer type for type parameter 'B'. Specify it explicitly.
+2026-12-19T22:53:01.2356861Z                         val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
+2026-12-19T22:53:01.2357854Z                                                                        ^^
+2026-12-19T22:53:01.2358630Z qa/unified-planner-research/UnifiedSearch.kt:354:75: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+2026-12-19T22:53:01.2359449Z                         val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
+2026-12-19T22:53:01.2360060Z                                                                           ^^^^^^
+2026-12-19T22:53:01.2360686Z qa/unified-planner-research/UnifiedSearch.kt:354:82: error: unresolved reference 'PrefixFlow'.
+2026-12-19T22:53:01.2361407Z                         val pc=regular.indices.associate{j->regular[j] to listOf(PrefixFlow.Term(B.ONE,-profile.targets[j],modeW))}
+2026-12-19T22:53:01.2362035Z                                                                                  ^^^^^^^^^^
+2026-12-19T22:53:01.2362921Z qa/unified-planner-research/UnifiedSearch.kt:355:39: error: cannot infer type for type parameter 'V'. Specify it explicitly.
+2026-12-19T22:53:01.2363751Z                         val sc=scored.associateWith{i->val ord=b(p[i].ordinal!!.toLong());val off=b(c.grossBefore)+offsets[i]*scale
+2026-12-19T22:53:01.2364343Z                                       ^^^^^^^^^^^^^
+2026-12-19T22:53:01.2364939Z qa/unified-planner-research/UnifiedSearch.kt:355:52: error: cannot infer type for type parameter 'V'. Specify it explicitly.
+2026-12-19T22:53:01.2365718Z                         val sc=scored.associateWith{i->val ord=b(p[i].ordinal!!.toLong());val off=b(c.grossBefore)+offsets[i]*scale
+2026-12-19T22:53:01.2366325Z                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-19T22:53:01.2367571Z qa/unified-planner-research/UnifiedSearch.kt:356:39: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+2026-12-19T22:53:01.2368437Z                             val terms=mutableListOf(PrefixFlow.Term(f*scale,b(c.netBefore)*f-tw*ord,jointW*tg+if(c.runtime)primaryW else z),
+2026-12-19T22:53:01.2369343Z                                       ^^^^^^^^^^^^^
+2026-12-19T22:53:01.2369768Z qa/unified-planner-research/UnifiedSearch.kt:356:53: error: unresolved reference 'PrefixFlow'.
+2026-12-19T22:53:01.2370333Z                             val terms=mutableListOf(PrefixFlow.Term(f*scale,b(c.netBefore)*f-tw*ord,jointW*tg+if(c.runtime)primaryW else z),
+2026-12-19T22:53:01.2370753Z                                                     ^^^^^^^^^^
+2026-12-19T22:53:01.2371001Z qa/unified-planner-research/UnifiedSearch.kt:357:33: error: unresolved reference 'PrefixFlow'.
+2026-12-19T22:53:01.2371368Z                                 PrefixFlow.Term(f*B.TWO*scale,(off*B.TWO+b(p[i].lo)*scale)*f-tg*ord,jointW*tw+if(!c.runtime)primaryW else z))
+2026-12-19T22:53:01.2371651Z                                 ^^^^^^^^^^
+2026-12-19T22:53:01.2371985Z qa/unified-planner-research/UnifiedSearch.kt:358:72: error: unresolved reference 'PrefixFlow'.
+2026-12-19T22:53:01.2372626Z                             if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(scale,off-b(c.forecast),shiftW);terms.toList()}
+2026-12-19T22:53:01.2373073Z                                                                        ^^^^^^^^^^
+2026-12-19T22:53:01.2373985Z qa/unified-planner-research/UnifiedSearch.kt:358:126: error: cannot infer type for type parameter 'T'. Specify it explicitly.
+2026-12-19T22:53:01.2374378Z                             if(scored.size==1&&c.forecast!=null)terms+=PrefixFlow.Term(scale,off-b(c.forecast),shiftW);terms.toList()}
+2026-12-19T22:53:01.2374681Z                                                                                                                              ^^^^^^
+2026-12-19T22:53:01.2374971Z qa/unified-planner-research/UnifiedSearch.kt:359:32: error: unresolved reference 'PrefixFlow'.
+2026-12-19T22:53:01.2375370Z                         return PrefixFlow.solve(p,lo,hi,stratum.work,caps,prefix,pc,sc,tie,sign,exactScope?.requiredRisk?:emptyMap())?.durations
+2026-12-19T22:53:01.2375671Z                                ^^^^^^^^^^
+2026-12-19T22:53:01.2943904Z ##[error]Process completed with exit code 1.
+2026-12-19T22:53:01.3000076Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T22:53:01.3000232Z with:
+2026-12-19T22:53:01.3000354Z   name: phase2-count-arithmetic
+2026-12-19T22:53:01.3000485Z   path: evidence/
+2026-12-19T22:53:01.3057514Z   if-no-files-found: warn
+2026-12-19T22:53:01.3057666Z   compression-level: 6
+2026-12-19T22:53:01.3057788Z   overwrite: false
+2026-12-19T22:53:01.3057908Z   include-hidden-files: false
+2026-12-19T22:53:01.3058051Z ##[endgroup]
+2026-12-19T22:53:01.4197462Z (node:2174) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T22:53:01.4198063Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T22:53:01.4234832Z With the provided path, there will be 1 file uploaded
+2026-12-19T22:53:01.4236413Z Artifact name is valid!
+2026-12-19T22:53:01.4237162Z Root directory input is valid!
+2026-12-19T22:53:01.6640261Z Beginning upload of artifact content to blob storage
+2026-12-19T22:53:01.6782248Z (node:2174) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T22:53:01.7966181Z Uploaded bytes 1012
+2026-12-19T22:53:01.8349147Z Finished uploading artifact content to blob storage!
+2026-12-19T22:53:01.8349678Z SHA256 digest of uploaded artifact zip is b1c200ea464b69bfabba4a8f00f74dfd2718e82b9a811260e508fdeb8a29037d
+2026-12-19T22:53:01.8350111Z Finalizing artifact upload
+2026-12-19T22:53:02.1644453Z Artifact phase2-count-arithmetic.zip successfully finalized. Artifact ID 17334457804
+2026-12-19T22:53:02.1645184Z Artifact phase2-count-arithmetic has been successfully uploaded! Final size is 1012 bytes. Artifact ID is 17334457804
+2026-12-19T22:53:02.1649695Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50550325544/artifacts/17334457804
+2026-12-19T22:53:02.1826594Z Post job cleanup.
+2026-12-19T22:53:02.2394046Z [command]/usr/bin/git version
+2026-12-19T22:53:02.2428163Z git version 2.56.1
+2026-12-19T22:53:02.2454558Z Temporarily overriding HOME='/home/runner/work/_temp/ada90285-0458-4138-b744-f480575686cc' before making global git config changes
+2026-12-19T22:53:02.2455094Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T22:53:02.2458505Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:53:02.2495681Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T22:53:02.2525694Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T22:53:02.2753683Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T22:53:02.2801186Z http.https://github.com/.extraheader
+2026-12-19T22:53:02.2823399Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T22:53:02.2863176Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T22:53:02.3082784Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T22:53:02.3126733Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T22:53:02.3439595Z Cleaning up orphan processes
+2026-12-19T22:53:02.3696129Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

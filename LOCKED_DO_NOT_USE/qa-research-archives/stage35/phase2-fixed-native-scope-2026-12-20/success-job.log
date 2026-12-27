@@ -1,0 +1,442 @@
+﻿2026-12-19T23:45:14.7904329Z Current runner version: '2.338.2'
+2026-12-19T23:45:14.7923177Z ##[group]Runner Image Provisioner
+2026-12-19T23:45:14.7923794Z Hosted Compute Agent
+2026-12-19T23:45:14.7924251Z Version: 20261111.635
+2026-12-19T23:45:14.7924698Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T23:45:14.7925279Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T23:45:14.7925762Z Worker ID: {611265ec-eb21-44fd-b60f-c255130e6aba}
+2026-12-19T23:45:14.7926248Z Region: us-west-2
+2026-12-19T23:45:14.7926951Z Cloud: AWS
+2026-12-19T23:45:14.7927366Z ##[endgroup]
+2026-12-19T23:45:14.7928452Z ##[group]Operating System
+2026-12-19T23:45:14.7928892Z Ubuntu
+2026-12-19T23:45:14.7929260Z 24.04.5
+2026-12-19T23:45:14.7929623Z LTS
+2026-12-19T23:45:14.7930060Z ##[endgroup]
+2026-12-19T23:45:14.7930443Z ##[group]Runner Image
+2026-12-19T23:45:14.7930910Z Image: ubuntu-24.04
+2026-12-19T23:45:14.7931300Z Version: 20261129.29.1
+2026-12-19T23:45:14.7932218Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T23:45:14.7933324Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T23:45:14.7934003Z ##[endgroup]
+2026-12-19T23:45:14.7934753Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T23:45:14.7936507Z Contents: read
+2026-12-19T23:45:14.7937148Z Metadata: read
+2026-12-19T23:45:14.7937822Z ##[endgroup]
+2026-12-19T23:45:14.7939460Z Secret source: Actions
+2026-12-19T23:45:14.7940182Z Cache mode: write
+2026-12-19T23:45:14.7940672Z Prepare workflow directory
+2026-12-19T23:45:14.8165511Z Prepare all required actions
+2026-12-19T23:45:14.8215788Z Getting action download info
+2026-12-19T23:45:15.2870721Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T23:45:15.9942297Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T23:45:16.2072364Z Complete job name: proof
+2026-12-19T23:45:16.2695552Z ##[group]Run actions/checkout@v4
+2026-12-19T23:45:16.2696329Z with:
+2026-12-19T23:45:16.2696958Z   fetch-depth: 0
+2026-12-19T23:45:16.2697516Z   repository: AviY99/Atelier-Time
+2026-12-19T23:45:16.2700717Z   token: ***
+2026-12-19T23:45:16.2701378Z   ssh-strict: true
+2026-12-19T23:45:16.2701795Z   ssh-user: git
+2026-12-19T23:45:16.2702208Z   persist-credentials: true
+2026-12-19T23:45:16.2702696Z   clean: true
+2026-12-19T23:45:16.2703162Z   sparse-checkout-cone-mode: true
+2026-12-19T23:45:16.2703653Z   fetch-tags: false
+2026-12-19T23:45:16.2704076Z   show-progress: true
+2026-12-19T23:45:16.2704559Z   lfs: false
+2026-12-19T23:45:16.2705006Z   submodules: false
+2026-12-19T23:45:16.2705439Z   set-safe-directory: true
+2026-12-19T23:45:16.2705915Z   allow-unsafe-pr-checkout: false
+2026-12-19T23:45:16.2706572Z ##[endgroup]
+2026-12-19T23:45:18.2950173Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T23:45:18.2951569Z ##[group]Getting Git version info
+2026-12-19T23:45:18.2952187Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T23:45:18.2952860Z [command]/usr/bin/git version
+2026-12-19T23:45:18.3171042Z git version 2.56.1
+2026-12-19T23:45:18.3193543Z ##[endgroup]
+2026-12-19T23:45:18.3206441Z Temporarily overriding HOME='/home/runner/work/_temp/dc4f7779-0b30-4c01-8331-eae7302b4658' before making global git config changes
+2026-12-19T23:45:18.3207903Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T23:45:18.3208845Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:45:18.3259702Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T23:45:18.3261201Z ##[group]Initializing the repository
+2026-12-19T23:45:18.3264039Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:45:18.4052300Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T23:45:18.4053099Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T23:45:18.4054131Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T23:45:18.4054543Z hint: call:
+2026-12-19T23:45:18.4054779Z hint:
+2026-12-19T23:45:18.4055194Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T23:45:18.4055525Z hint:
+2026-12-19T23:45:18.4055861Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T23:45:18.4056340Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T23:45:18.4056984Z hint:
+2026-12-19T23:45:18.4057396Z hint: 	git branch -m <name>
+2026-12-19T23:45:18.4057729Z hint:
+2026-12-19T23:45:18.4058094Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T23:45:18.4067926Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T23:45:18.4077818Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T23:45:18.4143217Z ##[endgroup]
+2026-12-19T23:45:18.4143964Z ##[group]Disabling automatic garbage collection
+2026-12-19T23:45:18.4146319Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T23:45:18.4169348Z ##[endgroup]
+2026-12-19T23:45:18.4170000Z ##[group]Setting up auth
+2026-12-19T23:45:18.4174842Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T23:45:18.4202632Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T23:45:18.5753026Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T23:45:18.5779768Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T23:45:18.5935101Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T23:45:18.5962632Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T23:45:18.6113850Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T23:45:18.6139926Z ##[endgroup]
+2026-12-19T23:45:18.6140538Z ##[group]Fetching the repository
+2026-12-19T23:45:18.6150270Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-19T23:45:29.6442035Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T23:45:29.6442882Z  * [new branch]        android-native-kotlin-compose -> origin/android-native-kotlin-compose
+2026-12-19T23:45:29.6443627Z  * [new branch]        archive-d139-artwork    -> origin/archive-d139-artwork
+2026-12-19T23:45:29.6444313Z  * [new branch]        dev/d161-preparation-pause-recovery-2026-11-24 -> origin/dev/d161-preparation-pause-recovery-2026-11-24
+2026-12-19T23:45:29.6445791Z  * [new branch]        dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28 -> origin/dev/d162-preparation-next-repeat-and-whatsapp-2026-11-28
+2026-12-19T23:45:29.6447121Z  * [new branch]        dev/d163-whatsapp-internal-test-link-2026-11-28 -> origin/dev/d163-whatsapp-internal-test-link-2026-11-28
+2026-12-19T23:45:29.6448125Z  * [new branch]        dev/d164-pause-alert-actions-2026-11-28 -> origin/dev/d164-pause-alert-actions-2026-11-28
+2026-12-19T23:45:29.6449052Z  * [new branch]        dev/d165-clean-field-regressions-2026-12-11 -> origin/dev/d165-clean-field-regressions-2026-12-11
+2026-12-19T23:45:29.6449988Z  * [new branch]        dev/d165-field-regressions-2026-12-11 -> origin/dev/d165-field-regressions-2026-12-11
+2026-12-19T23:45:29.6450756Z  * [new branch]        dev/d166-screen-off-reliability-2026-12-11 -> origin/dev/d166-screen-off-reliability-2026-12-11
+2026-12-19T23:45:29.6451574Z  * [new branch]        dev/d167-volume-sync-preparation-2026-12-15 -> origin/dev/d167-volume-sync-preparation-2026-12-15
+2026-12-19T23:45:29.6452638Z  * [new branch]        dev/d168-even-three-fallback-2026-12-15 -> origin/dev/d168-even-three-fallback-2026-12-15
+2026-12-19T23:45:29.6453429Z  * [new branch]        dev/d169-special-break-control-2026-12-15 -> origin/dev/d169-special-break-control-2026-12-15
+2026-12-19T23:45:29.6454174Z  * [new branch]        diagnostics/d127-build-reports -> origin/diagnostics/d127-build-reports
+2026-12-19T23:45:29.6454767Z  * [new branch]        main                    -> origin/main
+2026-12-19T23:45:29.6455309Z  * [new branch]        qa-research-archives    -> origin/qa-research-archives
+2026-12-19T23:45:29.6455953Z  * [new branch]        qa/d170-user-choice-2026-12-15 -> origin/qa/d170-user-choice-2026-12-15
+2026-12-19T23:45:29.6456609Z  * [new branch]        qa/phase2-active-replay-2026-12-20 -> origin/qa/phase2-active-replay-2026-12-20
+2026-12-19T23:45:29.6457523Z  * [new branch]        qa/phase2-count-arithmetic-2026-12-20 -> origin/qa/phase2-count-arithmetic-2026-12-20
+2026-12-19T23:45:29.6458307Z  * [new branch]        qa/phase2-custom-direct-query-2026-12-19 -> origin/qa/phase2-custom-direct-query-2026-12-19
+2026-12-19T23:45:29.6459089Z  * [new branch]        qa/phase2-dominance-terminal-2026-12-20 -> origin/qa/phase2-dominance-terminal-2026-12-20
+2026-12-19T23:45:29.6459996Z  * [new branch]        qa/phase2-final-active-gates-2026-12-20 -> origin/qa/phase2-final-active-gates-2026-12-20
+2026-12-19T23:45:29.6460765Z  * [new branch]        qa/phase2-final-regression-2026-12-19 -> origin/qa/phase2-final-regression-2026-12-19
+2026-12-19T23:45:29.6461558Z  * [new branch]        qa/phase2-fixed-profile-arithmetic-2026-12-20 -> origin/qa/phase2-fixed-profile-arithmetic-2026-12-20
+2026-12-19T23:45:29.6462308Z  * [new branch]        qa/phase2-fixed-slots-2026-12-20 -> origin/qa/phase2-fixed-slots-2026-12-20
+2026-12-19T23:45:29.6463086Z  * [new branch]        qa/phase2-full-regression-2026-12-19 -> origin/qa/phase2-full-regression-2026-12-19
+2026-12-19T23:45:29.6463648Z  * [new branch]        qa/phase2-math-first-2026-12-20 -> origin/qa/phase2-math-first-2026-12-20
+2026-12-19T23:45:29.6464207Z  * [new branch]        qa/phase2-native-scope-nomination-2026-12-20 -> origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:45:29.6464791Z  * [new branch]        qa/phase2-preserve-grouped-2026-12-19 -> origin/qa/phase2-preserve-grouped-2026-12-19
+2026-12-19T23:45:29.6465451Z  * [new branch]        qa/phase2-preserve-math-2026-12-19 -> origin/qa/phase2-preserve-math-2026-12-19
+2026-12-19T23:45:29.6466054Z  * [new branch]        qa/phase2-replay-receipt-proof-2026-12-20 -> origin/qa/phase2-replay-receipt-proof-2026-12-20
+2026-12-19T23:45:29.6467103Z  * [new branch]        qa/phase2-strategy-custom-workload-2026-12-19 -> origin/qa/phase2-strategy-custom-workload-2026-12-19
+2026-12-19T23:45:29.6467849Z  * [new branch]        qa/phase2-strategy-regression-2026-12-19 -> origin/qa/phase2-strategy-regression-2026-12-19
+2026-12-19T23:45:29.6468567Z  * [new branch]        qa/phase2-symbolic-scope-preference-2026-12-20 -> origin/qa/phase2-symbolic-scope-preference-2026-12-20
+2026-12-19T23:45:29.6469319Z  * [new branch]        qa/planning-preference-comparison-2026-12-19 -> origin/qa/planning-preference-comparison-2026-12-19
+2026-12-19T23:45:29.6469908Z  * [new branch]        qa/stable22-native-stress-2026-12-15 -> origin/qa/stable22-native-stress-2026-12-15
+2026-12-19T23:45:29.6470496Z  * [new branch]        qa/stable22-placement-control-2026-12-15 -> origin/qa/stable22-placement-control-2026-12-15
+2026-12-19T23:45:29.6471144Z  * [new branch]        qa/stable22-placement-five-way-2026-12-15 -> origin/qa/stable22-placement-five-way-2026-12-15
+2026-12-19T23:45:29.6471711Z  * [new branch]        qa/stable22-placement-short-2026-12-15 -> origin/qa/stable22-placement-short-2026-12-15
+2026-12-19T23:45:29.6472327Z  * [new branch]        qa/stable22-tail-only-full-research-2026-12-15 -> origin/qa/stable22-tail-only-full-research-2026-12-15
+2026-12-19T23:45:29.6473171Z  * [new branch]        qa/stage35-batch-full-replay-2026-12-19 -> origin/qa/stage35-batch-full-replay-2026-12-19
+2026-12-19T23:45:29.6473767Z  * [new branch]        qa/stage35-batch-regression-2026-12-19 -> origin/qa/stage35-batch-regression-2026-12-19
+2026-12-19T23:45:29.6474392Z  * [new branch]        qa/stage35-clean-alternate-2026-12-19 -> origin/qa/stage35-clean-alternate-2026-12-19
+2026-12-19T23:45:29.6474913Z  * [new branch]        qa/stage35-clean-batch-2026-12-19 -> origin/qa/stage35-clean-batch-2026-12-19
+2026-12-19T23:45:29.6475429Z  * [new branch]        qa/stage35-clean-domain-2026-12-19 -> origin/qa/stage35-clean-domain-2026-12-19
+2026-12-19T23:45:29.6475941Z  * [new branch]        qa/stage35-clean-slots-2026-12-19 -> origin/qa/stage35-clean-slots-2026-12-19
+2026-12-19T23:45:29.6476783Z  * [new branch]        qa/stage35-constant-scope-2026-12-19 -> origin/qa/stage35-constant-scope-2026-12-19
+2026-12-19T23:45:29.6477357Z  * [new branch]        qa/stage35-cross-profile-2026-12-19 -> origin/qa/stage35-cross-profile-2026-12-19
+2026-12-19T23:45:29.6477942Z  * [new branch]        qa/stage35-direct-improvement-2026-12-19 -> origin/qa/stage35-direct-improvement-2026-12-19
+2026-12-19T23:45:29.6478528Z  * [new branch]        qa/stage35-direct-profiles-2026-12-19 -> origin/qa/stage35-direct-profiles-2026-12-19
+2026-12-19T23:45:29.6479077Z  * [new branch]        qa/stage35-exact-counts-2026-12-19 -> origin/qa/stage35-exact-counts-2026-12-19
+2026-12-19T23:45:29.6479724Z  * [new branch]        qa/stage35-exact-search-diagnostics-2026-12-19 -> origin/qa/stage35-exact-search-diagnostics-2026-12-19
+2026-12-19T23:45:29.6480347Z  * [new branch]        qa/stage35-exposure-partition-2026-12-19 -> origin/qa/stage35-exposure-partition-2026-12-19
+2026-12-19T23:45:29.6480980Z  * [new branch]        qa/stage35-final-mathematical-gate-2026-12-19 -> origin/qa/stage35-final-mathematical-gate-2026-12-19
+2026-12-19T23:45:29.6481693Z  * [new branch]        qa/stage35-fixed-profile-proof-2026-12-19 -> origin/qa/stage35-fixed-profile-proof-2026-12-19
+2026-12-19T23:45:29.6482312Z  * [new branch]        qa/stage35-fixed-replay-repeat-2026-12-19 -> origin/qa/stage35-fixed-replay-repeat-2026-12-19
+2026-12-19T23:45:29.6483275Z  * [new branch]        qa/stage35-material-refresh-2026-12-19 -> origin/qa/stage35-material-refresh-2026-12-19
+2026-12-19T23:45:29.6483918Z  * [new branch]        qa/stage35-placement-batch-2026-12-19 -> origin/qa/stage35-placement-batch-2026-12-19
+2026-12-19T23:45:29.6484508Z  * [new branch]        qa/stage35-placement-optimality-2026-12-19 -> origin/qa/stage35-placement-optimality-2026-12-19
+2026-12-19T23:45:29.6485173Z  * [new branch]        qa/stage35-replay-decision-integration-2026-12-19 -> origin/qa/stage35-replay-decision-integration-2026-12-19
+2026-12-19T23:45:29.6485817Z  * [new branch]        qa/stage35-restart-separation-2026-12-19 -> origin/qa/stage35-restart-separation-2026-12-19
+2026-12-19T23:45:29.6486414Z  * [new branch]        qa/stage35-seed-dominance-2026-12-19 -> origin/qa/stage35-seed-dominance-2026-12-19
+2026-12-19T23:45:29.6487131Z  * [new branch]        qa/stage35-singleton-scope-2026-12-19 -> origin/qa/stage35-singleton-scope-2026-12-19
+2026-12-19T23:45:29.6487738Z  * [new branch]        qa/stage35-structural-quotient-2026-12-19 -> origin/qa/stage35-structural-quotient-2026-12-19
+2026-12-19T23:45:29.6488315Z  * [new branch]        qa/stage35-symbolic-scope-2026-12-19 -> origin/qa/stage35-symbolic-scope-2026-12-19
+2026-12-19T23:45:29.6488894Z  * [new branch]        qa/unified-planner-research-2026-12-15 -> origin/qa/unified-planner-research-2026-12-15
+2026-12-19T23:45:29.6489476Z  * [new branch]        qa/utility-linear-vs-quartic-2026-12-19 -> origin/qa/utility-linear-vs-quartic-2026-12-19
+2026-12-19T23:45:29.6490067Z  * [new branch]        release/d166-code61-google-play-2026-12-11 -> origin/release/d166-code61-google-play-2026-12-11
+2026-12-19T23:45:29.6490579Z  * [new branch]        spike-android-dart-web  -> origin/spike-android-dart-web
+2026-12-19T23:45:29.6491113Z  * [new branch]        stable/android-d086     -> origin/stable/android-d086
+2026-12-19T23:45:29.6491529Z  * [new branch]        stable/android-d098     -> origin/stable/android-d098
+2026-12-19T23:45:29.6491915Z  * [new branch]        stable/android-d102     -> origin/stable/android-d102
+2026-12-19T23:45:29.6492296Z  * [new branch]        stable/android-d108     -> origin/stable/android-d108
+2026-12-19T23:45:29.6492669Z  * [new branch]        stable/android-d114     -> origin/stable/android-d114
+2026-12-19T23:45:29.6493088Z  * [new branch]        stable/android-d114-qa6 -> origin/stable/android-d114-qa6
+2026-12-19T23:45:29.6493521Z  * [new branch]        stable/android-d119-qa7 -> origin/stable/android-d119-qa7
+2026-12-19T23:45:29.6493971Z  * [new branch]        stable/android-d124-qa8 -> origin/stable/android-d124-qa8
+2026-12-19T23:45:29.6494484Z  * [new branch]        stable/android-d126-qa8-logic-diagnostics -> origin/stable/android-d126-qa8-logic-diagnostics
+2026-12-19T23:45:29.6495196Z  * [new branch]        stable/android-d126-qa9-tests-complete -> origin/stable/android-d126-qa9-tests-complete
+2026-12-19T23:45:29.6495981Z  * [new branch]        stable/android-d138-qa10-user-accepted -> origin/stable/android-d138-qa10-user-accepted
+2026-12-19T23:45:29.6496963Z  * [new branch]        stable/android-d140-qa11-user-accepted -> origin/stable/android-d140-qa11-user-accepted
+2026-12-19T23:45:29.6497698Z  * [new branch]        stable/android-d141-qa12-final-user-accepted -> origin/stable/android-d141-qa12-final-user-accepted
+2026-12-19T23:45:29.6498399Z  * [new branch]        stable/android-d143-qa13-user-accepted -> origin/stable/android-d143-qa13-user-accepted
+2026-12-19T23:45:29.6498964Z  * [new branch]        stable/android-d145-qa14-field-accepted -> origin/stable/android-d145-qa14-field-accepted
+2026-12-19T23:45:29.6499573Z  * [new branch]        stable/android-d147-qa15-ui-install-accepted -> origin/stable/android-d147-qa15-ui-install-accepted
+2026-12-19T23:45:29.6500301Z  * [new branch]        stable/android-d153-qa16-ui-sound-user-accepted -> origin/stable/android-d153-qa16-ui-sound-user-accepted
+2026-12-19T23:45:29.6500917Z  * [new branch]        stable/android-d157-qa17-user-accepted -> origin/stable/android-d157-qa17-user-accepted
+2026-12-19T23:45:29.6501698Z  * [new branch]        stable/android-d158-qa18-background-notifications-user-accepted -> origin/stable/android-d158-qa18-background-notifications-user-accepted
+2026-12-19T23:45:29.6502579Z  * [new branch]        stable/android-d160-qa19-finish-dialog-ui-user-accepted -> origin/stable/android-d160-qa19-finish-dialog-ui-user-accepted
+2026-12-19T23:45:29.6503256Z  * [new branch]        stable/android-d164-qa20-user-accepted -> origin/stable/android-d164-qa20-user-accepted
+2026-12-19T23:45:29.6503871Z  * [new branch]        stable/android-d166-qa21-screen-off-user-accepted -> origin/stable/android-d166-qa21-screen-off-user-accepted
+2026-12-19T23:45:29.6504499Z  * [new branch]        stable/android-d166-qa21-user-accepted -> origin/stable/android-d166-qa21-user-accepted
+2026-12-19T23:45:29.6505051Z  * [new branch]        stable/android-d168-qa22-user-accepted -> origin/stable/android-d168-qa22-user-accepted
+2026-12-19T23:45:29.6505533Z  * [new branch]        stage-1-4-scheduling-core -> origin/stage-1-4-scheduling-core
+2026-12-19T23:45:29.6506022Z  * [new branch]        stage-2-session-editor  -> origin/stage-2-session-editor
+2026-12-19T23:45:29.6507146Z [command]/usr/bin/git branch --list --remote origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:45:29.6507624Z   origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:45:29.6508421Z [command]/usr/bin/git rev-parse refs/remotes/origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:45:29.6520345Z a2ebea1e3937c624345d8faf6244366db45fdbc0
+2026-12-19T23:45:29.6522717Z ##[endgroup]
+2026-12-19T23:45:29.6523135Z ##[group]Determining the checkout info
+2026-12-19T23:45:29.6523925Z ##[endgroup]
+2026-12-19T23:45:29.6528567Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T23:45:29.6591592Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T23:45:29.6612268Z ##[group]Checking out the ref
+2026-12-19T23:45:29.6616099Z [command]/usr/bin/git checkout --progress --force -B qa/phase2-native-scope-nomination-2026-12-20 refs/remotes/origin/qa/phase2-native-scope-nomination-2026-12-20
+2026-12-19T23:45:29.7185637Z Switched to a new branch 'qa/phase2-native-scope-nomination-2026-12-20'
+2026-12-19T23:45:29.7192209Z branch 'qa/phase2-native-scope-nomination-2026-12-20' set up to track 'origin/qa/phase2-native-scope-nomination-2026-12-20'.
+2026-12-19T23:45:29.7198878Z ##[endgroup]
+2026-12-19T23:45:29.7245478Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T23:45:29.7266351Z a2ebea1e3937c624345d8faf6244366db45fdbc0
+2026-12-19T23:45:29.7431082Z ##[group]Run set -o pipefail
+2026-12-19T23:45:29.7431502Z [36;1mset -o pipefail[0m
+2026-12-19T23:45:29.7431791Z [36;1mmkdir -p evidence[0m
+2026-12-19T23:45:29.7432278Z [36;1mbash qa/unified-planner-research/run_scoped_nomination35.sh 2>&1 | tee evidence/scoped-nomination.log[0m
+2026-12-19T23:45:30.0882321Z shell: /usr/bin/bash -e {0}
+2026-12-19T23:45:30.0882777Z ##[endgroup]
+2026-12-19T23:45:30.0998960Z research=a2ebea1e3937c624345d8faf6244366db45fdbc0 stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-19T23:46:03.3911450Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:46:03.3920330Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:46:03.3920976Z                               ^^^^^^^^
+2026-12-19T23:46:03.3922005Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T23:46:03.3922793Z 
+2026-12-19T23:46:03.3923037Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T23:46:03.3923389Z 
+2026-12-19T23:46:03.3923604Z To suppress the warning do one of the following:
+2026-12-19T23:46:03.3924155Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T23:46:03.3924800Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T23:46:03.3925404Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T23:46:03.3925996Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T23:46:03.3926333Z 
+2026-12-19T23:46:03.3926910Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T23:46:03.3927411Z 
+2026-12-19T23:46:03.3927791Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T23:46:03.3928499Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-19T23:46:03.3928939Z                      ^^^^^^^
+2026-12-19T23:46:03.3929481Z qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+2026-12-19T23:46:03.3930058Z             else->error("unreachable")
+2026-12-19T23:46:03.3930355Z             ^^^^
+2026-12-19T23:46:03.3930970Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:46:03.3931694Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T23:46:03.3932158Z                                                                      ^^
+2026-12-19T23:46:03.3933098Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:46:03.3934056Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:46:03.3934599Z                               ^^^^^^^^
+2026-12-19T23:46:03.3935779Z qa/unified-planner-research/ExactScopedNomination35.kt:17:32: warning: the corresponding parameter in the supertype 'Comparable' is named 'other'. This may cause problems when calling this function with named arguments.
+2026-12-19T23:46:03.3938205Z         override fun compareTo(o:Score)=compareValuesBy(this,o,{it.net},{it.gross},{it.moves})
+2026-12-19T23:46:03.3938764Z                                ^
+2026-12-19T23:46:03.3939510Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:46:03.3940456Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:46:03.3941098Z                               ^^^^^^^^
+2026-12-19T23:46:03.3941825Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-19T23:46:03.3942494Z 
+2026-12-19T23:46:03.3942684Z The generated 'copy()' will change its visibility in future releases.
+2026-12-19T23:46:03.3943003Z 
+2026-12-19T23:46:03.3943157Z To suppress the warning do one of the following:
+2026-12-19T23:46:03.3943672Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-19T23:46:03.3944278Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-19T23:46:03.3944873Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-19T23:46:03.3945473Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-19T23:46:03.3945804Z 
+2026-12-19T23:46:03.3946199Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-19T23:46:03.3946896Z 
+2026-12-19T23:46:03.3947263Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-19T23:46:03.3948007Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-19T23:46:03.3948621Z                      ^^^^^^^^
+2026-12-19T23:46:03.3949507Z qa/unified-planner-research/NativeNominalSelection33.kt:169:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-19T23:46:03.3950408Z             val base=n.chosen!!
+2026-12-19T23:46:03.3950763Z                              ^^
+2026-12-19T23:46:03.3951788Z qa/unified-planner-research/NativePreviewTransaction.kt:146:59: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:46:03.3953070Z         return CompactCleanProof35(request,frame,witnesses!!.map{(raw,p)->raw to choice(p)})
+2026-12-19T23:46:03.3953677Z                                                           ^^
+2026-12-19T23:46:03.3954710Z qa/unified-planner-research/NativePreviewTransaction.kt:165:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:46:03.3955767Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T23:46:03.3956253Z                             ^^
+2026-12-19T23:46:03.3957449Z qa/unified-planner-research/NativePreviewTransaction.kt:191:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'List<Pair<UnifiedSearch.Plan, NativeSpecialOptimization.Point>>'.
+2026-12-19T23:46:03.3958650Z         val values=witnesses!!.map{(raw,p)->
+2026-12-19T23:46:03.3959045Z                             ^^
+2026-12-19T23:46:03.3959942Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:46:03.3961008Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:46:03.3961524Z                               ^^^^^^^^
+2026-12-19T23:46:03.3962270Z qa/unified-planner-research/UnifiedSearch.kt:559:27: warning: condition is always 'true'.
+2026-12-19T23:46:03.3962897Z             if(triggered&&raw!=null){
+2026-12-19T23:46:03.3963276Z                           ^^^^^^^^^
+2026-12-19T23:46:03.3964192Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-19T23:46:03.3965231Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-19T23:46:03.3965752Z                        ^^^^^^^^
+2026-12-19T23:46:03.3966379Z /tmp/tmp.lqOfAyyqpW/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-19T23:46:03.3967526Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-19T23:46:03.3967997Z                                   ^^^^^^^^^^^^^
+2026-12-19T23:46:03.3968758Z /tmp/tmp.lqOfAyyqpW/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:46:03.3969691Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T23:46:03.3970128Z                                                ^^
+2026-12-19T23:46:03.3970941Z /tmp/tmp.lqOfAyyqpW/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-19T23:46:03.3971841Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-19T23:46:03.3972305Z                                                              ^^
+2026-12-19T23:46:03.3973071Z /tmp/tmp.lqOfAyyqpW/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-19T23:46:03.3973891Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-19T23:46:03.3974409Z                                                                      ^^
+2026-12-19T23:46:03.5512873Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.0748542Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=EVEN preserve=false raw=64 scope_groups=59 indexed=59
+2026-12-19T23:46:04.0780090Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.0807959Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=REMAINDER preserve=false raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:04.0859673Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.0897947Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=CUSTOM preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:04.0927941Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESTART short=180 manual=true preserve=false raw=67 indexed_scopes=62 queried_scopes=62 projections=62
+2026-12-19T23:46:04.0969648Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.7600878Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=EVEN preserve=false raw=99 scope_groups=96 indexed=96
+2026-12-19T23:46:04.7604918Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.7658939Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=REMAINDER preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:04.7699679Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.7727747Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=CUSTOM preserve=false raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:04.7758090Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=NEXT short=180 manual=true preserve=false raw=104 indexed_scopes=101 queried_scopes=101 projections=101
+2026-12-19T23:46:04.7789424Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.9618860Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=false raw=64 scope_groups=59 indexed=59
+2026-12-19T23:46:04.9630301Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.9658086Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=false raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:04.9690239Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:04.9718004Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:04.9719362Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=180 manual=true preserve=false raw=67 indexed_scopes=62 queried_scopes=62 projections=62
+2026-12-19T23:46:04.9722664Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.0656977Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=EVEN preserve=false raw=40 scope_groups=37 indexed=37
+2026-12-19T23:46:05.0660585Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.0683478Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=REMAINDER preserve=false raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:05.0688808Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.0720530Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=CUSTOM preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:05.0723279Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESTART short=300 manual=true preserve=false raw=43 indexed_scopes=40 queried_scopes=40 projections=40
+2026-12-19T23:46:05.0729485Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.2159616Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=EVEN preserve=false raw=64 scope_groups=53 indexed=53
+2026-12-19T23:46:05.2163300Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.2195915Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=REMAINDER preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:05.2199943Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.2241759Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=CUSTOM preserve=false raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:05.2243149Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=NEXT short=300 manual=true preserve=false raw=69 indexed_scopes=58 queried_scopes=58 projections=58
+2026-12-19T23:46:05.2250716Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.3052629Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=false raw=40 scope_groups=37 indexed=37
+2026-12-19T23:46:05.3057467Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.3075835Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=false raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:05.3083527Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.3109408Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:05.3111050Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=300 manual=true preserve=false raw=43 indexed_scopes=40 queried_scopes=40 projections=40
+2026-12-19T23:46:05.3124805Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.3989443Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=false raw=43 scope_groups=32 indexed=32
+2026-12-19T23:46:05.3992747Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.4023841Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:05.4026960Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.4069027Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=false raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:05.4071667Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=300 manual=false preserve=false raw=48 indexed_scopes=37 queried_scopes=37 projections=75
+2026-12-19T23:46:05.4083090Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.6261149Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=false raw=67 scope_groups=62 indexed=62
+2026-12-19T23:46:05.6267513Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.6304719Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=false raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:05.6313008Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:05.6358431Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=false raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:05.6362555Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=180 manual=false preserve=false raw=72 indexed_scopes=67 queried_scopes=67 projections=136
+2026-12-19T23:46:05.7805548Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.2567654Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=EVEN preserve=true raw=64 scope_groups=59 indexed=59
+2026-12-19T23:46:06.2570505Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.2621709Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=REMAINDER preserve=true raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:06.2634306Z FIXED_CAPTURE action=RESTART short=180 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.2697846Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=CUSTOM preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:06.2727774Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESTART short=180 manual=true preserve=true raw=67 indexed_scopes=62 queried_scopes=62 projections=62
+2026-12-19T23:46:06.2731030Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.7148491Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=EVEN preserve=true raw=99 scope_groups=96 indexed=96
+2026-12-19T23:46:06.7160107Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.7208822Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=REMAINDER preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:06.7239695Z FIXED_CAPTURE action=NEXT short=180 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.7267576Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=CUSTOM preserve=true raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:06.7297738Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=NEXT short=180 manual=true preserve=true raw=104 indexed_scopes=101 queried_scopes=101 projections=101
+2026-12-19T23:46:06.7315115Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.9079282Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=true raw=64 scope_groups=59 indexed=59
+2026-12-19T23:46:06.9100695Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.9105481Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=true raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:06.9108337Z FIXED_CAPTURE action=RESUME short=180 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_7=1500, phase_11=60}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 180, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:06.9133687Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:06.9135375Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=180 manual=true preserve=true raw=67 indexed_scopes=62 queried_scopes=62 projections=62
+2026-12-19T23:46:06.9153357Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.0158204Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=EVEN preserve=true raw=40 scope_groups=37 indexed=37
+2026-12-19T23:46:07.0189735Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.0192457Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=REMAINDER preserve=true raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:07.0219281Z FIXED_CAPTURE action=RESTART short=300 manual=true state=RUNNING bound=READY replay=11 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.0237986Z FIXED_INDEXED_NATIVE_MODE action=RESTART mode=CUSTOM preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:07.0254580Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESTART short=300 manual=true preserve=true raw=43 indexed_scopes=40 queried_scopes=40 projections=40
+2026-12-19T23:46:07.0257679Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.1559151Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=EVEN preserve=true raw=64 scope_groups=53 indexed=53
+2026-12-19T23:46:07.1580042Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.1617652Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=REMAINDER preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:07.1627135Z FIXED_CAPTURE action=NEXT short=300 manual=true state=RUNNING bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.1693183Z FIXED_INDEXED_NATIVE_MODE action=NEXT mode=CUSTOM preserve=true raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:07.1716127Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=NEXT short=300 manual=true preserve=true raw=69 indexed_scopes=58 queried_scopes=58 projections=58
+2026-12-19T23:46:07.1723814Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.2453917Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=true raw=40 scope_groups=37 indexed=37
+2026-12-19T23:46:07.2470161Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.2501674Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=true raw=1 scope_groups=1 indexed=1
+2026-12-19T23:46:07.2509862Z FIXED_CAPTURE action=RESUME short=300 manual=true state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SHORT_BREAK, 300, 3), (POSE, 1500, null), (SPECIAL_BREAK, 900, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.2523117Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:07.2524422Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=300 manual=true preserve=true raw=43 indexed_scopes=40 queried_scopes=40 projections=40
+2026-12-19T23:46:07.2542568Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.3468570Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=true raw=43 scope_groups=32 indexed=32
+2026-12-19T23:46:07.3472297Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.3518228Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:07.3521184Z FIXED_CAPTURE action=RESUME short=300 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=5, regularSlots=4) scope=Scope(risk={}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 300, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 300, 4), (POSE, 1500, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.3557055Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=true raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:07.3558396Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=300 manual=false preserve=true raw=48 indexed_scopes=37 queried_scopes=37 projections=75
+2026-12-19T23:46:07.3567137Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.5550895Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=EVEN preserve=true raw=67 scope_groups=62 indexed=62
+2026-12-19T23:46:07.5556573Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.5595546Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=REMAINDER preserve=true raw=2 scope_groups=2 indexed=2
+2026-12-19T23:46:07.5602772Z FIXED_CAPTURE action=RESUME short=180 manual=false state=PAUSED bound=READY replay=0 history=Evidence(observedWork=11, sinceDocumentedRest=11, unknownSeconds=0, unknownFragments=0, unresolvedGap=false) audit=Audit(issues=[], openingPhases=0, sharedOpeningSlot=false, regularPoses=6, regularSlots=5) scope=Scope(risk={phase_3=1500, phase_9=780, phase_11=1560}, relations=[]) phases=[(POSE, 1500, null), (SHORT_BREAK, 180, 1), (POSE, 1500, null), (SPECIAL_BREAK, 900, 2), (POSE, 1500, null), (SPECIAL_BREAK, 900, 3), (POSE, 1500, null), (SHORT_BREAK, 180, 4), (POSE, 780, null), (SHORT_BREAK, 180, 5), (POSE, 780, null), (SUMMARY, 900, null)]
+2026-12-19T23:46:07.5644508Z FIXED_INDEXED_NATIVE_MODE action=RESUME mode=CUSTOM preserve=true raw=3 scope_groups=3 indexed=3
+2026-12-19T23:46:07.5645668Z FIXED_INDEXED_NATIVE_NOMINATION_OK action=RESUME short=180 manual=false preserve=true raw=72 indexed_scopes=67 queried_scopes=67 projections=136
+2026-12-19T23:46:07.6775775Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T23:46:07.6776129Z with:
+2026-12-19T23:46:07.6776393Z   name: phase2-native-receipt-index
+2026-12-19T23:46:07.6777025Z   path: evidence/
+2026-12-19T23:46:07.6777284Z   if-no-files-found: warn
+2026-12-19T23:46:07.6777524Z   compression-level: 6
+2026-12-19T23:46:07.6777777Z   overwrite: false
+2026-12-19T23:46:07.6778006Z   include-hidden-files: false
+2026-12-19T23:46:07.6778251Z ##[endgroup]
+2026-12-19T23:46:07.8135080Z (node:2247) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T23:46:07.8135813Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T23:46:07.8172643Z With the provided path, there will be 1 file uploaded
+2026-12-19T23:46:07.8177654Z Artifact name is valid!
+2026-12-19T23:46:07.8178534Z Root directory input is valid!
+2026-12-19T23:46:08.2579253Z Beginning upload of artifact content to blob storage
+2026-12-19T23:46:08.3914798Z (node:2247) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T23:46:08.7137318Z Uploaded bytes 2977
+2026-12-19T23:46:08.8018078Z Finished uploading artifact content to blob storage!
+2026-12-19T23:46:08.8019014Z SHA256 digest of uploaded artifact zip is 9c4b3523e50d33f7e056b7e82f54bb76448a894f29da3558db6f33cf3e0ce5c5
+2026-12-19T23:46:08.8019522Z Finalizing artifact upload
+2026-12-19T23:46:09.1864554Z Artifact phase2-native-receipt-index.zip successfully finalized. Artifact ID 17336990783
+2026-12-19T23:46:09.1865703Z Artifact phase2-native-receipt-index has been successfully uploaded! Final size is 2977 bytes. Artifact ID is 17336990783
+2026-12-19T23:46:09.1870557Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50555409140/artifacts/17336990783
+2026-12-19T23:46:09.2041360Z Post job cleanup.
+2026-12-19T23:46:09.2688566Z [command]/usr/bin/git version
+2026-12-19T23:46:09.2725117Z git version 2.56.1
+2026-12-19T23:46:09.2756512Z Temporarily overriding HOME='/home/runner/work/_temp/d6b3056f-5e5b-47c7-a654-2ef5dd531504' before making global git config changes
+2026-12-19T23:46:09.2757355Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T23:46:09.2761532Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T23:46:09.2791511Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T23:46:09.2817086Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T23:46:09.2989868Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T23:46:09.3010889Z http.https://github.com/.extraheader
+2026-12-19T23:46:09.3018678Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T23:46:09.3047669Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T23:46:09.3214227Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T23:46:09.3236994Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T23:46:09.3508526Z Cleaning up orphan processes
+2026-12-19T23:46:09.3790800Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

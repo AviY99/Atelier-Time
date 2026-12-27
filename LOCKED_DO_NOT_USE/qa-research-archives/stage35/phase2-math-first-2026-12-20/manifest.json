@@ -1,0 +1,74 @@
+{
+  "source": "69b99543a675d27608af2bae91c2a3c26040e022",
+  "run": 50546275327,
+  "artifacts": [
+    {
+      "name": "phase2-math-first-10h",
+      "bytes": 2347481,
+      "sha256": "9fd46ca1e2d2e48fd4921d5c8cacd0a1e6fe7c51abbb6fcab1b534742e8f749e",
+      "parts": 7,
+      "id": 17332389244,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-math-first-12h",
+      "bytes": 5880266,
+      "sha256": "eb53bf47d2d047d9e94767eff68c9925994a85c9940376c4252fb6b4aacf12db",
+      "parts": 17,
+      "id": 17332469575,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-math-first-3h",
+      "bytes": 110884,
+      "sha256": "bfab676832309d80e4de5e68f7aadaab33a646bbfcfc6bc46dcd69bfede114e1",
+      "parts": 1,
+      "id": 17333197718,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-math-first-6h",
+      "bytes": 601340,
+      "sha256": "5ac8d4e78b8c359e2d94a6bd669c5cd70b43f213271f4b706d7c7aea1a6323fb",
+      "parts": 2,
+      "id": 17332399096,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-math-first-9h",
+      "bytes": 2118004,
+      "sha256": "f8d64ee6ff594b9c25e7568034eb9067d149bbcd4afdf3a5202ef1a90bccdc5e",
+      "parts": 7,
+      "id": 17332543633,
+      "part_bytes": 350000
+    }
+  ],
+  "jobs": [
+    {
+      "id": 155965034336,
+      "name": "workload (12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155965034530,
+      "name": "workload (6)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155965034535,
+      "name": "workload (3)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155965034557,
+      "name": "workload (9)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155965034564,
+      "name": "workload (10)",
+      "conclusion": "success"
+    }
+  ],
+  "comparison": "240/240 ordered semantic previews with equal detail; 190 byte-identical. 2334 checks; 136 auto commits, 102 choices, 2 stale; 0 engineering/unavailable. Total preview 43.266s vs 75.219s, max 2.199864s vs 7.012523s. Timing-dependent stale outcome changed (expected actual elapsed time). JVM single-run measurements, not device benchmark."
+}

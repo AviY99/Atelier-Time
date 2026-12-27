@@ -1,0 +1,26 @@
+{
+  "optimized": {
+    "runs": {
+      "expected": "dc515db8869b09022cd5319b8c04179c718da0bb8960238ccc25435fcf2f84bc",
+      "actual": "dc515db8869b09022cd5319b8c04179c718da0bb8960238ccc25435fcf2f84bc",
+      "identical": true
+    },
+    "events": {
+      "expected": "03b211e2a7fb2aaf85d99df6404c78e4fc78a58e32a459d008bf4836c8294aba",
+      "actual": "03b211e2a7fb2aaf85d99df6404c78e4fc78a58e32a459d008bf4836c8294aba",
+      "identical": true
+    }
+  },
+  "preserve": {
+    "runs": {
+      "expected": "d578bc559151d60e922e08833b23bd6c3b7c82e190f786b6df8c9e53a317a2c7",
+      "actual": "d578bc559151d60e922e08833b23bd6c3b7c82e190f786b6df8c9e53a317a2c7",
+      "identical": true
+    },
+    "events": {
+      "expected": "924992819f99ddaec5dec813db2b063d844415ac0e93440d7f14d8dbd4dbb891",
+      "actual": "924992819f99ddaec5dec813db2b063d844415ac0e93440d7f14d8dbd4dbb891",
+      "identical": true
+    }
+  }
+}

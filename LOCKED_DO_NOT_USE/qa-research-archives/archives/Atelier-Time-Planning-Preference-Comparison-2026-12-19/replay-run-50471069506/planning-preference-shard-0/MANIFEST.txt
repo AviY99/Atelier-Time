@@ -1,0 +1,10 @@
+artifact 17303321739 sha256:a894442e4e19221580aa6e8a9e1b3bc01866f061b1ce8133cb076672cc4daffe original.zip CRC verified
+source c2137750f474ae8c4d7e4428b245c6c9a1cdd7f1; run 50471069506 job 155732081580
+Reconstruct: cat original.zip.part-* > original.zip
+bf682bc9ac0846773a5a90af0f6db8ba7f4c04fac858bc8e9a720abff7e184d7  original.zip.part-00
+1ac54dd97533ea9dc4e0742866fa967dd613d9b02859d36fe0f3672ae17afaf8  original.zip.part-01
+75653a1471c6d536d9454e3af700eb2879a090ce28a164fec196de1526727634  original.zip.part-02
+b5f41e25132644d456a82ca068591ed7a26d5aedc968c7d435022765d61df554  original.zip.part-03
+28ced5cebe1144f05ea0750fbd5a0e602927d53cd209e7c9e2959a46d8c89e74  original.zip.part-04
+
+Archived original zip bytes in chunks. Control optimized runs and events matched historical decompressed SHA256 in shards 0,1.

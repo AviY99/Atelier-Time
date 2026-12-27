@@ -1,0 +1,74 @@
+{
+  "source": "e2c6f9c1a08cc93ae699edde07acf9ec1a8505a2",
+  "run": 50546849564,
+  "artifacts": [
+    {
+      "name": "phase2-fixed-slots-3h",
+      "id": 17333785255,
+      "bytes": 110831,
+      "sha256": "821fe28d5f307f9f8d9118e1452416d8d26e8a987701c60dcc8a530c874d3858",
+      "parts": 1,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-fixed-slots-6h",
+      "id": 17333580871,
+      "bytes": 601190,
+      "sha256": "4b51c4407c110d5b239a20ecbafc5bd1dfe2a9e40cc7cc9724b1b447ad5bec11",
+      "parts": 2,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-fixed-slots-10h",
+      "id": 17333855144,
+      "bytes": 2347383,
+      "sha256": "dad73ca2d20056b08c05f4ef2f706230535e195492520db1c1f1d17207aff30a",
+      "parts": 7,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-fixed-slots-9h",
+      "id": 17333272594,
+      "bytes": 2118080,
+      "sha256": "c65ed36fd79cc16af4ac3110d4405eae410861d00acf9e354265c42af8374384",
+      "parts": 7,
+      "part_bytes": 350000
+    },
+    {
+      "name": "phase2-fixed-slots-12h",
+      "id": 17333269368,
+      "bytes": 5880222,
+      "sha256": "c5f35c38ac2565e82dc9c9db02544d0c0f04b2d3a4bdcd429f824e2fa0be4086",
+      "parts": 17,
+      "part_bytes": 350000
+    }
+  ],
+  "jobs": [
+    {
+      "id": 155966840947,
+      "name": "workload (9)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155966841163,
+      "name": "workload (12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155966841195,
+      "name": "workload (10)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155966841205,
+      "name": "workload (6)",
+      "conclusion": "success"
+    },
+    {
+      "id": 155966841236,
+      "name": "workload (3)",
+      "conclusion": "success"
+    }
+  ],
+  "comparison": "10,014 deterministic domain differential cases (same suite repeated in 5 shards), 7,931 empty domains, 9,025 exact ordered topologies; operation steps 279612 to 143279. 240/240 identical semantic ordered previews against grouped baseline. 2331 checks; 135 automatic commits, 102 choices, 3 stale no-write, 0 engineering/unavailable. Observed JVM total preview 39.556051s and max 1.705108s; not device timing."
+}

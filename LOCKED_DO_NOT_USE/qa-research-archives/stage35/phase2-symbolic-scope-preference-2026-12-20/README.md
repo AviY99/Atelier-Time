@@ -1,0 +1,4 @@
+# Same-scope utility cohort focused verification
+Source (unchanged mathematical implementation, corrected oracle ordering): e3fddb9d41939a4908e09d6c5782fc4cf5272bc4
+Failure 50551593708: assertion at rank/order (expected was grouped by scope rather than independently lexicographically ordered). Original ZIP SHA-256 86b9f4dfc9ab3d60f74cfeac29b190d8faf978d86d7991210f1fbe102c6ab1c8.
+Success 50551908387: 850 exact comparisons; 10077 raw paths, 9551 retained, large synthetic scope 5586853480 paths. Original ZIP SHA-256 ca7daaa66860af9d372f703c28c9ef999fa847d87e0f3521768e44d8d0c9fed6. Both downloaded and CRC verified. No production/native timer comparison, no Android device. Compact factored cohort only; native legality membership, remaining same-scope nominal/edit and placement policy and Preserve not yet proven. No new rules.

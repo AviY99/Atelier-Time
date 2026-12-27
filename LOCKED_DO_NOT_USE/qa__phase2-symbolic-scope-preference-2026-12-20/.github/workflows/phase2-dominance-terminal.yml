@@ -1,0 +1,25 @@
+name: Ordered consent dominance and terminal arithmetic focused tests
+on:
+  push:
+    branches: [qa/phase2-dominance-terminal-2026-12-20]
+    paths: ['.github/workflows/phase2-dominance-terminal.yml', 'qa/unified-planner-research/run_dominance_terminal35.sh']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact compact oracle and targeted frozen native comparison
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          git fetch --no-tags --depth=1 origin 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+          bash qa/unified-planner-research/run_dominance_terminal35.sh 2>&1 | tee evidence/dominance-terminal.log
+      - name: Preserve focused logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-dominance-terminal
+          path: evidence/

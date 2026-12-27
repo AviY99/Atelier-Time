@@ -1,0 +1,31 @@
+fixed_scope35 hours=3 action=RESTART mode=EVEN compact=24 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=true
+fixed_scope35 hours=3 action=RESTART mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=true
+fixed_scope35 hours=3 action=REPEAT_LAST mode=EVEN compact=12 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=false
+fixed_route35 hours=3 action=REPEAT_LAST mode=EVEN old=AUTO_PROPOSAL new=AUTO_PROPOSAL options=1 old_detail=null new_detail=null
+fixed_scope35 hours=3 action=REPEAT_LAST mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=false
+fixed_route35 hours=3 action=REPEAT_LAST mode=REMAINDER old=AUTO_PROPOSAL new=AUTO_PROPOSAL options=1 old_detail=null new_detail=null
+fixed_scope35 hours=6 action=RESTART mode=EVEN compact=120 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=true
+fixed_scope35 hours=6 action=RESTART mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=true
+fixed_scope35 hours=6 action=REPEAT_LAST mode=EVEN compact=40 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=false
+fixed_route35 hours=6 action=REPEAT_LAST mode=EVEN old=USER_PLACEMENT_CHOICE new=USER_PLACEMENT_CHOICE options=2 old_detail=null new_detail=null
+fixed_scope35 hours=6 action=REPEAT_LAST mode=REMAINDER compact=0 original=NOT_RUN nominated=0 certified=0 reference=NONE replay_seed=false
+fixed_route35 hours=6 action=REPEAT_LAST mode=REMAINDER old=USER_CONSENT_OR_MODE_CHOICE new=USER_CONSENT_OR_MODE_CHOICE options=6 old_detail=null new_detail=null
+fixed_scope35 hours=9 action=RESTART mode=EVEN compact=325 original=SEARCH_LIMIT nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=true
+fixed_scope35 hours=9 action=RESTART mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=true
+fixed_scope35 hours=9 action=REPEAT_LAST mode=EVEN compact=84 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=false
+fixed_route35 hours=9 action=REPEAT_LAST mode=EVEN old=USER_PLACEMENT_CHOICE new=USER_PLACEMENT_CHOICE options=2 old_detail=null new_detail=null
+fixed_scope35 hours=9 action=REPEAT_LAST mode=REMAINDER compact=0 original=NOT_RUN nominated=0 certified=0 reference=NONE replay_seed=false
+fixed_route35 hours=9 action=REPEAT_LAST mode=REMAINDER old=ENGINEERING_PROOF_REQUIRED new=USER_CONSENT_OR_MODE_CHOICE options=8 old_detail=selected:REMAINDER:READY,alternate:EVEN:SEARCH_LIMIT new_detail=null
+fixed_scope35 hours=10 action=RESTART mode=EVEN compact=435 original=SEARCH_LIMIT nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=true
+fixed_scope35 hours=10 action=RESTART mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=true
+fixed_scope35 hours=10 action=REPEAT_LAST mode=EVEN compact=112 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=false
+fixed_route35 hours=10 action=REPEAT_LAST mode=EVEN old=USER_PLACEMENT_CHOICE new=USER_PLACEMENT_CHOICE options=2 old_detail=null new_detail=null
+fixed_scope35 hours=10 action=REPEAT_LAST mode=REMAINDER compact=0 original=NOT_RUN nominated=0 certified=0 reference=NONE replay_seed=false
+fixed_route35 hours=10 action=REPEAT_LAST mode=REMAINDER old=ENGINEERING_PROOF_REQUIRED new=USER_CONSENT_OR_MODE_CHOICE options=9 old_detail=selected:REMAINDER:READY,alternate:EVEN:SEARCH_LIMIT new_detail=null
+fixed_scope35 hours=12 action=RESTART mode=EVEN compact=595 original=SEARCH_LIMIT nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=true
+fixed_scope35 hours=12 action=RESTART mode=REMAINDER compact=1 original=SEARCH_LIMIT nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=true
+fixed_scope35 hours=12 action=REPEAT_LAST mode=EVEN compact=162 original=READY nominated=1 certified=1 reference=PRESENT_ALTERNATIVES replay_seed=false
+fixed_route35 hours=12 action=REPEAT_LAST mode=EVEN old=USER_PLACEMENT_CHOICE new=USER_PLACEMENT_CHOICE options=2 old_detail=null new_detail=null
+fixed_scope35 hours=12 action=REPEAT_LAST mode=REMAINDER compact=1 original=READY nominated=1 certified=1 reference=KEEP_NOMINAL replay_seed=false
+fixed_route35 hours=12 action=REPEAT_LAST mode=REMAINDER old=AUTO_PROPOSAL new=AUTO_PROPOSAL options=1 old_detail=null new_detail=null
+fixed_scope35 requests=20 checks=191 replay_seed_requests=10 empty=3 unsupported=0 scope_shadows=13 placement_shadows=13 route_shadows=8 newly_decided=2

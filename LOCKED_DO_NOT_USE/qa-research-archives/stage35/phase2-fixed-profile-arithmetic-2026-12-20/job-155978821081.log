@@ -1,0 +1,159 @@
+﻿2026-12-19T22:56:21.1488270Z Current runner version: '2.338.2'
+2026-12-19T22:56:21.1506034Z ##[group]Runner Image Provisioner
+2026-12-19T22:56:21.1506678Z Hosted Compute Agent
+2026-12-19T22:56:21.1507074Z Version: 20261111.635
+2026-12-19T22:56:21.1507582Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-19T22:56:21.1508117Z Build Date: 2026-11-11T01:49:01Z
+2026-12-19T22:56:21.1508660Z Worker ID: {7707b5a3-ca36-4a7d-b8d3-e7d5ef20c5a4}
+2026-12-19T22:56:21.1509174Z Region: us-west-2
+2026-12-19T22:56:21.1509544Z Cloud: AWS
+2026-12-19T22:56:21.1509933Z ##[endgroup]
+2026-12-19T22:56:21.1510792Z ##[group]Operating System
+2026-12-19T22:56:21.1511218Z Ubuntu
+2026-12-19T22:56:21.1511598Z 24.04.5
+2026-12-19T22:56:21.1512204Z LTS
+2026-12-19T22:56:21.1512621Z ##[endgroup]
+2026-12-19T22:56:21.1513002Z ##[group]Runner Image
+2026-12-19T22:56:21.1513419Z Image: ubuntu-24.04
+2026-12-19T22:56:21.1513837Z Version: 20261129.29.1
+2026-12-19T22:56:21.1514731Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-19T22:56:21.1515810Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-19T22:56:21.1516472Z ##[endgroup]
+2026-12-19T22:56:21.1517256Z ##[group]GITHUB_TOKEN Permissions
+2026-12-19T22:56:21.1518978Z Contents: read
+2026-12-19T22:56:21.1519380Z Metadata: read
+2026-12-19T22:56:21.1519806Z ##[endgroup]
+2026-12-19T22:56:21.1521437Z Secret source: Actions
+2026-12-19T22:56:21.1522331Z Cache mode: write
+2026-12-19T22:56:21.1522839Z Prepare workflow directory
+2026-12-19T22:56:21.1748455Z Prepare all required actions
+2026-12-19T22:56:21.1799263Z Getting action download info
+2026-12-19T22:56:21.6848797Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-19T22:56:22.4719699Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-19T22:56:22.7835064Z Complete job name: proof
+2026-12-19T22:56:22.8546345Z ##[group]Run actions/checkout@v4
+2026-12-19T22:56:22.8547524Z with:
+2026-12-19T22:56:22.8548304Z   repository: AviY99/Atelier-Time
+2026-12-19T22:56:22.8555130Z   token: ***
+2026-12-19T22:56:22.8555918Z   ssh-strict: true
+2026-12-19T22:56:22.8556666Z   ssh-user: git
+2026-12-19T22:56:22.8557431Z   persist-credentials: true
+2026-12-19T22:56:22.8558268Z   clean: true
+2026-12-19T22:56:22.8559051Z   sparse-checkout-cone-mode: true
+2026-12-19T22:56:22.8559959Z   fetch-depth: 1
+2026-12-19T22:56:22.8560690Z   fetch-tags: false
+2026-12-19T22:56:22.8561500Z   show-progress: true
+2026-12-19T22:56:22.8562452Z   lfs: false
+2026-12-19T22:56:22.8563198Z   submodules: false
+2026-12-19T22:56:22.8563997Z   set-safe-directory: true
+2026-12-19T22:56:22.8564859Z   allow-unsafe-pr-checkout: false
+2026-12-19T22:56:22.8565919Z ##[endgroup]
+2026-12-19T22:56:24.4935930Z Syncing repository: AviY99/Atelier-Time
+2026-12-19T22:56:24.4937222Z ##[group]Getting Git version info
+2026-12-19T22:56:24.4937751Z Working directory is '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T22:56:24.4938379Z [command]/usr/bin/git version
+2026-12-19T22:56:24.5898618Z git version 2.56.1
+2026-12-19T22:56:24.5912732Z ##[endgroup]
+2026-12-19T22:56:24.5923942Z Temporarily overriding HOME='/home/runner/work/_temp/a86a606a-bac1-433b-a997-bcb16999dad2' before making global git config changes
+2026-12-19T22:56:24.5924979Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T22:56:24.5928227Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:56:24.5990253Z Deleting the contents of '/home/runner/work/Atelier-Time/Atelier-Time'
+2026-12-19T22:56:24.5992850Z ##[group]Initializing the repository
+2026-12-19T22:56:24.5995795Z [command]/usr/bin/git init /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:56:24.6915566Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-19T22:56:24.6916322Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-19T22:56:24.6917100Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-19T22:56:24.6917498Z hint: call:
+2026-12-19T22:56:24.6917736Z hint:
+2026-12-19T22:56:24.6918134Z hint: 	git config --global init.defaultBranch <name>
+2026-12-19T22:56:24.6918446Z hint:
+2026-12-19T22:56:24.6918766Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-19T22:56:24.6919226Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-19T22:56:24.6919603Z hint:
+2026-12-19T22:56:24.6919864Z hint: 	git branch -m <name>
+2026-12-19T22:56:24.6920131Z hint:
+2026-12-19T22:56:24.6920455Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-19T22:56:24.6941597Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-19T22:56:24.6948952Z [command]/usr/bin/git remote add origin https://github.com/AviY99/Atelier-Time
+2026-12-19T22:56:24.7014255Z ##[endgroup]
+2026-12-19T22:56:24.7014986Z ##[group]Disabling automatic garbage collection
+2026-12-19T22:56:24.7016955Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-19T22:56:24.7039307Z ##[endgroup]
+2026-12-19T22:56:24.7039968Z ##[group]Setting up auth
+2026-12-19T22:56:24.7044786Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T22:56:24.7073791Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T22:56:24.9565403Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T22:56:24.9589896Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T22:56:24.9736731Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T22:56:24.9759548Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T22:56:24.9905592Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-19T22:56:24.9931382Z ##[endgroup]
+2026-12-19T22:56:24.9931822Z ##[group]Fetching the repository
+2026-12-19T22:56:24.9947029Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +46af2345d63a6cb0dc867fa214d5617cda278b3e:refs/remotes/origin/qa/phase2-fixed-profile-arithmetic-2026-12-20
+2026-12-19T22:56:25.6639710Z From https://github.com/AviY99/Atelier-Time
+2026-12-19T22:56:25.6640458Z  * [new ref]         46af2345d63a6cb0dc867fa214d5617cda278b3e -> origin/qa/phase2-fixed-profile-arithmetic-2026-12-20
+2026-12-19T22:56:25.6642845Z ##[endgroup]
+2026-12-19T22:56:25.6643423Z ##[group]Determining the checkout info
+2026-12-19T22:56:25.6644605Z ##[endgroup]
+2026-12-19T22:56:25.6649578Z [command]/usr/bin/git sparse-checkout disable
+2026-12-19T22:56:25.6733724Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-19T22:56:25.6739561Z ##[group]Checking out the ref
+2026-12-19T22:56:25.6743367Z [command]/usr/bin/git checkout --progress --force -B qa/phase2-fixed-profile-arithmetic-2026-12-20 refs/remotes/origin/qa/phase2-fixed-profile-arithmetic-2026-12-20
+2026-12-19T22:56:25.7268136Z Switched to a new branch 'qa/phase2-fixed-profile-arithmetic-2026-12-20'
+2026-12-19T22:56:25.7277760Z branch 'qa/phase2-fixed-profile-arithmetic-2026-12-20' set up to track 'origin/qa/phase2-fixed-profile-arithmetic-2026-12-20'.
+2026-12-19T22:56:25.7283668Z ##[endgroup]
+2026-12-19T22:56:25.7317905Z [command]/usr/bin/git log -1 --format=%H
+2026-12-19T22:56:25.7335738Z 46af2345d63a6cb0dc867fa214d5617cda278b3e
+2026-12-19T22:56:25.7507127Z ##[group]Run set -o pipefail
+2026-12-19T22:56:25.7507484Z [36;1mset -o pipefail[0m
+2026-12-19T22:56:25.7507940Z [36;1mmkdir -p evidence[0m
+2026-12-19T22:56:25.7508387Z [36;1mbash qa/unified-planner-research/run_fixed_profile_arithmetic35.sh 2>&1 | tee evidence/fixed-profile.log[0m
+2026-12-19T22:56:26.1997413Z shell: /usr/bin/bash -e {0}
+2026-12-19T22:56:26.1997942Z ##[endgroup]
+2026-12-19T22:56:26.2106286Z source=46af2345d63a6cb0dc867fa214d5617cda278b3e
+2026-12-19T22:56:29.7552778Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-19T22:56:41.2663387Z qa/unified-planner-research/UnifiedSearch.kt:559:27: warning: condition is always 'true'.
+2026-12-19T22:56:41.2664073Z             if(triggered&&raw!=null){
+2026-12-19T22:56:41.2664402Z                           ^^^^^^^^^
+2026-12-19T22:56:41.3347032Z Error: Could not find or load main class atelier.research.unified.VerifyCountArithmetic35Kt
+2026-12-19T22:56:41.3347742Z Caused by: java.lang.ClassNotFoundException: atelier.research.unified.VerifyCountArithmetic35Kt
+2026-12-19T22:56:41.3393964Z ##[error]Process completed with exit code 1.
+2026-12-19T22:56:41.3482638Z ##[group]Run actions/upload-artifact@v4
+2026-12-19T22:56:41.3483042Z with:
+2026-12-19T22:56:41.3483351Z   name: phase2-fixed-profile-arithmetic
+2026-12-19T22:56:41.3483788Z   path: evidence/
+2026-12-19T22:56:41.3484101Z   if-no-files-found: warn
+2026-12-19T22:56:41.3484394Z   compression-level: 6
+2026-12-19T22:56:41.3484661Z   overwrite: false
+2026-12-19T22:56:41.3484927Z   include-hidden-files: false
+2026-12-19T22:56:41.3485239Z ##[endgroup]
+2026-12-19T22:56:41.4726306Z (node:2245) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-19T22:56:41.4729109Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-19T22:56:41.4813208Z With the provided path, there will be 1 file uploaded
+2026-12-19T22:56:41.4814317Z Artifact name is valid!
+2026-12-19T22:56:41.4815387Z Root directory input is valid!
+2026-12-19T22:56:41.9077353Z Beginning upload of artifact content to blob storage
+2026-12-19T22:56:41.9943155Z (node:2245) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-19T22:56:42.3329371Z Uploaded bytes 431
+2026-12-19T22:56:42.4291668Z Finished uploading artifact content to blob storage!
+2026-12-19T22:56:42.4292586Z SHA256 digest of uploaded artifact zip is 59d9c155616d37fa59fba3d12b3853250ba22a9b1f664c0ea34c05d8e2f3020b
+2026-12-19T22:56:42.4293483Z Finalizing artifact upload
+2026-12-19T22:56:42.8283527Z Artifact phase2-fixed-profile-arithmetic.zip successfully finalized. Artifact ID 17334857224
+2026-12-19T22:56:42.8284281Z Artifact phase2-fixed-profile-arithmetic has been successfully uploaded! Final size is 431 bytes. Artifact ID is 17334857224
+2026-12-19T22:56:42.8285050Z Artifact download URL: https://github.com/AviY99/Atelier-Time/actions/runs/50550657649/artifacts/17334857224
+2026-12-19T22:56:42.8448398Z Post job cleanup.
+2026-12-19T22:56:42.9106082Z [command]/usr/bin/git version
+2026-12-19T22:56:42.9132948Z git version 2.56.1
+2026-12-19T22:56:42.9147705Z Temporarily overriding HOME='/home/runner/work/_temp/83c1f001-0ae0-41dc-8b99-6df865d7b739' before making global git config changes
+2026-12-19T22:56:42.9148916Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-19T22:56:42.9150801Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Atelier-Time/Atelier-Time
+2026-12-19T22:56:42.9180053Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-19T22:56:42.9205396Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-19T22:56:42.9363665Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-19T22:56:42.9389346Z http.https://github.com/.extraheader
+2026-12-19T22:56:42.9404102Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-19T22:56:42.9432209Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-19T22:56:42.9594553Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-19T22:56:42.9619763Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-19T22:56:42.9916598Z Cleaning up orphan processes
+2026-12-19T22:56:43.0160944Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

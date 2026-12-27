@@ -1,0 +1,7 @@
+f11cb87d671e061f2ab0a994bd6ac01b552828b58ffb0dd9f9a298c9b0cea2ee  early-shortening-events.json.gz.b64.part-00
+7c5cc5408d0fbff19279cc9dcf02ab38c3ac03aaf215b9f8ca6fe525e0096e43  early-shortening-events.json.gz.b64.part-01
+74605ccedb9a7ca18cb760b7d7d4a50852b4cb0068af3e86761190c925855092  early-shortening-events.json.gz.b64.part-02
+
+Original gzip: cb1f6d687210a3259169e561474458e2cefad0ff5ceb170c122c52dd0a36f596  ../early-shortening-events.json.gz
+
+Reconstruct: cat early-shortening-events.json.gz.b64.part-* | base64 -d > early-shortening-events.json.gz

@@ -1,0 +1,43 @@
+name: Stage35 batch complete Optimize and Preserve exact replay
+on:
+  push:
+    branches:
+      - qa/stage35-batch-full-replay-2026-12-19
+    paths:
+      - '.github/workflows/stage35-batch-full-replay.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout exact research and frozen native sources
+        env:
+          RESEARCH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git remote add origin https://github.com/AviY99/Atelier-Time.git
+          for attempt in 1 2 3 4; do
+            if git fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd; then break; fi
+            if [ "$attempt" = 4 ]; then exit 1; fi
+            sleep $((attempt*5))
+          done
+          git checkout --detach "$RESEARCH_SHA"
+      - name: Execute actual optimized and preserve strategy on shared inputs
+        run: bash qa/unified-planner-research/paired34/run_stage35_batch_replay.sh shard-${{ matrix.shard }}
+      - name: Preserve native records and assertions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage35-batch-replay-shard-${{ matrix.shard }}
+          path: preference-replay-evidence/
+
+# Launch exact preference comparison; retained evidence is research-only.
+
+# Probe correction: distinguish convex and concave regions of the approved quartic.

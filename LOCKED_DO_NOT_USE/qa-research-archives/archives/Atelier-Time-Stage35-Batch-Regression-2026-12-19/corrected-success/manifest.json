@@ -1,0 +1,33 @@
+{
+  "artifact": {
+    "id": 17305370164,
+    "name": "stage35-batch-native-regression",
+    "size_in_bytes": 12392,
+    "url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17305370164",
+    "archive_download_url": "https://api.github.com/repos/AviY99/Atelier-Time/actions/artifacts/17305370164/zip",
+    "expired": false,
+    "created_at": "2026-12-19T10:22:55Z",
+    "expires_at": "2027-03-19T10:17:50Z",
+    "updated_at": "2026-12-19T10:22:55Z",
+    "digest": "sha256:506ccc53406aec8cabab3b69c5db46c14488e22c0a2da2d2a11719eb89d1b4e5",
+    "workflow_run": {
+      "id": 50475354238,
+      "repository_id": 1429327251,
+      "head_repository_id": 1429327251,
+      "head_branch": "qa/stage35-batch-regression-2026-12-19",
+      "head_sha": "dc2048dfe85fe3df63a585463c7080b5b0fd0cf9"
+    }
+  },
+  "job_id": 155745420720,
+  "sha256_verified": true,
+  "crc_verified": true,
+  "conclusion": "success",
+  "suites": 34,
+  "assertions_and_checks": 425291,
+  "source": "dc2048dfe85fe3df63a585463c7080b5b0fd0cf9",
+  "flags": [
+    "fixedFlow=true",
+    "placementBatch=true",
+    "planning=optimized"
+  ]
+}

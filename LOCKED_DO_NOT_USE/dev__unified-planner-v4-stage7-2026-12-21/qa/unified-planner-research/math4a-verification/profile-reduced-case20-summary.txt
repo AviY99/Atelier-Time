@@ -1,0 +1,88 @@
+CASE 20 START
+REVIEW: both physical reference slots retained
+CASE 20 PASS ms=357
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.29
+	Maximum resident set size (kbytes): 128556
+	Exit status: 0
+JFR event counts {'jdk.ObjectAllocationSample': 143, 'jdk.ExecutionSample': 12, 'jdk.GCHeapSummary': 4, 'jdk.GCPhasePause': 2, 'jdk.GarbageCollection': 2}
+CPU samples 12
+CPU / nearest application frame
+                             8  atelier.research.math4a.ExactAlgebra4A.operation:198
+                             1  atelier.research.math4a.ExactAlgebra4A$Integer.getSign:47
+                             1  atelier.research.math4a.ExactAlgebra4A.number:99
+                             1  atelier.research.math4a.ExactAlgebra4A.operation:27
+                             1  atelier.research.math4a.ExactAlgebra4A.choose:102
+CPU / nearest model stage
+                             4  StructuralFrontier4A.resolve
+                             4  StructuralFrontier4A$Builder.xSide
+                             3  ClosedExtraction4A.spanGe
+                             1  StructuralFrontier4A$Builder.phaseEquality
+CPU / inclusive application frame
+                            12  atelier.research.math4a.Verify4AKt.main:182
+                             9  atelier.research.math4a.Decisions4A.nominate:89
+                             9  atelier.research.math4a.Verify4AKt.nominate:68
+                             8  atelier.research.math4a.ExactAlgebra4A.operation:198
+                             6  atelier.research.math4a.ExactAlgebra4A$Integer.unaryMinus:57
+                             6  atelier.research.math4a.ClosedExtraction4A.H:78
+                             5  atelier.research.math4a.ClosedExtraction4A.lengthGe:96
+                             5  atelier.research.math4a.ClosedExtraction4A.spanGe:91
+                             5  atelier.research.math4a.ExactAlgebra4A.xor:41
+                             4  atelier.research.math4a.ClosedExtraction4A.Ege:82
+                             4  atelier.research.math4a.ClosedExtraction4A.lawB:150
+                             4  atelier.research.math4a.ReceiptDomain4A.compile:170
+Allocation sample total weight MiB: 89.9
+Allocation / object type
+       27.3 MiB sampled weight  atelier/research/math4a/ExactAlgebra4A$Op
+       18.9 MiB sampled weight  [Ljava/util/concurrent/ConcurrentHashMap$Node;
+       10.5 MiB sampled weight  atelier/research/math4a/ExactAlgebra4A$Node
+        8.4 MiB sampled weight  [Ljava/lang/Object;
+        5.4 MiB sampled weight  [B
+        5.3 MiB sampled weight  java/util/ArrayList
+        3.7 MiB sampled weight  java/lang/Integer
+        3.6 MiB sampled weight  java/util/HashMap$Node
+        3.1 MiB sampled weight  atelier/research/math4a/ExactAlgebra4A$Integer
+        1.0 MiB sampled weight  java/util/Collections$SingletonList
+        1.0 MiB sampled weight  java/util/ArrayList$Itr
+        0.5 MiB sampled weight  [Ljava/util/HashMap$Node;
+Allocation / nearest application frame
+       27.3 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:33
+       19.2 MiB sampled weight  (no model frame)
+       12.3 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.node:24
+        9.9 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.canonical:96
+        4.1 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:201
+        2.2 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A$Integer.unaryMinus:57
+        1.9 MiB sampled weight  atelier.research.math4a.Verify4AKt.main:77
+        1.8 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.choose:102
+        1.5 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.number:98
+        1.5 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A$Integer.plus:51
+        1.5 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:36
+        1.0 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A$Integer.floorDiv:83
+Allocation / nearest model stage
+       24.4 MiB sampled weight  (other/no stage in sampled stack)
+       18.0 MiB sampled weight  StructuralFrontier4A.resolve
+       17.0 MiB sampled weight  StructuralFrontier4A$Builder.xSide
+       16.6 MiB sampled weight  ClosedExtraction4A.spanGe
+        9.0 MiB sampled weight  ClosedExtraction4A.legal
+        1.5 MiB sampled weight  StructuralFrontier4A$Builder.phaseEquality
+        1.0 MiB sampled weight  StructuralFrontier4A$Builder.ySide
+        1.0 MiB sampled weight  ClosedExtraction4A.extremes
+        1.0 MiB sampled weight  ClosedExtraction4A.S
+        0.5 MiB sampled weight  StructuralFrontier4A$Builder.dominates
+Allocation / inclusive application frame
+       67.0 MiB sampled weight  atelier.research.math4a.Verify4AKt.main:182
+       37.9 MiB sampled weight  atelier.research.math4a.Verify4AKt.nominate:68
+       37.9 MiB sampled weight  atelier.research.math4a.Decisions4A.nominate:89
+       29.1 MiB sampled weight  atelier.research.math4a.Verify4AKt.nominate:67
+       29.1 MiB sampled weight  atelier.research.math4a.Verify4AKt.optimize:65
+       27.3 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:33
+       26.6 MiB sampled weight  atelier.research.math4a.ClosedExtraction4A.H:78
+       22.7 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.and:39
+       22.7 MiB sampled weight  atelier.research.math4a.ClosedExtraction4A.Ege:81
+       19.4 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:36
+       18.7 MiB sampled weight  atelier.research.math4a.ExactAlgebra4A.operation:35
+       18.4 MiB sampled weight  atelier.research.math4a.ClosedExtraction4A.lengthGe:96
+Heap After GC: events=2, max used MiB=8.1, last used MiB=8.1
+Heap Before GC: events=2, max used MiB=36.7, last used MiB=36.7
+Garbage collections: 2
+  G1New 2
+Note: sample weights estimate allocation volume, not live/retained objects; JFR perturbs timing.

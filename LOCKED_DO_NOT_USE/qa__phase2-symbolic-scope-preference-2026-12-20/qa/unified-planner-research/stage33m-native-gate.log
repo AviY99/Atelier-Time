@@ -1,0 +1,221 @@
+﻿2026-12-18T13:44:43.4042422Z Current runner version: '2.338.2'
+2026-12-18T13:44:43.4078380Z ##[group]Runner Image Provisioner
+2026-12-18T13:44:43.4079793Z Hosted Compute Agent
+2026-12-18T13:44:43.4081054Z Version: 20261111.635
+2026-12-18T13:44:43.4082200Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-18T13:44:43.4083517Z Build Date: 2026-11-11T01:49:01Z
+2026-12-18T13:44:43.4084690Z Worker ID: {aa7f0fbc-6c00-4aa9-b630-b8cd8fdc2c66}
+2026-12-18T13:44:43.4085941Z Region: eastus
+2026-12-18T13:44:43.4086906Z Cloud: Azure
+2026-12-18T13:44:43.4087866Z ##[endgroup]
+2026-12-18T13:44:43.4090715Z ##[group]Operating System
+2026-12-18T13:44:43.4091766Z Ubuntu
+2026-12-18T13:44:43.4092695Z 24.04.5
+2026-12-18T13:44:43.4093551Z LTS
+2026-12-18T13:44:43.4094533Z ##[endgroup]
+2026-12-18T13:44:43.4095494Z ##[group]Runner Image
+2026-12-18T13:44:43.4096464Z Image: ubuntu-24.04
+2026-12-18T13:44:43.4097544Z Version: 20261129.29.1
+2026-12-18T13:44:43.4099613Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-18T13:44:43.4102619Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-18T13:44:43.4104298Z ##[endgroup]
+2026-12-18T13:44:43.4106220Z ##[group]GITHUB_TOKEN Permissions
+2026-12-18T13:44:43.4109438Z Contents: read
+2026-12-18T13:44:43.4110731Z Metadata: read
+2026-12-18T13:44:43.4111682Z ##[endgroup]
+2026-12-18T13:44:43.4114814Z Secret source: Actions
+2026-12-18T13:44:43.4116244Z Cache mode: write
+2026-12-18T13:44:43.4117867Z Prepare workflow directory
+2026-12-18T13:44:43.4520777Z Prepare all required actions
+2026-12-18T13:44:43.4639209Z Complete job name: native-jvm
+2026-12-18T13:44:43.5756676Z ##[group]Run git init .
+2026-12-18T13:44:43.5757466Z [36;1mgit init .[0m
+2026-12-18T13:44:43.5758362Z [36;1mgit remote add origin https://github.com/AviY99/Atelier-Time.git[0m
+2026-12-18T13:44:43.5760521Z [36;1mgit fetch --no-tags --depth=1 origin "$RESEARCH_SHA" 07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd refs/heads/qa-research-archives:refs/remotes/origin/qa-research-archives[0m
+2026-12-18T13:44:43.5762141Z [36;1mgit checkout --detach "$RESEARCH_SHA"[0m
+2026-12-18T13:44:43.6566140Z shell: /usr/bin/bash -e {0}
+2026-12-18T13:44:43.6567353Z env:
+2026-12-18T13:44:43.6568058Z   RESEARCH_SHA: 42c070cd7883d7e870846b7d445732137d1c13b1
+2026-12-18T13:44:43.6568919Z ##[endgroup]
+2026-12-18T13:44:43.6956000Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-18T13:44:43.6957273Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-18T13:44:43.6958697Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-18T13:44:43.6959575Z hint: call:
+2026-12-18T13:44:43.6960551Z hint:
+2026-12-18T13:44:43.6961440Z hint: 	git config --global init.defaultBranch <name>
+2026-12-18T13:44:43.6962247Z hint:
+2026-12-18T13:44:43.6962996Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-18T13:44:43.6964051Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-18T13:44:43.6965001Z hint:
+2026-12-18T13:44:43.6965541Z hint: 	git branch -m <name>
+2026-12-18T13:44:43.7052881Z hint:
+2026-12-18T13:44:43.7054346Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-18T13:44:43.7056257Z Initialized empty Git repository in /home/runner/work/Atelier-Time/Atelier-Time/.git/
+2026-12-18T13:44:44.6822400Z From https://github.com/AviY99/Atelier-Time
+2026-12-18T13:44:44.6823510Z  * branch            42c070cd7883d7e870846b7d445732137d1c13b1 -> FETCH_HEAD
+2026-12-18T13:44:44.6824567Z  * branch            07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd -> FETCH_HEAD
+2026-12-18T13:44:44.6825573Z  * [new branch]      qa-research-archives -> origin/qa-research-archives
+2026-12-18T13:44:44.7434090Z HEAD is now at 42c070c Stage33m retain first sensitivity evidence and correct manual minute-field fixture inputs
+2026-12-18T13:44:44.7580742Z ##[group]Run bash qa/unified-planner-research/run_native_stage33m_gate.sh
+2026-12-18T13:44:44.7582373Z [36;1mbash qa/unified-planner-research/run_native_stage33m_gate.sh[0m
+2026-12-18T13:44:44.7626894Z shell: /usr/bin/bash -e {0}
+2026-12-18T13:44:44.7627679Z ##[endgroup]
+2026-12-18T13:44:44.7755060Z research=42c070cd7883d7e870846b7d445732137d1c13b1
+2026-12-18T13:44:44.7756125Z stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+2026-12-18T13:44:44.7756977Z /usr/bin/kotlinc
+2026-12-18T13:44:47.7200020Z info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+2026-12-18T13:44:48.9922365Z openjdk version "17.0.21.1" 2026-11-17
+2026-12-18T13:44:48.9930307Z OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+2026-12-18T13:44:48.9961206Z OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+2026-12-18T13:45:20.5432847Z qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:45:20.5453303Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:45:20.5455649Z                               ^^^^^^^^
+2026-12-18T13:45:20.5457487Z qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T13:45:20.5458994Z 
+2026-12-18T13:45:20.5459612Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T13:45:20.5460701Z 
+2026-12-18T13:45:20.5461051Z To suppress the warning do one of the following:
+2026-12-18T13:45:20.5462067Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T13:45:20.5463460Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T13:45:20.5464654Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T13:45:20.5465989Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T13:45:20.5466774Z 
+2026-12-18T13:45:20.5467816Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T13:45:20.5468996Z 
+2026-12-18T13:45:20.5470061Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T13:45:20.5471662Z     data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+2026-12-18T13:45:20.5472681Z                      ^^^^^^^
+2026-12-18T13:45:20.5474070Z qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:45:20.5475698Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T13:45:20.5476666Z                                                                      ^^
+2026-12-18T13:45:20.5478502Z qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:45:20.5481424Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:45:20.5482521Z                               ^^^^^^^^
+2026-12-18T13:45:20.5484112Z qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:45:20.5486046Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:45:20.5486998Z                               ^^^^^^^^
+2026-12-18T13:45:20.5488490Z qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+2026-12-18T13:45:20.5489923Z 
+2026-12-18T13:45:20.5490643Z The generated 'copy()' will change its visibility in future releases.
+2026-12-18T13:45:20.5491919Z 
+2026-12-18T13:45:20.5492421Z To suppress the warning do one of the following:
+2026-12-18T13:45:20.5493791Z - Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+2026-12-18T13:45:20.5494898Z - Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+2026-12-18T13:45:20.5495993Z - Annotate the data class with the '@ExposedCopyVisibility' annotation 
+2026-12-18T13:45:20.5497037Z   (Discouraged, but can be used to keep binary compatibility).
+2026-12-18T13:45:20.5497712Z 
+2026-12-18T13:45:20.5498503Z To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+2026-12-18T13:45:20.5499600Z 
+2026-12-18T13:45:20.5500520Z This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+2026-12-18T13:45:20.5502016Z     data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+2026-12-18T13:45:20.5503123Z                      ^^^^^^^^
+2026-12-18T13:45:20.5504727Z qa/unified-planner-research/NativeNominalSelection33.kt:133:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+2026-12-18T13:45:20.5506344Z             val base=n.chosen!!
+2026-12-18T13:45:20.5506951Z                              ^^
+2026-12-18T13:45:20.5508456Z qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:45:20.5510512Z fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:45:20.5511480Z                               ^^^^^^^^
+2026-12-18T13:45:20.5512573Z qa/unified-planner-research/UnifiedSearch.kt:412:27: warning: condition is always 'true'.
+2026-12-18T13:45:20.5513654Z             if(triggered&&raw!=null){
+2026-12-18T13:45:20.5514316Z                           ^^^^^^^^^
+2026-12-18T13:45:20.5515872Z qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+2026-12-18T13:45:20.5517740Z     generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+2026-12-18T13:45:20.5518621Z                        ^^^^^^^^
+2026-12-18T13:45:20.5519653Z /tmp/tmp.Y2OmPR7GIV/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+2026-12-18T13:45:20.5521053Z             !boundary.lastOnly && first != null && first > lock &&
+2026-12-18T13:45:20.5521844Z                                   ^^^^^^^^^^^^^
+2026-12-18T13:45:20.5523177Z /tmp/tmp.Y2OmPR7GIV/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:45:20.5524809Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T13:45:20.5525590Z                                                ^^
+2026-12-18T13:45:20.5527273Z /tmp/tmp.Y2OmPR7GIV/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+2026-12-18T13:45:20.5528733Z             allocatePair(session, active, first!!, last, rest!!,
+2026-12-18T13:45:20.5529436Z                                                              ^^
+2026-12-18T13:45:20.5530802Z /tmp/tmp.Y2OmPR7GIV/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+2026-12-18T13:45:20.5532102Z                     rules.openingGroups.last(), lastGroupExplicitRest!!
+2026-12-18T13:45:20.5532810Z                                                                      ^^
+2026-12-18T13:45:20.6417735Z FULL_NATIVE_COMPILE_OK
+2026-12-18T13:45:27.0796791Z ratio_case P=360 B=60 relativeB=60/360 residual=240 special=180 total=1680 action=RESTART before=[360, 360, 360, 240] status=READY candidates=16
+2026-12-18T13:45:27.3474023Z ratio_pair type=ADD_REST P=360 B=60 residual=240 action=RESTART base=[360, 360, 294, 294] alternative=[360, 360, 360, 84, 84] base_nominal=2 alt_nominal=3 work_loss=60 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=14269/324000 alt_gross=14269/324000 base_net=143/2638 alt_net=203/2518
+2026-12-18T13:45:27.4563702Z ratio_pair type=SINGLE_SHORT P=360 B=60 residual=240 action=RESTART base=[360, 360, 294, 294] alternative=[360, 360, 360, 228] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:27.4992073Z ratio_case P=360 B=60 relativeB=60/360 residual=240 special=180 total=1680 action=REPEAT_LAST before=[360, 360, 360, 240] status=READY candidates=6
+2026-12-18T13:45:27.6182189Z ratio_pair type=SINGLE_SHORT P=360 B=60 residual=240 action=REPEAT_LAST base=[360, 360, 264, 264] alternative=[360, 360, 360, 168] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:27.6670374Z ratio_case P=360 B=60 relativeB=60/360 residual=300 special=180 total=1740 action=RESTART before=[360, 360, 360, 300] status=READY candidates=17
+2026-12-18T13:45:27.8242947Z ratio_pair type=ADD_REST P=360 B=60 residual=300 action=RESTART base=[360, 360, 324, 324] alternative=[360, 360, 360, 114, 114] base_nominal=2 alt_nominal=3 work_loss=60 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=8269/336000 alt_gross=8269/336000 base_net=83/2758 alt_net=143/2638
+2026-12-18T13:45:27.9022542Z ratio_pair type=SINGLE_SHORT P=360 B=60 residual=300 action=RESTART base=[360, 360, 324, 324] alternative=[360, 360, 360, 288] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:27.9376045Z ratio_case P=360 B=60 relativeB=60/360 residual=300 special=180 total=1740 action=REPEAT_LAST before=[360, 360, 360, 300] status=READY candidates=7
+2026-12-18T13:45:28.0577816Z ratio_pair type=ADD_REST P=360 B=60 residual=300 action=REPEAT_LAST base=[360, 360, 294, 294] alternative=[360, 360, 360, 84, 84] base_nominal=2 alt_nominal=3 work_loss=60 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=20269/336000 alt_gross=20269/336000 base_net=143/2638 alt_net=203/2518
+2026-12-18T13:45:28.1169297Z ratio_pair type=SINGLE_SHORT P=360 B=60 residual=300 action=REPEAT_LAST base=[360, 360, 294, 294] alternative=[360, 360, 360, 228] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.1361882Z ratio_case P=360 B=180 relativeB=180/360 residual=240 special=300 total=2040 action=RESTART before=[360, 360, 360, 240] status=READY candidates=10
+2026-12-18T13:45:28.1872941Z ratio_pair type=SINGLE_SHORT P=360 B=180 residual=240 action=RESTART base=[360, 360, 294, 294] alternative=[360, 360, 360, 228] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.1938138Z ratio_case P=360 B=180 relativeB=180/360 residual=240 special=300 total=2040 action=REPEAT_LAST before=[360, 360, 360, 240] status=READY candidates=3
+2026-12-18T13:45:28.2101697Z ratio_case P=360 B=180 relativeB=180/360 residual=300 special=300 total=2100 action=RESTART before=[360, 360, 360, 300] status=READY candidates=11
+2026-12-18T13:45:28.2645691Z ratio_pair type=SINGLE_SHORT P=360 B=180 residual=300 action=RESTART base=[360, 360, 324, 324] alternative=[360, 360, 360, 288] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.2735992Z ratio_case P=360 B=180 relativeB=180/360 residual=300 special=300 total=2100 action=REPEAT_LAST before=[360, 360, 360, 300] status=READY candidates=4
+2026-12-18T13:45:28.3013159Z ratio_pair type=SINGLE_SHORT P=360 B=180 residual=300 action=REPEAT_LAST base=[360, 360, 234, 234] alternative=[360, 360, 360, 108] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.3131124Z ratio_case P=360 B=300 relativeB=300/360 residual=240 special=420 total=2400 action=RESTART before=[360, 360, 360, 240] status=READY candidates=8
+2026-12-18T13:45:28.3523148Z ratio_pair type=SINGLE_SHORT P=360 B=300 residual=240 action=RESTART base=[360, 360, 294, 294] alternative=[360, 360, 360, 228] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.3565450Z ratio_case P=360 B=300 relativeB=300/360 residual=240 special=420 total=2400 action=REPEAT_LAST before=[360, 360, 360, 240] status=READY candidates=2
+2026-12-18T13:45:28.3691079Z ratio_case P=360 B=300 relativeB=300/360 residual=300 special=420 total=2460 action=RESTART before=[360, 360, 360, 300] status=READY candidates=8
+2026-12-18T13:45:28.4027234Z ratio_pair type=SINGLE_SHORT P=360 B=300 residual=300 action=RESTART base=[360, 360, 324, 324] alternative=[360, 360, 360, 288] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:28.4073340Z ratio_case P=360 B=300 relativeB=300/360 residual=300 special=420 total=2460 action=REPEAT_LAST before=[360, 360, 360, 300] status=READY candidates=2
+2026-12-18T13:45:28.4989393Z ratio_case P=600 B=60 relativeB=60/600 residual=420 special=180 total=2580 action=RESTART before=[600, 600, 600, 420] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:28.5713792Z ratio_case P=600 B=60 relativeB=60/600 residual=420 special=180 total=2580 action=REPEAT_LAST before=[600, 600, 600, 420] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:28.6502129Z ratio_case P=600 B=60 relativeB=60/600 residual=480 special=180 total=2640 action=RESTART before=[600, 600, 600, 480] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:28.7003711Z ratio_case P=600 B=60 relativeB=60/600 residual=480 special=180 total=2640 action=REPEAT_LAST before=[600, 600, 600, 480] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:28.7228109Z ratio_case P=600 B=180 relativeB=180/600 residual=420 special=300 total=2940 action=RESTART before=[600, 600, 600, 420] status=READY candidates=10
+2026-12-18T13:45:28.7941052Z ratio_pair type=ADD_REST P=600 B=180 residual=420 action=RESTART base=[600, 600, 504, 504] alternative=[600, 600, 600, 114, 114] base_nominal=2 alt_nominal=3 work_loss=180 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true base_gross=20269/576000 alt_gross=20269/576000 base_net=29/634 alt_net=383/4078
+2026-12-18T13:45:28.8222257Z ratio_case P=600 B=180 relativeB=180/600 residual=420 special=300 total=2940 action=REPEAT_LAST before=[600, 600, 600, 420] status=READY candidates=4
+2026-12-18T13:45:28.8610810Z ratio_case P=600 B=180 relativeB=180/600 residual=480 special=300 total=3000 action=RESTART before=[600, 600, 600, 480] status=READY candidates=11
+2026-12-18T13:45:28.9442718Z ratio_pair type=ADD_REST P=600 B=180 residual=480 action=RESTART base=[600, 600, 534, 534] alternative=[600, 600, 600, 144, 144] base_nominal=2 alt_nominal=3 work_loss=180 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=14269/588000 alt_gross=14269/588000 base_net=143/4558 alt_net=323/4198
+2026-12-18T13:45:28.9749892Z ratio_case P=600 B=180 relativeB=180/600 residual=480 special=300 total=3000 action=REPEAT_LAST before=[600, 600, 600, 480] status=READY candidates=5
+2026-12-18T13:45:28.9986664Z ratio_case P=600 B=300 relativeB=300/600 residual=420 special=420 total=3300 action=RESTART before=[600, 600, 600, 420] status=READY candidates=10
+2026-12-18T13:45:29.0457275Z ratio_pair type=SINGLE_SHORT P=600 B=300 residual=420 action=RESTART base=[600, 600, 504, 504] alternative=[600, 600, 600, 408] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:29.0576004Z ratio_case P=600 B=300 relativeB=300/600 residual=420 special=420 total=3300 action=REPEAT_LAST before=[600, 600, 600, 420] status=READY candidates=4
+2026-12-18T13:45:29.0952998Z ratio_pair type=SINGLE_SHORT P=600 B=300 residual=420 action=REPEAT_LAST base=[600, 600, 354, 354] alternative=[600, 600, 600, 108] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=PRESENT_ALTERNATIVES:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:29.1173567Z ratio_case P=600 B=300 relativeB=300/600 residual=480 special=420 total=3360 action=RESTART before=[600, 600, 600, 480] status=READY candidates=12
+2026-12-18T13:45:29.1833513Z ratio_pair type=ADD_REST P=600 B=300 residual=480 action=RESTART base=[600, 600, 534, 534] alternative=[600, 600, 600, 84, 84] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true base_gross=14269/660000 alt_gross=14269/660000 base_net=143/4558 alt_net=443/3958
+2026-12-18T13:45:29.2157632Z ratio_pair type=SINGLE_SHORT P=600 B=300 residual=480 action=RESTART base=[600, 600, 534, 534] alternative=[600, 600, 600, 468] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:29.2271692Z ratio_case P=600 B=300 relativeB=300/600 residual=480 special=420 total=3360 action=REPEAT_LAST before=[600, 600, 600, 480] status=READY candidates=4
+2026-12-18T13:45:29.2702326Z ratio_pair type=SINGLE_SHORT P=600 B=300 residual=480 action=REPEAT_LAST base=[600, 600, 384, 384] alternative=[600, 600, 600, 168] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=PRESENT_ALTERNATIVES:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:29.4862562Z ratio_case P=900 B=60 relativeB=60/900 residual=600 special=180 total=3660 action=RESTART before=[900, 900, 900, 600] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:29.6388871Z ratio_case P=900 B=60 relativeB=60/900 residual=600 special=180 total=3660 action=REPEAT_LAST before=[900, 900, 900, 600] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:29.8381975Z ratio_case P=900 B=60 relativeB=60/900 residual=780 special=180 total=3840 action=RESTART before=[900, 900, 900, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:29.9591526Z ratio_case P=900 B=60 relativeB=60/900 residual=780 special=180 total=3840 action=REPEAT_LAST before=[900, 900, 900, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:29.9929812Z ratio_case P=900 B=180 relativeB=180/900 residual=600 special=300 total=4020 action=RESTART before=[900, 900, 900, 600] status=READY candidates=5
+2026-12-18T13:45:30.0145619Z ratio_case P=900 B=180 relativeB=180/900 residual=600 special=300 total=4020 action=REPEAT_LAST before=[900, 900, 900, 600] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:30.0471450Z ratio_case P=900 B=180 relativeB=180/900 residual=780 special=300 total=4200 action=RESTART before=[900, 900, 900, 780] status=READY candidates=4
+2026-12-18T13:45:30.0714435Z ratio_case P=900 B=180 relativeB=180/900 residual=780 special=300 total=4200 action=REPEAT_LAST before=[900, 900, 900, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:30.0909800Z ratio_case P=900 B=300 relativeB=300/900 residual=600 special=420 total=4380 action=RESTART before=[900, 900, 900, 600] status=READY candidates=15
+2026-12-18T13:45:30.1507277Z ratio_pair type=ADD_REST P=900 B=300 residual=600 action=RESTART base=[900, 900, 744, 744] alternative=[900, 900, 900, 144, 144] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true base_gross=32269/864000 alt_gross=32269/864000 base_net=323/6598 alt_net=623/5998
+2026-12-18T13:45:30.1801143Z ratio_pair type=SINGLE_SHORT P=900 B=300 residual=600 action=RESTART base=[900, 900, 744, 744] alternative=[900, 900, 900, 588] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:30.1900998Z ratio_case P=900 B=300 relativeB=300/900 residual=600 special=420 total=4380 action=REPEAT_LAST before=[900, 900, 900, 600] status=READY candidates=5
+2026-12-18T13:45:30.2303413Z ratio_pair type=SINGLE_SHORT P=900 B=300 residual=600 action=REPEAT_LAST base=[900, 900, 594, 594] alternative=[900, 900, 900, 288] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:30.2582848Z ratio_case P=900 B=300 relativeB=300/900 residual=780 special=420 total=4560 action=RESTART before=[900, 900, 900, 780] status=READY candidates=16
+2026-12-18T13:45:30.3177607Z ratio_pair type=ADD_REST P=900 B=300 residual=780 action=RESTART base=[900, 900, 834, 834] alternative=[900, 900, 900, 234, 234] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=14269/900000 alt_gross=14269/900000 base_net=143/6958 alt_net=443/6358
+2026-12-18T13:45:30.3488802Z ratio_pair type=SINGLE_SHORT P=900 B=300 residual=780 action=RESTART base=[900, 900, 834, 834] alternative=[900, 900, 900, 768] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:30.3608649Z ratio_case P=900 B=300 relativeB=300/900 residual=780 special=420 total=4560 action=REPEAT_LAST before=[900, 900, 900, 780] status=READY candidates=7
+2026-12-18T13:45:30.4090976Z ratio_pair type=ADD_REST P=900 B=300 residual=780 action=REPEAT_LAST base=[900, 900, 684, 684] alternative=[900, 900, 900, 84, 84] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=74269/900000 alt_gross=74269/900000 base_net=443/6358 alt_net=743/5758
+2026-12-18T13:45:30.4281751Z ratio_pair type=SINGLE_SHORT P=900 B=300 residual=780 action=REPEAT_LAST base=[900, 900, 684, 684] alternative=[900, 900, 900, 468] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:30.6471742Z ratio_case P=1200 B=60 relativeB=60/1200 residual=780 special=180 total=4740 action=RESTART before=[1200, 1200, 1200, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:30.8460525Z ratio_case P=1200 B=60 relativeB=60/1200 residual=780 special=180 total=4740 action=REPEAT_LAST before=[1200, 1200, 1200, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:31.1103103Z ratio_case P=1200 B=60 relativeB=60/1200 residual=1020 special=180 total=4980 action=RESTART before=[1200, 1200, 1200, 1020] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:31.3651734Z ratio_case P=1200 B=60 relativeB=60/1200 residual=1020 special=180 total=4980 action=REPEAT_LAST before=[1200, 1200, 1200, 1020] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:31.4084956Z ratio_case P=1200 B=180 relativeB=180/1200 residual=780 special=300 total=5100 action=RESTART before=[1200, 1200, 1200, 780] status=READY candidates=3
+2026-12-18T13:45:31.4376971Z ratio_case P=1200 B=180 relativeB=180/1200 residual=780 special=300 total=5100 action=REPEAT_LAST before=[1200, 1200, 1200, 780] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:31.4897752Z ratio_case P=1200 B=180 relativeB=180/1200 residual=1020 special=300 total=5340 action=RESTART before=[1200, 1200, 1200, 1020] status=READY candidates=3
+2026-12-18T13:45:31.5259912Z ratio_case P=1200 B=180 relativeB=180/1200 residual=1020 special=300 total=5340 action=REPEAT_LAST before=[1200, 1200, 1200, 1020] status=NO_WITNESS_IN_DOMAIN candidates=0
+2026-12-18T13:45:31.5575592Z ratio_case P=1200 B=300 relativeB=300/1200 residual=780 special=420 total=5460 action=RESTART before=[1200, 1200, 1200, 780] status=READY candidates=17
+2026-12-18T13:45:31.6412465Z ratio_pair type=ADD_REST P=1200 B=300 residual=780 action=RESTART base=[1200, 1200, 984, 984] alternative=[1200, 1200, 1200, 234, 234] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=44269/1080000 alt_gross=44269/1080000 base_net=443/8758 alt_net=743/8158
+2026-12-18T13:45:31.6819427Z ratio_pair type=SINGLE_SHORT P=1200 B=300 residual=780 action=RESTART base=[1200, 1200, 984, 984] alternative=[1200, 1200, 1200, 768] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:31.6994732Z ratio_case P=1200 B=300 relativeB=300/1200 residual=780 special=420 total=5460 action=REPEAT_LAST before=[1200, 1200, 1200, 780] status=READY candidates=7
+2026-12-18T13:45:31.7630489Z ratio_pair type=ADD_REST P=1200 B=300 residual=780 action=REPEAT_LAST base=[1200, 1200, 834, 834] alternative=[1200, 1200, 1200, 84, 84] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=104269/1080000 alt_gross=104269/1080000 base_net=743/8158 alt_net=1043/7558
+2026-12-18T13:45:31.7938863Z ratio_pair type=SINGLE_SHORT P=1200 B=300 residual=780 action=REPEAT_LAST base=[1200, 1200, 834, 834] alternative=[1200, 1200, 1200, 468] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:31.8248961Z ratio_case P=1200 B=300 relativeB=300/1200 residual=1020 special=420 total=5700 action=RESTART before=[1200, 1200, 1200, 1020] status=READY candidates=18
+2026-12-18T13:45:31.9141147Z ratio_pair type=ADD_REST P=1200 B=300 residual=1020 action=RESTART base=[1200, 1200, 1104, 1104] alternative=[1200, 1200, 1200, 354, 354] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=20269/1128000 alt_gross=20269/1128000 base_net=203/9238 alt_net=503/8638
+2026-12-18T13:45:31.9572098Z ratio_pair type=SINGLE_SHORT P=1200 B=300 residual=1020 action=RESTART base=[1200, 1200, 1104, 1104] alternative=[1200, 1200, 1200, 1008] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:31.9851820Z ratio_case P=1200 B=300 relativeB=300/1200 residual=1020 special=420 total=5700 action=REPEAT_LAST before=[1200, 1200, 1200, 1020] status=READY candidates=7
+2026-12-18T13:45:32.0612165Z ratio_pair type=ADD_REST P=1200 B=300 residual=1020 action=REPEAT_LAST base=[1200, 1200, 954, 954] alternative=[1200, 1200, 1200, 204, 204] base_nominal=2 alt_nominal=3 work_loss=300 base_dist=KEEP_NOMINAL:true alt_dist=KEEP_NOMINAL:true base_gross=80269/1128000 alt_gross=80269/1128000 base_net=503/8638 alt_net=803/8038
+2026-12-18T13:45:32.1002700Z ratio_pair type=SINGLE_SHORT P=1200 B=300 residual=1020 action=REPEAT_LAST base=[1200, 1200, 954, 954] alternative=[1200, 1200, 1200, 708] base_nominal=2 alt_nominal=3 work_loss=0 base_dist=KEEP_NOMINAL:true alt_dist=PRESENT_ALTERNATIVES:true
+2026-12-18T13:45:32.1006616Z ratio_tradeoff33 assertions=686 actual_native_requests=48 ready=32 no_accepted_witness=16 other_status=0 fixture_skips=0 added_rest_pairs=13 single_short_pairs=21 placement_uncertified=0 witnessed_ratios=[60/360, 180/600, 300/600, 300/900, 300/1200]
+2026-12-18T13:45:32.3908569Z RATIO_TRADEOFF_RESEARCH_GATE_OK
+2026-12-18T13:45:32.4047036Z Cleaning up orphan processes

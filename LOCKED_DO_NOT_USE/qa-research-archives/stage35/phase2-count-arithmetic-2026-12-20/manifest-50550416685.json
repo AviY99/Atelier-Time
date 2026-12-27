@@ -1,0 +1,34 @@
+{
+  "source": "a711b097a9a36e8a9b78dc2a26529a5691004b03",
+  "artifacts": [
+    {
+      "run": 50550416685,
+      "id": 17333829822,
+      "name": "phase2-count-arithmetic",
+      "bytes": 407,
+      "sha256": "cc752a81a7b705ee853c5da8367a077241c289b5f41dc82a329ad3f5606186a6"
+    },
+    {
+      "run": 50550325544,
+      "id": 17334457804,
+      "name": "phase2-count-arithmetic",
+      "bytes": 1012,
+      "sha256": "b1c200ea464b69bfabba4a8f00f74dfd2718e82b9a811260e508fdeb8a29037d"
+    }
+  ],
+  "jobs": [
+    {
+      "run": 50550325544,
+      "id": 155977768103,
+      "name": "proof",
+      "conclusion": "failure"
+    },
+    {
+      "run": 50550416685,
+      "id": 155978064902,
+      "name": "proof",
+      "conclusion": "success"
+    }
+  ],
+  "result": "First attempt failed due to two omitted compiler dependencies (no model test executed); preserved. Corrected focused run: 6986 comparisons, 3894 feasible, 1993 clean, 210 exact domain comparisons, 469 ordered layouts, 2 extreme arithmetic assertions; SUCCESS. No timer run."
+}

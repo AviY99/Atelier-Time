@@ -1,0 +1,385 @@
+{
+  "policy": "REJECTED / NO REUSE. D169 comparison only. Historical titles are revoked.",
+  "date": "2026-12-27",
+  "mainBefore": "f2e95acadf8619e052ab0ec423729850b8a53c7b",
+  "entries": [
+    {
+      "name": "dev/d169-special-break-control-2026-12-15",
+      "sha": "c2be91e4ef0e39fd2b32e2aeb1c6b94e2305d886",
+      "tree": "f52500de33a55307ae7463f91f396b0283bf1baf",
+      "title": "D169 guarded phone DEV build: integrated replay, full JVM including 7 new tests, AndroidTest compile, asset guard",
+      "folder": "dev__d169-special-break-control-2026-12-15"
+    },
+    {
+      "name": "dev/unified-planner-v4-stage7-2026-12-21",
+      "sha": "24ee858835fa5c53d4489caa880076a54978973e",
+      "tree": "589f784a621acb6dfe6449edd754f262340c88f3",
+      "title": "D171 DEV: submit Run finish on OK, show graphical choices and expose expired previews",
+      "folder": "dev__unified-planner-v4-stage7-2026-12-21"
+    },
+    {
+      "name": "qa/d170-user-choice-2026-12-15",
+      "sha": "490a61575bac34adbf8079f3b608f25f0e94565c",
+      "tree": "3e5268db482aeacb56e25e3ec9e74bc25c756855",
+      "title": "Document approved user-choice contract and limits of 20000 native QA trials",
+      "folder": "qa__d170-user-choice-2026-12-15"
+    },
+    {
+      "name": "qa/phase2-active-replay-2026-12-20",
+      "sha": "212b5c262bd6f1f09655766982a6bc64579702c8",
+      "tree": "441d7437784a51a48bdbec95e9c9bf42b16f2c82",
+      "title": "Run all intended opt-in routes on 8000 historical native trajectories; report rather than conceal changes",
+      "folder": "qa__phase2-active-replay-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-count-arithmetic-2026-12-20",
+      "sha": "a711b097a9a36e8a9b78dc2a26529a5691004b03",
+      "tree": "48780b3c6d619645a35f297fc30d2971a7bf2989",
+      "title": "Include existing pure Kotlin solver dependencies in focused test compile",
+      "folder": "qa__phase2-count-arithmetic-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-custom-direct-query-2026-12-19",
+      "sha": "7f63da0efda5a7b412448ec74103b138198b8f0c",
+      "tree": "25b4163b5c3eaf563d3c6bd9ae58836ac11de225",
+      "title": "Phase2 extend exact replay query to existing explicit Custom ratio without changing approved Custom semantics",
+      "folder": "qa__phase2-custom-direct-query-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-dominance-terminal-2026-12-20",
+      "sha": "4ae3354bc3ddb65ffa9aae9d398c807abaffafd3",
+      "tree": "15f2aaecb4bd2e0e7cc3c24b126b631a25c85de9",
+      "title": "Carry forward the verified focused fixed-profile runner; production source unchanged",
+      "folder": "qa__phase2-dominance-terminal-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-final-active-gates-2026-12-20",
+      "sha": "3ba73282870f6d75c1f2f04a5ce7ba139f303b12",
+      "tree": "da6a4caf126b0e4267753208fc59a15544df53d3",
+      "title": "Final source original broad gates in legacy and both fully enabled strategy configurations",
+      "folder": "qa__phase2-final-active-gates-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-final-regression-2026-12-19",
+      "sha": "ca942180a8020174f55ca83d88141d41cc3ae758",
+      "tree": "802532ea50a1d4b3d138d97248e5013fbfa94f97",
+      "title": "Run original full regression and 8000 historical replays against combined grouped source",
+      "folder": "qa__phase2-final-regression-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-fixed-profile-arithmetic-2026-12-20",
+      "sha": "ba2c134e11351a6ec1570e84e228ca2f5ecf275a",
+      "tree": "e3743b088f8e1e6304eac712ffa58c87cd6028e3",
+      "title": "Use one consistent focused jar name for compile and execution",
+      "folder": "qa__phase2-fixed-profile-arithmetic-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-fixed-slots-2026-12-20",
+      "sha": "e2c6f9c1a08cc93ae699edde07acf9ec1a8505a2",
+      "tree": "a1659c0d670ed8068138be89ef3a492fbbf8b4c3",
+      "title": "Direct ordered fixed-slot vector arithmetic, differential and native workload validation",
+      "folder": "qa__phase2-fixed-slots-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-full-regression-2026-12-19",
+      "sha": "2f2b8d12bd9118726641dada445832ade7926249",
+      "tree": "b8075d04e754bd5330be86fed34b8b6a3d1a2959",
+      "title": "Phase2 original 34-suite native regression gate on combined research source",
+      "folder": "qa__phase2-full-regression-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-math-first-2026-12-20",
+      "sha": "69b99543a675d27608af2bae91c2a3c26040e022",
+      "tree": "90a7fb94bd53704b6cfdbd6916bd2f46c32f1390",
+      "title": "Mathematical-first clean and alternate routes, exact constant Remainder scope proof",
+      "folder": "qa__phase2-math-first-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-native-scope-nomination-2026-12-20",
+      "sha": "b24493607e22855561d5ac6fa42e8e5abce2d59f",
+      "tree": "9788a018c396b22f1d6fefad765428fa06ac191a",
+      "title": "Reduce known receipt query memory by exact prefix predicates and streaming reference minima",
+      "folder": "qa__phase2-native-scope-nomination-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-preserve-grouped-2026-12-19",
+      "sha": "47894d9802cabc5b37ce854321e02f66f5ae01c4",
+      "tree": "4aa37c31c2c593cc58b71d800a5ea597ae3a3aeb",
+      "title": "Group existing Preserve layout keys once, preserving exact cohort ordering and ties",
+      "folder": "qa__phase2-preserve-grouped-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-preserve-math-2026-12-19",
+      "sha": "4c31976d758ffb011fed19dd1aa9288bea366b43",
+      "tree": "dd2352ddad1f24ef69847d68127e1c7ce8eed526",
+      "title": "Phase2 mathematical Preserve layout cohort proof and native workload, opt-in research only",
+      "folder": "qa__phase2-preserve-math-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-replay-receipt-proof-2026-12-20",
+      "sha": "67d3e7ffac5beec45294cdac7bb517493029b385",
+      "tree": "953342ea634364996fcae002e7fdb4beea07c95d",
+      "title": "Exact independent additional-receipt predicate in strict improvement DP, differential oracle and active replay",
+      "folder": "qa__phase2-replay-receipt-proof-2026-12-20"
+    },
+    {
+      "name": "qa/phase2-strategy-custom-workload-2026-12-19",
+      "sha": "aaec4394fa8ae22eb90bac649a6b5a1532553ce2",
+      "tree": "b1c22a418126de66b7fdc6ebbcf426170b120806",
+      "title": "Phase2 actual diagnostic workload: 240 native captures covering two strategies and three ending modes without unapproved compact preserve routing",
+      "folder": "qa__phase2-strategy-custom-workload-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-strategy-regression-2026-12-19",
+      "sha": "b6cc6a696377ca23501d7909291541f06574ce00",
+      "tree": "9f70fa5f95d1f34ce5fed3c8187ddafcb08388dd",
+      "title": "Phase2 reintegrate prior Preserve-prefix experiment without changing approved quartic default; rerun exact historical strategy regression",
+      "folder": "qa__phase2-strategy-regression-2026-12-19"
+    },
+    {
+      "name": "qa/phase2-symbolic-scope-preference-2026-12-20",
+      "sha": "e3fddb9d41939a4908e09d6c5782fc4cf5272bc4",
+      "tree": "f94d44dbebaf578f62f9e3e34c7b909abeb802f7",
+      "title": "Run corrected scoped oracle only",
+      "folder": "qa__phase2-symbolic-scope-preference-2026-12-20"
+    },
+    {
+      "name": "qa/planning-preference-comparison-2026-12-19",
+      "sha": "6a96e20d34903122c60ac001238d680311570dec",
+      "tree": "86b7c7c48b681d71aa24f529e01dc9b32ae85101",
+      "title": "Record complete five-engine actual native preference research results and verified default control",
+      "folder": "qa__planning-preference-comparison-2026-12-19"
+    },
+    {
+      "name": "qa/stable22-native-stress-2026-12-15",
+      "sha": "4493165746058181a3eb0a284c3237c02a37ca1a",
+      "tree": "2c189c0f50a377cbe1b9ef1f04b41e36813fffce",
+      "title": "QA only: isolated phone JVM runner with pinned blob verification",
+      "folder": "qa__stable22-native-stress-2026-12-15"
+    },
+    {
+      "name": "qa/stable22-placement-control-2026-12-15",
+      "sha": "794f2f4bc702507fdf8304b5157f578268965d4e",
+      "tree": "d2619547aad76b8b2abe46c4f3ee5bd90368126b",
+      "title": "QA only: approved threshold/tolerance test matrix and no-fixation evaluation rules",
+      "folder": "qa__stable22-placement-control-2026-12-15"
+    },
+    {
+      "name": "qa/stable22-placement-five-way-2026-12-15",
+      "sha": "d42d6bb38a890181e9e964fa181ef459048f2c7d",
+      "tree": "63145a8725c9509c3aee596b9a7ceaf68dd1c7a8",
+      "title": "QA only: document approved five-way comparison and metric interpretation",
+      "folder": "qa__stable22-placement-five-way-2026-12-15"
+    },
+    {
+      "name": "qa/stable22-placement-short-2026-12-15",
+      "sha": "e5ec06a7a7ecfaf471f96ff85dedc49dc688a0fb",
+      "tree": "8d79e1a85b5ae83c0d7dcc06848f6477b9fe1842",
+      "title": "QA only: document C/D fixtures, relative threshold experiment and limitations",
+      "folder": "qa__stable22-placement-short-2026-12-15"
+    },
+    {
+      "name": "qa/stable22-tail-only-full-research-2026-12-15",
+      "sha": "61de44d581bc2a93844a66b80715f275db333d3d",
+      "tree": "cbda2e913db4934fd510143bd36f9292922108b4",
+      "title": "QA only: record retrospective D168 counterexample, common hard constraint and full paired research decision criteria",
+      "folder": "qa__stable22-tail-only-full-research-2026-12-15"
+    },
+    {
+      "name": "qa/stage35-batch-full-replay-2026-12-19",
+      "sha": "181a24a01edcfd22f76622f00860e66eddffb378",
+      "tree": "b69b2f9860f91c335513cb90b43bb4b1a8ef1363",
+      "title": "Validate exact batch optimization in both strategies against archived full native streams",
+      "folder": "qa__stage35-batch-full-replay-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-batch-regression-2026-12-19",
+      "sha": "dc2048dfe85fe3df63a585463c7080b5b0fd0cf9",
+      "tree": "856e718ed9045fcecd84ca8bb766e9a81c2c60b2",
+      "title": "Fix regression harness JVM property injection into child process output",
+      "folder": "qa__stage35-batch-regression-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-clean-alternate-2026-12-19",
+      "sha": "293f01a67ccd2a5f96c7e67ed1b71ad10a8403a3",
+      "tree": "25efe28824cd3fc064ce7aadd53738765131368b",
+      "title": "Stage 35: prove clean alternate only after complete requested ending",
+      "folder": "qa__stage35-clean-alternate-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-clean-batch-2026-12-19",
+      "sha": "177802c68dec8c65aa4bc1b957e17344c95ee1de",
+      "tree": "ef974af96a4decceb0b8e0689bb1f13df0f044b2",
+      "title": "Stage 35: validate exact accepted-only placement batch and 10h workload",
+      "folder": "qa__stage35-clean-batch-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-clean-domain-2026-12-19",
+      "sha": "6729f7d0e3486802f2b912a9372e2b9ed49ee623",
+      "tree": "9f40c6c00abf26bb9eb5235f93bd4bf070af6e2a",
+      "title": "Try proven necessary exact clean-scope count and Special slot compression",
+      "folder": "qa__stage35-clean-domain-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-clean-slots-2026-12-19",
+      "sha": "07eb54e730935f50520d69f13d4a8a6f0fe2d333",
+      "tree": "86075811c86f473a643c9b714d696a03fa783705",
+      "title": "Stage 35: exact ordered Special slot dynamic program for clean fixed profiles",
+      "folder": "qa__stage35-clean-slots-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-constant-scope-2026-12-19",
+      "sha": "e1f5cf3e32c95d087f187fc20567a6271d2f73a6",
+      "tree": "7f56d5c3a76a3c927f879a073a3533a85ba5c3fd",
+      "title": "Record verified constant-exposure scope proof; no decision integration",
+      "folder": "qa__stage35-constant-scope-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-cross-profile-2026-12-19",
+      "sha": "6f18015028a6b492e382b55df5b6a61baf18edf6",
+      "tree": "af63ec5a9d638751fcfbed4ff5bbb3ec73421e80",
+      "title": "Record verified global raw dominance lower bound and policy decision boundary",
+      "folder": "qa__stage35-cross-profile-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-direct-improvement-2026-12-19",
+      "sha": "ee25f3d0472b84802d7328ad282ba84d7d03f276",
+      "tree": "50cd7168f20c9a1a79bed3b7c484a72f352904d0",
+      "title": "Record verified direct improvement proof and immutable evidence archive",
+      "folder": "qa__stage35-direct-improvement-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-direct-profiles-2026-12-19",
+      "sha": "69821d9c68bc6b0074a6e4397aa550cfccb61343",
+      "tree": "531d70530d7b634e60c63dbb059821b41e23db24",
+      "title": "Stage 35: direct exact runtime singleton profile proof with independent oracle",
+      "folder": "qa__stage35-direct-profiles-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-exact-counts-2026-12-19",
+      "sha": "50561ee21f4e920697f6864255c203554988aa96",
+      "tree": "5ca0485fcaff687a2fc50844eca347fba6acb6f3",
+      "title": "Stage 35: eliminate provably impossible exact-profile counts before expanding Special slots",
+      "folder": "qa__stage35-exact-counts-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-exact-search-diagnostics-2026-12-19",
+      "sha": "8469aa3c6447b08de2682108c7141d2c66c99280",
+      "tree": "d8f6c974d6660d672cf68dab0ba3c289d44274ad",
+      "title": "Instrument exact search timing and nodes for Stage35 native workload diagnostics only",
+      "folder": "qa__stage35-exact-search-diagnostics-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-exposure-partition-2026-12-19",
+      "sha": "da49ead751d391601cfda16272df37c87ba28d6c",
+      "tree": "a0e81b795e1d20e9a1f67afc71e7838f9c685380",
+      "title": "Record actual native capture result: exact partitions insufficient, retain replay and all scope proofs",
+      "folder": "qa__stage35-exposure-partition-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-final-mathematical-gate-2026-12-19",
+      "sha": "2a177cd81d5d1350a6b9db0cc3e302a281f9e3c2",
+      "tree": "342435ff4f00a225a22d9337cf7ebe5d5a4b6da2",
+      "title": "Record final Stage35 mathematical gate: compact tie proof and 80 exact matches",
+      "folder": "qa__stage35-final-mathematical-gate-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-fixed-profile-proof-2026-12-19",
+      "sha": "6178aa44f55df0757d2c90184a2f87095d575595",
+      "tree": "7cb7c859d794d91e9cc47ec1056b306a3b6a8d63",
+      "title": "Research exact singleton feasibility shortcut with old network differential oracle",
+      "folder": "qa__stage35-fixed-profile-proof-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-fixed-replay-repeat-2026-12-19",
+      "sha": "a41e03f6a27b6c7c087a84294fbb8ae9bd162318",
+      "tree": "c6fc17ad7e2f40c26f491b90d4ddf383d27fae5c",
+      "title": "Record verified Stage35 gate and archived raw evidence",
+      "folder": "qa__stage35-fixed-replay-repeat-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-material-refresh-2026-12-19",
+      "sha": "8538f0f4b4afb0b8bd397c06f09b23acaf97ed40",
+      "tree": "fbbebcc658920be65fd89287a4b37d18cdb0844a",
+      "title": "Stage 35: exact selected topology revalidation at live capture and deliberate ties",
+      "folder": "qa__stage35-material-refresh-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-placement-batch-2026-12-19",
+      "sha": "07e25af1638ff3ff3c5a80d0a5ae4c72e34059c8",
+      "tree": "1605a22c89180af9ed1ce0da392512d87a0d941e",
+      "title": "Reuse completed exact runtime profile witnesses for placement proofs with shadow oracle",
+      "folder": "qa__stage35-placement-batch-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-placement-optimality-2026-12-19",
+      "sha": "954e7d240b36ef5ad9a965ba40d73dbcfbf8f90f",
+      "tree": "1bca1c74696b842c42138250ae938badae0f8744",
+      "title": "Record exact placement optimality and confirmed nonconsent improvement witnesses",
+      "folder": "qa__stage35-placement-optimality-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-replay-decision-integration-2026-12-19",
+      "sha": "e09da3fb2b6619e711a35187ad7f22b308f4a50b",
+      "tree": "50a20f60dcdbd66737e0b43fdcabcea0bd8c3724",
+      "title": "Stage35 research workload: 80/80 outcomes, exact explicit replay confirmations, record scope qualification",
+      "folder": "qa__stage35-replay-decision-integration-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-restart-separation-2026-12-19",
+      "sha": "db74cab095df952161c6afcc2e1cdbf4428d3863",
+      "tree": "4997752fb42d0dc27281b4ce30da29d4100a9450",
+      "title": "Record verified replay-only future-clean comparison; owner decision pending",
+      "folder": "qa__stage35-restart-separation-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-seed-dominance-2026-12-19",
+      "sha": "8625e5dcbe0eac12161bef5822ea0ee970dcefe2",
+      "tree": "90e4f0c15b3de35671696385e2b213ef35c9c743",
+      "title": "Record verified Stage35 gate and archived raw evidence",
+      "folder": "qa__stage35-seed-dominance-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-singleton-scope-2026-12-19",
+      "sha": "57b5771f76b3e408068c4cdff02dbf6da8a6a305",
+      "tree": "4e274ea09e35d75b24aa252600d140f1a4f258ba",
+      "title": "Record verified exact local singleton-scope dominance; no decision integration",
+      "folder": "qa__stage35-singleton-scope-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-structural-quotient-2026-12-19",
+      "sha": "60802528ea01e7ad9b2f1c99ec4750a1fa95d3af",
+      "tree": "eda84406cc5031288e6e180daf5e642bc19f06e3",
+      "title": "Stage 35: exact equivalence quotient of nominal structural comparisons",
+      "folder": "qa__stage35-structural-quotient-2026-12-19"
+    },
+    {
+      "name": "qa/stage35-symbolic-scope-2026-12-19",
+      "sha": "0f67ae5d6253dfa0233652c0662bff2267a03d77",
+      "tree": "be3678e1f71942b06e16a91392cf4ee40300122a",
+      "title": "Record Stage35 symbolic scope catalog verified results",
+      "folder": "qa__stage35-symbolic-scope-2026-12-19"
+    },
+    {
+      "name": "qa/unified-planner-research-2026-12-15",
+      "sha": "8bc84a3bba2a2b7db2ebebe4e76800ccf0a21486",
+      "tree": "7beba284f878d061bf76693437579c49dc2ef067",
+      "title": "Archive all successful V4 steps 2-6 evidence, compiled archive and verified handoff [skip ci]",
+      "folder": "qa__unified-planner-research-2026-12-15"
+    },
+    {
+      "name": "qa/utility-linear-vs-quartic-2026-12-19",
+      "sha": "544eeaa777a38ebe8a7e8d2016681dd0f498ec52",
+      "tree": "8aa3df9cf7d78ecc67cd54c575d7ed2d9103aa5e",
+      "title": "Preserve early shortening analysis evidence (research only)",
+      "folder": "qa__utility-linear-vs-quartic-2026-12-19"
+    },
+    {
+      "name": "qa-research-archives",
+      "sha": "ea4a796d7991683432fa5f932f8873d5218d87c7",
+      "tree": "962397a4496270a8339cc0b8d31b95e66c0b93f6",
+      "title": "Archive scale oracle pass, corrected large known-scope partial pass and actual heap failure",
+      "folder": "qa-research-archives"
+    }
+  ]
+}

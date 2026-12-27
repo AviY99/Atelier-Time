@@ -1,0 +1,592 @@
+Warning: truncated output (original token count: 29177)
+Total output lines: 599
+
+research=dc2048dfe85fe3df63a585463c7080b5b0fd0cf9
+stable=07a1ebfc7cce10ed1d57ad70154dba81e6a5a3bd
+/usr/bin/kotlinc
+info: kotlinc-jvm 2.4.21 (JRE 17.0.21.1+2)
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)
+qa/unified-planner-research/CompactOptimizer.kt:226:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+                              ^^^^^^^^
+qa/unified-planner-research/CrossCountEvidence33.kt:14:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+    data class Ratio private constructor(val num:B,val den:B):Comparable<Ratio>{
+                     ^^^^^^^
+qa/unified-planner-research/DecisionTree33.kt:91:13: warning: 'when' is exhaustive so 'else' is redundant here.
+            else->error("unreachable")
+            ^^^^
+qa/unified-planner-research/ExactD142Template33.kt:343:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+                    rules.openingGroups.last(), lastGroupExplicitRest!!
+                                                                     ^^
+qa/unified-planner-research/ExactFeasibility.kt:92:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+                              ^^^^^^^^
+qa/unified-planner-research/JointOptimizer.kt:131:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+                              ^^^^^^^^
+qa/unified-planner-research/NativeIdentityOwner31.kt:11:22: warning: non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+    data class State internal constructor(val enabled:Boolean,val ledger:L.Ledger?,val fault:Boolean) {
+                     ^^^^^^^^
+qa/unified-planner-research/NativeNominalSelection33.kt:139:30: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeNominalSelection33.Candidate'.
+            val base=n.chosen!!
+                             ^^
+qa/unified-planner-research/RiskFrontier.kt:111:31: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+fun main(){generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+                              ^^^^^^^^
+qa/unified-planner-research/UnifiedSearch.kt:434:27: warning: condition is always 'true'.
+            if(triggered&&raw!=null){
+                          ^^^^^^^^^
+qa/unified-planner-research/UnifiedTail.kt:143:24: warning: 'fun readLine(): String?' is deprecated. Use `readln()` instead of `readLine()!!`, and `readlnOrNull()` instead of `readLine()`.
+    generateSequence(::readLine).filter{it.isNotBlank()}.forEach{line->
+                       ^^^^^^^^
+/tmp/tmp.GCw1tpxJUC/owner/ConstraintFuturePlanner.kt:73:35: warning: condition is always 'true'.
+            !boundary.lastOnly && first != null && first > lock &&
+                                  ^^^^^^^^^^^^^
+/tmp/tmp.GCw1tpxJUC/owner/ConstraintFuturePlanner.kt:87:48: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+            allocatePair(session, active, first!!, last, rest!!,
+                                               ^^
+/tmp/tmp.GCw1tpxJUC/owner/ConstraintFuturePlanner.kt:87:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'SchedulePhase'.
+            allocatePair(session, active, first!!, last, rest!!,
+                                                             ^^
+/tmp/tmp.GCw1tpxJUC/owner/ScheduleEngine.kt:344:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+                    rules.openingGroups.last(), lastGroupExplicitRest!!
+                                                                     ^^
+FULL_NATIVE_COMPILE_OK
+passed fixture=POSE_FIRST/0/null
+passed fixture=POSE_FIRST/0/60
+passed fixture=POSE_FIRST/0/120
+passed fixture=POSE_FIRST/0/180
+passed fixture=POSE_FIRST/5/null
+passed fixture=POSE_FIRST/5/60
+passed fixture=POSE_FIRST/5/120
+passed fixture=POSE_FIRST/5/180
+passed fixture=POSE_FIRST/10/null
+passed fixture=POSE_FIRST/10/60
+passed fixture=POSE_FIRST/10/120
+passed fixture=POSE_FIRST/10/180
+passed fixture=BREAK_FIRST/0/null
+passed fixture=BREAK_FIRST/0/60
+passed fixture=BREAK_FIRST/0/120
+passed fixture=BREAK_FIRST/0/180
+passed fixture=BREAK_FIRST/5/null
+passed fixture=BREAK_FIRST/5/60
+passed fixture=BREAK_FIRST/5/120
+passed fixture=BREAK_FIRST/5/180
+passed fixture=BREAK_FIRST/10/null
+passed fixture=BREAK_FIRST/10/60
+passed fixture=BREAK_FIRST/10/120
+passed fixture=BREAK_FIRST/10/180
+fixtures=24 ordinary_clock=18 special_clock=6 recovered=24 assertions=817
+TRACKED_OWNER_INTEGRATION_OK
+qa/unified-planner-research/VerifyFinalMerge31.kt:124:106: warning: unnecessary safe call on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+            ck(retained.status=="READY"&&retained.checkpoint?.identityLedger==ledger&&retained.checkpoint?.snapshot==after,"post-halt v3 checkpoint")
+                                                                                                         ^^
+qa/unified-planner-research/VerifyFinalMerge31.kt:134:39: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeCheckpointLifecycle.Token'.
+            ck(L.save(path,claim.token!!,session,cp).status=="STALE_TOKEN","prior token fenced")
+                                      ^^
+native merge passed start=POSE_FIRST length=60
+native merge passed start=POSE_FIRST length=120
+native merge passed start=BREAK_FIRST length=60
+native merge passed start=BREAK_FIRST length=120
+terminal_merge_oracle_cases=72 native_merges=4 tracked_cross_process_contests=4 abrupt_halts=4 assertions=337
+chains=96 transitions=11520 retired=11236 restore_values=2870 stale_rejections=5618 assertions=83530
+tracked passed action=RESTART session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-0-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-0-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-0-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-0-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-0-180-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-5-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-5-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-5-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-5-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-5-180-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-10-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-10-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-10-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-POSE_FIRST-10-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-180-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-0-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-0-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-0-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-0-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-0-180-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-5-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-5-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-5-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-5-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-5-180-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-10-null-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-10-60-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-60-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-10-120-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-120-false current=POSE/OPENING target=POSE
+tracked passed action=RESTART session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=RESUME session=action-BREAK_FIRST-10-180-false current=POSE/REGULAR target=POSE
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/OPENING target=PREPARATION
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-180-false current=POSE/OPENING target=POSE
+negative_resume_fixture_final_seconds=60 corrected_final_seconds=43
+tracked passed action=REPEAT_LAST session=action-POSE_FIRST-10-null-true current=POSE/REGULAR target=SHORT_BREAK
+tracked passed action=REPEAT_LAST session=action-BREAK_FIRST-10-null-true current=POSE/REGULAR target=SHORT_BREAK
+tracked_grow_shrink_actions=8 retired_ids=24
+tracked_actions={RESTART=24, REPEAT_LAST=66, RESUME=24} opening_repeat=40 regular_reentry=26 changed_reentry=26 risky_reentry=2 assertions=2065
+mixed native start=POSE_FIRST length=60 auto=true original_count=3 merged_count=3 growth=true
+mixed native start=POSE_FIRST length=60 auto=false original_count=4 merged_count=2 growth=true
+mixed native start=POSE_FIRST length=120 auto=false original_count=4 merged_count=2 growth=true
+mixed native start=BREAK_FIRST length=60 auto=true original_count=3 merged_count=3 growth=true
+mixed native start=BREAK_FIRST length=60 auto=false original_count=4 merged_count=2 growth=true
+mixed native start=BREAK_FIRST length=120 auto=false original_count=4 merged_count=2 growth=true
+mixed_count_oracle_cases=272 actual_mixed_merges=6 actual_post_merge_growth=6 assertions=1838
+qa/unified-planner-research/VerifyManualGenuine31.kt:70:132: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+        for((a,target) in listOf(A.Action.RESTART to special.id,A.Action.REPEAT_LAST to entered.activePhases[entered.lastPhaseIndex!!-1].id)){
+                                                                                                                                   ^^
+manual genuine tracked passed start=POSE_FIRST
+manual genuine tracked passed start=BREAK_FIRST
+manual_genuine_commits=10 protected_replay_rejections=4 assertions=91
+generated=5406 invalid_or_unresolved=1439 approved_native=3967 assertions=210000
+start={POSE_FIRST=1919, BREAK_FIRST=2048} prep={0=1373, 5=1297, 10=1297} group={none=801, legacy=801, shared=785, different=748, multi=826, opening-only=6}
+shared=836 opening_only=6 manual=1482 short=1088 equal=1092 genuine=905
+projection_checks=19548 growth=3961 shrink=3961 repeatB=3771 resumeFinal=3894 restart=3961 automaticSpecialMoves=364 mutation_checks=17199
+fixtures=36 projected=168 diagnostic=72 assertions=1236
+cycles=1280 consent_comparisons=2560 assertions=19203
+rounds=1600 truncated=1600 assertions=20812
+qa/unified-planner-research/VerifyIdentityOwner31.kt:40:82: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeIdentityLedger31.Ledger'.
+            ck(reset.ready&&reset.ledger!!.completeFromStart&&id !in reset.ledger!!.issued)
+                                                                                 ^^
+qa/unified-planner-research/VerifyIdentityOwner31.kt:42:91: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeIdentityLedger31.Ledger'.
+            ck(migrated.ready&&!migrated.ledger!!.completeFromStart&&id in migrated.ledger!!.issued);migrations++
+                                                                                          ^^
+cycles=1536 migrations=1536 detected_faults=1536 assertions=24709
+FINAL_MERGE_AND_LEDGER_GATE_OK
+grid_exact_oracle_cases=276 enumerated_vectors=11457 assertions=982
+EDITOR_MINUTE_GRID_GATE_OK
+editor_joint_points=220 count_oracle=220 preserved_legacy=2 d142_explicit_cases=10 assertions=1480
+NATIVE_EDITOR_GATE_OK
+initial_finish_requests=432 joint_points=2160 frozen_comparator_success=432 legacy_exact=3 assertions=19110
+INITIAL_FINISH_GATE_OK
+requests=120 committed=120 checks=3603 baseline_accepted=120 baseline_rejected=0 changed_plans=105 special=24 final_resume=15 changed_reentry=30
+races_rejected=120 duplicates_rejected=120 native_restores=120 next_cues=30 natural_cues=120 replay_unlock=30 deadline_finishes=120
+preview_status={READY=120} action_counts={NEXT=30, REPEAT_LAST=30, RESTART=30, RESUME=30} baseline_errors={}
+/tmp/tmp.GCw1tpxJUC/VerifySpecialClock26Regression.kt:60:84: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Intent'.
+            ck(selected.point==r.intent!!.choice.point&&selected.required==r.intent!!.choice.required,"oracle $k $d")
+                                                                                   ^^
+/tmp/tmp.GCw1tpxJUC/VerifySpecialClock26Regression.kt:101:109: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                        check(after.lostMillis==before.initialEndCorrectionSeconds*1000L+after.runningFromMs!!-before.originalStartMs-after.elapsedBeforeRunMs)
+                                                                                                            ^^
+/tmp/tmp.GCw1tpxJUC/VerifySpecialClock26Regression.kt:102:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+                        val span=after.runningFromMs!!-cert.start.frame.capture.clock.nowMs;minSpan=minOf(minSpan,span);maxSpan=maxOf(maxSpan,span)
+                                                    ^^
+controlled=96 certified=93 applied=93 endpoint_change=2 no_witness=1 checks=2798 full_oracle=465 triggered=18 stabilized=6 valid_proof=93 score_changed_samples=300 expired=93 span_min_ms=7 span_max_ms=869
+reasons={INTERVAL_UNPROVEN=2, READY=93} actions={NEXT=23, REPEAT_LAST=23, RESTART=23, RESUME=24} policies={BAND=47, MODE=46}
+/tmp/tmp.GCw1tpxJUC/VerifyLifecycle30.kt:63:70: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+        ck(after.checkpoint!!.snapshot==cp.snapshot&&after.checkpoint!!.sampledMs==cp.sampledMs)
+                                                                     ^^
+/tmp/tmp.GCw1tpxJUC/VerifyLifecycle30.kt:68:78: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeOwnerLifecycle.Checkpoint'.
+        ck(recovered.checkpoint!!.snapshot==cp.snapshot&&recovered.checkpoint!!.scope==cp.scope)
+                                                                             ^^
+checks=1177 contexts=24 cross_process_claim_contests=24 abrupt_halts=24 fresh_owner_restores=24 saves=24 retired=24 native_finished=16 stopped_terminal=8 corrupt_slots=24
+STAGE31_REGRESSION_GATE_OK
+native_editor_precision assertions=263 explicit_exact_d142_options=16 old_even_13_14_preserved=true fresh_even_13m30_equal=true
+exact_8pp_materiality_gate assertions=2234 emitted_editor_reference_pairs=187 eligible=142 at_most_8pp=103 above_8pp=39
+refresh=NEXT timeline=false scope=false actual=false boundary=false score=true strict_equal=false
+refresh=RESTART timeline=false scope=false actual=false boundary=false score=true strict_equal=false
+refresh=REPEAT_LAST timeline=false scope=false actual=false boundary=false score=true strict_equal=false
+d142_opening_count=6 exact=130 shown=2m10s summary_total=1030 status=NON_MINUTE_RESIDUAL_REVIEW
+d142_opening_count=6 exact=190 shown=3m10s summary_total=1090 status=NON_MINUTE_RESIDUAL_REVIEW
+d142_opening_count=6 exact=250 shown=4m10s summary_total=1150 status=NON_MINUTE_RESIDUAL_REVIEW
+d142_opening_count=6 exact=310 shown=5m10s summary_total=1210 status=NON_MINUTE_RESIDUAL_REVIEW
+d142_opening_count=7 exact=60 shown=1m0s summary_total=960 status=REVIEW
+d142_opening_count=7 exact=120 shown=2m0s summary_total=1020 status=REVIEW
+d142_opening_count=7 exact=180 shown=3m0s summary_total=1080 status=REVIEW
+d142_opening_count=7 exact=240 shown=4m0s summary_total=1140 status=REVIEW
+d142_opening_count=7 exact=300 shown=5m0s summary_total=1200 status=REVIEW
+unknown_history_cases=80 live_refresh_samples=3 synthetic_gap_choices=22 scope_audits=22 exact_d142_cases=9 assertions=707
+qa/unified-planner-research/VerifyNativeReviewAuthorization33.kt:53:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+                return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                                                     ^^
+qa/unified-planner-research/VerifyNativeReviewAuthorization33.kt:66:21: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+            if(fresh!!.point.score!=old.point.score)scoreOnly++
+                    ^^
+review33 assertions=53 native_exact_cas_commits=3 real_score_only_refresh=3 synthetic_gap_validated_updates=1
+runtime_nomination action=NEXT status=KEEP_NOMINAL reason=NOMINAL_STRUCTURE_NOMINATED
+runtime_nomination action=RESTART status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED
+runtime_nomination action=REPEAT_LAST status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED
+nominal_selection33 assertions=111 editor_requests=16 initial_requests=2 actual_native_preview_requests=4 nominated=16 engineering_review=6 owner_example=[600, 300, 300] initial=KEEP_NOMINAL
+exact_scope_oracle synthetic_candidates=240 exact_slices=112 positive_risk_slices=40 assertions=561
+reference_tie_oracle assertions=7 actual_same_stratum_conflicting_equal_optima=true
+certified_reference33 assertions=17 comparable_editor_results=1 initial_finish_requests=1 actual_native_preview_requests=1 editor_decision=KEEP_NOMINAL initial_decision=PRESENT_ALTERNATIVES native_decision=KEEP_NOMINAL
+frozen_approved_fixture total=1680 nominal=360 short=60 special=180 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:240:phase_7:null SUMMARY:60:phase_8:null
+frontier action=RESTART mode=EVEN status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED candidates=6
+witness action=RESTART mode=EVEN index=0 count=3 regular=[360, 360, 294, 294] nominal_count=2 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=577/2638 gross=69731/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SPECIAL_BREAK:180:phase_4:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_2:2 POSE:294:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:294:phase_7:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=EVEN index=1 count=3 regular=[360, 360, 294, 294] nominal_count=2 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=143/2638 gross=14269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:294:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:294:phase_7:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=EVEN index=2 count=3 regular=[360, 360, 360, 228] nominal_count=3 single=1 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=863/2638 gross=98269/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:228:phase_7:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=EVEN index=3 count=4 regular=[360, 360, 360, 84, 84] nominal_count=3 single=0 ordinary=3 added_regular=[unified-special-pose-4] removed_regular=[] added_ordinary=[unified-special-rest-3] removed_ordinary=[] net=517/2518 gross=69731/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SPECIAL_BREAK:180:phase_4:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_2:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:84:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:84:unified-special-pose-4:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=EVEN index=4 count=4 regular=[360, 360, 360, 84, 84] nominal_count=3 single=0 ordinary=3 added_regular=[unified-special-pose-4] removed_regular=[] added_ordinary=[unified-special-rest-3] removed_ordinary=[] net=203/2518 gross=14269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:84:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:84:unified-special-pose-4:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=EVEN index=5 count=4 regular=[360, 360, 360, 84, 84] nominal_count=3 single=0 ordinary=3 added_regular=[unified-special-pose-4] removed_regular=[] added_ordinary=[unified-special-rest-3] removed_ordinary=[] net=923/2518 gross=98269/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:84:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:84:unified-special-pose-4:null SUMMARY:60:phase_8:null
+frontier action=RESTART mode=REMAINDER status=KEEP_NOMINAL reason=NOMINAL_STRUCTURE_NOMINATED candidates=3
+witness action=RESTART mode=REMAINDER index=0 count=3 regular=[360, 360, 360, 228] nominal_count=3 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=577/2638 gross=69731/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SPECIAL_BREAK:180:phase_4:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_2:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:228:phase_7:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=REMAINDER index=1 count=3 regular=[360, 360, 360, 228] nominal_count=3 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=143/2638 gross=14269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:228:phase_7:null SUMMARY:60:phase_8:null
+witness action=RESTART mode=REMAINDER index=2 count=3 regular=[360, 360, 360, 228] nominal_count=3 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=863/2638 gross=98269/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:228:phase_7:null SUMMARY:60:phase_8:null
+frontier action=REPEAT_LAST mode=EVEN status=REVIEW_REQUIRED reason=NOMINAL_TOPOLOGY_OR_ENDING_TRADEOFF_UNRESOLVED candidates=2
+witness action=REPEAT_LAST mode=EVEN index=0 count=3 regular=[360, 360, 264, 264] nominal_count=2 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=203/2518 gross=26269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:264:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:264:phase_7:null SUMMARY:60:phase_8:null
+witness action=REPEAT_LAST mode=EVEN index=1 count=3 regular=[360, 360, 360, 168] nominal_count=3 single=1 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=923/2518 gross=110269/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:168:phase_7:null SUMMARY:60:phase_8:null
+frontier action=REPEAT_LAST mode=REMAINDER status=KEEP_NOMINAL reason=NOMINAL_STRUCTURE_NOMINATED candidates=2
+witness action=REPEAT_LAST mode=REMAINDER index=0 count=3 regular=[360, 360, 360, 168] nominal_count=3 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=203/2518 gross=26269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:168:phase_7:null SUMMARY:60:phase_8:null
+witness action=REPEAT_LAST mode=REMAINDER index=1 count=3 regular=[360, 360, 360, 168] nominal_count=3 single=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] net=923/2518 gross=110269/324000 dist=PRESENT_ALTERNATIVES certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:168:phase_7:null SUMMARY:60:phase_8:null
+frontier action=NEXT mode=EVEN status=KEEP_NOMINAL reason=NOMINAL_STRUCTURE_NOMINATED candidates=2
+witness action=NEXT mode=EVEN index=0 count=6 regular=[360, 360, 360, 102, 102, 102, 102] nominal_count=3 single=0 ordinary=5 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4] removed_ordinary=[] net=397/2278 gross=57731/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:102:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:102:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:102:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:102:unified-special-pose-6:null SUMMARY:60:phase_8:null
+witness action=NEXT mode=EVEN index=1 count=6 regular=[360, 360, 360, 102, 102, 102, 102] nominal_count=3 single=0 ordinary=5 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4] removed_ordinary=[] net=19/134 gross=26269/324000 dist=KEEP_NOMINAL certified=true layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:102:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:102:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:102:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:102:unified-special-pose-6:null SUMMARY:60:phase_8:null
+frontier action=NEXT mode=REMAINDER status=REVIEW_REQUIRED reason=NO_WITNESS_IN_DOMAIN candidates=0
+nominal_frontier33 assertions=52 actual_native_requests=6 unresolved_structure_cases=2 exact_witnesses=15
+frozen_approved_fixture total=1680 nominal=360 short=60 special=180 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:240:phase_7:null SUMMARY:60:phase_8:null
+next_all mode=EVEN accepted_status=READY accepted_count=6 unrestricted_status=READY unrestricted_count=11
+next_witness mode=EVEN scope=accepted count=6 regular=[360, 360, 360, 102, 102, 102, 102] nominal=3 single=0 loss=0 ordinary=5 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=397/2278 gross=57731/324000 work=1488 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:102:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:102:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:102:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:102:unified-special-pose-6:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=accepted count=6 regular=[360, 360, 360, 102, 102, 102, 102] nominal=3 single=0 loss=0 ordinary=5 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=19/134 gross=26269/324000 work=1488 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:102:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:102:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:102:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:102:unified-special-pose-6:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=accepted count=7 regular=[360, 360, 360, 69, 69, 70, 70, 70] nominal=3 single=0 loss=0 ordinary=6 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=337/2158 gross=57731/324000 work=1428 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:69:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:69:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:70:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:70:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:70:unified-special-pose-7:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=accepted count=7 regular=[360, 360, 360, 69, 69, 70, 70, 70] nominal=3 single=0 loss=0 ordinary=6 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=383/2158 gross=26269/324000 work=1428 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:69:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:69:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:70:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:70:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:70:unified-special-pose-7:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=accepted count=8 regular=[360, 360, 92, 92, 92, 93, 93, 93, 93] nominal=2 single=0 loss=0 ordinary=7 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=277/2038 gross=57731/324000 work=1368 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:92:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:92:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:92:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:93:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:93:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:93:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:93:unified-special-pose-8:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=accepted count=9 regular=[360, 360, 73, 73, 73, 73, 74, 74, 74, 74] nominal=2 single=0 loss=0 ordinary=8 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8, unified-special-pose-9] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6, unified-special-rest-7] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=31/274 gross=57731/324000 work=1308 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:73:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:73:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:73:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:73:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:74:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:74:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:74:unified-special-pose-8:null SHORT_BREAK:60:unified-special-rest-7:9 POSE:74:unified-special-pose-9:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=2 regular=[360, 684, 684] nominal=1 single=0 loss=0 ordinary=1 added_regular=[] removed_regular=[phase_7] added_ordinary=[] removed_ordinary=[phase_6] risk=[RiskChange(id=phase_5, before=0, after=228, state=NEW_OR_INCREASED)] unverified=[] relations=[] required=Requirements(risk={phase_5=228}, relations=[], replay=false, reentry=false) history_review=false net=11/2758 gross=7069/324000 work=1728 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:684:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:684:phase_5:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=3 regular=[360, 360, 474, 474] nominal=2 single=0 loss=0 ordinary=2 added_regular=[] removed_regular=[] added_ordinary=[] removed_ordinary=[] risk=[RiskChange(id=phase_7, before=0, after=168, state=NEW_OR_INCREASED)] unverified=[] relations=[] required=Requirements(risk={phase_7=168}, relations=[], replay=false, reentry=false) history_review=false net=371/2638 gross=49069/324000 work=1668 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:474:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:474:phase_7:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=4 regular=[360, 360, 360, 264, 264] nominal=3 single=0 loss=0 ordinary=3 added_regular=[unified-special-pose-4] removed_regular=[] added_ordinary=[unified-special-rest-2] removed_ordinary=[] risk=[RiskChange(id=unified-special-pose-4, before=0, after=108, state=NEW_OR_INCREASED)] unverified=[] relations=[] required=Requirements(risk={unified-special-pose-4=108}, relations=[], replay=false, reentry=false) history_review=false net=203/2518 gross=26269/324000 work=1608 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:264:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:264:unified-special-pose-4:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=5 regular=[360, 360, 360, 156, 156, 156] nominal=3 single=0 loss=0 ordinary=4 added_regular=[unified-special-pose-4, unified-special-pose-5] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3] removed_ordinary=[] risk=[RiskChange(id=unified-special-pose-5, before=0, after=48, state=NEW_OR_INCREASED)] unverified=[] relations=[] required=Requirements(risk={unified-special-pose-5=48}, relations=[], replay=false, reentry=false) history_review=false net=263/2398 gross=26269/324000 work=1548 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:156:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:156:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:156:unified-special-pose-5:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=6 regular=[360, 360, 360, 102, 102, 102, 102] nominal=3 single=0 loss=0 ordinary=5 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=19/134 gross=26269/324000 work=1488 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:360:phase_5:null SPECIAL_BREAK:180:phase_4:3 POSE:102:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:102:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:102:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:102:unified-special-pose-6:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=7 regular=[360, 360, 360, 69, 69, 70, 70, 70] nominal=3 single=0 loss=0 ordinary=6 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5] removed_ordinary=[] risk=[] unverified=[] relations=[] required=Requirements(risk={}, relations=[], replay=false, reentry=false) history_review=false net=337/2158 gross=57731/324000 work=1428 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:360:phase_3:null SPECIAL_BREAK:180:phase_4:2 POSE:360:phase_5:null SHORT_BREAK:60:phase_6:3 POSE:69:phase_7:null SHORT_BREAK:60:unified-special-rest-2:4 POSE:69:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:70:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:70:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:70:unified-special-pose-7:null SUMMARY:60:phase_8:null
+next_witness mode=EVEN scope=unrestricted count=8 regular=[360, 360, 92, 92, 92, 93, 93, 93, 93] nominal=2 single=0 loss=0 ordinary=7 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8] removed_regular=[] added_ordinary=[unified-special-rest-2,…4177 tokens truncated…ase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=358, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=B, shortId=phase_3, laterId=unified-special-pose-5), shortSeconds=100, laterSeconds=360, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=B, shortId=phase_5, laterId=unified-special-pose-5), shortSeconds=100, laterSeconds=360, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=B, shortId=phase_7, laterId=unified-special-pose-5), shortSeconds=358, laterSeconds=360, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=B, shortId=unified-special-pose-4, laterId=unified-special-pose-5), shortSeconds=150, laterSeconds=360, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=358, laterSeconds=180, nominal=360), Relation(key=Key(type=B, shortId=phase_3, laterId=unified-special-pose-5), shortSeconds=100, laterSeconds=360, nominal=360), Relation(key=Key(type=B, shortId=phase_5, laterId=unified-special-pose-5), shortSeconds=100, laterSeconds=360, nominal=360), Relation(key=Key(type=B, shortId=phase_7, laterId=unified-special-pose-5), shortSeconds=358, laterSeconds=360, nominal=360), Relation(key=Key(type=B, shortId=unified-special-pose-4, laterId=unified-special-pose-5), shortSeconds=150, laterSeconds=360, nominal=360)], replay=false, reentry=false) history_review=false net=1/2278 gross=5869/324000 work=1488 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:358:phase_7:null SPECIAL_BREAK:180:phase_4:4 POSE:150:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:360:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:60:unified-special-pose-6:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=7 regular=[360, 100, 100, 329, 100, 100, 279, 60] nominal=1 single=0 loss=2304 ordinary=6 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=329, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=329, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/2158 gross=23/108000 work=1428 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:329:phase_7:null SPECIAL_BREAK:180:phase_4:4 POSE:100:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-3:5 POSE:100:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:279:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:60:unified-special-pose-7:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=8 regular=[360, 100, 100, 100, 198, 100, 100, 250, 60] nominal=1 single=0 loss=3144 ordinary=7 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=198, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=198, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/2038 gross=5869/324000 work=1368 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:100:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:198:unified-special-pose-4:null SPECIAL_BREAK:180:phase_4:5 POSE:100:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:100:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:250:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:60:unified-special-pose-8:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=9 regular=[360, 100, 100, 100, 169, 100, 100, 100, 119, 60] nominal=1 single=0 loss=3984 ordinary=8 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8, unified-special-pose-9] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6, unified-special-rest-7] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=169, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=169, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/1918 gross=23/108000 work=1308 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:100:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:169:unified-special-pose-4:null SPECIAL_BREAK:180:phase_4:5 POSE:100:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-4:6 POSE:100:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:100:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:119:unified-special-pose-8:null SHORT_BREAK:60:unified-special-rest-7:9 POSE:60:unified-special-pose-9:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=10 regular=[360, 100, 100, 100, 60, 78, 100, 100, 100, 90, 60] nominal=1 single=0 loss=4824 ordinary=9 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8, unified-special-pose-9, unified-special-pose-10] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6, unified-special-rest-7, unified-special-rest-8] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=78, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=78, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/1798 gross=5869/324000 work=1248 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:100:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:60:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-4:5 POSE:78:unified-special-pose-5:null SPECIAL_BREAK:180:phase_4:6 POSE:100:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:100:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:100:unified-special-pose-8:null SHORT_BREAK:60:unified-special-rest-7:9 POSE:90:unified-special-pose-9:null SHORT_BREAK:60:unified-special-rest-8:10 POSE:60:unified-special-pose-10:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=11 regular=[360, 100, 100, 60, 60, 89, 100, 60, 60, 60, 79, 60] nominal=1 single=0 loss=5664 ordinary=10 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8, unified-special-pose-9, unified-special-pose-10, unified-special-pose-11] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6, unified-special-rest-7, unified-special-rest-8, unified-special-rest-9] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=89, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=100, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=89, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/1678 gross=23/108000 work=1188 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:100:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:100:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:60:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:60:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-4:5 POSE:89:unified-special-pose-5:null SPECIAL_BREAK:180:phase_4:6 POSE:100:unified-special-pose-6:null SHORT_BREAK:60:unified-special-rest-5:7 POSE:60:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:60:unified-special-pose-8:null SHORT_BREAK:60:unified-special-rest-7:9 POSE:60:unified-special-pose-9:null SHORT_BREAK:60:unified-special-rest-8:10 POSE:79:unified-special-pose-10:null SHORT_BREAK:60:unified-special-rest-9:11 POSE:60:unified-special-pose-11:null SUMMARY:60:phase_8:null
+next_witness mode=REMAINDER scope=unrestricted count=12 regular=[360, 60, 60, 60, 60, 60, 78, 60, 60, 60, 60, 90, 60] nominal=1 single=0 loss=6504 ordinary=11 added_regular=[unified-special-pose-4, unified-special-pose-5, unified-special-pose-6, unified-special-pose-7, unified-special-pose-8, unified-special-pose-9, unified-special-pose-10, unified-special-pose-11, unified-special-pose-12] removed_regular=[] added_ordinary=[unified-special-rest-2, unified-special-rest-3, unified-special-rest-4, unified-special-rest-5, unified-special-rest-6, unified-special-rest-7, unified-special-rest-8, unified-special-rest-9, unified-special-rest-10] removed_ordinary=[] risk=[] unverified=[] relations=[RelationChange(relation=Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), state=NEW), RelationChange(relation=Relation(key=Key(type=A, shortId=unified-special-pose-6, laterId=phase_4), shortSeconds=78, laterSeconds=180, nominal=360), state=NEW)] required=Requirements(risk={}, relations=[Relation(key=Key(type=A, shortId=phase_3, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_5, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=phase_7, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-4, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-5, laterId=phase_4), shortSeconds=60, laterSeconds=180, nominal=360), Relation(key=Key(type=A, shortId=unified-special-pose-6, laterId=phase_4), shortSeconds=78, laterSeconds=180, nominal=360)], replay=false, reentry=false) history_review=false net=1/1558 gross=5869/324000 work=1128 layout=POSE:360:phase_1:null SHORT_BREAK:60:phase_2:1 POSE:60:phase_3:null SHORT_BREAK:60:phase_6:2 POSE:60:phase_5:null SHORT_BREAK:60:unified-special-rest-2:3 POSE:60:phase_7:null SHORT_BREAK:60:unified-special-rest-3:4 POSE:60:unified-special-pose-4:null SHORT_BREAK:60:unified-special-rest-4:5 POSE:60:unified-special-pose-5:null SHORT_BREAK:60:unified-special-rest-5:6 POSE:78:unified-special-pose-6:null SPECIAL_BREAK:180:phase_4:7 POSE:60:unified-special-pose-7:null SHORT_BREAK:60:unified-special-rest-6:8 POSE:60:unified-special-pose-8:null SHORT_BREAK:60:unified-special-rest-7:9 POSE:60:unified-special-pose-9:null SHORT_BREAK:60:unified-special-rest-8:10 POSE:60:unified-special-pose-10:null SHORT_BREAK:60:unified-special-rest-9:11 POSE:90:unified-special-pose-11:null SHORT_BREAK:60:unified-special-rest-10:12 POSE:60:unified-special-pose-12:null SUMMARY:60:phase_8:null
+next_scope33 assertions=64 actual_native_requests=4
+structural_route action=NEXT mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:11
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[684, 684] ending_over_rest=[] risk={phase_5=228} mode_loss=0 actual_ms=11000 future_ms=1368000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 474, 474] ending_over_rest=[] risk={phase_7=168} mode_loss=0 actual_ms=11000 future_ms=1308000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 264, 264] ending_over_rest=[22/5, 22/5] risk={unified-special-pose-4=108} mode_loss=0 actual_ms=11000 future_ms=1248000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 156, 156, 156] ending_over_rest=[13/5, 13/5, 13/5] risk={unified-special-pose-5=48} mode_loss=0 actual_ms=11000 future_ms=1188000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[88, 88, 89, 89, 89, 89, 89, 89, 89, 89] ending_over_rest=[22/15, 22/15, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60, 89/60] risk={} mode_loss=0 actual_ms=11000 future_ms=888000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[75, 75, 75, 75, 75, 75, 75, 75, 76, 76, 76] ending_over_rest=[5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 5/4, 19/15, 19/15, 19/15] risk={} mode_loss=0 actual_ms=11000 future_ms=828000
+structural_option action=NEXT mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64] ending_over_rest=[16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15, 16/15] risk={} mode_loss=0 actual_ms=11000 future_ms=768000
+structural_route action=NEXT mode=REMAINDER status=EXPLICIT_TRADEOFF_REVIEW exact=NO_WITNESS_IN_DOMAIN:0 alternate=[EVEN:READY:6] unrestricted=READY:11
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 102, 102, 102, 102] ending_over_rest=[17/10, 17/10, 17/10, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1128000
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 102, 102, 102, 102] ending_over_rest=[17/10, 17/10, 17/10, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1128000
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 69, 69, 70, 70, 70] ending_over_rest=[23/20, 23/20, 7/6, 7/6, 7/6] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 360, 69, 69, 70, 70, 70] ending_over_rest=[23/20, 23/20, 7/6, 7/6, 7/6] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+structural_option action=NEXT mode=REMAINDER offered=EVEN type=ACCEPTED_ZERO_MODE_LOSS fallback=false regular=[360, 73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 1008] ending_over_rest=[] risk={phase_5=228} mode_loss=0 actual_ms=11000 future_ms=1368000
+structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 588] ending_over_rest=[] risk={phase_7=168} mode_loss=0 actual_ms=11000 future_ms=1308000
+structural_option action=NEXT mode=REMAINDER offered=REMAINDER type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 360, 360, 168] ending_over_rest=[14/5] risk={unified-special-pose-4=108} mode_loss=0 actual_ms=11000 future_ms=1248000
+structural_route action=RESTART mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:16 alternate=[] unrestricted=READY:9
+structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 101, 101, 101, 101, 101, 101, 102] ending_over_rest=[101/60, 101/60, 101/60, 101/60, 101/60, 101/60, 17/10] risk={} mode_loss=0 actual_ms=11000 future_ms=1068000
+structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 81, 81, 81, 81, 81, 81, 81, 81] ending_over_rest=[27/20, 27/20, 27/20, 27/20, 27/20, 27/20, 27/20, 27/20] risk={} mode_loss=0 actual_ms=11000 future_ms=1008000
+structural_option action=RESTART mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[360, 65, 65, 65, 65, 65, 65, 66, 66, 66] ending_over_rest=[13/12, 13/12, 13/12, 13/12, 13/12, 13/12, 11/10, 11/10, 11/10] risk={} mode_loss=0 actual_ms=11000 future_ms=948000
+structural_route action=RESTART mode=REMAINDER status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:9
+structural_route action=REPEAT_LAST mode=EVEN status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:6 alternate=[] unrestricted=READY:7
+structural_option action=REPEAT_LAST mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[92, 92, 92, 93, 93, 93, 93] ending_over_rest=[23/15, 23/15, 23/15, 31/20, 31/20, 31/20, 31/20] risk={} mode_loss=0 actual_ms=371000 future_ms=648000
+structural_option action=REPEAT_LAST mode=EVEN offered=EVEN type=NEW_APPROVAL_ZERO_MODE_LOSS fallback=false regular=[73, 73, 73, 73, 74, 74, 74, 74] ending_over_rest=[73/60, 73/60, 73/60, 73/60, 37/30, 37/30, 37/30, 37/30] risk={} mode_loss=0 actual_ms=371000 future_ms=588000
+structural_route action=REPEAT_LAST mode=REMAINDER status=ACCEPTED_ZERO_LOSS_AVAILABLE exact=READY:3 alternate=[] unrestricted=READY:7
+structural_consent33 assertions=5086 arithmetic_pairs=552 actual_native_requests=6 witnessed_options=97 explicit_tradeoff_cases=1
+decision_tree33 assertions=2605 finite_proof_cases=1045 actual_native_requests=2 native_exception_state=OWNER_GENERAL_RULE_REQUIRED native_structural_state=OWNER_GENERAL_RULE_REQUIRED
+general_ratio P=360 B=60 action=RESTART status=PROPOSED_KEEP profiles=26 best=3 selected=[360, 360, 360, 84, 84]
+general_ratio P=360 B=60 action=REPEAT_LAST status=PROPOSED_KEEP profiles=8 best=1 selected=[360, 360, 264, 264]
+general_ratio P=360 B=60 action=RESTART status=PROPOSED_KEEP profiles=28 best=3 selected=[360, 360, 360, 114, 114]
+general_ratio P=360 B=60 action=REPEAT_LAST status=PROPOSED_KEEP profiles=10 best=2 selected=[360, 360, 360, 84, 84]
+general_ratio P=360 B=180 action=RESTART status=PROPOSED_KEEP profiles=16 best=2 selected=[360, 360, 294, 294]
+general_ratio P=360 B=180 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=4 best=1 selected=[360, 360, 204, 204]
+general_ratio P=360 B=180 action=RESTART status=PROPOSED_KEEP profiles=18 best=2 selected=[360, 360, 324, 324]
+general_ratio P=360 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=6 best=1 selected=[360, 360, 234, 234]
+general_ratio P=360 B=300 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=14 best=2 selected=[360, 624, 624]
+general_ratio P=360 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=3 best=1 selected=[360, 474, 474]
+general_ratio P=360 B=300 action=RESTART status=PROPOSED_KEEP profiles=14 best=2 selected=[360, 360, 324, 324]
+general_ratio P=360 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=3 best=1 selected=[360, 504, 504]
+general_ratio P=600 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=600 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=600 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=600 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=600 B=180 action=RESTART status=PROPOSED_KEEP profiles=17 best=1 selected=[600, 600, 504, 504]
+general_ratio P=600 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=6 best=1 selected=[600, 600, 414, 414]
+general_ratio P=600 B=180 action=RESTART status=PROPOSED_KEEP profiles=17 best=1 selected=[600, 600, 534, 534]
+general_ratio P=600 B=180 action=REPEAT_LAST status=PROPOSED_KEEP profiles=7 best=1 selected=[600, 600, 444, 444]
+general_ratio P=600 B=300 action=RESTART status=PROPOSED_KEEP profiles=17 best=2 selected=[600, 600, 504, 504]
+general_ratio P=600 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[600, 600, 354, 354]
+general_ratio P=600 B=300 action=RESTART status=PROPOSED_KEEP profiles=21 best=2 selected=[600, 600, 534, 534]
+general_ratio P=600 B=300 action=REPEAT_LAST status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[600, 600, 384, 384]
+general_ratio P=900 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=180 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=6 best=1 selected=[900, 186, 186, 186, 186, 186, 186, 186, 186]
+general_ratio P=900 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=180 action=RESTART status=PROPOSED_PLACEMENT_CHOICE profiles=5 best=1 selected=[900, 165, 165, 165, 165, 165, 165, 166, 166, 166]
+general_ratio P=900 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=900 B=300 action=RESTART status=PROPOSED_KEEP profiles=23 best=2 selected=[900, 900, 744, 744]
+general_ratio P=900 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=7 best=1 selected=[900, 900, 594, 594]
+general_ratio P=900 B=300 action=RESTART status=PROPOSED_KEEP profiles=25 best=2 selected=[900, 900, 834, 834]
+general_ratio P=900 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[900, 900, 684, 684]
+general_ratio P=1200 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=60 action=RESTART status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=60 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=180 action=RESTART status=PROPOSED_KEEP profiles=3 best=1 selected=[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]
+general_ratio P=1200 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=180 action=RESTART status=PROPOSED_KEEP profiles=3 best=1 selected=[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]
+general_ratio P=1200 B=180 action=REPEAT_LAST status=NO_WITNESS_IN_DOMAIN profiles=0 best=0 selected=null
+general_ratio P=1200 B=300 action=RESTART status=PROPOSED_KEEP profiles=27 best=2 selected=[1200, 1200, 984, 984]
+general_ratio P=1200 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[1200, 1200, 834, 834]
+general_ratio P=1200 B=300 action=RESTART status=PROPOSED_KEEP profiles=30 best=3 selected=[1200, 1200, 1200, 354, 354]
+general_ratio P=1200 B=300 action=REPEAT_LAST status=PROPOSED_KEEP profiles=9 best=1 selected=[1200, 1200, 954, 954]
+general_ratio33 assertions=2390 exact_profile_oracle_cases=98 exact_profile_witnesses=181 topology_profile_expansions=61 arithmetic_pairs=552 split_preferred=382 preserved_preferred=170 equal=0 editor_requests=15 initial_requests=2 actual_native_requests=48 ready=47 no_accepted_witness=18 other_status=0 proposed_chosen=47 placement_choice=11 remaining_review=0
+qa/unified-planner-research/VerifyExactProfileAuthorization33.kt:56:54: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+                return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                                                     ^^
+exact_profile_auth test=RESTART status=COMMITTED_BY_PORT outside_old_stratum_winner=true writes=1
+exact_profile_auth test=REPEAT_LAST status=COMMITTED_BY_PORT outside_old_stratum_winner=true writes=1
+exact_profile_auth test=ALTERNATE_MODE status=COMMITTED_BY_PORT outside_old_stratum_winner=true writes=1
+exact_profile_auth test=RISK_SCOPE status=COMMITTED_BY_PORT outside_old_stratum_winner=false writes=1
+exact_profile_auth test=STALE status=PROPOSAL_CHANGED outside_old_stratum_winner=true writes=0
+exact_profile_auth33 assertions=52 actual_native_commits=4 non_old_winner_commits=3 explicit_mode_commits=1 explicit_risk_commits=1 stale_rejections=1
+exact_consent action=NEXT mode=EVEN profiles=125 accepted=8 scopes=105 alternate=[]
+exact_consent action=NEXT mode=REMAINDER profiles=6 accepted=0 scopes=3 alternate=[(EVEN, 8)]
+exact_consent action=RESTART mode=EVEN profiles=72 accepted=26 scopes=47 alternate=[]
+exact_consent action=RESTART mode=REMAINDER profiles=6 accepted=6 scopes=1 alternate=[]
+exact_consent action=REPEAT_LAST mode=EVEN profiles=45 accepted=8 scopes=38 alternate=[]
+exact_consent action=REPEAT_LAST mode=REMAINDER profiles=3 accepted=3 scopes=1 alternate=[]
+exact_consent_profiles33 assertions=6241 oracle_cases=194 oracle_witnesses=213 risk_witnesses=116 actual_native_requests=6 scopes=300 accepted_witnesses=59 exception_witnesses=323 alternate_endings=1
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:36:19: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+    ck(ed.decision!!.options.first().payload.phases.filter{it.poseSource==PoseSource.REGULAR}.map{it.durationSeconds}==listOf(660,660))
+                  ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:45:29: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+    val selected=ed.decision!!.options.first().payload
+                            ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:88:98: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            ck(limited.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED&&limited.decision!!.options.isEmpty())
+                                                                                                 ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:92:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            if(result.decision!!.outcome==D.Outcome.AUTO_PROPOSAL){
+                              ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:93:43: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+                val chosen=result.decision!!.options.single().payload.choice!!
+                                          ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:97:66: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+                ck(chosen.request==q&&W.utility(r,result.decision!!.options.single().payload)==maxScore)
+                                                                 ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:104:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+                        return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                                                             ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:117:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            if(result.decision!!.outcome==D.Outcome.USER_CONSENT_OR_MODE_CHOICE){
+                              ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:118:41: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+                val opts=result.decision!!.options
+                                        ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:120:102: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+                val alt=opts.firstOrNull{v->v.payload.choice!!.request.mode!=q.mode&&v.payload.choice!!.required.risk.isEmpty()}
+                                                                                                     ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:128:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+                        return (timer.researchCommit(captured!!,intent)!=null).also{if(it)writes++}
+                                                             ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:146:93: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativePreviewTransaction.Choice'.
+                val risky=rd.options.first{it.payload.choice!!.request==q&&it.payload.choice!!.required.risk.isNotEmpty()}.payload.choice!!
+                                                                                            ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:152:62: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'NativeSnapshotTransition.Captured'.
+                        return (riskTimer.researchCommit(cap2!!,intent)!=null).also{if(it)writes2++}
+                                                             ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:161:106: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+                                                                                                         ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:161:143: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            println("decision_bridge action=$action mode=$mode start=$startMode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" searched="+result.searched)
+                                                                                                                                              ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:199:38: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+                val v=result.decision!!.options.single().payload.choice!!
+                                     ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:202:31: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            if(result.decision!!.outcome==D.Outcome.ENGINEERING_PROOF_REQUIRED){
+                              ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:83: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+                                                                                  ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:120: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+                                                                                                                       ^^
+qa/unified-planner-research/VerifyNativeDecisionBridge33.kt:210:157: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'DecisionTree33.Result<NativeNominalSelection33.Candidate>'.
+            println("decision_scale P=$p B=$b mode=$mode outcome="+result.decision!!.outcome+" reason="+result.decision!!.reason+" options="+result.decision!!.options.size)
+                                                                                                                                                            ^^
+decision_bridge action=NEXT mode=EVEN start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=8
+decision_bridge action=NEXT mode=REMAINDER start=POSE_FIRST outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF searched=14
+decision_bridge action=RESTART mode=EVEN start=POSE_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=26
+decision_bridge action=RESTART mode=REMAINDER start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+decision_bridge action=REPEAT_LAST mode=EVEN start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=8
+decision_bridge action=REPEAT_LAST mode=REMAINDER start=POSE_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=3
+decision_bridge action=NEXT mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=29
+decision_bridge action=NEXT mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+decision_bridge action=RESTART mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=25
+decision_bridge action=RESTART mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+decision_bridge action=REPEAT_LAST mode=EVEN start=BREAK_FIRST outcome=USER_PLACEMENT_CHOICE reason=APPROVED_MATERIAL_PLACEMENT_EXCEPTION searched=23
+decision_bridge action=REPEAT_LAST mode=REMAINDER start=BREAK_FIRST outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN searched=6
+decision_scale P=300 B=60 mode=EVEN outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+decision_scale P=300 B=60 mode=REMAINDER outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+decision_scale P=300 B=300 mode=EVEN outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+decision_scale P=300 B=300 mode=REMAINDER outcome=AUTO_PROPOSAL reason=UNIQUE_ACCEPTED_CALCULATED_PLAN options=1
+decision_scale P=1500 B=60 mode=EVEN outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+decision_scale P=1500 B=60 mode=REMAINDER outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+decision_scale P=1500 B=300 mode=EVEN outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+decision_scale P=1500 B=300 mode=REMAINDER outcome=USER_CONSENT_OR_MODE_CHOICE reason=CERTIFIED_CONSENTABLE_EXCEPTION_OR_MODE_TRADEOFF options=2
+native_decision_bridge33 assertions=253 actual_native_requests=12 automatic=15 owner_general_rule=0 engineering_review=0 explicit_choice=9 actual_commits=7 consent_routes=5 exact_mode_commits=1 risk_commits=1 scale_requests=8 exact_approved_starts=4
+owner_examples preserved_8_8=Score(smooth=1024/625, quadratic=32/25) fragmented_10_2m30_2m30=Score(smooth=141/128, quadratic=9/8) fragmented_10_1m30_1m30=Score(smooth=81917/80000, quadratic=209/200)
+symmetric_work editor P=600 B=120 mode=EVEN profiles=5 smooth=[[660, 660]] square=[[660, 660]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+symmetric_work editor P=240 B=60 mode=EVEN profiles=10 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+symmetric_work editor P=240 B=60 mode=EVEN profiles=23 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+symmetric_work editor P=240 B=60 mode=EVEN profiles=2 smooth=[[240, 240]] square=[[240, 240]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=25 smooth=[[180, 180, 180]] square=[[240, 150, 150]] same=false
+symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[270, 270]] square=[[270, 270]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[270, 270]] square=[[270, 270]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=24 smooth=[[270, 270]] square=[[270, 270]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=8 smooth=[[210, 210]] square=[[210, 210]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=30 smooth=[[270, 270]] square=[[270, 270]] same=true
+symmetric_work editor P=240 B=60 mode=EVEN profiles=1 smooth=[[240, 60]] square=[[240, 60]] same=true
+symmetric_work editor P=240 B=60 mode=REMAINDER profiles=1 smooth=[[240, 240]] square=[[240, 240]] same=true
+symmetric_work initial POSE_FIRST profiles=6 smooth=[[360, 360, 360, 180]] square=[[360, 360, 360, 180]] same=true
+symmetric_work initial BREAK_FIRST profiles=10 smooth=[[360, 360, 360, 120]] square=[[360, 360, 360, 120]] same=true
+symmetric_work actual_native P=360 B=60 action=RESTART profiles=26 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+symmetric_work actual_native P=360 B=60 action=REPEAT_LAST profiles=8 smooth=[[360, 264, 264]] square=[[360, 264, 264]] same=true
+symmetric_work actual_native P=360 B=60 action=RESTART profiles=28 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+symmetric_work actual_native P=360 B=60 action=REPEAT_LAST profiles=10 smooth=[[360, 294, 294]] square=[[360, 294, 294]] same=true
+symmetric_work actual_native P=360 B=180 action=RESTART profiles=16 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+symmetric_work actual_native P=360 B=180 action=REPEAT_LAST profiles=4 smooth=[[360, 204, 204]] square=[[360, 204, 204]] same=true
+symmetric_work actual_native P=360 B=180 action=RESTART profiles=18 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+symmetric_work actual_native P=360 B=180 action=REPEAT_LAST profiles=6 smooth=[[360, 234, 234]] square=[[360, 234, 234]] same=true
+symmetric_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 316, 316, 316]] square=[[360, 360, 294, 294]] same=false
+symmetric_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[360, 144, 144]] square=[[360, 144, 144]] same=true
+symmetric_work actual_native P=360 B=300 action=RESTART profiles=14 smooth=[[360, 336, 336, 336]] square=[[360, 360, 324, 324]] same=false
+symmetric_work actual_native P=360 B=300 action=REPEAT_LAST profiles=3 smooth=[[360, 174, 174]] square=[[360, 174, 174]] same=true
+symmetric_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 504, 504]] square=[[600, 600, 504, 504]] same=true
+symmetric_work actual_native P=600 B=180 action=REPEAT_LAST profiles=6 smooth=[[600, 414, 414]] square=[[600, 414, 414]] same=true
+symmetric_work actual_native P=600 B=180 action=RESTART profiles=17 smooth=[[600, 600, 534, 534]] square=[[600, 600, 534, 534]] same=true
+symmetric_work actual_native P=600 B=180 action=REPEAT_LAST profiles=7 smooth=[[600, 444, 444]] square=[[600, 444, 444]] same=true
+symmetric_work actual_native P=600 B=300 action=RESTART profiles=17 smooth=[[600, 536, 536, 536]] square=[[600, 600, 504, 504]] same=false
+symmetric_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 354, 354]] square=[[600, 354, 354]] same=true
+symmetric_work actual_native P=600 B=300 action=RESTART profiles=21 smooth=[[600, 556, 556, 556]] square=[[600, 600, 534, 534]] same=false
+symmetric_work actual_native P=600 B=300 action=REPEAT_LAST profiles=6 smooth=[[600, 384, 384]] square=[[600, 384, 384]] same=true
+symmetric_work actual_native P=900 B=180 action=RESTART profiles=6 smooth=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] square=[[900, 900, 84, 84, 84, 84, 84, 84, 84]] same=true
+symmetric_work actual_native P=900 B=180 action=RESTART profiles=5 smooth=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] square=[[900, 900, 73, 73, 73, 73, 74, 74, 74, 74]] same=true
+symmetric_work actual_native P=900 B=300 action=RESTART profiles=23 smooth=[[900, 796, 796, 796]] square=[[900, 900, 744, 744]] same=false
+symmetric_work actual_native P=900 B=300 action=REPEAT_LAST profiles=7 smooth=[[900, 594, 594]] square=[[900, 594, 594]] same=true
+symmetric_work actual_native P=900 B=300 action=RESTART profiles=25 smooth=[[900, 856, 856, 856]] square=[[900, 900, 834, 834]] same=false
+symmetric_work actual_native P=900 B=300 action=REPEAT_LAST profiles=9 smooth=[[900, 684, 684]] square=[[900, 684, 684]] same=true
+symmetric_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] square=[[1200, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106]] same=true
+symmetric_work actual_native P=1200 B=180 action=RESTART profiles=3 smooth=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] square=[[1200, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102]] same=true
+symmetric_work actual_native P=1200 B=300 action=RESTART profiles=27 smooth=[[1200, 1056, 1056, 1056]] square=[[1200, 1200, 984, 984]] same=false
+symmetric_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 834, 834]] square=[[1200, 1200, 84, 84]] same=false
+symmetric_work actual_native P=1200 B=300 action=RESTART profiles=30 smooth=[[1200, 1136, 1136, 1136]] square=[[1200, 1200, 1104, 1104]] same=false
+symmetric_work actual_native P=1200 B=300 action=REPEAT_LAST profiles=9 smooth=[[1200, 954, 954]] square=[[1200, 954, 954]] same=true
+symmetric_work33 assertions=10807 arithmetic_pairs=552 smooth_split_preferred=11 quadratic_split_preferred=117 curve_pair_disagreements=106 editor_requests=15 initial_requests=2 actual_native_requests=48 ready=47 no_accepted_witness=18 other=0 same_profile_preferences=30 differing_profile_preferences=17 ties=0
+APPROVED_EFFECTIVE_WORK_INTEGRATION_GATE_OK
